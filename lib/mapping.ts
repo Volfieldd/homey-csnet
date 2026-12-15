@@ -58,6 +58,13 @@ export function thermostatMode(zone: Pick<CsnetZone, 'onOff' | 'mode'>): Thermos
   return null;
 }
 
+export const THERMOSTAT_MODE_TITLES: Readonly<Record<ThermostatMode, { en: string; fr: string }>> = {
+  heat: { en: 'Heat', fr: 'Chauffage' },
+  cool: { en: 'Cool', fr: 'Rafraîchissement' },
+  auto: { en: 'Auto', fr: 'Auto' },
+  off: { en: 'Off', fr: 'Arrêt' },
+};
+
 /** Modes the zone offers: off and heat always, cool and auto when the unit has them. */
 export function availableThermostatModes(zone: Pick<CsnetZone, 'hasCooling' | 'hasAuto'>): ThermostatMode[] {
   const modes: ThermostatMode[] = ['heat'];
