@@ -109,6 +109,38 @@
         ]
       },
       {
+        "id": "dhw_operation_changed",
+        "title": {
+          "en": "Operation changed",
+          "fr": "Le fonctionnement a changé"
+        },
+        "hint": {
+          "en": "For example when the tank starts or stops heating.",
+          "fr": "Par exemple quand le ballon se met à chauffer ou s'arrête."
+        },
+        "tokens": [
+          {
+            "name": "operation",
+            "type": "string",
+            "title": {
+              "en": "Operation",
+              "fr": "Fonctionnement"
+            },
+            "example": {
+              "en": "Heating",
+              "fr": "Chauffe en cours"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dhw"
+          }
+        ]
+      },
+      {
         "id": "heating_zone_preset_changed",
         "title": {
           "en": "Comfort / eco changed",
@@ -168,6 +200,38 @@
         ]
       },
       {
+        "id": "heating_zone_operation_changed",
+        "title": {
+          "en": "Operation changed",
+          "fr": "Le fonctionnement a changé"
+        },
+        "hint": {
+          "en": "For example when the circuit starts heating, or reaches its target.",
+          "fr": "Par exemple quand le circuit se met à chauffer ou atteint sa consigne."
+        },
+        "tokens": [
+          {
+            "name": "operation",
+            "type": "string",
+            "title": {
+              "en": "Operation",
+              "fr": "Fonctionnement"
+            },
+            "example": {
+              "en": "Heating",
+              "fr": "Chauffe en cours"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heating-zone"
+          }
+        ]
+      },
+      {
         "id": "heatpump_alarm_raised",
         "title": {
           "en": "An alarm was raised",
@@ -181,7 +245,43 @@
               "en": "Alarm code",
               "fr": "Code d'alarme"
             },
-            "example": "23"
+            "example": "18"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "fr": "Description"
+            },
+            "example": {
+              "en": "Auxiliary sensor 1 thermistor anomaly",
+              "fr": "Anomalie de la sonde auxiliaire 1"
+            }
+          },
+          {
+            "name": "origin",
+            "type": "string",
+            "title": {
+              "en": "Origin",
+              "fr": "Origine"
+            },
+            "example": {
+              "en": "Indoor Unit",
+              "fr": "Unité intérieure"
+            }
+          },
+          {
+            "name": "check_points",
+            "type": "string",
+            "title": {
+              "en": "What to check",
+              "fr": "Points à vérifier"
+            },
+            "example": {
+              "en": "Sensor disconnected…",
+              "fr": "Sonde déconnectée…"
+            }
           }
         ],
         "args": [
@@ -247,6 +347,133 @@
             "filter": "driver_id=heatpump"
           }
         ]
+      },
+      {
+        "id": "heatpump_reading_changed",
+        "title": {
+          "en": "A reading changed",
+          "fr": "Une mesure a changé"
+        },
+        "titleFormatted": {
+          "en": "[[reading]] changed",
+          "fr": "[[reading]] a changé"
+        },
+        "hint": {
+          "en": "Runs when the chosen reading takes a new value.",
+          "fr": "Se déclenche quand la mesure choisie prend une nouvelle valeur."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          },
+          {
+            "type": "dropdown",
+            "name": "reading",
+            "title": {
+              "en": "Reading",
+              "fr": "Mesure"
+            },
+            "values": [
+              {
+                "id": "outdoor",
+                "title": {
+                  "en": "outdoor temperature",
+                  "fr": "la température extérieure"
+                }
+              },
+              {
+                "id": "water_out",
+                "title": {
+                  "en": "water outlet temperature",
+                  "fr": "la température de départ d'eau"
+                }
+              },
+              {
+                "id": "water_in",
+                "title": {
+                  "en": "water inlet temperature",
+                  "fr": "la température de retour d'eau"
+                }
+              },
+              {
+                "id": "water_target",
+                "title": {
+                  "en": "water target temperature",
+                  "fr": "la consigne d'eau"
+                }
+              },
+              {
+                "id": "water_flow",
+                "title": {
+                  "en": "water flow",
+                  "fr": "le débit d'eau"
+                }
+              },
+              {
+                "id": "water_pressure",
+                "title": {
+                  "en": "water pressure",
+                  "fr": "la pression d'eau"
+                }
+              },
+              {
+                "id": "pump_speed",
+                "title": {
+                  "en": "pump speed",
+                  "fr": "la vitesse de la pompe"
+                }
+              },
+              {
+                "id": "compressor_frequency",
+                "title": {
+                  "en": "compressor frequency",
+                  "fr": "la fréquence du compresseur"
+                }
+              },
+              {
+                "id": "electricity_today",
+                "title": {
+                  "en": "electricity used today",
+                  "fr": "l'électricité consommée aujourd'hui"
+                }
+              },
+              {
+                "id": "heat_today",
+                "title": {
+                  "en": "heat produced today",
+                  "fr": "la chaleur produite aujourd'hui"
+                }
+              },
+              {
+                "id": "cop_month",
+                "title": {
+                  "en": "COP of the month",
+                  "fr": "le COP du mois"
+                }
+              },
+              {
+                "id": "cop_year",
+                "title": {
+                  "en": "COP over 12 months",
+                  "fr": "le COP sur 12 mois"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "fr": "Valeur"
+            },
+            "example": 4.5
+          }
+        ]
       }
     ],
     "conditions": [
@@ -255,6 +482,20 @@
         "title": {
           "en": "Anti-legionella cycle is !{{|not}} running",
           "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dhw"
+          }
+        ]
+      },
+      {
+        "id": "dhw_heating",
+        "title": {
+          "en": "The water !{{is|is not}} being heated",
+          "fr": "L'eau !{{est|n'est pas}} en chauffe"
         },
         "args": [
           {
@@ -303,6 +544,24 @@
         ]
       },
       {
+        "id": "heating_zone_running",
+        "title": {
+          "en": "The circuit !{{is|is not}} heating or cooling",
+          "fr": "Le circuit !{{est|n'est pas}} en chauffe ou en rafraîchissement"
+        },
+        "hint": {
+          "en": "True while the heat pump works for this circuit (demand on).",
+          "fr": "Vrai tant que la pompe à chaleur travaille pour ce circuit (demande en cours)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heating-zone"
+          }
+        ]
+      },
+      {
         "id": "heatpump_compressor_running",
         "title": {
           "en": "The compressor !{{is|is not}} running",
@@ -327,6 +586,135 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=heatpump"
+          }
+        ]
+      },
+      {
+        "id": "heatpump_reading_above",
+        "title": {
+          "en": "A reading !{{is|is not}} above",
+          "fr": "Une mesure !{{est|n'est pas}} au-dessus de"
+        },
+        "titleFormatted": {
+          "en": "[[reading]] !{{is|is not}} above [[value]]",
+          "fr": "[[reading]] !{{est|n'est pas}} au-dessus de [[value]]"
+        },
+        "hint": {
+          "en": "Compares the last reading with a value, in the reading's unit (°C, L/min, bar, %, Hz, kWh). False when the unit does not report it.",
+          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          },
+          {
+            "type": "dropdown",
+            "name": "reading",
+            "title": {
+              "en": "Reading",
+              "fr": "Mesure"
+            },
+            "values": [
+              {
+                "id": "outdoor",
+                "title": {
+                  "en": "outdoor temperature",
+                  "fr": "la température extérieure"
+                }
+              },
+              {
+                "id": "water_out",
+                "title": {
+                  "en": "water outlet temperature",
+                  "fr": "la température de départ d'eau"
+                }
+              },
+              {
+                "id": "water_in",
+                "title": {
+                  "en": "water inlet temperature",
+                  "fr": "la température de retour d'eau"
+                }
+              },
+              {
+                "id": "water_target",
+                "title": {
+                  "en": "water target temperature",
+                  "fr": "la consigne d'eau"
+                }
+              },
+              {
+                "id": "water_flow",
+                "title": {
+                  "en": "water flow",
+                  "fr": "le débit d'eau"
+                }
+              },
+              {
+                "id": "water_pressure",
+                "title": {
+                  "en": "water pressure",
+                  "fr": "la pression d'eau"
+                }
+              },
+              {
+                "id": "pump_speed",
+                "title": {
+                  "en": "pump speed",
+                  "fr": "la vitesse de la pompe"
+                }
+              },
+              {
+                "id": "compressor_frequency",
+                "title": {
+                  "en": "compressor frequency",
+                  "fr": "la fréquence du compresseur"
+                }
+              },
+              {
+                "id": "electricity_today",
+                "title": {
+                  "en": "electricity used today",
+                  "fr": "l'électricité consommée aujourd'hui"
+                }
+              },
+              {
+                "id": "heat_today",
+                "title": {
+                  "en": "heat produced today",
+                  "fr": "la chaleur produite aujourd'hui"
+                }
+              },
+              {
+                "id": "cop_month",
+                "title": {
+                  "en": "COP of the month",
+                  "fr": "le COP du mois"
+                }
+              },
+              {
+                "id": "cop_year",
+                "title": {
+                  "en": "COP over 12 months",
+                  "fr": "le COP sur 12 mois"
+                }
+              }
+            ]
+          },
+          {
+            "type": "number",
+            "name": "value",
+            "title": {
+              "en": "Value",
+              "fr": "Valeur"
+            },
+            "placeholder": {
+              "en": "5",
+              "fr": "5"
+            },
+            "step": 0.1
           }
         ]
       }
@@ -622,6 +1010,7 @@
         "csnet_defrost",
         "alarm_generic",
         "csnet_alarm_code",
+        "csnet_alarm_text",
         "meter_power",
         "csnet_meter_heat",
         "csnet_electricity_today",
@@ -750,12 +1139,100 @@
       "id": "heatpump"
     }
   ],
+  "widgets": {
+    "dhw-temperature": {
+      "name": {
+        "en": "Hot water temperature",
+        "fr": "Température de l'eau chaude"
+      },
+      "height": 212,
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "class": "waterheater"
+        }
+      },
+      "settings": [
+        {
+          "id": "eco",
+          "type": "number",
+          "title": {
+            "en": "Eco up to (°C)",
+            "fr": "Éco jusqu'à (°C)"
+          },
+          "hint": {
+            "en": "Below this, the water is lukewarm and cheap to heat (blue).",
+            "fr": "En dessous, l'eau est tiède et peu coûteuse à chauffer (bleu)."
+          },
+          "value": 45,
+          "min": 20,
+          "max": 80
+        },
+        {
+          "id": "comfort",
+          "type": "number",
+          "title": {
+            "en": "Comfort up to (°C)",
+            "fr": "Confort jusqu'à (°C)"
+          },
+          "hint": {
+            "en": "The usual range for showers and dishes (green).",
+            "fr": "La plage habituelle pour la douche et la vaisselle (vert)."
+          },
+          "value": 55,
+          "min": 20,
+          "max": 80
+        },
+        {
+          "id": "hot",
+          "type": "number",
+          "title": {
+            "en": "Hot up to (°C)",
+            "fr": "Chaud jusqu'à (°C)"
+          },
+          "hint": {
+            "en": "The heat pump works harder (orange). Above: very hot, scalding, often the backup heater (red).",
+            "fr": "La pompe à chaleur force (orange). Au-delà : très chaud, risque de brûlure, souvent l'appoint électrique (rouge)."
+          },
+          "value": 60,
+          "min": 20,
+          "max": 80
+        }
+      ],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setTarget": {
+          "method": "PUT",
+          "path": "/target"
+        },
+        "setBoost": {
+          "method": "PUT",
+          "path": "/boost"
+        }
+      },
+      "id": "dhw-temperature"
+    }
+  },
   "capabilities": {
     "csnet_alarm_code": {
       "type": "string",
       "title": {
         "en": "Alarm code",
         "fr": "Code d'alarme"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "csnet_alarm_text": {
+      "type": "string",
+      "title": {
+        "en": "Alarm",
+        "fr": "Alarme"
       },
       "getable": true,
       "setable": false,

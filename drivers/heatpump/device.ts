@@ -1,9 +1,11 @@
+import { describeAlarm, type AlarmUnit } from '../../lib/alarm.js';
 import CsnetDevice from '../../lib/CsnetDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import {
   cop, dateParts, energySummary, type EnergyAmounts,
 } from '../../lib/energy.js';
-import { indoorUnitById, unitReadings } from '../../lib/unit.js';
+import { alarmUnit, indoorUnitById, unitReadings } from '../../lib/unit.js';
+import { HEATPUMP_READINGS } from './readings.js';
 
 /** The indoor unit: temperatures, water circuit, compressor, alarms and energy. */
 export default class HeatPumpDevice extends CsnetDevice {
@@ -13,7 +15,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   protected override async registerListeners(): Promise<void> {
-    // sensors only
+    // sensors only; devices added before the alarm texts get them
+    await this.ensureCapability('csnet_alarm_text', true);
   }
 
   protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<boolean> {
@@ -22,6 +25,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     const indoor = indoorUnitById(snapshot.devices, this.indoorId);
     if (!indoor) return false;
 
+    const before = this.readingValues();
     const readings = unitReadings(indoor, snapshot.elements.zones);
     await this.show('measure_temperature.outdoor', readings.outdoorTemperature);
     await this.show('measure_temperature.water_out', readings.waterOutletTemperature);
@@ -33,9 +37,27 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.show('csnet_compressor_frequency', readings.compressorFrequency);
     await this.change('csnet_compressor', readings.compressorRunning, 'heatpump_compressor_started', 'heatpump_compressor_stopped');
     await this.change('csnet_defrost', readings.defrosting, 'heatpump_defrost_started', 'heatpump_defrost_ended');
-    await this.showAlarm(readings.alarmCode);
+    await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy);
+    await this.triggerReadingChanges(before);
     return true;
+  }
+
+  private readingValues(): Map<string, unknown> {
+    return new Map(Object.entries(HEATPUMP_READINGS).map(([id, capability]) => [
+      id, this.hasCapability(capability) ? this.getCapabilityValue(capability) : null,
+    ]));
+  }
+
+  /** Run "a reading changed" for each reading with a new value (not on the first reading). */
+  private async triggerReadingChanges(before: Map<string, unknown>): Promise<void> {
+    const card = this.homey.flow.getDeviceTriggerCard('heatpump_reading_changed');
+    for (const [id, value] of this.readingValues()) {
+      const previous = before.get(id);
+      if (typeof value !== 'number' || typeof previous !== 'number' || value === previous) continue;
+      await card.trigger(this, { value }, { reading: id })
+        .catch((err) => this.error('Could not run heatpump_reading_changed', err));
+    }
   }
 
   /** Set a boolean and run the Flow card of the change (not on the first reading). */
@@ -49,17 +71,38 @@ export default class HeatPumpDevice extends CsnetDevice {
     }
   }
 
-  private async showAlarm(code: number | null): Promise<void> {
+  /**
+   * Show the alarm code and what it means, in the user's language when CSNet Manager's
+   * texts can be read, and run the Flow card of a new alarm.
+   */
+  private async showAlarm(code: number | null, unit: AlarmUnit): Promise<void> {
     if (code === null) return;
     const before = this.getCapabilityValue('csnet_alarm_code') as string | null;
-    const text = code > 0 ? String(code) : this.homey.__('alarm.none');
-    await this.show('alarm_generic', code > 0);
-    await this.show('csnet_alarm_code', text);
-    if (code > 0 && before !== text) {
-      this.log('Alarm', code);
-      await this.homey.flow.getDeviceTriggerCard('heatpump_alarm_raised').trigger(this, { code: String(code) })
-        .catch((err) => this.error('Could not run heatpump_alarm_raised', err));
+    const texts = code > 0 ? await this.alarmTexts() : null;
+    const details = code > 0 ? describeAlarm(code, unit, texts ?? {}) : null;
+    const shown = details ? details.display : this.homey.__('alarm.none');
+    const description = details ? details.description ?? this.homey.__('alarm.unknown') : this.homey.__('alarm.none');
+    await this.show('alarm_generic', details !== null);
+    await this.show('csnet_alarm_code', shown);
+    await this.show('csnet_alarm_text', description);
+    if (details && before !== shown) {
+      this.log('Alarm', details.display, details.description);
+      await this.homey.flow.getDeviceTriggerCard('heatpump_alarm_raised').trigger(this, {
+        code: details.display,
+        description,
+        origin: details.origin ?? '',
+        check_points: details.checkPoints ?? '',
+      }).catch((err) => this.error('Could not run heatpump_alarm_raised', err));
     }
+  }
+
+  private async alarmTexts() {
+    if (!this.app.hasCredentials) return null;
+    return this.app.getService().getTexts(this.homey.i18n.getLanguage())
+      .catch((err) => {
+        this.error('Could not read the alarm texts', err);
+        return null;
+      });
   }
 
   private async showEnergy(energy: unknown[] | null): Promise<void> {

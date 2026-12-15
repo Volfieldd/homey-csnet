@@ -2,53 +2,160 @@
   "triggers": [
     {
       "id": "heating_zone_preset_changed",
-      "title": { "en": "Comfort / eco changed", "fr": "Le mode confort / éco a changé" },
-      "titleFormatted": { "en": "Switched to [[preset]]", "fr": "Passé en [[preset]]" },
+      "title": {
+        "en": "Comfort / eco changed",
+        "fr": "Le mode confort / éco a changé"
+      },
+      "titleFormatted": {
+        "en": "Switched to [[preset]]",
+        "fr": "Passé en [[preset]]"
+      },
       "args": [
         {
           "type": "dropdown",
           "name": "preset",
           "values": [
-            { "id": "any", "title": { "en": "comfort or eco", "fr": "confort ou éco" } },
-            { "id": "comfort", "title": { "en": "comfort", "fr": "confort" } },
-            { "id": "eco", "title": { "en": "eco", "fr": "éco" } }
+            {
+              "id": "any",
+              "title": {
+                "en": "comfort or eco",
+                "fr": "confort ou éco"
+              }
+            },
+            {
+              "id": "comfort",
+              "title": {
+                "en": "comfort",
+                "fr": "confort"
+              }
+            },
+            {
+              "id": "eco",
+              "title": {
+                "en": "eco",
+                "fr": "éco"
+              }
+            }
           ]
         }
       ],
       "tokens": [
-        { "name": "preset", "type": "string", "title": { "en": "Mode", "fr": "Mode" }, "example": { "en": "Eco", "fr": "Éco" } }
+        {
+          "name": "preset",
+          "type": "string",
+          "title": {
+            "en": "Mode",
+            "fr": "Mode"
+          },
+          "example": {
+            "en": "Eco",
+            "fr": "Éco"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heating_zone_operation_changed",
+      "title": {
+        "en": "Operation changed",
+        "fr": "Le fonctionnement a changé"
+      },
+      "hint": {
+        "en": "For example when the circuit starts heating, or reaches its target.",
+        "fr": "Par exemple quand le circuit se met à chauffer ou atteint sa consigne."
+      },
+      "tokens": [
+        {
+          "name": "operation",
+          "type": "string",
+          "title": {
+            "en": "Operation",
+            "fr": "Fonctionnement"
+          },
+          "example": {
+            "en": "Heating",
+            "fr": "Chauffe en cours"
+          }
+        }
       ]
     }
   ],
   "conditions": [
     {
       "id": "heating_zone_preset_is",
-      "title": { "en": "Comfort / eco is !{{|not}}", "fr": "Le mode confort / éco !{{est|n'est pas}}" },
-      "titleFormatted": { "en": "Is !{{|not}} in [[preset]]", "fr": "!{{Est|N'est pas}} en [[preset]]" },
+      "title": {
+        "en": "Comfort / eco is !{{|not}}",
+        "fr": "Le mode confort / éco !{{est|n'est pas}}"
+      },
+      "titleFormatted": {
+        "en": "Is !{{|not}} in [[preset]]",
+        "fr": "!{{Est|N'est pas}} en [[preset]]"
+      },
       "args": [
         {
           "type": "dropdown",
           "name": "preset",
           "values": [
-            { "id": "comfort", "title": { "en": "comfort", "fr": "confort" } },
-            { "id": "eco", "title": { "en": "eco", "fr": "éco" } }
+            {
+              "id": "comfort",
+              "title": {
+                "en": "comfort",
+                "fr": "confort"
+              }
+            },
+            {
+              "id": "eco",
+              "title": {
+                "en": "eco",
+                "fr": "éco"
+              }
+            }
           ]
         }
       ]
+    },
+    {
+      "id": "heating_zone_running",
+      "title": {
+        "en": "The circuit !{{is|is not}} heating or cooling",
+        "fr": "Le circuit !{{est|n'est pas}} en chauffe ou en rafraîchissement"
+      },
+      "hint": {
+        "en": "True while the heat pump works for this circuit (demand on).",
+        "fr": "Vrai tant que la pompe à chaleur travaille pour ce circuit (demande en cours)."
+      }
     }
   ],
   "actions": [
     {
       "id": "heating_zone_set_preset",
-      "title": { "en": "Set comfort / eco", "fr": "Régler le mode confort / éco" },
-      "titleFormatted": { "en": "Switch to [[preset]]", "fr": "Passer en [[preset]]" },
+      "title": {
+        "en": "Set comfort / eco",
+        "fr": "Régler le mode confort / éco"
+      },
+      "titleFormatted": {
+        "en": "Switch to [[preset]]",
+        "fr": "Passer en [[preset]]"
+      },
       "args": [
         {
           "type": "dropdown",
           "name": "preset",
           "values": [
-            { "id": "comfort", "title": { "en": "comfort", "fr": "confort" } },
-            { "id": "eco", "title": { "en": "eco", "fr": "éco" } }
+            {
+              "id": "comfort",
+              "title": {
+                "en": "comfort",
+                "fr": "confort"
+              }
+            },
+            {
+              "id": "eco",
+              "title": {
+                "en": "eco",
+                "fr": "éco"
+              }
+            }
           ]
         }
       ]

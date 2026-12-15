@@ -1,0 +1,75 @@
+{
+  "name": {
+    "en": "Hot water temperature",
+    "fr": "Température de l'eau chaude"
+  },
+  "height": 212,
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "class": "waterheater"
+    }
+  },
+  "settings": [
+    {
+      "id": "eco",
+      "type": "number",
+      "title": {
+        "en": "Eco up to (°C)",
+        "fr": "Éco jusqu'à (°C)"
+      },
+      "hint": {
+        "en": "Below this, the water is lukewarm and cheap to heat (blue).",
+        "fr": "En dessous, l'eau est tiède et peu coûteuse à chauffer (bleu)."
+      },
+      "value": 45,
+      "min": 20,
+      "max": 80
+    },
+    {
+      "id": "comfort",
+      "type": "number",
+      "title": {
+        "en": "Comfort up to (°C)",
+        "fr": "Confort jusqu'à (°C)"
+      },
+      "hint": {
+        "en": "The usual range for showers and dishes (green).",
+        "fr": "La plage habituelle pour la douche et la vaisselle (vert)."
+      },
+      "value": 55,
+      "min": 20,
+      "max": 80
+    },
+    {
+      "id": "hot",
+      "type": "number",
+      "title": {
+        "en": "Hot up to (°C)",
+        "fr": "Chaud jusqu'à (°C)"
+      },
+      "hint": {
+        "en": "The heat pump works harder (orange). Above: very hot, scalding, often the backup heater (red).",
+        "fr": "La pompe à chaleur force (orange). Au-delà : très chaud, risque de brûlure, souvent l'appoint électrique (rouge)."
+      },
+      "value": 60,
+      "min": 20,
+      "max": 80
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setTarget": {
+      "method": "PUT",
+      "path": "/target"
+    },
+    "setBoost": {
+      "method": "PUT",
+      "path": "/boost"
+    }
+  }
+}

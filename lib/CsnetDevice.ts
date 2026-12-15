@@ -14,6 +14,8 @@ const PENDING_MS = 3 * 60_000;
 export default abstract class CsnetDevice extends Homey.Device {
 
   protected snapshot: CsnetSnapshot | null = null;
+  /** Why the device is unavailable, as shown to the user; null while available. */
+  protected unavailableMessage: string | null = null;
   private readonly pending = new Map<string, { value: unknown; until: number }>();
   private readonly onUpdate = (snapshot: CsnetSnapshot) => {
     this.handleUpdate(snapshot).catch((err) => this.error('Update failed', err));
@@ -35,7 +37,7 @@ export default abstract class CsnetDevice extends Homey.Device {
     if (snapshot) {
       await this.handleUpdate(snapshot);
     } else if (!this.app.hasCredentials) {
-      await this.setUnavailable(this.homey.__('errors.no_account'));
+      await this.markUnavailable(this.homey.__('errors.no_account'));
     }
   }
 
@@ -60,17 +62,23 @@ export default abstract class CsnetDevice extends Homey.Device {
   private async handleUpdate(snapshot: CsnetSnapshot): Promise<void> {
     this.snapshot = snapshot;
     if (!(await this.applySnapshot(snapshot))) {
-      await this.setUnavailable(this.homey.__('errors.zone_not_found'));
+      await this.markUnavailable(this.homey.__('errors.zone_not_found'));
       return;
     }
     if (!this.getAvailable()) await this.setAvailable();
+    this.unavailableMessage = null;
+  }
+
+  private async markUnavailable(message: string): Promise<void> {
+    this.unavailableMessage = message;
+    await this.setUnavailable(message);
   }
 
   private async handleFailure(failure: CsnetFailure): Promise<void> {
     if (failure.authFailed) {
-      await this.setUnavailable(this.homey.__('errors.auth_failed'));
+      await this.markUnavailable(this.homey.__('errors.auth_failed'));
     } else if (failure.consecutiveFailures >= FAILURES_BEFORE_UNAVAILABLE) {
-      await this.setUnavailable(this.homey.__('errors.cloud_unreachable'));
+      await this.markUnavailable(this.homey.__('errors.cloud_unreachable'));
     }
   }
 

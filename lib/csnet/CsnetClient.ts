@@ -30,6 +30,8 @@ import {
   MAX_REDIRECTS,
   POWER_INDOORS_PATH,
   READINGS_TIMEOUT_MS,
+  TRANSLATIONS_PATH,
+  TRANSLATION_FILES,
   WRITE_SPACING_MS,
 } from './constants.js';
 import { CookieJar } from './CookieJar.js';
@@ -444,6 +446,23 @@ export class CsnetClient {
       renewSession: false, timeoutMs: ENERGY_RECORDS_TIMEOUT_MS, accept: '*/*',
     });
     return isObject(answer) && Array.isArray(answer.data) ? answer.data : null;
+  }
+
+  /**
+   * CSNet Manager's texts in a language (`en`, `fr`…), English when it has no file for it.
+   * The alarm descriptions are among them. Returns key → text.
+   */
+  async getTranslations(language: string): Promise<Record<string, string> | null> {
+    const file = TRANSLATION_FILES[language] ?? TRANSLATION_FILES.en;
+    const answer = await this.getJson(`${TRANSLATIONS_PATH}/${file}`, `${language} texts`, {
+      renewSession: false, accept: '*/*',
+    });
+    if (!isObject(answer)) return null;
+    // the files hold the texts under "translations", next to the language's "name"
+    const texts = isObject(answer.translations) ? answer.translations : answer;
+    const result: Record<string, string> = {};
+    for (const [key, value] of Object.entries(texts)) if (typeof value === 'string') result[key] = value;
+    return result;
   }
 
   /** Installations of the account. */

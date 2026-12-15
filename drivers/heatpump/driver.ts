@@ -3,8 +3,10 @@ import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import { num } from '../../lib/csnet/parse.js';
 import { listIndoorUnits, unitModelName } from '../../lib/unit.js';
 import type HeatPumpDevice from './device.js';
+import { HEATPUMP_READINGS } from './readings.js';
 
 type Args = { device: HeatPumpDevice };
+type ReadingArgs = Args & { reading: string; value?: number };
 
 /** One device per indoor unit: its readings, its alarms and the energy CSNet records. */
 export default class HeatPumpDriver extends CsnetDriver {
@@ -14,6 +16,14 @@ export default class HeatPumpDriver extends CsnetDriver {
       .registerRunListener(async ({ device }: Args) => device.getCapabilityValue('csnet_compressor') === true);
     this.homey.flow.getConditionCard('heatpump_defrosting')
       .registerRunListener(async ({ device }: Args) => device.getCapabilityValue('csnet_defrost') === true);
+    this.homey.flow.getDeviceTriggerCard('heatpump_reading_changed')
+      .registerRunListener(async ({ reading }: ReadingArgs, state: { reading: string }) => reading === state.reading);
+    this.homey.flow.getConditionCard('heatpump_reading_above')
+      .registerRunListener(async ({ device, reading, value }: ReadingArgs) => {
+        const capability = HEATPUMP_READINGS[reading];
+        const current = capability ? device.getCapabilityValue(capability) as number | null : null;
+        return typeof current === 'number' && typeof value === 'number' && current > value;
+      });
   }
 
   protected override listDevices(snapshot: CsnetSnapshot): PairDevice[] {

@@ -27,9 +27,10 @@ Each heating circuit becomes a thermostat, the hot water tank becomes a water he
 
 - **Heating zones** (C1 and C2, room or water controlled): target temperature within the unit's limits, heat/off mode (cool and auto on units that have them), comfort/eco, what the circuit is doing right now.
 - **Domestic hot water**: target temperature with an adjustable maximum, on/off, boost (forced heating), anti-legionella cycle status.
-- **Heat pump**: outdoor temperature, outgoing, return and target water temperatures, water flow rate and pressure, pump speed, compressor state and frequency, defrosting, alarm code.
+- **Heat pump**: outdoor temperature, outgoing, return and target water temperatures, water flow rate and pressure, pump speed, compressor state and frequency, defrosting, alarm code and what it means (CSNet Manager's own text, in your language).
 - **Energy**: electricity used and heat produced since installation, today and this month, COP of the month and over 12 months. The electricity total feeds **Homey Energy**.
-- **Flow cards**: comfort/eco, anti-legionella cycle started/ended, alarm raised with its code, compressor started/stopped, defrosting started/ended. Homey adds its own cards for the thermostat, on/off, boost, water flow and alarm.
+- **Flow cards**: comfort/eco, operation changed, heating or not, anti-legionella cycle, alarm raised with its code and text, compressor and defrosting, and *a reading changed* / *a reading is above* for every heat pump reading (outdoor temperature, water temperatures, COP…). Homey adds its own cards for the thermostat, on/off, boost and alarm.
+- **Dashboard widget** for the hot water: the tank temperature and a target slider coloured by range (eco, comfort, hot, very hot), with boost.
 - English and French.
 
 See the [user guide](docs/user-guide.md) ([guide en français](docs/guide-utilisateur.md)) for every capability, setting and Flow card.

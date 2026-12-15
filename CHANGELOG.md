@@ -4,6 +4,13 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- **Dashboard widget** for the hot water: tank temperature, target slider coloured by range (eco, comfort, hot, very hot; limits in the widget's settings), − and + buttons, boost.
+- Heat pump: **what an alarm means**, in Homey's language, as CSNet Manager tells it (text, origin, what to check), as a value and in the tokens of *An alarm was raised*. Codes with a letter show as on the unit (`3E`).
+- Heat pump Flow cards **A reading changed** and **A reading is above**, for the outdoor and water temperatures, water flow and pressure, pump speed, compressor frequency, today's energy and the COP.
+- Heating zone and hot water Flow cards **Operation changed**, **The circuit is heating or cooling** and **The water is being heated**.
+
 ## [0.1.0] - not released yet
 
 First version.

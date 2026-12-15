@@ -17,6 +17,7 @@
     "csnet_defrost",
     "alarm_generic",
     "csnet_alarm_code",
+    "csnet_alarm_text",
     "meter_power",
     "csnet_meter_heat",
     "csnet_electricity_today",

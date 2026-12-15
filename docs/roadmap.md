@@ -175,11 +175,12 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 - Débit, pressions, compresseur, COP, consommation, intégration Homey Energy.
 - Alarmes, avec libellés FR/EN.
 
-### Phase 4 : Flows avancés et finition
-- Ensemble complet des cartes Flow, anti-légionelle (si la R&D aboutit).
-- Cartes pour les sous-capabilities de la PAC (température extérieure, COP…), que Homey ne génère pas.
-- Widget de tableau de bord avec un curseur de consigne ECS à plages de couleur (le cadran natif ne peut pas être coloré).
-- Réglages : intervalle de polling, consigne max ECS, option « toujours proposer le boost », user-agent.
+### Phase 4 : Flows avancés et finition — **en grande partie faite**
+- ~~Cartes pour les sous-capabilities de la PAC (température extérieure, COP…)~~ : « une mesure a changé » et « une mesure est au-dessus de ».
+- ~~Cartes « fonctionnement »~~ pour les circuits et l'ECS.
+- ~~Libellés des codes d'alarme~~ : textes de CSNet Manager (repris de `alarm_codes.py`).
+- ~~Widget de tableau de bord ECS à plages de couleur~~.
+- Reste : lancer l'anti-légionelle (si la R&D aboutit) ; réglages (intervalle de polling, « toujours proposer le boost », user-agent).
 - Insights (historiques), capabilities masquées par défaut pour les données très techniques.
 
 ### Phase 5 : qualité et publication Store — **assets, README et doc faits**, publication à lancer (voir `docs/publishing.md`)
