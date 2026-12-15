@@ -24,7 +24,9 @@ describe('anti-legionella cycle', () => {
     assert.deepEqual(cycle, { startedAt: 0, target: 55, reached: 55 });
     const end = followCycle(cycle, false, 95 * MINUTE, 53, 55);
     assert.equal(end.cycle, null);
-    assert.deepEqual(end.report, { minutes: 95, temperature: 55, target: 55, reached: true });
+    assert.deepEqual(end.report, {
+      minutes: 95, temperature: 55, target: 55, reached: true,
+    });
   });
 
   it('says when the setting was not reached, or cannot tell', () => {
