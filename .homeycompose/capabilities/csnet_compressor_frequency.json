@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Compressor frequency",
-    "fr": "Fréquence du compresseur"
+    "fr": "Fréquence du compresseur",
+    "nl": "Compressorfrequentie",
+    "de": "Verdichterfrequenz"
   },
   "getable": true,
   "setable": false,

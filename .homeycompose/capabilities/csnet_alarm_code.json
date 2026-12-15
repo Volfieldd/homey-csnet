@@ -2,7 +2,9 @@
   "type": "string",
   "title": {
     "en": "Alarm code",
-    "fr": "Code d'alarme"
+    "fr": "Code d'alarme",
+    "nl": "Alarmcode",
+    "de": "Alarmcode"
   },
   "getable": true,
   "setable": false,

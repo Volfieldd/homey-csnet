@@ -10,11 +10,15 @@
   ],
   "name": {
     "en": "CSNet Home (unofficial)",
-    "fr": "CSNet Home (non officielle)"
+    "fr": "CSNet Home (non officielle)",
+    "nl": "CSNet Home (onofficieel)",
+    "de": "CSNet Home (inoffiziell)"
   },
   "description": {
     "en": "Warm rooms and hot water, on your terms",
-    "fr": "Chaleur et eau chaude, à votre rythme"
+    "fr": "Chaleur et eau chaude, à votre rythme",
+    "nl": "Warme kamers en warm water, op jouw manier",
+    "de": "Warme Räume und Warmwasser, wie Sie es wollen"
   },
   "category": [
     "climate"
@@ -84,11 +88,15 @@
         "id": "dhw_antilegionella_started",
         "title": {
           "en": "Anti-legionella cycle started",
-          "fr": "Le cycle anti-légionelle a démarré"
+          "fr": "Le cycle anti-légionelle a démarré",
+          "nl": "De anti-legionellacyclus is gestart",
+          "de": "Der Legionellenschutz hat begonnen"
         },
         "hint": {
           "en": "The unit's own weekly cycle, set on its controller.",
-          "fr": "Le cycle hebdomadaire de l'unité, réglé sur son contrôleur."
+          "fr": "Le cycle hebdomadaire de l'unité, réglé sur son contrôleur.",
+          "nl": "De eigen wekelijkse cyclus van het toestel, ingesteld op de bediening.",
+          "de": "Der wöchentliche Zyklus des Geräts, am Regler eingestellt."
         },
         "tokens": [
           {
@@ -96,7 +104,9 @@
             "type": "number",
             "title": {
               "en": "Setting (°C)",
-              "fr": "Consigne (°C)"
+              "fr": "Consigne (°C)",
+              "nl": "Instelling (°C)",
+              "de": "Sollwert (°C)"
             },
             "example": 55
           }
@@ -113,11 +123,15 @@
         "id": "dhw_antilegionella_ended",
         "title": {
           "en": "Anti-legionella cycle ended",
-          "fr": "Le cycle anti-légionelle est terminé"
+          "fr": "Le cycle anti-légionelle est terminé",
+          "nl": "De anti-legionellacyclus is beëindigd",
+          "de": "Der Legionellenschutz ist beendet"
         },
         "hint": {
           "en": "Temperature: the highest the coldest part of the tank reached. Duration and temperature are measured at each reading of the unit, about once a minute.",
-          "fr": "Température : la plus haute atteinte par la partie la plus froide du ballon. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute."
+          "fr": "Température : la plus haute atteinte par la partie la plus froide du ballon. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute.",
+          "nl": "Temperatuur: de hoogste die het koudste deel van de boiler bereikte. Duur en temperatuur worden bij elke uitlezing van het toestel gemeten, ongeveer één keer per minuut.",
+          "de": "Temperatur: die höchste, die der kälteste Teil des Speichers erreicht hat. Dauer und Temperatur werden bei jedem Auslesen des Geräts gemessen, etwa einmal pro Minute."
         },
         "tokens": [
           {
@@ -125,7 +139,9 @@
             "type": "number",
             "title": {
               "en": "Duration (min)",
-              "fr": "Durée (min)"
+              "fr": "Durée (min)",
+              "nl": "Duur (min)",
+              "de": "Dauer (min)"
             },
             "example": 60
           },
@@ -134,7 +150,9 @@
             "type": "number",
             "title": {
               "en": "Temperature reached (°C)",
-              "fr": "Température atteinte (°C)"
+              "fr": "Température atteinte (°C)",
+              "nl": "Bereikte temperatuur (°C)",
+              "de": "Erreichte Temperatur (°C)"
             },
             "example": 55
           },
@@ -143,7 +161,9 @@
             "type": "number",
             "title": {
               "en": "Setting (°C)",
-              "fr": "Consigne (°C)"
+              "fr": "Consigne (°C)",
+              "nl": "Instelling (°C)",
+              "de": "Sollwert (°C)"
             },
             "example": 55
           },
@@ -152,7 +172,9 @@
             "type": "boolean",
             "title": {
               "en": "Setting reached",
-              "fr": "Consigne atteinte"
+              "fr": "Consigne atteinte",
+              "nl": "Instelling bereikt",
+              "de": "Sollwert erreicht"
             },
             "example": true
           }
@@ -169,11 +191,15 @@
         "id": "dhw_operation_changed",
         "title": {
           "en": "Operation changed",
-          "fr": "Le fonctionnement a changé"
+          "fr": "Le fonctionnement a changé",
+          "nl": "Werking veranderd",
+          "de": "Betrieb hat sich geändert"
         },
         "hint": {
           "en": "For example when the tank starts or stops heating.",
-          "fr": "Par exemple quand le ballon se met à chauffer ou s'arrête."
+          "fr": "Par exemple quand le ballon se met à chauffer ou s'arrête.",
+          "nl": "Bijvoorbeeld als de boiler begint of stopt met opwarmen.",
+          "de": "Zum Beispiel, wenn der Speicher zu heizen beginnt oder aufhört."
         },
         "tokens": [
           {
@@ -181,11 +207,15 @@
             "type": "string",
             "title": {
               "en": "Operation",
-              "fr": "Fonctionnement"
+              "fr": "Fonctionnement",
+              "nl": "Werking",
+              "de": "Betrieb"
             },
             "example": {
               "en": "Heating",
-              "fr": "Chauffe en cours"
+              "fr": "Chauffe en cours",
+              "nl": "Bezig met verwarmen",
+              "de": "Heizt"
             }
           }
         ],
@@ -201,11 +231,15 @@
         "id": "heating_zone_preset_changed",
         "title": {
           "en": "Comfort / eco changed",
-          "fr": "Le mode confort / éco a changé"
+          "fr": "Le mode confort / éco a changé",
+          "nl": "Comfort / eco veranderd",
+          "de": "Komfort / Eco hat sich geändert"
         },
         "titleFormatted": {
           "en": "Switched to [[preset]]",
-          "fr": "Passé en [[preset]]"
+          "fr": "Passé en [[preset]]",
+          "nl": "Overgeschakeld naar [[preset]]",
+          "de": "Auf [[preset]] gewechselt"
         },
         "args": [
           {
@@ -221,21 +255,27 @@
                 "id": "any",
                 "title": {
                   "en": "comfort or eco",
-                  "fr": "confort ou éco"
+                  "fr": "confort ou éco",
+                  "nl": "comfort of eco",
+                  "de": "Komfort oder Eco"
                 }
               },
               {
                 "id": "comfort",
                 "title": {
                   "en": "comfort",
-                  "fr": "confort"
+                  "fr": "confort",
+                  "nl": "comfort",
+                  "de": "Komfort"
                 }
               },
               {
                 "id": "eco",
                 "title": {
                   "en": "eco",
-                  "fr": "éco"
+                  "fr": "éco",
+                  "nl": "eco",
+                  "de": "Eco"
                 }
               }
             ]
@@ -247,11 +287,15 @@
             "type": "string",
             "title": {
               "en": "Mode",
-              "fr": "Mode"
+              "fr": "Mode",
+              "nl": "Modus",
+              "de": "Modus"
             },
             "example": {
               "en": "Eco",
-              "fr": "Éco"
+              "fr": "Éco",
+              "nl": "Eco",
+              "de": "Eco"
             }
           }
         ]
@@ -260,11 +304,15 @@
         "id": "heating_zone_operation_changed",
         "title": {
           "en": "Operation changed",
-          "fr": "Le fonctionnement a changé"
+          "fr": "Le fonctionnement a changé",
+          "nl": "Werking veranderd",
+          "de": "Betrieb hat sich geändert"
         },
         "hint": {
           "en": "For example when the circuit starts heating, or reaches its target.",
-          "fr": "Par exemple quand le circuit se met à chauffer ou atteint sa consigne."
+          "fr": "Par exemple quand le circuit se met à chauffer ou atteint sa consigne.",
+          "nl": "Bijvoorbeeld als het circuit begint te verwarmen of zijn doel bereikt.",
+          "de": "Zum Beispiel, wenn der Heizkreis zu heizen beginnt oder seinen Sollwert erreicht."
         },
         "tokens": [
           {
@@ -272,11 +320,15 @@
             "type": "string",
             "title": {
               "en": "Operation",
-              "fr": "Fonctionnement"
+              "fr": "Fonctionnement",
+              "nl": "Werking",
+              "de": "Betrieb"
             },
             "example": {
               "en": "Heating",
-              "fr": "Chauffe en cours"
+              "fr": "Chauffe en cours",
+              "nl": "Bezig met verwarmen",
+              "de": "Heizt"
             }
           }
         ],
@@ -292,7 +344,9 @@
         "id": "heatpump_alarm_raised",
         "title": {
           "en": "An alarm was raised",
-          "fr": "Une alarme s'est déclenchée"
+          "fr": "Une alarme s'est déclenchée",
+          "nl": "Er is een alarm",
+          "de": "Ein Alarm wurde ausgelöst"
         },
         "tokens": [
           {
@@ -300,7 +354,9 @@
             "type": "string",
             "title": {
               "en": "Alarm code",
-              "fr": "Code d'alarme"
+              "fr": "Code d'alarme",
+              "nl": "Alarmcode",
+              "de": "Alarmcode"
             },
             "example": "18"
           },
@@ -309,11 +365,15 @@
             "type": "string",
             "title": {
               "en": "Description",
-              "fr": "Description"
+              "fr": "Description",
+              "nl": "Beschrijving",
+              "de": "Beschreibung"
             },
             "example": {
               "en": "Auxiliary sensor 1 thermistor anomaly",
-              "fr": "Anomalie de la sonde auxiliaire 1"
+              "fr": "Anomalie de la sonde auxiliaire 1",
+              "nl": "Storing hulpsensor 1",
+              "de": "Störung Hilfsfühler 1"
             }
           },
           {
@@ -321,11 +381,15 @@
             "type": "string",
             "title": {
               "en": "Origin",
-              "fr": "Origine"
+              "fr": "Origine",
+              "nl": "Oorsprong",
+              "de": "Herkunft"
             },
             "example": {
               "en": "Indoor Unit",
-              "fr": "Unité intérieure"
+              "fr": "Unité intérieure",
+              "nl": "Binnenunit",
+              "de": "Inneneinheit"
             }
           },
           {
@@ -333,11 +397,15 @@
             "type": "string",
             "title": {
               "en": "What to check",
-              "fr": "Points à vérifier"
+              "fr": "Points à vérifier",
+              "nl": "Te controleren",
+              "de": "Zu prüfen"
             },
             "example": {
               "en": "Sensor disconnected…",
-              "fr": "Sonde déconnectée…"
+              "fr": "Sonde déconnectée…",
+              "nl": "Sensor losgekoppeld…",
+              "de": "Fühler getrennt…"
             }
           }
         ],
@@ -353,7 +421,9 @@
         "id": "heatpump_compressor_started",
         "title": {
           "en": "The compressor started",
-          "fr": "Le compresseur a démarré"
+          "fr": "Le compresseur a démarré",
+          "nl": "De compressor is gestart",
+          "de": "Der Verdichter ist gestartet"
         },
         "args": [
           {
@@ -367,7 +437,9 @@
         "id": "heatpump_compressor_stopped",
         "title": {
           "en": "The compressor stopped",
-          "fr": "Le compresseur s'est arrêté"
+          "fr": "Le compresseur s'est arrêté",
+          "nl": "De compressor is gestopt",
+          "de": "Der Verdichter hat gestoppt"
         },
         "args": [
           {
@@ -381,7 +453,9 @@
         "id": "heatpump_defrost_started",
         "title": {
           "en": "Defrosting started",
-          "fr": "Le dégivrage a commencé"
+          "fr": "Le dégivrage a commencé",
+          "nl": "Ontdooien is begonnen",
+          "de": "Abtauen hat begonnen"
         },
         "args": [
           {
@@ -395,7 +469,9 @@
         "id": "heatpump_defrost_ended",
         "title": {
           "en": "Defrosting ended",
-          "fr": "Le dégivrage est terminé"
+          "fr": "Le dégivrage est terminé",
+          "nl": "Ontdooien is beëindigd",
+          "de": "Abtauen ist beendet"
         },
         "args": [
           {
@@ -409,15 +485,21 @@
         "id": "heatpump_reading_changed",
         "title": {
           "en": "A reading changed",
-          "fr": "Une mesure a changé"
+          "fr": "Une mesure a changé",
+          "nl": "Een meting is veranderd",
+          "de": "Ein Messwert hat sich geändert"
         },
         "titleFormatted": {
           "en": "[[reading]] changed",
-          "fr": "[[reading]] a changé"
+          "fr": "[[reading]] a changé",
+          "nl": "[[reading]] is veranderd",
+          "de": "[[reading]] hat sich geändert"
         },
         "hint": {
           "en": "Runs when the chosen reading takes a new value.",
-          "fr": "Se déclenche quand la mesure choisie prend une nouvelle valeur."
+          "fr": "Se déclenche quand la mesure choisie prend une nouvelle valeur.",
+          "nl": "Wordt uitgevoerd als de gekozen meting een nieuwe waarde krijgt.",
+          "de": "Wird ausgelöst, wenn der gewählte Messwert einen neuen Wert annimmt."
         },
         "args": [
           {
@@ -430,91 +512,117 @@
             "name": "reading",
             "title": {
               "en": "Reading",
-              "fr": "Mesure"
+              "fr": "Mesure",
+              "nl": "Meting",
+              "de": "Messwert"
             },
             "values": [
               {
                 "id": "outdoor",
                 "title": {
                   "en": "outdoor temperature",
-                  "fr": "la température extérieure"
+                  "fr": "la température extérieure",
+                  "nl": "buitentemperatuur",
+                  "de": "Außentemperatur"
                 }
               },
               {
                 "id": "water_out",
                 "title": {
                   "en": "water outlet temperature",
-                  "fr": "la température de départ d'eau"
+                  "fr": "la température de départ d'eau",
+                  "nl": "aanvoertemperatuur water",
+                  "de": "Vorlauftemperatur"
                 }
               },
               {
                 "id": "water_in",
                 "title": {
                   "en": "water inlet temperature",
-                  "fr": "la température de retour d'eau"
+                  "fr": "la température de retour d'eau",
+                  "nl": "retourtemperatuur water",
+                  "de": "Rücklauftemperatur"
                 }
               },
               {
                 "id": "water_target",
                 "title": {
                   "en": "water target temperature",
-                  "fr": "la consigne d'eau"
+                  "fr": "la consigne d'eau",
+                  "nl": "doeltemperatuur water",
+                  "de": "Wasser-Solltemperatur"
                 }
               },
               {
                 "id": "water_flow",
                 "title": {
                   "en": "water flow",
-                  "fr": "le débit d'eau"
+                  "fr": "le débit d'eau",
+                  "nl": "waterdebiet",
+                  "de": "Durchfluss"
                 }
               },
               {
                 "id": "water_pressure",
                 "title": {
                   "en": "water pressure",
-                  "fr": "la pression d'eau"
+                  "fr": "la pression d'eau",
+                  "nl": "waterdruk",
+                  "de": "Wasserdruck"
                 }
               },
               {
                 "id": "pump_speed",
                 "title": {
                   "en": "pump speed",
-                  "fr": "la vitesse de la pompe"
+                  "fr": "la vitesse de la pompe",
+                  "nl": "pompsnelheid",
+                  "de": "Pumpendrehzahl"
                 }
               },
               {
                 "id": "compressor_frequency",
                 "title": {
                   "en": "compressor frequency",
-                  "fr": "la fréquence du compresseur"
+                  "fr": "la fréquence du compresseur",
+                  "nl": "compressorfrequentie",
+                  "de": "Verdichterfrequenz"
                 }
               },
               {
                 "id": "electricity_today",
                 "title": {
                   "en": "electricity used today",
-                  "fr": "l'électricité consommée aujourd'hui"
+                  "fr": "l'électricité consommée aujourd'hui",
+                  "nl": "vandaag verbruikte elektriciteit",
+                  "de": "heute verbrauchter Strom"
                 }
               },
               {
                 "id": "heat_today",
                 "title": {
                   "en": "heat produced today",
-                  "fr": "la chaleur produite aujourd'hui"
+                  "fr": "la chaleur produite aujourd'hui",
+                  "nl": "vandaag geproduceerde warmte",
+                  "de": "heute erzeugte Wärme"
                 }
               },
               {
                 "id": "cop_month",
                 "title": {
                   "en": "COP of the month",
-                  "fr": "le COP du mois"
+                  "fr": "le COP du mois",
+                  "nl": "COP van de maand",
+                  "de": "COP des Monats"
                 }
               },
               {
                 "id": "cop_year",
                 "title": {
                   "en": "COP over 12 months",
-                  "fr": "le COP sur 12 mois"
+                  "fr": "le COP sur 12 mois",
+                  "nl": "COP over 12 maanden",
+                  "de": "COP über 12 Monate"
                 }
               }
             ]
@@ -526,7 +634,9 @@
             "type": "number",
             "title": {
               "en": "Value",
-              "fr": "Valeur"
+              "fr": "Valeur",
+              "nl": "Waarde",
+              "de": "Wert"
             },
             "example": 4.5
           }
@@ -538,7 +648,9 @@
         "id": "dhw_antilegionella_running",
         "title": {
           "en": "Anti-legionella cycle is !{{|not}} running",
-          "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours"
+          "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours",
+          "nl": "Anti-legionellacyclus is !{{|niet}} bezig",
+          "de": "Legionellenschutz läuft !{{|nicht}}"
         },
         "args": [
           {
@@ -552,7 +664,9 @@
         "id": "dhw_heating",
         "title": {
           "en": "The water !{{is|is not}} being heated",
-          "fr": "L'eau !{{est|n'est pas}} en chauffe"
+          "fr": "L'eau !{{est|n'est pas}} en chauffe",
+          "nl": "Het water wordt !{{|niet}} opgewarmd",
+          "de": "Das Wasser wird !{{|nicht}} erwärmt"
         },
         "args": [
           {
@@ -566,11 +680,15 @@
         "id": "heating_zone_preset_is",
         "title": {
           "en": "Comfort / eco is !{{|not}}",
-          "fr": "Le mode confort / éco !{{est|n'est pas}}"
+          "fr": "Le mode confort / éco !{{est|n'est pas}}",
+          "nl": "Comfort / eco is !{{|niet}}",
+          "de": "Komfort / Eco ist !{{|nicht}}"
         },
         "titleFormatted": {
           "en": "Is !{{|not}} in [[preset]]",
-          "fr": "!{{Est|N'est pas}} en [[preset]]"
+          "fr": "!{{Est|N'est pas}} en [[preset]]",
+          "nl": "Staat !{{|niet}} op [[preset]]",
+          "de": "Ist !{{|nicht}} auf [[preset]]"
         },
         "args": [
           {
@@ -586,14 +704,18 @@
                 "id": "comfort",
                 "title": {
                   "en": "comfort",
-                  "fr": "confort"
+                  "fr": "confort",
+                  "nl": "comfort",
+                  "de": "Komfort"
                 }
               },
               {
                 "id": "eco",
                 "title": {
                   "en": "eco",
-                  "fr": "éco"
+                  "fr": "éco",
+                  "nl": "eco",
+                  "de": "Eco"
                 }
               }
             ]
@@ -604,11 +726,15 @@
         "id": "heating_zone_running",
         "title": {
           "en": "The circuit !{{is|is not}} heating or cooling",
-          "fr": "Le circuit !{{est|n'est pas}} en chauffe ou en rafraîchissement"
+          "fr": "Le circuit !{{est|n'est pas}} en chauffe ou en rafraîchissement",
+          "nl": "Het circuit is !{{|niet}} aan het verwarmen of koelen",
+          "de": "Der Heizkreis heizt oder kühlt !{{|nicht}}"
         },
         "hint": {
           "en": "True while the heat pump works for this circuit (demand on).",
-          "fr": "Vrai tant que la pompe à chaleur travaille pour ce circuit (demande en cours)."
+          "fr": "Vrai tant que la pompe à chaleur travaille pour ce circuit (demande en cours).",
+          "nl": "Waar zolang de warmtepomp voor dit circuit werkt (vraag actief).",
+          "de": "Wahr, solange die Wärmepumpe für diesen Heizkreis arbeitet (Bedarf aktiv)."
         },
         "args": [
           {
@@ -622,7 +748,9 @@
         "id": "heatpump_compressor_running",
         "title": {
           "en": "The compressor !{{is|is not}} running",
-          "fr": "Le compresseur !{{est|n'est pas}} en marche"
+          "fr": "Le compresseur !{{est|n'est pas}} en marche",
+          "nl": "De compressor draait !{{|niet}}",
+          "de": "Der Verdichter läuft !{{|nicht}}"
         },
         "args": [
           {
@@ -636,7 +764,9 @@
         "id": "heatpump_defrosting",
         "title": {
           "en": "Defrosting !{{is|is not}} in progress",
-          "fr": "Le dégivrage !{{est|n'est pas}} en cours"
+          "fr": "Le dégivrage !{{est|n'est pas}} en cours",
+          "nl": "Ontdooien is !{{|niet}} bezig",
+          "de": "Abtauen läuft !{{|nicht}}"
         },
         "args": [
           {
@@ -650,15 +780,21 @@
         "id": "heatpump_reading_above",
         "title": {
           "en": "A reading !{{is|is not}} above",
-          "fr": "Une mesure !{{est|n'est pas}} au-dessus de"
+          "fr": "Une mesure !{{est|n'est pas}} au-dessus de",
+          "nl": "Een meting is !{{|niet}} hoger dan",
+          "de": "Ein Messwert ist !{{|nicht}} über"
         },
         "titleFormatted": {
           "en": "[[reading]] !{{is|is not}} above [[value]]",
-          "fr": "[[reading]] !{{est|n'est pas}} au-dessus de [[value]]"
+          "fr": "[[reading]] !{{est|n'est pas}} au-dessus de [[value]]",
+          "nl": "[[reading]] is !{{|niet}} hoger dan [[value]]",
+          "de": "[[reading]] ist !{{|nicht}} über [[value]]"
         },
         "hint": {
           "en": "Compares the last reading with a value, in the reading's unit (°C, L/min, bar, %, Hz, kWh). False when the unit does not report it.",
-          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas."
+          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
+          "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
+          "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
         },
         "args": [
           {
@@ -671,91 +807,117 @@
             "name": "reading",
             "title": {
               "en": "Reading",
-              "fr": "Mesure"
+              "fr": "Mesure",
+              "nl": "Meting",
+              "de": "Messwert"
             },
             "values": [
               {
                 "id": "outdoor",
                 "title": {
                   "en": "outdoor temperature",
-                  "fr": "la température extérieure"
+                  "fr": "la température extérieure",
+                  "nl": "buitentemperatuur",
+                  "de": "Außentemperatur"
                 }
               },
               {
                 "id": "water_out",
                 "title": {
                   "en": "water outlet temperature",
-                  "fr": "la température de départ d'eau"
+                  "fr": "la température de départ d'eau",
+                  "nl": "aanvoertemperatuur water",
+                  "de": "Vorlauftemperatur"
                 }
               },
               {
                 "id": "water_in",
                 "title": {
                   "en": "water inlet temperature",
-                  "fr": "la température de retour d'eau"
+                  "fr": "la température de retour d'eau",
+                  "nl": "retourtemperatuur water",
+                  "de": "Rücklauftemperatur"
                 }
               },
               {
                 "id": "water_target",
                 "title": {
                   "en": "water target temperature",
-                  "fr": "la consigne d'eau"
+                  "fr": "la consigne d'eau",
+                  "nl": "doeltemperatuur water",
+                  "de": "Wasser-Solltemperatur"
                 }
               },
               {
                 "id": "water_flow",
                 "title": {
                   "en": "water flow",
-                  "fr": "le débit d'eau"
+                  "fr": "le débit d'eau",
+                  "nl": "waterdebiet",
+                  "de": "Durchfluss"
                 }
               },
               {
                 "id": "water_pressure",
                 "title": {
                   "en": "water pressure",
-                  "fr": "la pression d'eau"
+                  "fr": "la pression d'eau",
+                  "nl": "waterdruk",
+                  "de": "Wasserdruck"
                 }
               },
               {
                 "id": "pump_speed",
                 "title": {
                   "en": "pump speed",
-                  "fr": "la vitesse de la pompe"
+                  "fr": "la vitesse de la pompe",
+                  "nl": "pompsnelheid",
+                  "de": "Pumpendrehzahl"
                 }
               },
               {
                 "id": "compressor_frequency",
                 "title": {
                   "en": "compressor frequency",
-                  "fr": "la fréquence du compresseur"
+                  "fr": "la fréquence du compresseur",
+                  "nl": "compressorfrequentie",
+                  "de": "Verdichterfrequenz"
                 }
               },
               {
                 "id": "electricity_today",
                 "title": {
                   "en": "electricity used today",
-                  "fr": "l'électricité consommée aujourd'hui"
+                  "fr": "l'électricité consommée aujourd'hui",
+                  "nl": "vandaag verbruikte elektriciteit",
+                  "de": "heute verbrauchter Strom"
                 }
               },
               {
                 "id": "heat_today",
                 "title": {
                   "en": "heat produced today",
-                  "fr": "la chaleur produite aujourd'hui"
+                  "fr": "la chaleur produite aujourd'hui",
+                  "nl": "vandaag geproduceerde warmte",
+                  "de": "heute erzeugte Wärme"
                 }
               },
               {
                 "id": "cop_month",
                 "title": {
                   "en": "COP of the month",
-                  "fr": "le COP du mois"
+                  "fr": "le COP du mois",
+                  "nl": "COP van de maand",
+                  "de": "COP des Monats"
                 }
               },
               {
                 "id": "cop_year",
                 "title": {
                   "en": "COP over 12 months",
-                  "fr": "le COP sur 12 mois"
+                  "fr": "le COP sur 12 mois",
+                  "nl": "COP over 12 maanden",
+                  "de": "COP über 12 Monate"
                 }
               }
             ]
@@ -765,11 +927,15 @@
             "name": "value",
             "title": {
               "en": "Value",
-              "fr": "Valeur"
+              "fr": "Valeur",
+              "nl": "Waarde",
+              "de": "Wert"
             },
             "placeholder": {
               "en": "5",
-              "fr": "5"
+              "fr": "5",
+              "nl": "5",
+              "de": "5"
             },
             "step": 0.1
           }
@@ -781,11 +947,15 @@
         "id": "heating_zone_set_preset",
         "title": {
           "en": "Set comfort / eco",
-          "fr": "Régler le mode confort / éco"
+          "fr": "Régler le mode confort / éco",
+          "nl": "Comfort / eco instellen",
+          "de": "Komfort / Eco einstellen"
         },
         "titleFormatted": {
           "en": "Switch to [[preset]]",
-          "fr": "Passer en [[preset]]"
+          "fr": "Passer en [[preset]]",
+          "nl": "Overschakelen naar [[preset]]",
+          "de": "Auf [[preset]] wechseln"
         },
         "args": [
           {
@@ -801,14 +971,18 @@
                 "id": "comfort",
                 "title": {
                   "en": "comfort",
-                  "fr": "confort"
+                  "fr": "confort",
+                  "nl": "comfort",
+                  "de": "Komfort"
                 }
               },
               {
                 "id": "eco",
                 "title": {
                   "en": "eco",
-                  "fr": "éco"
+                  "fr": "éco",
+                  "nl": "eco",
+                  "de": "Eco"
                 }
               }
             ]
@@ -821,7 +995,9 @@
     {
       "name": {
         "en": "Hot water",
-        "fr": "Eau chaude sanitaire"
+        "fr": "Eau chaude sanitaire",
+        "nl": "Warm water",
+        "de": "Warmwasser"
       },
       "class": "waterheater",
       "capabilities": [
@@ -842,7 +1018,9 @@
         "power_boost": {
           "title": {
             "en": "Forced heating (boost)",
-            "fr": "Chauffe forcée (boost)"
+            "fr": "Chauffe forcée (boost)",
+            "nl": "Geforceerd opwarmen (boost)",
+            "de": "Schnellaufheizung (Boost)"
           }
         }
       },
@@ -864,23 +1042,33 @@
           "options": {
             "title": {
               "en": "CSNet Manager account",
-              "fr": "Compte CSNet Manager"
+              "fr": "Compte CSNet Manager",
+              "nl": "CSNet Manager-account",
+              "de": "CSNet Manager-Konto"
             },
             "usernameLabel": {
               "en": "User name",
-              "fr": "Identifiant"
+              "fr": "Identifiant",
+              "nl": "Gebruikersnaam",
+              "de": "Benutzername"
             },
             "usernamePlaceholder": {
               "en": "CSNet Manager user name",
-              "fr": "Identifiant CSNet Manager"
+              "fr": "Identifiant CSNet Manager",
+              "nl": "Gebruikersnaam CSNet Manager",
+              "de": "CSNet Manager-Benutzername"
             },
             "passwordLabel": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             },
             "passwordPlaceholder": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             }
           }
         },
@@ -903,15 +1091,21 @@
           "options": {
             "title": {
               "en": "CSNet Manager account",
-              "fr": "Compte CSNet Manager"
+              "fr": "Compte CSNet Manager",
+              "nl": "CSNet Manager-account",
+              "de": "CSNet Manager-Konto"
             },
             "usernameLabel": {
               "en": "User name",
-              "fr": "Identifiant"
+              "fr": "Identifiant",
+              "nl": "Gebruikersnaam",
+              "de": "Benutzername"
             },
             "passwordLabel": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             }
           }
         }
@@ -928,11 +1122,15 @@
           },
           "label": {
             "en": "Highest target temperature",
-            "fr": "Consigne maximale"
+            "fr": "Consigne maximale",
+            "nl": "Hoogste doeltemperatuur",
+            "de": "Höchste Solltemperatur"
           },
           "hint": {
             "en": "Highest target the app offers (60 °C by default). A lower limit reported by the unit still applies. Set it to what your tank and heat pump allow.",
-            "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur."
+            "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur.",
+            "nl": "Hoogste doeltemperatuur die de app aanbiedt (standaard 60 °C). Een lagere grens van het toestel blijft gelden. Stel in wat je boiler en warmtepomp toelaten.",
+            "de": "Höchste Solltemperatur, die die App anbietet (standardmäßig 60 °C). Eine niedrigere Grenze des Geräts gilt weiterhin. Stellen Sie ein, was Ihr Speicher und Ihre Wärmepumpe erlauben."
           }
         }
       ],
@@ -941,7 +1139,9 @@
     {
       "name": {
         "en": "Heating zone",
-        "fr": "Zone de chauffage"
+        "fr": "Zone de chauffage",
+        "nl": "Verwarmingszone",
+        "de": "Heizzone"
       },
       "class": "thermostat",
       "capabilities": [
@@ -963,14 +1163,18 @@
               "id": "heat",
               "title": {
                 "en": "Heat",
-                "fr": "Chauffage"
+                "fr": "Chauffage",
+                "nl": "Verwarmen",
+                "de": "Heizen"
               }
             },
             {
               "id": "off",
               "title": {
                 "en": "Off",
-                "fr": "Arrêt"
+                "fr": "Arrêt",
+                "nl": "Uit",
+                "de": "Aus"
               }
             }
           ]
@@ -994,23 +1198,33 @@
           "options": {
             "title": {
               "en": "CSNet Manager account",
-              "fr": "Compte CSNet Manager"
+              "fr": "Compte CSNet Manager",
+              "nl": "CSNet Manager-account",
+              "de": "CSNet Manager-Konto"
             },
             "usernameLabel": {
               "en": "User name",
-              "fr": "Identifiant"
+              "fr": "Identifiant",
+              "nl": "Gebruikersnaam",
+              "de": "Benutzername"
             },
             "usernamePlaceholder": {
               "en": "CSNet Manager user name",
-              "fr": "Identifiant CSNet Manager"
+              "fr": "Identifiant CSNet Manager",
+              "nl": "Gebruikersnaam CSNet Manager",
+              "de": "CSNet Manager-Benutzername"
             },
             "passwordLabel": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             },
             "passwordPlaceholder": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             }
           }
         },
@@ -1033,15 +1247,21 @@
           "options": {
             "title": {
               "en": "CSNet Manager account",
-              "fr": "Compte CSNet Manager"
+              "fr": "Compte CSNet Manager",
+              "nl": "CSNet Manager-account",
+              "de": "CSNet Manager-Konto"
             },
             "usernameLabel": {
               "en": "User name",
-              "fr": "Identifiant"
+              "fr": "Identifiant",
+              "nl": "Gebruikersnaam",
+              "de": "Benutzername"
             },
             "passwordLabel": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             }
           }
         }
@@ -1051,7 +1271,9 @@
     {
       "name": {
         "en": "Heat pump",
-        "fr": "Pompe à chaleur"
+        "fr": "Pompe à chaleur",
+        "nl": "Warmtepomp",
+        "de": "Wärmepumpe"
       },
       "class": "heatpump",
       "capabilities": [
@@ -1081,44 +1303,58 @@
         "measure_temperature.outdoor": {
           "title": {
             "en": "Outdoor temperature",
-            "fr": "Température extérieure"
+            "fr": "Température extérieure",
+            "nl": "Buitentemperatuur",
+            "de": "Außentemperatur"
           }
         },
         "measure_temperature.water_out": {
           "title": {
             "en": "Water flow temperature",
-            "fr": "Température de départ d'eau"
+            "fr": "Température de départ d'eau",
+            "nl": "Aanvoertemperatuur water",
+            "de": "Vorlauftemperatur"
           }
         },
         "measure_temperature.water_in": {
           "title": {
             "en": "Water return temperature",
-            "fr": "Température de retour d'eau"
+            "fr": "Température de retour d'eau",
+            "nl": "Retourtemperatuur water",
+            "de": "Rücklauftemperatur"
           }
         },
         "measure_temperature.water_target": {
           "title": {
             "en": "Water target temperature",
-            "fr": "Consigne d'eau"
+            "fr": "Consigne d'eau",
+            "nl": "Doeltemperatuur water",
+            "de": "Wasser-Solltemperatur"
           }
         },
         "measure_water": {
           "title": {
             "en": "Water flow",
-            "fr": "Débit d'eau"
+            "fr": "Débit d'eau",
+            "nl": "Waterdebiet",
+            "de": "Durchfluss"
           },
           "decimals": 1
         },
         "alarm_generic": {
           "title": {
             "en": "Alarm",
-            "fr": "Alarme"
+            "fr": "Alarme",
+            "nl": "Alarm",
+            "de": "Alarm"
           }
         },
         "meter_power": {
           "title": {
             "en": "Electricity used (total)",
-            "fr": "Électricité consommée (total)"
+            "fr": "Électricité consommée (total)",
+            "nl": "Verbruikte elektriciteit (totaal)",
+            "de": "Verbrauchter Strom (gesamt)"
           },
           "decimals": 0
         }
@@ -1141,23 +1377,33 @@
           "options": {
             "title": {
               "en": "CSNet Manager account",
-              "fr": "Compte CSNet Manager"
+              "fr": "Compte CSNet Manager",
+              "nl": "CSNet Manager-account",
+              "de": "CSNet Manager-Konto"
             },
             "usernameLabel": {
               "en": "User name",
-              "fr": "Identifiant"
+              "fr": "Identifiant",
+              "nl": "Gebruikersnaam",
+              "de": "Benutzername"
             },
             "usernamePlaceholder": {
               "en": "CSNet Manager user name",
-              "fr": "Identifiant CSNet Manager"
+              "fr": "Identifiant CSNet Manager",
+              "nl": "Gebruikersnaam CSNet Manager",
+              "de": "CSNet Manager-Benutzername"
             },
             "passwordLabel": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             },
             "passwordPlaceholder": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             }
           }
         },
@@ -1180,15 +1426,21 @@
           "options": {
             "title": {
               "en": "CSNet Manager account",
-              "fr": "Compte CSNet Manager"
+              "fr": "Compte CSNet Manager",
+              "nl": "CSNet Manager-account",
+              "de": "CSNet Manager-Konto"
             },
             "usernameLabel": {
               "en": "User name",
-              "fr": "Identifiant"
+              "fr": "Identifiant",
+              "nl": "Gebruikersnaam",
+              "de": "Benutzername"
             },
             "passwordLabel": {
               "en": "Password",
-              "fr": "Mot de passe"
+              "fr": "Mot de passe",
+              "nl": "Wachtwoord",
+              "de": "Passwort"
             }
           }
         }
@@ -1200,7 +1452,9 @@
     "dhw-temperature": {
       "name": {
         "en": "Hot water temperature",
-        "fr": "Température de l'eau chaude"
+        "fr": "Température de l'eau chaude",
+        "nl": "Warmwatertemperatuur",
+        "de": "Warmwassertemperatur"
       },
       "height": 212,
       "devices": {
@@ -1216,11 +1470,15 @@
           "type": "number",
           "title": {
             "en": "Eco up to (°C)",
-            "fr": "Éco jusqu'à (°C)"
+            "fr": "Éco jusqu'à (°C)",
+            "nl": "Eco tot (°C)",
+            "de": "Eco bis (°C)"
           },
           "hint": {
             "en": "Below this, the water is lukewarm and cheap to heat (blue).",
-            "fr": "En dessous, l'eau est tiède et peu coûteuse à chauffer (bleu)."
+            "fr": "En dessous, l'eau est tiède et peu coûteuse à chauffer (bleu).",
+            "nl": "Hieronder is het water lauw en goedkoop op te warmen (blauw).",
+            "de": "Darunter ist das Wasser lauwarm und günstig zu erwärmen (blau)."
           },
           "value": 45,
           "min": 20,
@@ -1231,11 +1489,15 @@
           "type": "number",
           "title": {
             "en": "Comfort up to (°C)",
-            "fr": "Confort jusqu'à (°C)"
+            "fr": "Confort jusqu'à (°C)",
+            "nl": "Comfort tot (°C)",
+            "de": "Komfort bis (°C)"
           },
           "hint": {
             "en": "The usual range for showers and dishes (green).",
-            "fr": "La plage habituelle pour la douche et la vaisselle (vert)."
+            "fr": "La plage habituelle pour la douche et la vaisselle (vert).",
+            "nl": "Het gebruikelijke bereik voor douchen en afwassen (groen).",
+            "de": "Der übliche Bereich zum Duschen und Spülen (grün)."
           },
           "value": 55,
           "min": 20,
@@ -1246,11 +1508,15 @@
           "type": "number",
           "title": {
             "en": "Hot up to (°C)",
-            "fr": "Chaud jusqu'à (°C)"
+            "fr": "Chaud jusqu'à (°C)",
+            "nl": "Heet tot (°C)",
+            "de": "Heiß bis (°C)"
           },
           "hint": {
             "en": "The heat pump works harder (orange). Above: very hot, scalding, often the backup heater (red).",
-            "fr": "La pompe à chaleur force (orange). Au-delà : très chaud, risque de brûlure, souvent l'appoint électrique (rouge)."
+            "fr": "La pompe à chaleur force (orange). Au-delà : très chaud, risque de brûlure, souvent l'appoint électrique (rouge).",
+            "nl": "De warmtepomp moet harder werken (oranje). Daarboven: zeer heet, kans op verbranding, vaak het elektrische element (rood).",
+            "de": "Die Wärmepumpe muss mehr leisten (orange). Darüber: sehr heiß, Verbrühungsgefahr, oft der Heizstab (rot)."
           },
           "value": 60,
           "min": 20,
@@ -1280,7 +1546,9 @@
     "heating": {
       "name": {
         "en": "Heating",
-        "fr": "Chauffage"
+        "fr": "Chauffage",
+        "nl": "Verwarming",
+        "de": "Heizung"
       },
       "height": 236,
       "devices": {
@@ -1296,11 +1564,15 @@
           "type": "number",
           "title": {
             "en": "Eco up to (°C)",
-            "fr": "Éco jusqu'à (°C)"
+            "fr": "Éco jusqu'à (°C)",
+            "nl": "Eco tot (°C)",
+            "de": "Eco bis (°C)"
           },
           "hint": {
             "en": "Blue below this. Empty: 19 °C for a room, 35 °C for a circuit controlled on the water.",
-            "fr": "Bleu en dessous. Vide : 19 °C pour une pièce, 35 °C pour un circuit piloté sur l'eau."
+            "fr": "Bleu en dessous. Vide : 19 °C pour une pièce, 35 °C pour un circuit piloté sur l'eau.",
+            "nl": "Blauw hieronder. Leeg: 19 °C voor een kamer, 35 °C voor een circuit dat op de watertemperatuur regelt.",
+            "de": "Darunter blau. Leer: 19 °C für einen Raum, 35 °C für einen über die Wassertemperatur geregelten Heizkreis."
           },
           "min": 5,
           "max": 80
@@ -1310,11 +1582,15 @@
           "type": "number",
           "title": {
             "en": "Comfort up to (°C)",
-            "fr": "Confort jusqu'à (°C)"
+            "fr": "Confort jusqu'à (°C)",
+            "nl": "Comfort tot (°C)",
+            "de": "Komfort bis (°C)"
           },
           "hint": {
             "en": "Green up to this. Empty: 21 °C for a room, 45 °C for the water.",
-            "fr": "Vert jusque-là. Vide : 21 °C pour une pièce, 45 °C pour l'eau."
+            "fr": "Vert jusque-là. Vide : 21 °C pour une pièce, 45 °C pour l'eau.",
+            "nl": "Groen tot hier. Leeg: 21 °C voor een kamer, 45 °C voor het water.",
+            "de": "Bis hier grün. Leer: 21 °C für einen Raum, 45 °C für das Wasser."
           },
           "min": 5,
           "max": 80
@@ -1324,11 +1600,15 @@
           "type": "number",
           "title": {
             "en": "Warm up to (°C)",
-            "fr": "Chaud jusqu'à (°C)"
+            "fr": "Chaud jusqu'à (°C)",
+            "nl": "Warm tot (°C)",
+            "de": "Warm bis (°C)"
           },
           "hint": {
             "en": "Orange up to this, red above. Empty: 23 °C for a room, 55 °C for the water.",
-            "fr": "Orange jusque-là, rouge au-delà. Vide : 23 °C pour une pièce, 55 °C pour l'eau."
+            "fr": "Orange jusque-là, rouge au-delà. Vide : 23 °C pour une pièce, 55 °C pour l'eau.",
+            "nl": "Oranje tot hier, rood daarboven. Leeg: 23 °C voor een kamer, 55 °C voor het water.",
+            "de": "Bis hier orange, darüber rot. Leer: 23 °C für einen Raum, 55 °C für das Wasser."
           },
           "min": 5,
           "max": 80
@@ -1360,7 +1640,9 @@
       "type": "string",
       "title": {
         "en": "Alarm code",
-        "fr": "Code d'alarme"
+        "fr": "Code d'alarme",
+        "nl": "Alarmcode",
+        "de": "Alarmcode"
       },
       "getable": true,
       "setable": false,
@@ -1370,7 +1652,9 @@
       "type": "string",
       "title": {
         "en": "Alarm",
-        "fr": "Alarme"
+        "fr": "Alarme",
+        "nl": "Alarm",
+        "de": "Alarm"
       },
       "getable": true,
       "setable": false,
@@ -1380,25 +1664,33 @@
       "type": "boolean",
       "title": {
         "en": "Anti-legionella cycle",
-        "fr": "Cycle anti-légionelle"
+        "fr": "Cycle anti-légionelle",
+        "nl": "Anti-legionellacyclus",
+        "de": "Legionellenschutz"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
       "insightsTitleTrue": {
         "en": "Anti-legionella cycle started",
-        "fr": "Cycle anti-légionelle démarré"
+        "fr": "Cycle anti-légionelle démarré",
+        "nl": "Anti-legionellacyclus gestart",
+        "de": "Legionellenschutz gestartet"
       },
       "insightsTitleFalse": {
         "en": "Anti-legionella cycle ended",
-        "fr": "Cycle anti-légionelle terminé"
+        "fr": "Cycle anti-légionelle terminé",
+        "nl": "Anti-legionellacyclus beëindigd",
+        "de": "Legionellenschutz beendet"
       }
     },
     "csnet_compressor": {
       "type": "boolean",
       "title": {
         "en": "Compressor running",
-        "fr": "Compresseur en marche"
+        "fr": "Compresseur en marche",
+        "nl": "Compressor draait",
+        "de": "Verdichter läuft"
       },
       "getable": true,
       "setable": false,
@@ -1406,18 +1698,24 @@
       "insights": true,
       "insightsTitleTrue": {
         "en": "Compressor started",
-        "fr": "Compresseur démarré"
+        "fr": "Compresseur démarré",
+        "nl": "Compressor gestart",
+        "de": "Verdichter gestartet"
       },
       "insightsTitleFalse": {
         "en": "Compressor stopped",
-        "fr": "Compresseur arrêté"
+        "fr": "Compresseur arrêté",
+        "nl": "Compressor gestopt",
+        "de": "Verdichter gestoppt"
       }
     },
     "csnet_compressor_frequency": {
       "type": "number",
       "title": {
         "en": "Compressor frequency",
-        "fr": "Fréquence du compresseur"
+        "fr": "Fréquence du compresseur",
+        "nl": "Compressorfrequentie",
+        "de": "Verdichterfrequenz"
       },
       "getable": true,
       "setable": false,
@@ -1432,7 +1730,9 @@
       "type": "number",
       "title": {
         "en": "COP this month",
-        "fr": "COP du mois"
+        "fr": "COP du mois",
+        "nl": "COP deze maand",
+        "de": "COP diesen Monat"
       },
       "getable": true,
       "setable": false,
@@ -1444,7 +1744,9 @@
       "type": "number",
       "title": {
         "en": "COP over 12 months",
-        "fr": "COP sur 12 mois"
+        "fr": "COP sur 12 mois",
+        "nl": "COP over 12 maanden",
+        "de": "COP über 12 Monate"
       },
       "getable": true,
       "setable": false,
@@ -1456,7 +1758,9 @@
       "type": "boolean",
       "title": {
         "en": "Defrosting",
-        "fr": "Dégivrage"
+        "fr": "Dégivrage",
+        "nl": "Ontdooien",
+        "de": "Abtauen"
       },
       "getable": true,
       "setable": false,
@@ -1464,18 +1768,24 @@
       "insights": true,
       "insightsTitleTrue": {
         "en": "Defrost started",
-        "fr": "Dégivrage démarré"
+        "fr": "Dégivrage démarré",
+        "nl": "Ontdooien gestart",
+        "de": "Abtauen gestartet"
       },
       "insightsTitleFalse": {
         "en": "Defrost ended",
-        "fr": "Dégivrage terminé"
+        "fr": "Dégivrage terminé",
+        "nl": "Ontdooien beëindigd",
+        "de": "Abtauen beendet"
       }
     },
     "csnet_electricity_month": {
       "type": "number",
       "title": {
         "en": "Electricity this month",
-        "fr": "Électricité ce mois-ci"
+        "fr": "Électricité ce mois-ci",
+        "nl": "Elektriciteit deze maand",
+        "de": "Strom diesen Monat"
       },
       "getable": true,
       "setable": false,
@@ -1490,7 +1800,9 @@
       "type": "number",
       "title": {
         "en": "Electricity today",
-        "fr": "Électricité aujourd'hui"
+        "fr": "Électricité aujourd'hui",
+        "nl": "Elektriciteit vandaag",
+        "de": "Strom heute"
       },
       "getable": true,
       "setable": false,
@@ -1505,7 +1817,9 @@
       "type": "number",
       "title": {
         "en": "Heat this month",
-        "fr": "Chaleur ce mois-ci"
+        "fr": "Chaleur ce mois-ci",
+        "nl": "Warmte deze maand",
+        "de": "Wärme diesen Monat"
       },
       "getable": true,
       "setable": false,
@@ -1520,7 +1834,9 @@
       "type": "number",
       "title": {
         "en": "Heat today",
-        "fr": "Chaleur aujourd'hui"
+        "fr": "Chaleur aujourd'hui",
+        "nl": "Warmte vandaag",
+        "de": "Wärme heute"
       },
       "getable": true,
       "setable": false,
@@ -1535,7 +1851,9 @@
       "type": "number",
       "title": {
         "en": "Heat produced (total)",
-        "fr": "Chaleur produite (total)"
+        "fr": "Chaleur produite (total)",
+        "nl": "Geproduceerde warmte (totaal)",
+        "de": "Erzeugte Wärme (gesamt)"
       },
       "getable": true,
       "setable": false,
@@ -1550,7 +1868,9 @@
       "type": "enum",
       "title": {
         "en": "Operation",
-        "fr": "Fonctionnement"
+        "fr": "Fonctionnement",
+        "nl": "Werking",
+        "de": "Betrieb"
       },
       "getable": true,
       "setable": false,
@@ -1560,84 +1880,108 @@
           "id": "off",
           "title": {
             "en": "Off",
-            "fr": "Arrêt"
+            "fr": "Arrêt",
+            "nl": "Uit",
+            "de": "Aus"
           }
         },
         {
           "id": "heat_demand_off",
           "title": {
             "en": "Heating, no demand",
-            "fr": "Chauffage, pas de demande"
+            "fr": "Chauffage, pas de demande",
+            "nl": "Verwarmen, geen vraag",
+            "de": "Heizen, kein Bedarf"
           }
         },
         {
           "id": "heat_thermo_off",
           "title": {
             "en": "Heating, target reached",
-            "fr": "Chauffage, consigne atteinte"
+            "fr": "Chauffage, consigne atteinte",
+            "nl": "Verwarmen, doel bereikt",
+            "de": "Heizen, Sollwert erreicht"
           }
         },
         {
           "id": "heat_thermo_on",
           "title": {
             "en": "Heating",
-            "fr": "Chauffe en cours"
+            "fr": "Chauffe en cours",
+            "nl": "Bezig met verwarmen",
+            "de": "Heizt"
           }
         },
         {
           "id": "cool_demand_off",
           "title": {
             "en": "Cooling, no demand",
-            "fr": "Rafraîchissement, pas de demande"
+            "fr": "Rafraîchissement, pas de demande",
+            "nl": "Koelen, geen vraag",
+            "de": "Kühlen, kein Bedarf"
           }
         },
         {
           "id": "cool_thermo_off",
           "title": {
             "en": "Cooling, target reached",
-            "fr": "Rafraîchissement, consigne atteinte"
+            "fr": "Rafraîchissement, consigne atteinte",
+            "nl": "Koelen, doel bereikt",
+            "de": "Kühlen, Sollwert erreicht"
           }
         },
         {
           "id": "cool_thermo_on",
           "title": {
             "en": "Cooling",
-            "fr": "Rafraîchissement en cours"
+            "fr": "Rafraîchissement en cours",
+            "nl": "Bezig met koelen",
+            "de": "Kühlt"
           }
         },
         {
           "id": "dhw_off",
           "title": {
             "en": "Hot water, idle",
-            "fr": "Eau chaude, au repos"
+            "fr": "Eau chaude, au repos",
+            "nl": "Warm water, in rust",
+            "de": "Warmwasser, in Ruhe"
           }
         },
         {
           "id": "dhw_on",
           "title": {
             "en": "Heating hot water",
-            "fr": "Chauffe de l'eau chaude"
+            "fr": "Chauffe de l'eau chaude",
+            "nl": "Warm water opwarmen",
+            "de": "Warmwasserbereitung"
           }
         },
         {
           "id": "swp_off",
           "title": {
             "en": "Pool, idle",
-            "fr": "Piscine, au repos"
+            "fr": "Piscine, au repos",
+            "nl": "Zwembad, in rust",
+            "de": "Pool, in Ruhe"
           }
         },
         {
           "id": "swp_on",
           "title": {
             "en": "Heating the pool",
-            "fr": "Chauffe de la piscine"
+            "fr": "Chauffe de la piscine",
+            "nl": "Zwembad opwarmen",
+            "de": "Pool wird beheizt"
           }
         },
         {
           "id": "alarm",
           "title": {
             "en": "Alarm",
-            "fr": "Alarme"
+            "fr": "Alarme",
+            "nl": "Alarm",
+            "de": "Alarm"
           }
         }
       ]
@@ -1646,7 +1990,9 @@
       "type": "enum",
       "title": {
         "en": "Comfort / eco",
-        "fr": "Confort / éco"
+        "fr": "Confort / éco",
+        "nl": "Comfort / eco",
+        "de": "Komfort / Eco"
       },
       "getable": true,
       "setable": true,
@@ -1656,14 +2002,18 @@
           "id": "comfort",
           "title": {
             "en": "Comfort",
-            "fr": "Confort"
+            "fr": "Confort",
+            "nl": "Comfort",
+            "de": "Komfort"
           }
         },
         {
           "id": "eco",
           "title": {
             "en": "Eco",
-            "fr": "Éco"
+            "fr": "Éco",
+            "nl": "Eco",
+            "de": "Eco"
           }
         }
       ]
@@ -1672,7 +2022,9 @@
       "type": "number",
       "title": {
         "en": "Pump speed",
-        "fr": "Vitesse du circulateur"
+        "fr": "Vitesse du circulateur",
+        "nl": "Pompsnelheid",
+        "de": "Pumpendrehzahl"
       },
       "getable": true,
       "setable": false,
@@ -1687,7 +2039,9 @@
       "type": "number",
       "title": {
         "en": "Water pressure",
-        "fr": "Pression d'eau"
+        "fr": "Pression d'eau",
+        "nl": "Waterdruk",
+        "de": "Wasserdruck"
       },
       "getable": true,
       "setable": false,

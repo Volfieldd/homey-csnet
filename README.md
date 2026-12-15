@@ -31,7 +31,7 @@ Each heating circuit becomes a thermostat, the hot water tank becomes a water he
 - **Energy**: electricity used and heat produced since installation, today and this month, COP of the month and over 12 months. The electricity total feeds **Homey Energy**.
 - **Flow cards**: comfort/eco, operation changed, heating or not, anti-legionella cycle, alarm raised with its code and text, compressor and defrosting, and *a reading changed* / *a reading is above* for every heat pump reading (outdoor temperature, water temperatures, COP…). Homey adds its own cards for the thermostat, on/off, boost and alarm.
 - **Dashboard widgets** for the heating and the hot water: the temperature and a target slider coloured by range (eco, comfort, hot, very hot), with on/off and comfort/eco for the heating, on/off and boost for the hot water.
-- English and French.
+- English, French, Dutch and German. The user guide is in English and French.
 
 See the [user guide](docs/user-guide.md) ([guide en français](docs/guide-utilisateur.md)) for every capability, setting and Flow card.
 

@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "COP this month",
-    "fr": "COP du mois"
+    "fr": "COP du mois",
+    "nl": "COP deze maand",
+    "de": "COP diesen Monat"
   },
   "getable": true,
   "setable": false,

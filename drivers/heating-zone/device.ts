@@ -36,7 +36,6 @@ export const HEATING_WIDGET_EVENT = 'heating_state';
 export default class HeatingZoneDevice extends CsnetZoneDevice {
 
   protected override async registerListeners(): Promise<void> {
-    this.log('thermostat_mode options', JSON.stringify(this.getCapabilityOptions('thermostat_mode')));
     this.registerCapabilityListener('target_temperature', async (value: number) => {
       const zone = this.requireZone();
       await this.order(

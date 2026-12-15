@@ -1,7 +1,9 @@
 {
   "name": {
     "en": "Heat pump",
-    "fr": "Pompe à chaleur"
+    "fr": "Pompe à chaleur",
+    "nl": "Warmtepomp",
+    "de": "Wärmepumpe"
   },
   "class": "heatpump",
   "capabilities": [
@@ -31,44 +33,58 @@
     "measure_temperature.outdoor": {
       "title": {
         "en": "Outdoor temperature",
-        "fr": "Température extérieure"
+        "fr": "Température extérieure",
+        "nl": "Buitentemperatuur",
+        "de": "Außentemperatur"
       }
     },
     "measure_temperature.water_out": {
       "title": {
         "en": "Water flow temperature",
-        "fr": "Température de départ d'eau"
+        "fr": "Température de départ d'eau",
+        "nl": "Aanvoertemperatuur water",
+        "de": "Vorlauftemperatur"
       }
     },
     "measure_temperature.water_in": {
       "title": {
         "en": "Water return temperature",
-        "fr": "Température de retour d'eau"
+        "fr": "Température de retour d'eau",
+        "nl": "Retourtemperatuur water",
+        "de": "Rücklauftemperatur"
       }
     },
     "measure_temperature.water_target": {
       "title": {
         "en": "Water target temperature",
-        "fr": "Consigne d'eau"
+        "fr": "Consigne d'eau",
+        "nl": "Doeltemperatuur water",
+        "de": "Wasser-Solltemperatur"
       }
     },
     "measure_water": {
       "title": {
         "en": "Water flow",
-        "fr": "Débit d'eau"
+        "fr": "Débit d'eau",
+        "nl": "Waterdebiet",
+        "de": "Durchfluss"
       },
       "decimals": 1
     },
     "alarm_generic": {
       "title": {
         "en": "Alarm",
-        "fr": "Alarme"
+        "fr": "Alarme",
+        "nl": "Alarm",
+        "de": "Alarm"
       }
     },
     "meter_power": {
       "title": {
         "en": "Electricity used (total)",
-        "fr": "Électricité consommée (total)"
+        "fr": "Électricité consommée (total)",
+        "nl": "Verbruikte elektriciteit (totaal)",
+        "de": "Verbrauchter Strom (gesamt)"
       },
       "decimals": 0
     }
@@ -91,23 +107,33 @@
       "options": {
         "title": {
           "en": "CSNet Manager account",
-          "fr": "Compte CSNet Manager"
+          "fr": "Compte CSNet Manager",
+          "nl": "CSNet Manager-account",
+          "de": "CSNet Manager-Konto"
         },
         "usernameLabel": {
           "en": "User name",
-          "fr": "Identifiant"
+          "fr": "Identifiant",
+          "nl": "Gebruikersnaam",
+          "de": "Benutzername"
         },
         "usernamePlaceholder": {
           "en": "CSNet Manager user name",
-          "fr": "Identifiant CSNet Manager"
+          "fr": "Identifiant CSNet Manager",
+          "nl": "Gebruikersnaam CSNet Manager",
+          "de": "CSNet Manager-Benutzername"
         },
         "passwordLabel": {
           "en": "Password",
-          "fr": "Mot de passe"
+          "fr": "Mot de passe",
+          "nl": "Wachtwoord",
+          "de": "Passwort"
         },
         "passwordPlaceholder": {
           "en": "Password",
-          "fr": "Mot de passe"
+          "fr": "Mot de passe",
+          "nl": "Wachtwoord",
+          "de": "Passwort"
         }
       }
     },
@@ -130,15 +156,21 @@
       "options": {
         "title": {
           "en": "CSNet Manager account",
-          "fr": "Compte CSNet Manager"
+          "fr": "Compte CSNet Manager",
+          "nl": "CSNet Manager-account",
+          "de": "CSNet Manager-Konto"
         },
         "usernameLabel": {
           "en": "User name",
-          "fr": "Identifiant"
+          "fr": "Identifiant",
+          "nl": "Gebruikersnaam",
+          "de": "Benutzername"
         },
         "passwordLabel": {
           "en": "Password",
-          "fr": "Mot de passe"
+          "fr": "Mot de passe",
+          "nl": "Wachtwoord",
+          "de": "Passwort"
         }
       }
     }

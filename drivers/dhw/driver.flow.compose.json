@@ -4,11 +4,15 @@
       "id": "dhw_antilegionella_started",
       "title": {
         "en": "Anti-legionella cycle started",
-        "fr": "Le cycle anti-légionelle a démarré"
+        "fr": "Le cycle anti-légionelle a démarré",
+        "nl": "De anti-legionellacyclus is gestart",
+        "de": "Der Legionellenschutz hat begonnen"
       },
       "hint": {
         "en": "The unit's own weekly cycle, set on its controller.",
-        "fr": "Le cycle hebdomadaire de l'unité, réglé sur son contrôleur."
+        "fr": "Le cycle hebdomadaire de l'unité, réglé sur son contrôleur.",
+        "nl": "De eigen wekelijkse cyclus van het toestel, ingesteld op de bediening.",
+        "de": "Der wöchentliche Zyklus des Geräts, am Regler eingestellt."
       },
       "tokens": [
         {
@@ -16,7 +20,9 @@
           "type": "number",
           "title": {
             "en": "Setting (°C)",
-            "fr": "Consigne (°C)"
+            "fr": "Consigne (°C)",
+            "nl": "Instelling (°C)",
+            "de": "Sollwert (°C)"
           },
           "example": 55
         }
@@ -26,11 +32,15 @@
       "id": "dhw_antilegionella_ended",
       "title": {
         "en": "Anti-legionella cycle ended",
-        "fr": "Le cycle anti-légionelle est terminé"
+        "fr": "Le cycle anti-légionelle est terminé",
+        "nl": "De anti-legionellacyclus is beëindigd",
+        "de": "Der Legionellenschutz ist beendet"
       },
       "hint": {
         "en": "Temperature: the highest the coldest part of the tank reached. Duration and temperature are measured at each reading of the unit, about once a minute.",
-        "fr": "Température : la plus haute atteinte par la partie la plus froide du ballon. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute."
+        "fr": "Température : la plus haute atteinte par la partie la plus froide du ballon. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute.",
+        "nl": "Temperatuur: de hoogste die het koudste deel van de boiler bereikte. Duur en temperatuur worden bij elke uitlezing van het toestel gemeten, ongeveer één keer per minuut.",
+        "de": "Temperatur: die höchste, die der kälteste Teil des Speichers erreicht hat. Dauer und Temperatur werden bei jedem Auslesen des Geräts gemessen, etwa einmal pro Minute."
       },
       "tokens": [
         {
@@ -38,7 +48,9 @@
           "type": "number",
           "title": {
             "en": "Duration (min)",
-            "fr": "Durée (min)"
+            "fr": "Durée (min)",
+            "nl": "Duur (min)",
+            "de": "Dauer (min)"
           },
           "example": 60
         },
@@ -47,7 +59,9 @@
           "type": "number",
           "title": {
             "en": "Temperature reached (°C)",
-            "fr": "Température atteinte (°C)"
+            "fr": "Température atteinte (°C)",
+            "nl": "Bereikte temperatuur (°C)",
+            "de": "Erreichte Temperatur (°C)"
           },
           "example": 55
         },
@@ -56,7 +70,9 @@
           "type": "number",
           "title": {
             "en": "Setting (°C)",
-            "fr": "Consigne (°C)"
+            "fr": "Consigne (°C)",
+            "nl": "Instelling (°C)",
+            "de": "Sollwert (°C)"
           },
           "example": 55
         },
@@ -65,7 +81,9 @@
           "type": "boolean",
           "title": {
             "en": "Setting reached",
-            "fr": "Consigne atteinte"
+            "fr": "Consigne atteinte",
+            "nl": "Instelling bereikt",
+            "de": "Sollwert erreicht"
           },
           "example": true
         }
@@ -75,11 +93,15 @@
       "id": "dhw_operation_changed",
       "title": {
         "en": "Operation changed",
-        "fr": "Le fonctionnement a changé"
+        "fr": "Le fonctionnement a changé",
+        "nl": "Werking veranderd",
+        "de": "Betrieb hat sich geändert"
       },
       "hint": {
         "en": "For example when the tank starts or stops heating.",
-        "fr": "Par exemple quand le ballon se met à chauffer ou s'arrête."
+        "fr": "Par exemple quand le ballon se met à chauffer ou s'arrête.",
+        "nl": "Bijvoorbeeld als de boiler begint of stopt met opwarmen.",
+        "de": "Zum Beispiel, wenn der Speicher zu heizen beginnt oder aufhört."
       },
       "tokens": [
         {
@@ -87,11 +109,15 @@
           "type": "string",
           "title": {
             "en": "Operation",
-            "fr": "Fonctionnement"
+            "fr": "Fonctionnement",
+            "nl": "Werking",
+            "de": "Betrieb"
           },
           "example": {
             "en": "Heating",
-            "fr": "Chauffe en cours"
+            "fr": "Chauffe en cours",
+            "nl": "Bezig met verwarmen",
+            "de": "Heizt"
           }
         }
       ]
@@ -102,14 +128,18 @@
       "id": "dhw_antilegionella_running",
       "title": {
         "en": "Anti-legionella cycle is !{{|not}} running",
-        "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours"
+        "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours",
+        "nl": "Anti-legionellacyclus is !{{|niet}} bezig",
+        "de": "Legionellenschutz läuft !{{|nicht}}"
       }
     },
     {
       "id": "dhw_heating",
       "title": {
         "en": "The water !{{is|is not}} being heated",
-        "fr": "L'eau !{{est|n'est pas}} en chauffe"
+        "fr": "L'eau !{{est|n'est pas}} en chauffe",
+        "nl": "Het water wordt !{{|niet}} opgewarmd",
+        "de": "Das Wasser wird !{{|nicht}} erwärmt"
       }
     }
   ]

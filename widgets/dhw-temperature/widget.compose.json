@@ -1,7 +1,9 @@
 {
   "name": {
     "en": "Hot water temperature",
-    "fr": "Température de l'eau chaude"
+    "fr": "Température de l'eau chaude",
+    "nl": "Warmwatertemperatuur",
+    "de": "Warmwassertemperatur"
   },
   "height": 212,
   "devices": {
@@ -17,11 +19,15 @@
       "type": "number",
       "title": {
         "en": "Eco up to (°C)",
-        "fr": "Éco jusqu'à (°C)"
+        "fr": "Éco jusqu'à (°C)",
+        "nl": "Eco tot (°C)",
+        "de": "Eco bis (°C)"
       },
       "hint": {
         "en": "Below this, the water is lukewarm and cheap to heat (blue).",
-        "fr": "En dessous, l'eau est tiède et peu coûteuse à chauffer (bleu)."
+        "fr": "En dessous, l'eau est tiède et peu coûteuse à chauffer (bleu).",
+        "nl": "Hieronder is het water lauw en goedkoop op te warmen (blauw).",
+        "de": "Darunter ist das Wasser lauwarm und günstig zu erwärmen (blau)."
       },
       "value": 45,
       "min": 20,
@@ -32,11 +38,15 @@
       "type": "number",
       "title": {
         "en": "Comfort up to (°C)",
-        "fr": "Confort jusqu'à (°C)"
+        "fr": "Confort jusqu'à (°C)",
+        "nl": "Comfort tot (°C)",
+        "de": "Komfort bis (°C)"
       },
       "hint": {
         "en": "The usual range for showers and dishes (green).",
-        "fr": "La plage habituelle pour la douche et la vaisselle (vert)."
+        "fr": "La plage habituelle pour la douche et la vaisselle (vert).",
+        "nl": "Het gebruikelijke bereik voor douchen en afwassen (groen).",
+        "de": "Der übliche Bereich zum Duschen und Spülen (grün)."
       },
       "value": 55,
       "min": 20,
@@ -47,11 +57,15 @@
       "type": "number",
       "title": {
         "en": "Hot up to (°C)",
-        "fr": "Chaud jusqu'à (°C)"
+        "fr": "Chaud jusqu'à (°C)",
+        "nl": "Heet tot (°C)",
+        "de": "Heiß bis (°C)"
       },
       "hint": {
         "en": "The heat pump works harder (orange). Above: very hot, scalding, often the backup heater (red).",
-        "fr": "La pompe à chaleur force (orange). Au-delà : très chaud, risque de brûlure, souvent l'appoint électrique (rouge)."
+        "fr": "La pompe à chaleur force (orange). Au-delà : très chaud, risque de brûlure, souvent l'appoint électrique (rouge).",
+        "nl": "De warmtepomp moet harder werken (oranje). Daarboven: zeer heet, kans op verbranding, vaak het elektrische element (rood).",
+        "de": "Die Wärmepumpe muss mehr leisten (orange). Darüber: sehr heiß, Verbrühungsgefahr, oft der Heizstab (rot)."
       },
       "value": 60,
       "min": 20,

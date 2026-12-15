@@ -91,7 +91,7 @@
     document.querySelector('.card').style.width = `${params.get('width') || 448}px`;
     document.querySelector('.card').style.height = `${{ 'dhw-temperature': 212, heating: 236 }[widget]}px`;
     iframe.addEventListener('load', async () => {
-      const texts = await fetch('../locales/en.json').then((response) => response.json());
+      const texts = await fetch(`../locales/${params.get('lang') || 'en'}.json`).then((response) => response.json());
       const frame = iframe.contentWindow;
       const style = frame.document.createElement('style');
       style.textContent = homeyStyles;

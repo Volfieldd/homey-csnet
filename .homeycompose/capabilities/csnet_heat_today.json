@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Heat today",
-    "fr": "Chaleur aujourd'hui"
+    "fr": "Chaleur aujourd'hui",
+    "nl": "Warmte vandaag",
+    "de": "Wärme heute"
   },
   "getable": true,
   "setable": false,

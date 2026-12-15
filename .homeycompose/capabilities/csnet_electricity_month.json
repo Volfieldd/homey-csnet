@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Electricity this month",
-    "fr": "Électricité ce mois-ci"
+    "fr": "Électricité ce mois-ci",
+    "nl": "Elektriciteit deze maand",
+    "de": "Strom diesen Monat"
   },
   "getable": true,
   "setable": false,
