@@ -1,0 +1,1323 @@
+{
+ "status": "success",
+ "data": [
+  {
+   "id": 1709,
+   "key": "**REDACTED**",
+   "ownerId": "**REDACTED**",
+   "name": "Hitachi PAC",
+   "lastComm": 1795072136000,
+   "currentTime": 20261119080723,
+   "installationId": "**REDACTED**",
+   "type": 0,
+   "status": 1,
+   "hash": "",
+   "firmware": "H-0302 **REDACTED**",
+   "timezone": "CET-1CEST,M3.5.0,M10.5.0/3",
+   "buildId": "**REDACTED**",
+   "desiredBuildId": "**REDACTED**",
+   "otaPercent": -1,
+   "otaStart": 1711010973000,
+   "disabled": false,
+   "rssi": -57,
+   "serviceToolsEnabled": false,
+   "serviceToolsBy": null,
+   "serviceToolsDate": null,
+   "indoors": [
+    {
+     "id": 6996,
+     "device": 1709,
+     "heatingSetting": {
+      "unitRunStop": 1,
+      "mode": 1,
+      "runStopC1": 1,
+      "runStopC1Air": 1,
+      "otcTypeHeatC1": 1,
+      "otcTypeCoolC1": 0,
+      "fixTempHeatC1": 40,
+      "fixTempCoolC1": 19,
+      "ecoModeC1": 1,
+      "ecoOffsetTempHeatC1": 3,
+      "ecoOffsetTempCoolC1": 3,
+      "thermostatAvailableZ1": 0,
+      "settingTempRoomZ1": 190,
+      "ambientTempRoomZ1": 205,
+      "runStopC2": 1,
+      "runStopC2Air": 1,
+      "otcTypeHeatC2": 2,
+      "otcTypeCoolC2": 0,
+      "fixTempHeatC2": 40,
+      "fixTempCoolC2": 19,
+      "ecoModeC2": 1,
+      "ecoOffsetTempHeatC2": 3,
+      "ecoOffsetTempCoolC2": 3,
+      "thermostatAvailableZ2": 0,
+      "settingTempRoomZ2": 195,
+      "ambientTempRoomZ2": 200,
+      "runStopDHW": 0,
+      "settingTempDHW": 45,
+      "boostDHW": 0,
+      "controlDemandDHW": 0,
+      "runStopSWP": 0,
+      "settingTempSWP": 28,
+      "antiLegionellaStatusDHW": 0,
+      "antiLegionellaSettingDHW": 55,
+      "blockMenu": 0,
+      "forcedOff": 0,
+      "heaterForcedOff": 0,
+      "fan1Speed": 0,
+      "fan2Speed": 0,
+      "fan1ControlledOnLCD": 0,
+      "fan2ControlledOnLCD": 0,
+      "c1HeatLowAmbT": 0,
+      "c1HeatHighAmbT": 0,
+      "c1HeatSetLowT": 0,
+      "c1HeatSetHighT": 0,
+      "c1HeatGradient": 0,
+      "c1HeatVertexOffset": 0,
+      "c2HeatWaterEcoOffset": 0,
+      "c2HeatLowAmbT": 0,
+      "c2HeatHighAmbT": 0,
+      "c2HeatSetLowT": 0,
+      "c2HeatSetHighT": 0,
+      "c2HeatGradient": 0,
+      "c2HeatVertexOffset": 0,
+      "c1CoolWaterEcoOffset": 0,
+      "c1CoolLowAmbT": 0,
+      "c1CoolHighAmbT": 0,
+      "c1CoolSetLowT": 0,
+      "c1CoolSetHighT": 0,
+      "c2CoolWaterEcoOffset": 0,
+      "c2CoolLowAmbT": 0,
+      "c2CoolHighAmbT": 0,
+      "c2CoolSetLowT": 0,
+      "c2CoolSetHighT": 0,
+      "silentMode": -1
+     },
+     "heatingOrder": null,
+     "heatingStatus": {
+      "unitRunStop": 1,
+      "mode": 1,
+      "runStopC1": 1,
+      "otcTypeHeatC1": 1,
+      "otcTypeCoolC1": 0,
+      "fixTempHeatC1": 40,
+      "fixTempCoolC1": 19,
+      "ecoModeC1": 1,
+      "ecoOffsetTempHeatC1": 3,
+      "ecoOffsetTempCoolC1": 3,
+      "settingTempRoomThermostatZ1": 190,
+      "ambientTempRoomThermostatZ1": 205,
+      "settingTempRoomWirelessZ1": 195,
+      "ambientTempRoomWirelessZ1": 200,
+      "runStopC2": 1,
+      "otcTypeHeatC2": 2,
+      "otcTypeCoolC2": 0,
+      "fixTempHeatC2": 40,
+      "fixTempCoolC2": 19,
+      "ecoModeC2": 1,
+      "ecoOffsetTempHeatC2": 3,
+      "ecoOffsetTempCoolC2": 3,
+      "settingTempRoomThermostatZ2": 195,
+      "ambientTempRoomThermostatZ2": 200,
+      "settingTempRoomWirelessZ2": 195,
+      "ambientTempRoomWirelessZ2": 185,
+      "runStopDHW": 0,
+      "settingTempDHW": 45,
+      "boostDHW": 0,
+      "controlTypeDHW": 0,
+      "tempDHW": -67,
+      "runStopSWP": 0,
+      "settingTempSWP": 28,
+      "tempSWP": -127,
+      "antiLegionellaStatusDHW": 0,
+      "antiLegionellaSettingDHW": 55,
+      "blockMenu": 0,
+      "systemConfigBits": 4035,
+      "operationStatus": 6,
+      "outdoorAmbientTemp": 3,
+      "waterInletTemp": 39,
+      "waterOutletTemp": 42,
+      "hlinkState": 0,
+      "pcbSoft": 534,
+      "lcdSoft": 530,
+      "unitCapacity": 70,
+      "powerConsumptionPulses": 0,
+      "waterOutletHPTemp": 43,
+      "outdoorAmbientAverageTemp": 3,
+      "secondAmbientTemp": -67,
+      "secondAmbientTempAverage": -67,
+      "waterOutlet2Temp": 29,
+      "waterOutlet3Temp": -127,
+      "gasTemp": 44,
+      "liquidTemp": 40,
+      "evi": 50,
+      "capacityData": 0,
+      "mixingValveOpening": 81,
+      "defrosting": 0,
+      "unitModel": 0,
+      "waterTempSetting": 40,
+      "waterFlow": 25,
+      "primaryFlowR290": -1,
+      "pumpSpeed": 50,
+      "systemStatus2Flags": 24636,
+      "alarmNumber": 0,
+      "topTempDHW": 255,
+      "bottomTempDHW": 80,
+      "waterPressure": 224,
+      "fan1Speed": 0,
+      "fan2Speed": 0,
+      "realFan1Speed": 0,
+      "realFan2Speed": 0,
+      "fan1ControlledOnLCD": 0,
+      "fan2ControlledOnLCD": 0,
+      "heatAirMinC1": 0,
+      "coolAirMinC1": 0,
+      "heatAirMinC2": 0,
+      "coolAirMinC2": 0,
+      "heatMinC1": 0,
+      "coolMinC1": 0,
+      "heatMinC2": 0,
+      "coolMinC2": 0,
+      "heatAirMaxC1": 0,
+      "coolAirMaxC1": 0,
+      "heatAirMaxC2": 0,
+      "coolAirMaxC2": 0,
+      "heatMaxC1": 0,
+      "coolMaxC1": 0,
+      "heatMaxC2": 0,
+      "coolMaxC2": 0,
+      "dhwMax": 0,
+      "centralConfig": 3,
+      "ouCode": 3,
+      "ouCapacityCode": 64,
+      "ouVersion": 0,
+      "ouFormat": 0,
+      "ouAmbientTemperature": 3,
+      "ouDischargeTemperature": 53,
+      "ouEvapTemperature": 0,
+      "ouDischargePress": 24,
+      "ouSuctionPress": 128,
+      "ouSuctionPressCorrection": 0,
+      "ouCurrent": 2,
+      "ouHz": 31,
+      "ouEvo1": 19,
+      "ouEvo2": 255,
+      "ouEvo3": 255,
+      "silentMode": -1,
+      "ouPcbSoft": -1,
+      "fanRPM": -1,
+      "unparsedMode": 1
+     },
+     "secondCycle": {
+      "dischargeTemp": 0,
+      "suctionTemp": 80,
+      "dischargePressure": 127,
+      "suctionPressure": 127,
+      "compressorFreq": 0,
+      "expansionValve": 0,
+      "compressorCurrent": 0,
+      "retryCode": 0,
+      "teSH": 10,
+      "secondaryCurrent": 0,
+      "stopCode": 0
+     },
+     "cascadeInfo": {
+      "cascadeEnabledUnits": 0,
+      "cascadeWorkingUnits": 0,
+      "cascadeRequiredUnits": 0
+     },
+     "holidayMode": {
+      "year": 0,
+      "month": 0,
+      "day": 0,
+      "hour": -1,
+      "minute": -1,
+      "c1AirSetting": 18,
+      "c2AirSetting": 18,
+      "holidayDhwSetting": 30,
+      "holidaySwpSetting": 28,
+      "c1Affected": 1,
+      "c2Affected": 1,
+      "dhwAffected": 1,
+      "swpAffected": 1,
+      "pacAffected": 0,
+      "returnC1AirOnOff": 1,
+      "returnC2AirOnOff": 1,
+      "returnC1EcoComf": 1,
+      "returnC2EcoComf": 1,
+      "returnDhwOnOff": 0,
+      "returnSwpOnOff": 1,
+      "returnC1AirSetting": 180,
+      "returnC2AirSetting": 180,
+      "returnDhwSetting": 45,
+      "returnSwpSetting": 28
+     },
+     "heatingTimer": {
+      "data": [
+       {
+        "id": 5,
+        "zone": 5,
+        "enable": 0,
+        "data": [
+         {
+          "id": 0,
+          "day": 0,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 1,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 2,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 3,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 4,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 5,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 6,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 7,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 8,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 9,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 10,
+          "day": 1,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 11,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 12,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 13,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 14,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 15,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 16,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 17,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 18,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 19,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 20,
+          "day": 2,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 21,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 22,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 23,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 24,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 25,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 26,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 27,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 28,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 29,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 30,
+          "day": 3,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 31,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 32,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 33,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 34,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 35,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 36,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 37,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 38,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 39,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 40,
+          "day": 4,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 41,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 42,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 43,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 44,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 45,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 46,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 47,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 48,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 49,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 50,
+          "day": 5,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 51,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 52,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 53,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 54,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 55,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 56,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 57,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 58,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 59,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 60,
+          "day": 6,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 61,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 62,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 63,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 64,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 65,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 66,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 67,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 68,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 69,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         }
+        ]
+       },
+       {
+        "id": 4,
+        "zone": 4,
+        "enable": 0,
+        "data": [
+         {
+          "id": 0,
+          "day": 0,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 1,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 2,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 3,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 4,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 5,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 6,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 7,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 8,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 9,
+          "day": 0,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 10,
+          "day": 1,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 11,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 12,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 13,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 14,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 15,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 16,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 17,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 18,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 19,
+          "day": 1,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 20,
+          "day": 2,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 21,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 22,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 23,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 24,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 25,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 26,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 27,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 28,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 29,
+          "day": 2,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 30,
+          "day": 3,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 31,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 32,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 33,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 34,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 35,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 36,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 37,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 38,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 39,
+          "day": 3,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 40,
+          "day": 4,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 41,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 42,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 43,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 44,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 45,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 46,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 47,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 48,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 49,
+          "day": 4,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 50,
+          "day": 5,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 51,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 52,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 53,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 54,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 55,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 56,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 57,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 58,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 59,
+          "day": 5,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 60,
+          "day": 6,
+          "time": 360,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 61,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 62,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 63,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 64,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 65,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 66,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 67,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 68,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         },
+         {
+          "id": 69,
+          "day": 6,
+          "time": 1500,
+          "enable": 0,
+          "value": 0.0
+         }
+        ]
+       }
+      ],
+      "updatedOn": 1760900480348
+     },
+     "position": 0,
+     "ouAddress": 0,
+     "iuAddress": 0,
+     "creationTime": [
+      2025,
+      10,
+      19,
+      19,
+      1,
+      17
+     ],
+     "disabled": false,
+     "modelCode": 0,
+     "capCode": 0,
+     "oduSerial": null,
+     "iduSerial": null,
+     "oduModel": null,
+     "iduModel": null,
+     "readIduSerial": null,
+     "readOduSerial": null,
+     "readOduModel": null,
+     "readIduModel": null,
+     "name": null,
+     "c1Name": "Étage",
+     "c2Name": "Rez-de-chaussée",
+     "dhwName": null,
+     "swpName": null,
+     "roomId": -1,
+     "c1RoomId": 394,
+     "c2RoomId": 395,
+     "dhwRoomId": -1,
+     "swpRoomId": -1,
+     "c1Icon": 0,
+     "c2Icon": 0,
+     "ecoComfortSettingC1": 1,
+     "yutaki": true,
+     "mode": 1,
+     "cascadeMaster": false,
+     "ambientTemperature": 9.0,
+     "ecoComfortSettingC2": 1,
+     "c2DeactivatedInCurrentMode": false,
+     "doingBoost": false,
+     "fanCoilCompatible": false,
+     "fan1Speed": 0,
+     "silentMode": -1,
+     "c1DeactivatedInCurrentMode": false,
+     "fan2Speed": 0,
+     "slaveOfCascade": false,
+     "alarmCode": 0,
+     "doingHeating": true
+    }
+   ],
+   "fieldTest": 0,
+   "holidayCompatibleWithDhwAndSwpSetting": true,
+   "customTimestamp": {
+    "time": 20261113224500,
+    "year": 2026,
+    "month": 11,
+    "day": 13,
+    "hour": 22,
+    "minute": 45,
+    "second": 0,
+    "timestamp": 1794609900000,
+    "asSQLCustomTime": 20261113224500
+   }
+  }
+ ],
+ "timestamp": 1795072148135
+}
