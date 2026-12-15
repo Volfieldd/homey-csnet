@@ -61,6 +61,8 @@
       "comfort": "Medium: radiators",
       "hot": "High: efficiency drops",
       "very_hot": "Very high: poor efficiency, often the backup heater"
-    }
+    },
+    "dhw_on": "Turn hot water on",
+    "dhw_off": "Turn hot water off"
   }
 }

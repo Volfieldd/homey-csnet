@@ -35,6 +35,10 @@ export default {
     await device(homey, body.device).setTargetFromWidget(value);
   },
 
+  async setPower({ homey, body }: Request) {
+    await device(homey, body.device).setPowerFromWidget(body.on === true);
+  },
+
   async setBoost({ homey, body }: Request) {
     await device(homey, body.device).setBoostFromWidget(body.on === true);
   },

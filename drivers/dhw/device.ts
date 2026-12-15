@@ -74,6 +74,11 @@ export default class DhwDevice extends CsnetZoneDevice {
     };
   }
 
+  /** Turn hot water production on or off from the widget. */
+  async setPowerFromWidget(on: boolean): Promise<void> {
+    await this.triggerCapabilityListener('onoff', on);
+  }
+
   async setBoostFromWidget(on: boolean): Promise<void> {
     await this.triggerCapabilityListener('power_boost', on);
   }

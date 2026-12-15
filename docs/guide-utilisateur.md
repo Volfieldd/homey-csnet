@@ -95,7 +95,7 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 
 Homey ajoute ses propres cartes pour la consigne, la marche/arrêt et le boost.
 
-**Widget de tableau de bord : Température de l'eau chaude.** Ajoutez-le à un tableau de bord Homey et choisissez votre objet eau chaude. Il affiche la température du ballon, un curseur de consigne coloré par plages, des boutons − et + et le boost :
+**Widget de tableau de bord : Température de l'eau chaude.** Ajoutez-le à un tableau de bord Homey et choisissez votre objet eau chaude. Il affiche la température du ballon, un curseur de consigne coloré par plages, des boutons − et +, le boost et un bouton marche/arrêt :
 
 | Couleur | Plage (par défaut) | Signification |
 | --- | --- | --- |
