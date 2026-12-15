@@ -55,6 +55,17 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Operation changed (token: operation) | When |
 | The circuit is (or is not) heating or cooling | And |
 
+**Dashboard widget: Heating.** Add it to a Homey dashboard and choose a heating zone. It shows the temperature, what the circuit is doing (a flame while it heats), a target slider coloured by range, − and + buttons, the on/off button and, on circuits that have it, comfort / eco:
+
+| Colour | Room (default) | Water-controlled circuit (default) |
+| --- | --- | --- |
+| Blue | up to 19 °C: eco | up to 35 °C: low, the heat pump at its most efficient |
+| Green | 19–21 °C: comfort | 35–45 °C: medium |
+| Orange | 21–23 °C: warm, each degree costs about 7 % more | 45–55 °C: high, efficiency drops |
+| Red | above 23 °C: very warm | above 55 °C: very high |
+
+Change the limits in the widget's settings; empty settings use the defaults of the circuit's kind. The on/off button switches between heat and off.
+
 Homey adds its usual thermostat cards: target temperature, temperature, thermostat mode.
 
 ## Hot water

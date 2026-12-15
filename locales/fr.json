@@ -41,6 +41,26 @@
       "very_hot": "Très chaud : risque de brûlure, souvent l'appoint électrique"
     },
     "decrease": "Baisser la consigne",
-    "increase": "Monter la consigne"
+    "increase": "Monter la consigne",
+    "no_zone": "Choisissez une zone de chauffage dans les réglages du widget.",
+    "in_room": "dans la pièce",
+    "water_temp": "eau",
+    "power_on": "Allumer le chauffage",
+    "power_off": "Éteindre le chauffage",
+    "heating_off": "Le chauffage est arrêté",
+    "comfort": "Confort",
+    "eco": "Éco",
+    "room_zone": {
+      "eco": "Éco : frais, le moins cher",
+      "comfort": "Confort : 19 °C est la valeur conseillée",
+      "hot": "Chaud : chaque degré coûte environ 7 % de plus",
+      "very_hot": "Très chaud : consommation élevée"
+    },
+    "water_zone": {
+      "eco": "Basse : la pompe à chaleur a son meilleur rendement",
+      "comfort": "Moyenne : radiateurs",
+      "hot": "Haute : le rendement baisse",
+      "very_hot": "Très haute : mauvais rendement, souvent l'appoint électrique"
+    }
   }
 }

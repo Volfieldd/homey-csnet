@@ -1,6 +1,8 @@
 import type { Driver } from 'homey';
 import type DhwDevice from '../../drivers/dhw/device.js';
-import { dhwZoneLimits, dhwZoneOf, dhwZones } from '../../lib/dhwZones.js';
+import {
+  DHW_ZONE_LIMITS, targetZones, zoneLimits, zoneOf,
+} from '../../lib/targetZones.js';
 
 type Homey = Driver['homey'];
 type Request = {
@@ -23,8 +25,8 @@ export default {
   /** The tank, with the coloured ranges of the slider for the widget's limits. */
   async getState({ homey, query }: Request) {
     const state = device(homey, query.device).widgetState();
-    const zones = dhwZones(state.min, state.max, dhwZoneLimits(query));
-    return { ...state, zones, zone: dhwZoneOf(state.target, zones) };
+    const zones = targetZones(state.min, state.max, zoneLimits(query, DHW_ZONE_LIMITS));
+    return { ...state, zones, zone: zoneOf(state.target, zones) };
   },
 
   async setTarget({ homey, body }: Request) {

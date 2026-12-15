@@ -48,11 +48,42 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
   }
 
   /** The title of an operation status in the user's language, from the capability. */
-  private operationTitle(status: string): string {
+  protected operationTitle(status: string): string {
     const capabilities = (this.homey.manifest as { capabilities?: Record<string, { values?: { id: string; title: Record<string, string> }[] }> })
       .capabilities ?? {};
     const title = capabilities.csnet_operation_status?.values?.find((value) => value.id === status)?.title;
     return title?.[this.homey.i18n.getLanguage()] ?? title?.en ?? status;
+  }
+
+  // ------------------------------------------------------------ dashboard widgets
+
+  private lastWidgetState = '';
+
+  /** A capability's value, or null when the device does not have it. */
+  protected currentValue<T>(capability: string): T | null {
+    return this.hasCapability(capability) ? this.getCapabilityValue(capability) as T | null : null;
+  }
+
+  /** The range of the target temperature, as the device offers it. */
+  protected targetRange(fallback: { min: number; max: number; step: number }): { min: number; max: number; step: number } {
+    const options = this.getCapabilityOptions('target_temperature') as { min?: number; max?: number; step?: number };
+    return { min: options.min ?? fallback.min, max: options.max ?? fallback.max, step: options.step ?? fallback.step };
+  }
+
+  /** Set the target from a widget, rounded to the step and kept within the range. */
+  async setTargetFromWidget(value: number): Promise<void> {
+    const { min, max, step } = this.targetRange({ min: value, max: value, step: 0.5 });
+    const target = Math.min(max, Math.max(min, Math.round(value / step) * step));
+    await this.triggerCapabilityListener('target_temperature', target);
+  }
+
+  /** Tell open widgets that what they show changed (the event carries the device id). */
+  protected async publishWidgetState(event: string, state: unknown): Promise<void> {
+    const json = JSON.stringify(state);
+    if (json === this.lastWidgetState) return;
+    this.lastWidgetState = json;
+    await this.homey.api.realtime(event, { id: this.getId(), state })
+      .catch((err) => this.error('Could not update the widgets', err));
   }
 
   /** The zone as last read, or an error for the user. */

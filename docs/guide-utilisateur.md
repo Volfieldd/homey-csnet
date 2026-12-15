@@ -55,6 +55,17 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Le fonctionnement a changé (variable : fonctionnement) | Quand |
 | Le circuit est (ou n'est pas) en chauffe ou en rafraîchissement | Et |
 
+**Widget de tableau de bord : Chauffage.** Ajoutez-le à un tableau de bord Homey et choisissez une zone de chauffage. Il affiche la température, ce que fait le circuit (une flamme pendant la chauffe), un curseur de consigne coloré par plages, des boutons − et +, le bouton marche/arrêt et, sur les circuits qui l'ont, confort / éco :
+
+| Couleur | Pièce (par défaut) | Circuit piloté sur l'eau (par défaut) |
+| --- | --- | --- |
+| Bleu | jusqu'à 19 °C : éco | jusqu'à 35 °C : basse, meilleur rendement de la PAC |
+| Vert | 19–21 °C : confort | 35–45 °C : moyenne |
+| Orange | 21–23 °C : chaud, chaque degré coûte environ 7 % de plus | 45–55 °C : haute, le rendement baisse |
+| Rouge | au-delà de 23 °C : très chaud | au-delà de 55 °C : très haute |
+
+Les limites se changent dans les réglages du widget ; laissées vides, elles prennent les valeurs par défaut du type de circuit. Le bouton marche/arrêt bascule entre chauffage et arrêt.
+
 Homey ajoute ses cartes habituelles de thermostat : consigne, température, mode.
 
 ## Eau chaude sanitaire

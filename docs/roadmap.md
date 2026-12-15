@@ -179,7 +179,7 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 - ~~Cartes pour les sous-capabilities de la PAC (température extérieure, COP…)~~ : « une mesure a changé » et « une mesure est au-dessus de ».
 - ~~Cartes « fonctionnement »~~ pour les circuits et l'ECS.
 - ~~Libellés des codes d'alarme~~ : textes de CSNet Manager (repris de `alarm_codes.py`).
-- ~~Widget de tableau de bord ECS à plages de couleur~~.
+- ~~Widgets de tableau de bord ECS et chauffage à plages de couleur~~.
 - Reste : lancer l'anti-légionelle (si la R&D aboutit) ; réglages (intervalle de polling, « toujours proposer le boost », user-agent).
 - Insights (historiques), capabilities masquées par défaut pour les données très techniques.
 
