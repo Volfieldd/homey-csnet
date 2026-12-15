@@ -14,7 +14,7 @@ Référence : [mmornati/home-assistant-csnet-home](https://github.com/mmornati/h
 |---|---|
 | Repo `Volfieldd/homey-csnet` | Format d'objets git **SHA-256** (le clone local doit être initialisé avec `--object-format=sha256`) |
 | Node.js local | Réparé : Node 26 via Homebrew. Le CLI Homey exige Node ≥ 24 |
-| Runtime des apps | **Node 22** sur toutes les plateformes Homey depuis la v12.9.0, d'où `compatibility: >=12.9.0` et un `tsconfig` basé sur `@tsconfig/node22` |
+| Runtime des apps | **Node 22** sur toutes les plateformes Homey depuis la v12.9.0, d'où `compatibility: >=12.11.0` (12.11.0 est aussi le minimum de la capability `power_boost`) et un `tsconfig` basé sur `@tsconfig/node22` |
 | Homey CLI | 4.6.4 installé (`npm i -g homey`) |
 | Docker (OrbStack) | Installé mais arrêté. Nécessaire pour `homey app run` vers Homey Self-Hosted Server ; pas nécessaire pour `validate` |
 | Plateforme | `"platforms": ["local"]` : couvre Homey Pro et Homey Self-Hosted Server. Cibler Homey Cloud imposerait l'abonnement payant *Homey Verified Developer* |

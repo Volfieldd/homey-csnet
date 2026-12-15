@@ -1,1 +1,23 @@
-{}
+{
+  "errors": {
+    "no_account": "No CSNet Manager account yet: add a device to sign in.",
+    "auth_failed": "CSNet Manager refused the credentials. Repair the device to enter them again.",
+    "cloud_unreachable": "CSNet Manager does not answer. The app keeps trying.",
+    "zone_not_found": "This zone is no longer in the CSNet Manager installation.",
+    "no_reading_yet": "No reading from CSNet Manager yet. Try again in a minute.",
+    "order_failed": "CSNet Manager did not accept the order. Try again later.",
+    "mode_not_supported": "Your heat pump does not offer this mode.",
+    "preset_not_supported": "This circuit has no comfort / eco choice."
+  },
+  "pair": {
+    "missing_credentials": "Enter your CSNet Manager user name and password.",
+    "login_failed": "CSNet Manager refused these credentials, or could not be reached."
+  },
+  "preset": {
+    "comfort": "Comfort",
+    "eco": "Eco"
+  },
+  "device": {
+    "dhw": "Hot water"
+  }
+}

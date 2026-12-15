@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { ZoneType, parseElements } from '../lib/csnet/index.js';
+import type { CsnetZone } from '../lib/csnet/types.js';
+import {
+  antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, dhwTargetRange, hasPreset,
+  heatingTargetRange, operationStatusId, preset, thermostatMode,
+} from '../lib/mapping.js';
+import { fixture } from './helpers/fakeCsnet.js';
+
+const DEVICES = fixture('ha-yutaki-s/installation_devices.json') as Record<string, unknown>;
+const ZONES = parseElements(fixture('ha-yutaki-s/elements.json'))?.zones ?? [];
+
+function zone(overrides: Partial<CsnetZone>): CsnetZone {
+  return { ...ZONES[0], ...overrides };
+}
+
+describe('heating zone mapping', () => {
+  it('maps run state and mode to the thermostat mode', () => {
+    assert.equal(thermostatMode({ onOff: 0, mode: 1 }), 'off');
+    assert.equal(thermostatMode({ onOff: 1, mode: 1 }), 'heat');
+    assert.equal(thermostatMode({ onOff: 1, mode: 0 }), 'cool');
+    assert.equal(thermostatMode({ onOff: 1, mode: 2 }), 'auto');
+    assert.equal(thermostatMode({ onOff: null, mode: 1 }), null);
+  });
+
+  it('offers cool and auto only where the unit has them', () => {
+    assert.deepEqual(availableThermostatModes({ hasCooling: false, hasAuto: false }), ['heat', 'off']);
+    assert.deepEqual(availableThermostatModes({ hasCooling: true, hasAuto: true }), ['heat', 'cool', 'auto', 'off']);
+    assert.deepEqual(availableThermostatModes({ hasCooling: null, hasAuto: null }), ['heat', 'off']);
+  });
+
+  it('maps eco / comfort', () => {
+    assert.equal(preset({ ecoComfort: 0 }), 'eco');
+    assert.equal(preset({ ecoComfort: 1 }), 'comfort');
+    assert.equal(preset({ ecoComfort: -1 }), null);
+    assert.equal(hasPreset({ ecoComfort: -1 }), false);
+    assert.equal(hasPreset({ ecoComfort: 0 }), true);
+  });
+
+  it('gives the target range of room and water circuits', () => {
+    const room = heatingTargetRange(zone({ zoneType: ZoneType.C1_AIR, mode: 1 }), DEVICES);
+    assert.equal(room.step, 0.5);
+    assert.ok(room.min < room.max);
+    const water = heatingTargetRange(zone({ zoneType: ZoneType.C1_WATER, mode: 1 }), null);
+    assert.deepEqual(water, { min: 20, max: 80, step: 1 });
+  });
+
+  it('names the operation status', () => {
+    assert.equal(operationStatusId(6), 'heat_thermo_on');
+    assert.equal(operationStatusId(8), 'dhw_on');
+    assert.equal(operationStatusId(42), null);
+    assert.equal(operationStatusId(null), null);
+  });
+});
+
+describe('hot water mapping', () => {
+  const tank = zone({ zoneType: ZoneType.DHW, parentId: 1, mode: 1 });
+  const devices = (status: Record<string, unknown>) => ({ data: [{ indoors: [{ id: 1, heatingStatus: status }] }] });
+
+  it('reads 80 °C when the unit reports dhwMax = 0, and applies the user limit', () => {
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 })), { min: 30, max: 80, step: 1 });
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 }), 60), { min: 30, max: 60, step: 1 });
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 55 }), 70), { min: 30, max: 55, step: 1 });
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 55 }), 20), { min: 30, max: 55, step: 1 }, 'a limit under the minimum is ignored');
+  });
+
+  it('reads the anti-legionella cycle', () => {
+    assert.equal(antiLegionellaRunning(devices({ antiLegionellaStatusDHW: 0 }), 1), false);
+    assert.equal(antiLegionellaRunning(devices({ antiLegionellaStatusDHW: 1 }), 1), true);
+    assert.equal(antiLegionellaRunning(devices({}), 1), null);
+    assert.equal(antiLegionellaSetting(devices({ antiLegionellaSettingDHW: 55 }), 1), 55);
+    assert.equal(antiLegionellaSetting(devices({ antiLegionellaSettingDHW: 0 }), 1), null);
+  });
+});

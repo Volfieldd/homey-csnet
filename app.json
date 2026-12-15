@@ -2,7 +2,7 @@
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "io.github.volfieldd.csnet",
   "version": "0.1.0",
-  "compatibility": ">=12.9.0",
+  "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
   "platforms": [
@@ -52,5 +52,546 @@
   },
   "source": "https://github.com/Volfieldd/homey-csnet",
   "license": "Apache-2.0",
-  "esm": true
+  "esm": true,
+  "flow": {
+    "triggers": [
+      {
+        "id": "dhw_antilegionella_started",
+        "title": {
+          "en": "Anti-legionella cycle started",
+          "fr": "Le cycle anti-légionelle a démarré"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dhw"
+          }
+        ]
+      },
+      {
+        "id": "dhw_antilegionella_ended",
+        "title": {
+          "en": "Anti-legionella cycle ended",
+          "fr": "Le cycle anti-légionelle est terminé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dhw"
+          }
+        ]
+      },
+      {
+        "id": "heating_zone_preset_changed",
+        "title": {
+          "en": "Comfort / eco changed",
+          "fr": "Le mode confort / éco a changé"
+        },
+        "titleFormatted": {
+          "en": "Switched to [[preset]]",
+          "fr": "Passé en [[preset]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heating-zone"
+          },
+          {
+            "type": "dropdown",
+            "name": "preset",
+            "values": [
+              {
+                "id": "any",
+                "title": {
+                  "en": "comfort or eco",
+                  "fr": "confort ou éco"
+                }
+              },
+              {
+                "id": "comfort",
+                "title": {
+                  "en": "comfort",
+                  "fr": "confort"
+                }
+              },
+              {
+                "id": "eco",
+                "title": {
+                  "en": "eco",
+                  "fr": "éco"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "preset",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "fr": "Mode"
+            },
+            "example": {
+              "en": "Eco",
+              "fr": "Éco"
+            }
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "dhw_antilegionella_running",
+        "title": {
+          "en": "Anti-legionella cycle is !{{|not}} running",
+          "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dhw"
+          }
+        ]
+      },
+      {
+        "id": "heating_zone_preset_is",
+        "title": {
+          "en": "Comfort / eco is !{{|not}}",
+          "fr": "Le mode confort / éco !{{est|n'est pas}}"
+        },
+        "titleFormatted": {
+          "en": "Is !{{|not}} in [[preset]]",
+          "fr": "!{{Est|N'est pas}} en [[preset]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heating-zone"
+          },
+          {
+            "type": "dropdown",
+            "name": "preset",
+            "values": [
+              {
+                "id": "comfort",
+                "title": {
+                  "en": "comfort",
+                  "fr": "confort"
+                }
+              },
+              {
+                "id": "eco",
+                "title": {
+                  "en": "eco",
+                  "fr": "éco"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "heating_zone_set_preset",
+        "title": {
+          "en": "Set comfort / eco",
+          "fr": "Régler le mode confort / éco"
+        },
+        "titleFormatted": {
+          "en": "Switch to [[preset]]",
+          "fr": "Passer en [[preset]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heating-zone"
+          },
+          {
+            "type": "dropdown",
+            "name": "preset",
+            "values": [
+              {
+                "id": "comfort",
+                "title": {
+                  "en": "comfort",
+                  "fr": "confort"
+                }
+              },
+              {
+                "id": "eco",
+                "title": {
+                  "en": "eco",
+                  "fr": "éco"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Hot water",
+        "fr": "Eau chaude sanitaire"
+      },
+      "class": "waterheater",
+      "capabilities": [
+        "target_temperature",
+        "measure_temperature",
+        "onoff",
+        "power_boost",
+        "csnet_antilegionella",
+        "csnet_operation_status"
+      ],
+      "capabilitiesOptions": {
+        "target_temperature": {
+          "min": 30,
+          "max": 80,
+          "step": 1,
+          "decimals": 0
+        },
+        "power_boost": {
+          "title": {
+            "en": "Forced heating (boost)",
+            "fr": "Chauffe forcée (boost)"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "images": {
+        "small": "/drivers/dhw/assets/images/small.png",
+        "large": "/drivers/dhw/assets/images/large.png",
+        "xlarge": "/drivers/dhw/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "CSNet Manager account",
+              "fr": "Compte CSNet Manager"
+            },
+            "usernameLabel": {
+              "en": "User name",
+              "fr": "Identifiant"
+            },
+            "usernamePlaceholder": {
+              "en": "CSNet Manager user name",
+              "fr": "Identifiant CSNet Manager"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            },
+            "passwordPlaceholder": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            }
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "CSNet Manager account",
+              "fr": "Compte CSNet Manager"
+            },
+            "usernameLabel": {
+              "en": "User name",
+              "fr": "Identifiant"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            }
+          }
+        }
+      ],
+      "settings": [
+        {
+          "id": "max_temperature",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 80,
+          "units": {
+            "en": "°C"
+          },
+          "label": {
+            "en": "Highest target temperature",
+            "fr": "Consigne maximale"
+          },
+          "hint": {
+            "en": "Highest target the app offers. 0: what the unit reports (80 °C when it reports nothing). Set it to what your tank allows.",
+            "fr": "Consigne la plus haute proposée par l'app. 0 : ce que l'unité indique (80 °C si elle n'indique rien). Réglez-la sur ce que permet votre ballon."
+          }
+        }
+      ],
+      "id": "dhw"
+    },
+    {
+      "name": {
+        "en": "Heating zone",
+        "fr": "Zone de chauffage"
+      },
+      "class": "thermostat",
+      "capabilities": [
+        "target_temperature",
+        "measure_temperature",
+        "thermostat_mode",
+        "csnet_preset",
+        "csnet_operation_status"
+      ],
+      "capabilitiesOptions": {
+        "target_temperature": {
+          "min": 5,
+          "max": 35,
+          "step": 0.5
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "images": {
+        "small": "/drivers/heating-zone/assets/images/small.png",
+        "large": "/drivers/heating-zone/assets/images/large.png",
+        "xlarge": "/drivers/heating-zone/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "CSNet Manager account",
+              "fr": "Compte CSNet Manager"
+            },
+            "usernameLabel": {
+              "en": "User name",
+              "fr": "Identifiant"
+            },
+            "usernamePlaceholder": {
+              "en": "CSNet Manager user name",
+              "fr": "Identifiant CSNet Manager"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            },
+            "passwordPlaceholder": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            }
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "CSNet Manager account",
+              "fr": "Compte CSNet Manager"
+            },
+            "usernameLabel": {
+              "en": "User name",
+              "fr": "Identifiant"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            }
+          }
+        }
+      ],
+      "id": "heating-zone"
+    }
+  ],
+  "capabilities": {
+    "csnet_antilegionella": {
+      "type": "boolean",
+      "title": {
+        "en": "Anti-legionella cycle",
+        "fr": "Cycle anti-légionelle"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insightsTitleTrue": {
+        "en": "Anti-legionella cycle started",
+        "fr": "Cycle anti-légionelle démarré"
+      },
+      "insightsTitleFalse": {
+        "en": "Anti-legionella cycle ended",
+        "fr": "Cycle anti-légionelle terminé"
+      }
+    },
+    "csnet_operation_status": {
+      "type": "enum",
+      "title": {
+        "en": "Operation",
+        "fr": "Fonctionnement"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "values": [
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "fr": "Arrêt"
+          }
+        },
+        {
+          "id": "heat_demand_off",
+          "title": {
+            "en": "Heating, no demand",
+            "fr": "Chauffage, pas de demande"
+          }
+        },
+        {
+          "id": "heat_thermo_off",
+          "title": {
+            "en": "Heating, target reached",
+            "fr": "Chauffage, consigne atteinte"
+          }
+        },
+        {
+          "id": "heat_thermo_on",
+          "title": {
+            "en": "Heating",
+            "fr": "Chauffe en cours"
+          }
+        },
+        {
+          "id": "cool_demand_off",
+          "title": {
+            "en": "Cooling, no demand",
+            "fr": "Rafraîchissement, pas de demande"
+          }
+        },
+        {
+          "id": "cool_thermo_off",
+          "title": {
+            "en": "Cooling, target reached",
+            "fr": "Rafraîchissement, consigne atteinte"
+          }
+        },
+        {
+          "id": "cool_thermo_on",
+          "title": {
+            "en": "Cooling",
+            "fr": "Rafraîchissement en cours"
+          }
+        },
+        {
+          "id": "dhw_off",
+          "title": {
+            "en": "Hot water, idle",
+            "fr": "Eau chaude, au repos"
+          }
+        },
+        {
+          "id": "dhw_on",
+          "title": {
+            "en": "Heating hot water",
+            "fr": "Chauffe de l'eau chaude"
+          }
+        },
+        {
+          "id": "swp_off",
+          "title": {
+            "en": "Pool, idle",
+            "fr": "Piscine, au repos"
+          }
+        },
+        {
+          "id": "swp_on",
+          "title": {
+            "en": "Heating the pool",
+            "fr": "Chauffe de la piscine"
+          }
+        },
+        {
+          "id": "alarm",
+          "title": {
+            "en": "Alarm",
+            "fr": "Alarme"
+          }
+        }
+      ]
+    },
+    "csnet_preset": {
+      "type": "enum",
+      "title": {
+        "en": "Comfort / eco",
+        "fr": "Confort / éco"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "comfort",
+          "title": {
+            "en": "Comfort",
+            "fr": "Confort"
+          }
+        },
+        {
+          "id": "eco",
+          "title": {
+            "en": "Eco",
+            "fr": "Éco"
+          }
+        }
+      ]
+    }
+  }
 }
