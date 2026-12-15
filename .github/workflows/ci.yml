@@ -21,7 +21,13 @@ jobs:
         # 22: what Homey runs the app on; 24: what the Homey CLI needs
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout cannot fetch a repository in SHA-256 object format: fetch by hand
+      - name: Check out
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --quiet --depth=1 origin "$GITHUB_REF"
+          git checkout --quiet FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -35,7 +41,19 @@ jobs:
     name: Homey validation (publish level)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout cannot fetch a repository in SHA-256 object format: fetch by hand
+      - name: Check out
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --quiet --depth=1 origin "$GITHUB_REF"
+          git checkout --quiet FETCH_HEAD
+      # the validation compiles the TypeScript sources
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - uses: athombv/github-action-homey-app-validate@master
         with:
           level: publish
