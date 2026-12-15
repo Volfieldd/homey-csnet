@@ -1,0 +1,119 @@
+import Homey from 'homey';
+import type CsnetApp from '../app.js';
+import type { CsnetFailure, CsnetSnapshot } from './CsnetService.js';
+
+/** Polls in a row without readings before the device shows as unavailable. */
+const FAILURES_BEFORE_UNAVAILABLE = 3;
+/** How long a value the user just set wins over older readings that do not show it yet. */
+const PENDING_MS = 3 * 60_000;
+
+/**
+ * A device fed by the account's poller. Subclasses find their part of a snapshot and
+ * show it in `applySnapshot`; the base handles availability, pending values and orders.
+ */
+export default abstract class CsnetDevice extends Homey.Device {
+
+  protected snapshot: CsnetSnapshot | null = null;
+  private readonly pending = new Map<string, { value: unknown; until: number }>();
+  private readonly onUpdate = (snapshot: CsnetSnapshot) => {
+    this.handleUpdate(snapshot).catch((err) => this.error('Update failed', err));
+  };
+
+  private readonly onFailure = (failure: CsnetFailure) => {
+    this.handleFailure(failure).catch((err) => this.error('Failure handling failed', err));
+  };
+
+  protected get app(): CsnetApp {
+    return this.homey.app as CsnetApp;
+  }
+
+  override async onInit(): Promise<void> {
+    await this.registerListeners();
+    this.app.events.on('update', this.onUpdate);
+    this.app.events.on('failure', this.onFailure);
+    const snapshot = this.app.hasCredentials ? this.app.getService().snapshot : null;
+    if (snapshot) {
+      await this.handleUpdate(snapshot);
+    } else if (!this.app.hasCredentials) {
+      await this.setUnavailable(this.homey.__('errors.no_account'));
+    }
+  }
+
+  override async onUninit(): Promise<void> {
+    this.app.events.off('update', this.onUpdate);
+    this.app.events.off('failure', this.onFailure);
+  }
+
+  override async onDeleted(): Promise<void> {
+    await this.onUninit();
+  }
+
+  /** Register the capability listeners (orders). */
+  protected abstract registerListeners(): Promise<void>;
+
+  /**
+   * Show this device's readings. Returns false when the snapshot does not have this
+   * device's zone or unit (the device then shows as unavailable).
+   */
+  protected abstract applySnapshot(snapshot: CsnetSnapshot): Promise<boolean>;
+
+  private async handleUpdate(snapshot: CsnetSnapshot): Promise<void> {
+    this.snapshot = snapshot;
+    if (!(await this.applySnapshot(snapshot))) {
+      await this.setUnavailable(this.homey.__('errors.zone_not_found'));
+      return;
+    }
+    if (!this.getAvailable()) await this.setAvailable();
+  }
+
+  private async handleFailure(failure: CsnetFailure): Promise<void> {
+    if (failure.authFailed) {
+      await this.setUnavailable(this.homey.__('errors.auth_failed'));
+    } else if (failure.consecutiveFailures >= FAILURES_BEFORE_UNAVAILABLE) {
+      await this.setUnavailable(this.homey.__('errors.cloud_unreachable'));
+    }
+  }
+
+  /**
+   * Set a capability from a reading. A value the user just set is kept until the
+   * readings show it (or the pending delay runs out): CSNet applies orders late.
+   */
+  protected async show(capability: string, value: unknown): Promise<void> {
+    if (value === null || value === undefined || !this.hasCapability(capability)) return;
+    const pending = this.pending.get(capability);
+    if (pending) {
+      if (pending.value !== value && Date.now() < pending.until) return;
+      this.pending.delete(capability);
+    }
+    if (this.getCapabilityValue(capability) !== value) {
+      await this.setCapabilityValue(capability, value).catch((err) => this.error(`Could not set ${capability}`, err));
+    }
+  }
+
+  /** Add or remove a capability to follow what the zone offers. */
+  protected async ensureCapability(capability: string, wanted: boolean): Promise<void> {
+    if (wanted && !this.hasCapability(capability)) await this.addCapability(capability);
+    if (!wanted && this.hasCapability(capability)) await this.removeCapability(capability);
+  }
+
+  /** Change capability options only when they differ (the call rebuilds the device UI). */
+  protected async ensureOptions(capability: string, options: Record<string, unknown>): Promise<void> {
+    if (!this.hasCapability(capability)) return;
+    const current = this.getCapabilityOptions(capability) as Record<string, unknown>;
+    const changed = Object.entries(options).some(([key, value]) => JSON.stringify(current[key]) !== JSON.stringify(value));
+    if (changed) await this.setCapabilityOptions(capability, { ...current, ...options });
+  }
+
+  /**
+   * Send an order. On success, remember the values it sets so older readings do not
+   * undo them in the UI, and read again a little later.
+   */
+  protected async order(send: () => Promise<boolean>, expected: Record<string, unknown> = {}): Promise<void> {
+    const ok = await send();
+    if (!ok) throw new Error(this.homey.__('errors.order_failed'));
+    const until = Date.now() + PENDING_MS;
+    for (const [capability, value] of Object.entries(expected)) this.pending.set(capability, { value, until });
+    this.app.getService().refreshSoon();
+  }
+
+}

@@ -1,0 +1,109 @@
+{
+  "name": {
+    "en": "Heating zone",
+    "fr": "Zone de chauffage"
+  },
+  "class": "thermostat",
+  "capabilities": [
+    "target_temperature",
+    "measure_temperature",
+    "thermostat_mode",
+    "csnet_preset",
+    "csnet_operation_status"
+  ],
+  "capabilitiesOptions": {
+    "target_temperature": {
+      "min": 5,
+      "max": 35,
+      "step": 0.5
+    },
+    "thermostat_mode": {
+      "values": [
+        {
+          "id": "heat",
+          "title": {
+            "en": "Heat",
+            "fr": "Chauffage"
+          }
+        },
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "fr": "Arrêt"
+          }
+        }
+      ]
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "CSNet Manager account",
+          "fr": "Compte CSNet Manager"
+        },
+        "usernameLabel": {
+          "en": "User name",
+          "fr": "Identifiant"
+        },
+        "usernamePlaceholder": {
+          "en": "CSNet Manager user name",
+          "fr": "Identifiant CSNet Manager"
+        },
+        "passwordLabel": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        },
+        "passwordPlaceholder": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        }
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "repair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "CSNet Manager account",
+          "fr": "Compte CSNet Manager"
+        },
+        "usernameLabel": {
+          "en": "User name",
+          "fr": "Identifiant"
+        },
+        "passwordLabel": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        }
+      }
+    }
+  ]
+}

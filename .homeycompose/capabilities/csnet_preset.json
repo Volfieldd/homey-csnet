@@ -1,0 +1,11 @@
+{
+  "type": "enum",
+  "title": { "en": "Comfort / eco", "fr": "Confort / éco" },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    { "id": "comfort", "title": { "en": "Comfort", "fr": "Confort" } },
+    { "id": "eco", "title": { "en": "Eco", "fr": "Éco" } }
+  ]
+}

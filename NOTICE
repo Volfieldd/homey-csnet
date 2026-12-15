@@ -1,0 +1,19 @@
+homey-csnet: CSNet Home for Homey
+Copyright 2026 Volfieldd
+
+This product includes software derived from "CSNet Home for Home Assistant"
+  https://github.com/mmornati/home-assistant-csnet-home
+  Copyright Marco Mornati (mmornati) and the project's contributors
+  Licensed under the Apache License, Version 2.0
+
+The CSNet Manager client (sign-in, session, reads and orders), the zone and
+indoor unit data mappings, and the reading of the energy records are ports of
+that project's Python code to TypeScript, made from its main branch as of
+13 December 2026 (commit 02d179e2c8eba7405d034272c6f83d22b6cc5e76). Every
+derived file names its upstream files and its changes in its header. The test
+fixtures under test/fixtures/ come from that project's test suite. The full
+list of derived files is in CREDITS.md.
+
+This project is not affiliated with, endorsed or supported by Hitachi or by
+Athom. Hitachi, Yutaki, Yutampo and CSNet are trademarks of their respective
+owners. Homey is a trademark of Athom B.V.

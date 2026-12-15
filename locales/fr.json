@@ -1,0 +1,27 @@
+{
+  "errors": {
+    "no_account": "Aucun compte CSNet Manager : ajoutez un appareil pour vous connecter.",
+    "auth_failed": "CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.",
+    "cloud_unreachable": "CSNet Manager ne répond pas. L'app continue d'essayer.",
+    "zone_not_found": "Cette zone ne fait plus partie de l'installation CSNet Manager.",
+    "no_reading_yet": "Pas encore de relevé de CSNet Manager. Réessayez dans une minute.",
+    "order_failed": "CSNet Manager n'a pas accepté la commande. Réessayez plus tard.",
+    "mode_not_supported": "Votre pompe à chaleur ne propose pas ce mode.",
+    "preset_not_supported": "Ce circuit n'a pas de choix confort / éco."
+  },
+  "pair": {
+    "missing_credentials": "Saisissez votre identifiant et votre mot de passe CSNet Manager.",
+    "login_failed": "CSNet Manager a refusé ces identifiants, ou n'a pas pu être joint."
+  },
+  "preset": {
+    "comfort": "Confort",
+    "eco": "Éco"
+  },
+  "device": {
+    "dhw": "Eau chaude",
+    "heatpump": "Pompe à chaleur"
+  },
+  "alarm": {
+    "none": "Aucune"
+  }
+}

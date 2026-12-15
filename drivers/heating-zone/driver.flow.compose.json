@@ -1,0 +1,57 @@
+{
+  "triggers": [
+    {
+      "id": "heating_zone_preset_changed",
+      "title": { "en": "Comfort / eco changed", "fr": "Le mode confort / éco a changé" },
+      "titleFormatted": { "en": "Switched to [[preset]]", "fr": "Passé en [[preset]]" },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "preset",
+          "values": [
+            { "id": "any", "title": { "en": "comfort or eco", "fr": "confort ou éco" } },
+            { "id": "comfort", "title": { "en": "comfort", "fr": "confort" } },
+            { "id": "eco", "title": { "en": "eco", "fr": "éco" } }
+          ]
+        }
+      ],
+      "tokens": [
+        { "name": "preset", "type": "string", "title": { "en": "Mode", "fr": "Mode" }, "example": { "en": "Eco", "fr": "Éco" } }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "heating_zone_preset_is",
+      "title": { "en": "Comfort / eco is !{{|not}}", "fr": "Le mode confort / éco !{{est|n'est pas}}" },
+      "titleFormatted": { "en": "Is !{{|not}} in [[preset]]", "fr": "!{{Est|N'est pas}} en [[preset]]" },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "preset",
+          "values": [
+            { "id": "comfort", "title": { "en": "comfort", "fr": "confort" } },
+            { "id": "eco", "title": { "en": "eco", "fr": "éco" } }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "heating_zone_set_preset",
+      "title": { "en": "Set comfort / eco", "fr": "Régler le mode confort / éco" },
+      "titleFormatted": { "en": "Switch to [[preset]]", "fr": "Passer en [[preset]]" },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "preset",
+          "values": [
+            { "id": "comfort", "title": { "en": "comfort", "fr": "confort" } },
+            { "id": "eco", "title": { "en": "eco", "fr": "éco" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "name": {
+    "en": "Hot water",
+    "fr": "Eau chaude sanitaire"
+  },
+  "class": "waterheater",
+  "capabilities": [
+    "target_temperature",
+    "measure_temperature",
+    "onoff",
+    "power_boost",
+    "csnet_antilegionella",
+    "csnet_operation_status"
+  ],
+  "capabilitiesOptions": {
+    "target_temperature": {
+      "min": 30,
+      "max": 60,
+      "step": 1,
+      "decimals": 0
+    },
+    "power_boost": {
+      "title": {
+        "en": "Forced heating (boost)",
+        "fr": "Chauffe forcée (boost)"
+      }
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "CSNet Manager account",
+          "fr": "Compte CSNet Manager"
+        },
+        "usernameLabel": {
+          "en": "User name",
+          "fr": "Identifiant"
+        },
+        "usernamePlaceholder": {
+          "en": "CSNet Manager user name",
+          "fr": "Identifiant CSNet Manager"
+        },
+        "passwordLabel": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        },
+        "passwordPlaceholder": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        }
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "repair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "CSNet Manager account",
+          "fr": "Compte CSNet Manager"
+        },
+        "usernameLabel": {
+          "en": "User name",
+          "fr": "Identifiant"
+        },
+        "passwordLabel": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        }
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "max_temperature",
+      "type": "number",
+      "value": 60,
+      "min": 35,
+      "max": 80,
+      "units": {
+        "en": "°C"
+      },
+      "label": {
+        "en": "Highest target temperature",
+        "fr": "Consigne maximale"
+      },
+      "hint": {
+        "en": "Highest target the app offers (60 °C by default). A lower limit reported by the unit still applies. Set it to what your tank and heat pump allow.",
+        "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur."
+      }
+    }
+  ]
+}

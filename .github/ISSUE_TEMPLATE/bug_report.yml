@@ -1,0 +1,66 @@
+name: Bug report
+description: Something does not work as the user guide says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Never paste your CSNet Manager password, e-mail address or serial numbers.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw instead. Error messages word for word.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Heating zone
+        - Hot water
+        - Heat pump
+        - Pairing or account
+        - Flow cards
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Heat pump model
+      placeholder: Yutaki SC, Yutaki S80, Yutampo…
+    validations:
+      required: true
+  - type: input
+    id: circuits
+    attributes:
+      label: Circuits and equipment
+      placeholder: C1 room thermostat, hot water tank, no cooling
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: homey-version
+    attributes:
+      label: Homey model and version
+      placeholder: Homey Pro (Early 2023) 13.6.0, Homey Self-Hosted Server 13.6.0…
+    validations:
+      required: true
+  - type: checkboxes
+    id: csnet-app
+    attributes:
+      label: CSNET Home app
+      options:
+        - label: The same thing works in the CSNET Home phone app (or on csnetmanager.com).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostic report or logs
+      description: In the Homey app, open CSNet Home in your apps and send a diagnostic report, then paste its id here. Or paste logs, without personal data.
+      render: text

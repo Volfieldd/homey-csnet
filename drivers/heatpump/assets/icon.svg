@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+  <!-- outdoor unit seen from the right: front, top and side faces -->
+  <path d="M96 340h572v448H96z"/>
+  <path d="M96 340l120-112h572L668 340"/>
+  <path d="M668 788l120-112V228"/>
+  <circle cx="330" cy="564" r="170"/>
+  <circle cx="330" cy="564" r="36"/>
+  <path d="M330 394v134M330 600v134M160 564h134M366 564h134"/>
+  <path d="M552 440h60M552 504h60M552 568h60M552 632h60M552 696h60"/>
+  <path d="M148 788v60M616 788v60"/>
+</svg>

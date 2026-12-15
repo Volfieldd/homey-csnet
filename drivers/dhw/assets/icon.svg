@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+  <!-- hot water tank: a cylinder with its two pipes and a drop -->
+  <ellipse cx="480" cy="236" rx="232" ry="76"/>
+  <path d="M248 236v520c0 42 104 76 232 76s232-34 232-76V236"/>
+  <path d="M392 168V72M568 168V72"/>
+  <path d="M480 676c-62 0-104-42-104-98 0-68 66-112 104-176 38 64 104 108 104 176 0 56-42 98-104 98z"/>
+  <path d="M320 832v56M640 832v56"/>
+</svg>

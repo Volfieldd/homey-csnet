@@ -1,0 +1,79 @@
+{
+  "id": "io.github.volfieldd.csnet",
+  "version": "0.1.0",
+  "compatibility": ">=12.11.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "CSNet Home (unofficial)",
+    "fr": "CSNet Home (non officielle)"
+  },
+  "description": {
+    "en": "Warm rooms and hot water, on your terms",
+    "fr": "Chaleur et eau chaude, à votre rythme"
+  },
+  "category": [
+    "climate"
+  ],
+  "tags": {
+    "en": [
+      "heat pump",
+      "hot water",
+      "heating",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energy",
+      "COP"
+    ],
+    "fr": [
+      "pompe à chaleur",
+      "eau chaude",
+      "chauffage",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "énergie",
+      "COP"
+    ]
+  },
+  "brandColor": "#1F4E79",
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Volfieldd"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Volfieldd"
+      },
+      {
+        "name": "Marco Mornati, author of CSNet Home for Home Assistant, which this app is ported from"
+      },
+      {
+        "name": "The contributors of CSNet Home for Home Assistant"
+      }
+    ]
+  },
+  "homepage": "https://github.com/Volfieldd/homey-csnet",
+  "support": "https://github.com/Volfieldd/homey-csnet/issues",
+  "bugs": {
+    "url": "https://github.com/Volfieldd/homey-csnet/issues"
+  },
+  "source": "https://github.com/Volfieldd/homey-csnet",
+  "license": "Apache-2.0"
+}

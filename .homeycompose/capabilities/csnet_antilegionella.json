@@ -1,0 +1,9 @@
+{
+  "type": "boolean",
+  "title": { "en": "Anti-legionella cycle", "fr": "Cycle anti-légionelle" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insightsTitleTrue": { "en": "Anti-legionella cycle started", "fr": "Cycle anti-légionelle démarré" },
+  "insightsTitleFalse": { "en": "Anti-legionella cycle ended", "fr": "Cycle anti-légionelle terminé" }
+}

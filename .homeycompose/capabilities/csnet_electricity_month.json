@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Electricity this month",
+    "fr": "Électricité ce mois-ci"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "kWh"
+  }
+}
