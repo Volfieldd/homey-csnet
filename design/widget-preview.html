@@ -68,7 +68,7 @@
       },
       heating: {
         name: 'Living room', available: true, message: null, water: false, current: 19.5, target: 20,
-        min: 11, max: 30, step: 0.5, mode: 'heat', preset: 'comfort', operation: 'Heating', running: true,
+        min: 11, max: 30, step: 0.5, mode: 'heat', preset: 'comfort', operation: params.get('operation') || 'Heating', running: true,
         zones: [
           { id: 'eco', from: 11, to: 19 },
           { id: 'comfort', from: 19, to: 21 },
@@ -83,6 +83,8 @@
     const iframe = document.getElementById('widget');
     iframe.src = `../widgets/${widget}/public/index.html`;
     // the height the widget asks for in its widget.compose.json
+    // ?width=300 checks a narrow dashboard (a phone); the previews use 448
+    document.querySelector('.card').style.width = `${params.get('width') || 448}px`;
     document.querySelector('.card').style.height = `${{ 'dhw-temperature': 212, heating: 236 }[widget]}px`;
     iframe.addEventListener('load', async () => {
       const texts = await fetch('../locales/en.json').then((response) => response.json());
