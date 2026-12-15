@@ -9,11 +9,15 @@
   ],
   "name": {
     "en": "CSNet Home (unofficial)",
-    "fr": "CSNet Home (non officielle)"
+    "fr": "CSNet Home (non officielle)",
+    "nl": "CSNet Home (onofficieel)",
+    "de": "CSNet Home (inoffiziell)"
   },
   "description": {
     "en": "Warm rooms and hot water, on your terms",
-    "fr": "Chaleur et eau chaude, à votre rythme"
+    "fr": "Chaleur et eau chaude, à votre rythme",
+    "nl": "Warme kamers en warm water, op jouw manier",
+    "de": "Warme Räume und Warmwasser, wie Sie es wollen"
   },
   "category": [
     "climate"

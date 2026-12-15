@@ -176,8 +176,8 @@
 
         $('current').textContent = format(state.current);
         $('target').textContent = format(target);
-        $('min').textContent = `${format(state.min)} °C`;
-        $('max').textContent = `${format(state.max)} °C`;
+        $('min').textContent = `${format(state.min)} °C`;
+        $('max').textContent = `${format(state.max)} °C`;
 
         const range = $('range');
         range.min = state.min;
@@ -208,7 +208,7 @@
         if (message) text.textContent = message.text;
         else if (!usable) text.textContent = state.message ?? Homey.__('widget.no_device');
         else if (legionella) {
-          text.textContent = Homey.__('widget.legionella') + (state.legionellaTarget ? ` · ${state.legionellaTarget} °C` : '');
+          text.textContent = Homey.__('widget.legionella') + (state.legionellaTarget ? ` · ${state.legionellaTarget} °C` : '');
         } else if (state.on === false) text.textContent = Homey.__('widget.off');
         else text.textContent = zone ? Homey.__(`widget.zone.${zone}`) : '';
       }

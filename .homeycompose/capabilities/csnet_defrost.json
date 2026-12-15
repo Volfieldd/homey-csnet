@@ -2,7 +2,9 @@
   "type": "boolean",
   "title": {
     "en": "Defrosting",
-    "fr": "Dégivrage"
+    "fr": "Dégivrage",
+    "nl": "Ontdooien",
+    "de": "Abtauen"
   },
   "getable": true,
   "setable": false,
@@ -10,10 +12,14 @@
   "insights": true,
   "insightsTitleTrue": {
     "en": "Defrost started",
-    "fr": "Dégivrage démarré"
+    "fr": "Dégivrage démarré",
+    "nl": "Ontdooien gestart",
+    "de": "Abtauen gestartet"
   },
   "insightsTitleFalse": {
     "en": "Defrost ended",
-    "fr": "Dégivrage terminé"
+    "fr": "Dégivrage terminé",
+    "nl": "Ontdooien beëindigd",
+    "de": "Abtauen beendet"
   }
 }

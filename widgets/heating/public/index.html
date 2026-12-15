@@ -186,8 +186,8 @@
         $('status').textContent = state.operation ? `${where} · ${state.operation}` : where;
         $('flame').toggleAttribute('hidden', !state.running);
         $('target').textContent = format(target);
-        $('min').textContent = `${format(state.min)} °C`;
-        $('max').textContent = `${format(state.max)} °C`;
+        $('min').textContent = `${format(state.min)} °C`;
+        $('max').textContent = `${format(state.max)} °C`;
 
         const range = $('range');
         range.min = state.min;

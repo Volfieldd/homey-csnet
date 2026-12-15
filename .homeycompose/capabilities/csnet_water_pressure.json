@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Water pressure",
-    "fr": "Pression d'eau"
+    "fr": "Pression d'eau",
+    "nl": "Waterdruk",
+    "de": "Wasserdruck"
   },
   "getable": true,
   "setable": false,

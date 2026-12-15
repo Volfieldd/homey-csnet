@@ -1,0 +1,69 @@
+{
+  "errors": {
+    "no_account": "Noch kein CSNet Manager-Konto: Fügen Sie ein Gerät hinzu, um sich anzumelden.",
+    "auth_failed": "CSNet Manager hat die Zugangsdaten abgelehnt. Reparieren Sie das Gerät, um sie erneut einzugeben.",
+    "cloud_unreachable": "CSNet Manager antwortet nicht. Die App versucht es weiter.",
+    "zone_not_found": "Diese Zone gehört nicht mehr zur CSNet Manager-Anlage.",
+    "no_reading_yet": "Noch keine Daten von CSNet Manager. Versuchen Sie es in einer Minute erneut.",
+    "order_failed": "CSNet Manager hat den Befehl nicht angenommen. Versuchen Sie es später erneut.",
+    "mode_not_supported": "Ihre Wärmepumpe bietet diesen Modus nicht.",
+    "preset_not_supported": "Dieser Heizkreis hat keine Wahl Komfort / Eco."
+  },
+  "pair": {
+    "missing_credentials": "Geben Sie Ihren CSNet Manager-Benutzernamen und Ihr Passwort ein.",
+    "login_failed": "CSNet Manager hat diese Zugangsdaten abgelehnt oder war nicht erreichbar."
+  },
+  "preset": {
+    "comfort": "Komfort",
+    "eco": "Eco"
+  },
+  "device": {
+    "dhw": "Warmwasser",
+    "heatpump": "Wärmepumpe"
+  },
+  "alarm": {
+    "none": "Keiner",
+    "unknown": "Unbekannter Alarm: siehe Servicehandbuch"
+  },
+  "widget": {
+    "no_device": "Wählen Sie ein Warmwassergerät in den Einstellungen des Widgets.",
+    "bad_value": "Keine Temperatur.",
+    "in_tank": "im Speicher",
+    "target": "Soll",
+    "boost": "Boost",
+    "off": "Warmwasser ist aus",
+    "sending": "Wird gesendet…",
+    "failed": "Nicht gesendet, bitte erneut versuchen.",
+    "zone": {
+      "eco": "Eco: lauwarm, am günstigsten",
+      "comfort": "Komfort: Duschen und Spülen",
+      "hot": "Heiß: Die Wärmepumpe muss mehr leisten",
+      "very_hot": "Sehr heiß: Verbrühungsgefahr, oft der Heizstab"
+    },
+    "decrease": "Sollwert senken",
+    "increase": "Sollwert erhöhen",
+    "no_zone": "Wählen Sie eine Heizzone in den Einstellungen des Widgets.",
+    "in_room": "im Raum",
+    "water_temp": "Wasser",
+    "power_on": "Heizung einschalten",
+    "power_off": "Heizung ausschalten",
+    "heating_off": "Heizung ist aus",
+    "comfort": "Komfort",
+    "eco": "Eco",
+    "room_zone": {
+      "eco": "Eco: kühl, am günstigsten",
+      "comfort": "Komfort: Üblich empfohlen sind 19 °C",
+      "hot": "Warm: Jedes Grad kostet etwa 7 % mehr",
+      "very_hot": "Sehr warm: hoher Verbrauch"
+    },
+    "water_zone": {
+      "eco": "Niedrig: Die Wärmepumpe arbeitet am effizientesten",
+      "comfort": "Mittel: Heizkörper",
+      "hot": "Hoch: Der Wirkungsgrad sinkt",
+      "very_hot": "Sehr hoch: schlechter Wirkungsgrad, oft der Heizstab"
+    },
+    "dhw_on": "Warmwasser einschalten",
+    "dhw_off": "Warmwasser ausschalten",
+    "legionella": "Legionellenschutz läuft"
+  }
+}

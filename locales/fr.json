@@ -52,8 +52,8 @@
     "eco": "Éco",
     "room_zone": {
       "eco": "Éco : frais, le moins cher",
-      "comfort": "Confort : 19 °C est la valeur conseillée",
-      "hot": "Chaud : chaque degré coûte environ 7 % de plus",
+      "comfort": "Confort : 19 °C est la valeur conseillée",
+      "hot": "Chaud : chaque degré coûte environ 7 % de plus",
       "very_hot": "Très chaud : consommation élevée"
     },
     "water_zone": {

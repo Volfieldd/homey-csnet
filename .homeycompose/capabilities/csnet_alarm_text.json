@@ -2,7 +2,9 @@
   "type": "string",
   "title": {
     "en": "Alarm",
-    "fr": "Alarme"
+    "fr": "Alarme",
+    "nl": "Alarm",
+    "de": "Alarm"
   },
   "getable": true,
   "setable": false,

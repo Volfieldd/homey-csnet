@@ -2,7 +2,9 @@
   "type": "enum",
   "title": {
     "en": "Operation",
-    "fr": "Fonctionnement"
+    "fr": "Fonctionnement",
+    "nl": "Werking",
+    "de": "Betrieb"
   },
   "getable": true,
   "setable": false,
@@ -12,84 +14,108 @@
       "id": "off",
       "title": {
         "en": "Off",
-        "fr": "Arrêt"
+        "fr": "Arrêt",
+        "nl": "Uit",
+        "de": "Aus"
       }
     },
     {
       "id": "heat_demand_off",
       "title": {
         "en": "Heating, no demand",
-        "fr": "Chauffage, pas de demande"
+        "fr": "Chauffage, pas de demande",
+        "nl": "Verwarmen, geen vraag",
+        "de": "Heizen, kein Bedarf"
       }
     },
     {
       "id": "heat_thermo_off",
       "title": {
         "en": "Heating, target reached",
-        "fr": "Chauffage, consigne atteinte"
+        "fr": "Chauffage, consigne atteinte",
+        "nl": "Verwarmen, doel bereikt",
+        "de": "Heizen, Sollwert erreicht"
       }
     },
     {
       "id": "heat_thermo_on",
       "title": {
         "en": "Heating",
-        "fr": "Chauffe en cours"
+        "fr": "Chauffe en cours",
+        "nl": "Bezig met verwarmen",
+        "de": "Heizt"
       }
     },
     {
       "id": "cool_demand_off",
       "title": {
         "en": "Cooling, no demand",
-        "fr": "Rafraîchissement, pas de demande"
+        "fr": "Rafraîchissement, pas de demande",
+        "nl": "Koelen, geen vraag",
+        "de": "Kühlen, kein Bedarf"
       }
     },
     {
       "id": "cool_thermo_off",
       "title": {
         "en": "Cooling, target reached",
-        "fr": "Rafraîchissement, consigne atteinte"
+        "fr": "Rafraîchissement, consigne atteinte",
+        "nl": "Koelen, doel bereikt",
+        "de": "Kühlen, Sollwert erreicht"
       }
     },
     {
       "id": "cool_thermo_on",
       "title": {
         "en": "Cooling",
-        "fr": "Rafraîchissement en cours"
+        "fr": "Rafraîchissement en cours",
+        "nl": "Bezig met koelen",
+        "de": "Kühlt"
       }
     },
     {
       "id": "dhw_off",
       "title": {
         "en": "Hot water, idle",
-        "fr": "Eau chaude, au repos"
+        "fr": "Eau chaude, au repos",
+        "nl": "Warm water, in rust",
+        "de": "Warmwasser, in Ruhe"
       }
     },
     {
       "id": "dhw_on",
       "title": {
         "en": "Heating hot water",
-        "fr": "Chauffe de l'eau chaude"
+        "fr": "Chauffe de l'eau chaude",
+        "nl": "Warm water opwarmen",
+        "de": "Warmwasserbereitung"
       }
     },
     {
       "id": "swp_off",
       "title": {
         "en": "Pool, idle",
-        "fr": "Piscine, au repos"
+        "fr": "Piscine, au repos",
+        "nl": "Zwembad, in rust",
+        "de": "Pool, in Ruhe"
       }
     },
     {
       "id": "swp_on",
       "title": {
         "en": "Heating the pool",
-        "fr": "Chauffe de la piscine"
+        "fr": "Chauffe de la piscine",
+        "nl": "Zwembad opwarmen",
+        "de": "Pool wird beheizt"
       }
     },
     {
       "id": "alarm",
       "title": {
         "en": "Alarm",
-        "fr": "Alarme"
+        "fr": "Alarme",
+        "nl": "Alarm",
+        "de": "Alarm"
       }
     }
   ]

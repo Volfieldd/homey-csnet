@@ -2,7 +2,9 @@
   "type": "boolean",
   "title": {
     "en": "Compressor running",
-    "fr": "Compresseur en marche"
+    "fr": "Compresseur en marche",
+    "nl": "Compressor draait",
+    "de": "Verdichter läuft"
   },
   "getable": true,
   "setable": false,
@@ -10,10 +12,14 @@
   "insights": true,
   "insightsTitleTrue": {
     "en": "Compressor started",
-    "fr": "Compresseur démarré"
+    "fr": "Compresseur démarré",
+    "nl": "Compressor gestart",
+    "de": "Verdichter gestartet"
   },
   "insightsTitleFalse": {
     "en": "Compressor stopped",
-    "fr": "Compresseur arrêté"
+    "fr": "Compresseur arrêté",
+    "nl": "Compressor gestopt",
+    "de": "Verdichter gestoppt"
   }
 }

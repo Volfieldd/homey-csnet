@@ -4,11 +4,15 @@
       "id": "heating_zone_preset_changed",
       "title": {
         "en": "Comfort / eco changed",
-        "fr": "Le mode confort / éco a changé"
+        "fr": "Le mode confort / éco a changé",
+        "nl": "Comfort / eco veranderd",
+        "de": "Komfort / Eco hat sich geändert"
       },
       "titleFormatted": {
         "en": "Switched to [[preset]]",
-        "fr": "Passé en [[preset]]"
+        "fr": "Passé en [[preset]]",
+        "nl": "Overgeschakeld naar [[preset]]",
+        "de": "Auf [[preset]] gewechselt"
       },
       "args": [
         {
@@ -19,21 +23,27 @@
               "id": "any",
               "title": {
                 "en": "comfort or eco",
-                "fr": "confort ou éco"
+                "fr": "confort ou éco",
+                "nl": "comfort of eco",
+                "de": "Komfort oder Eco"
               }
             },
             {
               "id": "comfort",
               "title": {
                 "en": "comfort",
-                "fr": "confort"
+                "fr": "confort",
+                "nl": "comfort",
+                "de": "Komfort"
               }
             },
             {
               "id": "eco",
               "title": {
                 "en": "eco",
-                "fr": "éco"
+                "fr": "éco",
+                "nl": "eco",
+                "de": "Eco"
               }
             }
           ]
@@ -45,11 +55,15 @@
           "type": "string",
           "title": {
             "en": "Mode",
-            "fr": "Mode"
+            "fr": "Mode",
+            "nl": "Modus",
+            "de": "Modus"
           },
           "example": {
             "en": "Eco",
-            "fr": "Éco"
+            "fr": "Éco",
+            "nl": "Eco",
+            "de": "Eco"
           }
         }
       ]
@@ -58,11 +72,15 @@
       "id": "heating_zone_operation_changed",
       "title": {
         "en": "Operation changed",
-        "fr": "Le fonctionnement a changé"
+        "fr": "Le fonctionnement a changé",
+        "nl": "Werking veranderd",
+        "de": "Betrieb hat sich geändert"
       },
       "hint": {
         "en": "For example when the circuit starts heating, or reaches its target.",
-        "fr": "Par exemple quand le circuit se met à chauffer ou atteint sa consigne."
+        "fr": "Par exemple quand le circuit se met à chauffer ou atteint sa consigne.",
+        "nl": "Bijvoorbeeld als het circuit begint te verwarmen of zijn doel bereikt.",
+        "de": "Zum Beispiel, wenn der Heizkreis zu heizen beginnt oder seinen Sollwert erreicht."
       },
       "tokens": [
         {
@@ -70,11 +88,15 @@
           "type": "string",
           "title": {
             "en": "Operation",
-            "fr": "Fonctionnement"
+            "fr": "Fonctionnement",
+            "nl": "Werking",
+            "de": "Betrieb"
           },
           "example": {
             "en": "Heating",
-            "fr": "Chauffe en cours"
+            "fr": "Chauffe en cours",
+            "nl": "Bezig met verwarmen",
+            "de": "Heizt"
           }
         }
       ]
@@ -85,11 +107,15 @@
       "id": "heating_zone_preset_is",
       "title": {
         "en": "Comfort / eco is !{{|not}}",
-        "fr": "Le mode confort / éco !{{est|n'est pas}}"
+        "fr": "Le mode confort / éco !{{est|n'est pas}}",
+        "nl": "Comfort / eco is !{{|niet}}",
+        "de": "Komfort / Eco ist !{{|nicht}}"
       },
       "titleFormatted": {
         "en": "Is !{{|not}} in [[preset]]",
-        "fr": "!{{Est|N'est pas}} en [[preset]]"
+        "fr": "!{{Est|N'est pas}} en [[preset]]",
+        "nl": "Staat !{{|niet}} op [[preset]]",
+        "de": "Ist !{{|nicht}} auf [[preset]]"
       },
       "args": [
         {
@@ -100,14 +126,18 @@
               "id": "comfort",
               "title": {
                 "en": "comfort",
-                "fr": "confort"
+                "fr": "confort",
+                "nl": "comfort",
+                "de": "Komfort"
               }
             },
             {
               "id": "eco",
               "title": {
                 "en": "eco",
-                "fr": "éco"
+                "fr": "éco",
+                "nl": "eco",
+                "de": "Eco"
               }
             }
           ]
@@ -118,11 +148,15 @@
       "id": "heating_zone_running",
       "title": {
         "en": "The circuit !{{is|is not}} heating or cooling",
-        "fr": "Le circuit !{{est|n'est pas}} en chauffe ou en rafraîchissement"
+        "fr": "Le circuit !{{est|n'est pas}} en chauffe ou en rafraîchissement",
+        "nl": "Het circuit is !{{|niet}} aan het verwarmen of koelen",
+        "de": "Der Heizkreis heizt oder kühlt !{{|nicht}}"
       },
       "hint": {
         "en": "True while the heat pump works for this circuit (demand on).",
-        "fr": "Vrai tant que la pompe à chaleur travaille pour ce circuit (demande en cours)."
+        "fr": "Vrai tant que la pompe à chaleur travaille pour ce circuit (demande en cours).",
+        "nl": "Waar zolang de warmtepomp voor dit circuit werkt (vraag actief).",
+        "de": "Wahr, solange die Wärmepumpe für diesen Heizkreis arbeitet (Bedarf aktiv)."
       }
     }
   ],
@@ -131,11 +165,15 @@
       "id": "heating_zone_set_preset",
       "title": {
         "en": "Set comfort / eco",
-        "fr": "Régler le mode confort / éco"
+        "fr": "Régler le mode confort / éco",
+        "nl": "Comfort / eco instellen",
+        "de": "Komfort / Eco einstellen"
       },
       "titleFormatted": {
         "en": "Switch to [[preset]]",
-        "fr": "Passer en [[preset]]"
+        "fr": "Passer en [[preset]]",
+        "nl": "Overschakelen naar [[preset]]",
+        "de": "Auf [[preset]] wechseln"
       },
       "args": [
         {
@@ -146,14 +184,18 @@
               "id": "comfort",
               "title": {
                 "en": "comfort",
-                "fr": "confort"
+                "fr": "confort",
+                "nl": "comfort",
+                "de": "Komfort"
               }
             },
             {
               "id": "eco",
               "title": {
                 "en": "eco",
-                "fr": "éco"
+                "fr": "éco",
+                "nl": "eco",
+                "de": "Eco"
               }
             }
           ]

@@ -39,7 +39,7 @@ drivers/heating-zone/       thermostat, one per circuit
 drivers/dhw/                water heater
 drivers/heatpump/           heat pump, one per indoor unit
 .homeycompose/              app manifest, custom capabilities (app.json is generated from it)
-locales/                    English and French texts
+locales/                    English, French, Dutch and German texts
 design/                     SVG sources of the Store images
 scripts/probe.ts            reads your installation and saves redacted answers
 scripts/render-images.sh    renders the Store images from design/
@@ -113,7 +113,7 @@ Then run `npm run probe`. It only reads: it signs in, prints the zones and indoo
 ## Releases
 
 1. `npm run check`.
-2. `homey app version patch|minor|major` with the changelog in English and French (written to `.homeychangelog.json`).
+2. `homey app version patch|minor|major` with the changelog in English, French, Dutch and German (written to `.homeychangelog.json`).
 3. `homey app publish`, then the steps in [publishing.md](publishing.md).
 
 ## Branches

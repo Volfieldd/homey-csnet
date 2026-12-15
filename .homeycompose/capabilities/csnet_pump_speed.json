@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Pump speed",
-    "fr": "Vitesse du circulateur"
+    "fr": "Vitesse du circulateur",
+    "nl": "Pompsnelheid",
+    "de": "Pumpendrehzahl"
   },
   "getable": true,
   "setable": false,

@@ -52,8 +52,8 @@
     "eco": "Eco",
     "room_zone": {
       "eco": "Eco: cool, cheapest",
-      "comfort": "Comfort: the usual advice is 19 °C",
-      "hot": "Warm: each degree costs about 7 % more",
+      "comfort": "Comfort: the usual advice is 19 °C",
+      "hot": "Warm: each degree costs about 7 % more",
       "very_hot": "Very warm: high consumption"
     },
     "water_zone": {

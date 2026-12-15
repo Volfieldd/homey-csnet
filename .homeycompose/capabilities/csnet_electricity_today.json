@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Electricity today",
-    "fr": "Électricité aujourd'hui"
+    "fr": "Électricité aujourd'hui",
+    "nl": "Elektriciteit vandaag",
+    "de": "Strom heute"
   },
   "getable": true,
   "setable": false,
