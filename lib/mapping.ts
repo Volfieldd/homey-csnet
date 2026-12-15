@@ -4,7 +4,7 @@
  */
 
 import {
-  Mode, OperationStatus, WATER_HEATER_MAX_TEMPERATURE, ZoneType,
+  Mode, OperationStatus, WATER_HEATER_MAX_TEMPERATURE, WATER_HEATER_MIN_TEMPERATURE, ZoneType,
 } from './csnet/constants.js';
 import type { Preset } from './csnet/commands.js';
 import { indoorSection, num, temperatureLimits } from './csnet/parse.js';
@@ -105,15 +105,19 @@ export function heatingTargetRange(zone: CsnetZone, devices: JsonObject | null):
   };
 }
 
+/** Highest hot water target when the unit reports none and the user set none. */
+export const DHW_DEFAULT_MAX = 60;
+
 /**
- * Range of the hot water target. CSNet reports dhwMax = 0 on some units, which means
- * 80 °C; a user setting (> 0) narrows it to what the tank really allows.
+ * Range of the hot water target. Many units report dhwMax = 0 (no limit): the
+ * highest target is then the user's setting, or DHW_DEFAULT_MAX. A limit the unit
+ * reports always wins over a higher setting.
  */
-export function dhwTargetRange(zone: CsnetZone, devices: JsonObject | null, maxOverride = 0): TargetRange {
-  const limits = temperatureLimits(ZoneType.DHW, zone.mode, devices, zone.parentId);
-  const min = limits.min ?? 30;
-  let max = limits.max ?? WATER_HEATER_MAX_TEMPERATURE;
-  if (maxOverride > min) max = Math.min(max, maxOverride);
+export function dhwTargetRange(zone: CsnetZone, devices: JsonObject | null, maxSetting = 0): TargetRange {
+  const min = WATER_HEATER_MIN_TEMPERATURE;
+  const reported = num(indoorSection(devices, 'heatingStatus', zone.parentId)?.dhwMax);
+  let max = maxSetting > min ? Math.min(maxSetting, WATER_HEATER_MAX_TEMPERATURE) : DHW_DEFAULT_MAX;
+  if (reported !== null && reported > min) max = Math.min(max, reported);
   return { min, max, step: 1 };
 }
 

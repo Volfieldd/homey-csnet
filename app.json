@@ -256,7 +256,7 @@
       "capabilitiesOptions": {
         "target_temperature": {
           "min": 30,
-          "max": 80,
+          "max": 60,
           "step": 1,
           "decimals": 0
         },
@@ -341,8 +341,8 @@
         {
           "id": "max_temperature",
           "type": "number",
-          "value": 0,
-          "min": 0,
+          "value": 60,
+          "min": 35,
           "max": 80,
           "units": {
             "en": "°C"
@@ -352,8 +352,8 @@
             "fr": "Consigne maximale"
           },
           "hint": {
-            "en": "Highest target the app offers. 0: what the unit reports (80 °C when it reports nothing). Set it to what your tank allows.",
-            "fr": "Consigne la plus haute proposée par l'app. 0 : ce que l'unité indique (80 °C si elle n'indique rien). Réglez-la sur ce que permet votre ballon."
+            "en": "Highest target the app offers (60 °C by default). A lower limit reported by the unit still applies. Set it to what your tank and heat pump allow.",
+            "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur."
           }
         }
       ],
@@ -377,6 +377,24 @@
           "min": 5,
           "max": 35,
           "step": 0.5
+        },
+        "thermostat_mode": {
+          "values": [
+            {
+              "id": "heat",
+              "title": {
+                "en": "Heat",
+                "fr": "Chauffage"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off",
+                "fr": "Arrêt"
+              }
+            }
+          ]
         }
       },
       "platforms": [

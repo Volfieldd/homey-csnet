@@ -2,13 +2,17 @@ import CsnetDevice from '../../lib/CsnetDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
-  antiLegionellaRunning, dhwTargetRange, operationStatusId,
+  antiLegionellaRunning, DHW_DEFAULT_MAX, dhwTargetRange, operationStatusId,
 } from '../../lib/mapping.js';
 
 /** The domestic hot water tank. */
 export default class DhwDevice extends CsnetDevice {
 
   protected override async registerListeners(): Promise<void> {
+    // devices paired before 0.1.0 had 0 ("what the unit reports") in this setting
+    if (!(Number(this.getSetting('max_temperature')) > 0)) {
+      await this.setSettings({ max_temperature: DHW_DEFAULT_MAX }).catch((err) => this.error('Could not set the default max', err));
+    }
     const { parentId, zoneType } = this.zoneStore;
 
     this.registerCapabilityListener('target_temperature', async (value: number) => {
