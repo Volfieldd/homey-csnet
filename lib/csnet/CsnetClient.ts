@@ -1,7 +1,11 @@
 /*
- * Ported from home-assistant-csnet-home (custom_components/csnet_home/api.py),
- * Copyright mmornati and contributors, Apache License 2.0.
- * Modified: TypeScript port for Homey, on the fetch API with a cookie jar and manual redirects.
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/api.py
+ * Modified for Homey: TypeScript port, on the fetch API with a cookie jar and manual redirects.
+ * See CREDITS.md and NOTICE.
  */
 
 import {

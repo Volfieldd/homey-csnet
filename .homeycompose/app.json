@@ -62,7 +62,10 @@
         "name": "Volfieldd"
       },
       {
-        "name": "mmornati and the contributors of CSNet Home for Home Assistant"
+        "name": "Marco Mornati, author of CSNet Home for Home Assistant, which this app is ported from"
+      },
+      {
+        "name": "The contributors of CSNet Home for Home Assistant"
       }
     ]
   },

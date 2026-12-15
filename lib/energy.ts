@@ -1,8 +1,16 @@
 /*
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/server_energy.py
+ * Modified for Homey: the energy records summed into totals, today, month, 12 months and COP.
+ * See CREDITS.md and NOTICE.
+ */
+/*
  * Energy the CSNet server records per indoor unit (/data/power/indoors): hourly, daily
  * and monthly lists of the electricity taken (`input`) and the heat produced
- * (`capacity`), in whole kWh, per use. As in the CSNet Home integration for Home
- * Assistant (https://github.com/mmornati/home-assistant-csnet-home, Apache 2.0). Modified.
+ * (`capacity`), in whole kWh, per use.
  *
  * The first record of each list holds everything before the list starts, so the sum of
  * a list is the total since the unit was installed (checked on a real unit: the three

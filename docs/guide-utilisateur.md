@@ -150,3 +150,7 @@ Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps av
 ## Confidentialité
 
 Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs.
+
+## Crédits
+
+Cette app est un portage de [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home), de Marco Mornati (@mmornati) et de ses contributeurs. Voir [CREDITS.md](../CREDITS.md).

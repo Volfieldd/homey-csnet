@@ -1,8 +1,13 @@
 /*
- * Ported from home-assistant-csnet-home (custom_components/csnet_home/api.py),
- * Copyright mmornati and contributors, Apache License 2.0.
- * Modified: TypeScript port for Homey; the forms are built by pure functions so they can be tested.
- *
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/api.py
+ * Modified for Homey: TypeScript port; the forms are built by pure functions so they can be tested.
+ * See CREDITS.md and NOTICE.
+ */
+/*
  * Every order is a form posted to /data/indoor/heat_setting, as the CSNet web app sends it.
  * The client adds `_csrf`.
  */
