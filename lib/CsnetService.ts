@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS } from './csnet/constants.js';
+import type { Texts } from './alarm.js';
 import type { CsnetClient } from './csnet/CsnetClient.js';
 import type { CsnetElements, CsnetProblemRecord, JsonObject } from './csnet/types.js';
 
@@ -35,6 +36,9 @@ export const REFRESH_AFTER_ORDER_MS = [5_000, 30_000];
 /** The server records energy by the hour: no need to read it at every poll. */
 export const ENERGY_INTERVAL_MS = 15 * 60_000;
 
+/** Wait this long before trying to read CSNet's texts again after a failure. */
+export const TEXTS_RETRY_MS = 10 * 60_000;
+
 /**
  * One poller per account, shared by every device: reads the zones and the indoor units
  * every interval and emits `update` (CsnetSnapshot) or `failure` (CsnetFailure).
@@ -49,6 +53,8 @@ export class CsnetService extends EventEmitter {
   private inFlight: Promise<CsnetSnapshot | null> | null = null;
   private stopped = false;
   private energyReadAt: number | null = null;
+  private readonly texts = new Map<string, Promise<Texts | null>>();
+  private textsRetryAt = 0;
 
   constructor(
     readonly client: CsnetClient,
@@ -87,6 +93,30 @@ export class CsnetService extends EventEmitter {
       this.inFlight = null;
     });
     return this.inFlight;
+  }
+
+  /**
+   * CSNet Manager's texts (alarm descriptions…) in a language, English filling what it
+   * misses. Read once per language; after a failure, not again for TEXTS_RETRY_MS.
+   * Returns null while they cannot be read.
+   */
+  async getTexts(language: string): Promise<Texts | null> {
+    const cached = this.texts.get(language);
+    if (cached) return cached;
+    if (this.now() < this.textsRetryAt) return null;
+    const loading = (async () => {
+      const languages = language === 'en' ? ['en'] : ['en', language];
+      const files = await Promise.all(languages.map((code) => this.client.getTranslations(code).catch(() => null)));
+      if (files.some((file) => file === null)) {
+        this.texts.delete(language);
+        this.textsRetryAt = this.now() + TEXTS_RETRY_MS;
+        return null;
+      }
+      // the last file wins for the keys they share
+      return Object.assign({}, ...files) as Texts;
+    })();
+    this.texts.set(language, loading);
+    return loading;
   }
 
   /** Read again a little after an order, to show what the unit made of it. */

@@ -11,6 +11,7 @@
  * Readings of the indoor unit (heat pump) from /data/installationdevices.
  */
 import { isObject, num } from './csnet/parse.js';
+import type { AlarmUnit } from './alarm.js';
 import type { CsnetZone, JsonObject } from './csnet/types.js';
 
 /** CSNet sends -127 or -67 for a temperature probe the unit does not have. */
@@ -83,6 +84,12 @@ export function unitModelName(indoor: JsonObject): string | null {
   const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
   const model = num(status.unitModel);
   return model !== null && model >= 0 ? UNIT_MODELS[model] ?? null : null;
+}
+
+/** What the alarm tables need to know of an indoor unit. */
+export function alarmUnit(indoor: JsonObject): AlarmUnit {
+  const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
+  return { unitModel: num(status.unitModel), ouCode: num(status.ouCode) };
 }
 
 export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = []): UnitReadings {

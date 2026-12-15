@@ -35,7 +35,9 @@ Every file below starts with a header naming the upstream files it derives from 
 | [lib/mapping.ts](lib/mapping.ts) | `climate.py`, `water_heater.py`, `api.py` | Modes and presets of the circuits and the tank, their temperature ranges, the anti-legionella status |
 | [lib/unit.ts](lib/unit.ts) | `sensor.py`, `binary_sensor.py`, `unit_sensors.py` | The indoor unit's fields, the flow and pressure scales, the missing-probe markers, the status flag bits, the model table |
 | [lib/energy.ts](lib/energy.ts) | `server_energy.py` | The energy records: uses, electricity (`input`) and heat (`capacity`), periods |
-| [test/fixtures/](test/fixtures/README.md) | `tests/` | Sanitized answers of CSNet Manager from the integration's test suite and recorded samples |
+| [lib/alarm.ts](lib/alarm.ts) | `alarm_codes.py`, `api.py` | What a Yutaki alarm code means: how CSNet Manager decodes and shows codes, its tables of text keys and origins, the check points, and reading CSNet Manager's translation files |
+| [test/alarm.test.ts](test/alarm.test.ts) | `tests/test_alarm_codes.py` | The Yutaki alarm cases |
+| [test/fixtures/](test/fixtures/README.md) | `tests/` | Sanitized answers of CSNet Manager from the integration's test suite and recorded samples, and excerpts of CSNet Manager's translation files |
 
 The Homey side (app, service, devices, drivers, Flow cards, settings, images and texts) was written for this app.
 

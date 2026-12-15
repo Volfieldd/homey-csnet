@@ -22,6 +22,25 @@
     "heatpump": "Pompe à chaleur"
   },
   "alarm": {
-    "none": "Aucune"
+    "none": "Aucune",
+    "unknown": "Alarme inconnue : voir le manuel de maintenance"
+  },
+  "widget": {
+    "no_device": "Choisissez un objet eau chaude dans les réglages du widget.",
+    "bad_value": "Ce n'est pas une température.",
+    "in_tank": "dans le ballon",
+    "target": "Consigne",
+    "boost": "Boost",
+    "off": "L'eau chaude est arrêtée",
+    "sending": "Envoi…",
+    "failed": "Non envoyé, réessayez.",
+    "zone": {
+      "eco": "Éco : eau tiède, le moins cher",
+      "comfort": "Confort : douche et vaisselle",
+      "hot": "Chaud : la pompe à chaleur force",
+      "very_hot": "Très chaud : risque de brûlure, souvent l'appoint électrique"
+    },
+    "decrease": "Baisser la consigne",
+    "increase": "Monter la consigne"
   }
 }

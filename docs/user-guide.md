@@ -52,6 +52,8 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Comfort / eco changed (any, comfort or eco) | When |
 | Comfort / eco is (or is not) … | And |
 | Set comfort / eco | Then |
+| Operation changed (token: operation) | When |
+| The circuit is (or is not) heating or cooling | And |
 
 Homey adds its usual thermostat cards: target temperature, temperature, thermostat mode.
 
@@ -77,8 +79,21 @@ The domestic hot water tank. Homey shows it as a water heater.
 | Anti-legionella cycle started | When |
 | Anti-legionella cycle ended | When |
 | Anti-legionella cycle is (or is not) running | And |
+| Operation changed (token: operation) | When |
+| The water is (or is not) being heated | And |
 
 Homey adds its own cards for the target temperature, on/off and boost.
+
+**Dashboard widget: Hot water temperature.** Add it to a Homey dashboard and choose your hot water device. It shows the tank temperature, a target slider coloured by range, − and + buttons and the boost:
+
+| Colour | Range (default) | Meaning |
+| --- | --- | --- |
+| Blue | up to 45 °C | Eco: lukewarm, cheapest to heat |
+| Green | 45–55 °C | Comfort: showers and dishes |
+| Orange | 55–60 °C | Hot: the heat pump works harder |
+| Red | above 60 °C | Very hot: scalding, often the backup heater (only when the highest target allows it) |
+
+Change the limits in the widget's settings. The target is sent when you let go of the slider, or a moment after the last tap on − or +.
 
 > Starting an anti-legionella cycle from Homey is not possible yet: CSNet Manager does not show how to start one. The app shows when the unit runs it.
 
@@ -98,7 +113,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Compressor running | yes/no | Whether the compressor runs. |
 | Compressor frequency | Hz | How fast it runs. |
 | Defrosting | yes/no | The outdoor unit is defrosting. |
-| Alarm, alarm code | | On when the unit reports an alarm, with its code (as on the unit's controller). |
+| Alarm, alarm code | | On when the unit reports an alarm, with its code as on the unit's controller (`18`, `3E`…). |
+| Alarm (text) | | What the alarm means, in Homey's language, as CSNet Manager tells it. The texts are read from CSNet Manager when an alarm occurs. |
 | Electricity used (total), heat produced (total) | kWh | Since installation. See [Energy and COP](#energy-and-cop). |
 | Electricity / heat today, this month | kWh | |
 | COP this month, COP over 12 months | | Heat produced per kWh of electricity. |
@@ -109,13 +125,17 @@ A value the unit does not have (a probe that is not fitted) stays empty.
 
 | Card | Kind |
 | --- | --- |
-| An alarm was raised (token: alarm code) | When |
+| An alarm was raised (tokens: code, description, origin, what to check) | When |
+| A reading changed (token: value) | When |
+| A reading is (or is not) above a value | And |
 | The compressor started / stopped | When |
 | Defrosting started / ended | When |
 | The compressor is (or is not) running | And |
 | Defrosting is (or is not) in progress | And |
 
-Homey adds its own cards for the water flow, the alarm and the electricity meter. Cards for the other values (outdoor temperature, COP…) are planned.
+The two reading cards offer the outdoor temperature, the water temperatures (flow, return, target), the water flow and pressure, the pump speed, the compressor frequency, the electricity and heat of the day, and the COP of the month and over 12 months. The value is in the reading's unit (°C, L/min, bar, %, Hz, kWh). For example: *When* the outdoor temperature changed, *and* it is not above 2, *then* send a notification.
+
+Homey also adds its own cards for the alarm and the electricity meter.
 
 ## Energy and COP
 

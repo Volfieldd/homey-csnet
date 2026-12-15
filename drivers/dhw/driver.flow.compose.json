@@ -2,17 +2,58 @@
   "triggers": [
     {
       "id": "dhw_antilegionella_started",
-      "title": { "en": "Anti-legionella cycle started", "fr": "Le cycle anti-légionelle a démarré" }
+      "title": {
+        "en": "Anti-legionella cycle started",
+        "fr": "Le cycle anti-légionelle a démarré"
+      }
     },
     {
       "id": "dhw_antilegionella_ended",
-      "title": { "en": "Anti-legionella cycle ended", "fr": "Le cycle anti-légionelle est terminé" }
+      "title": {
+        "en": "Anti-legionella cycle ended",
+        "fr": "Le cycle anti-légionelle est terminé"
+      }
+    },
+    {
+      "id": "dhw_operation_changed",
+      "title": {
+        "en": "Operation changed",
+        "fr": "Le fonctionnement a changé"
+      },
+      "hint": {
+        "en": "For example when the tank starts or stops heating.",
+        "fr": "Par exemple quand le ballon se met à chauffer ou s'arrête."
+      },
+      "tokens": [
+        {
+          "name": "operation",
+          "type": "string",
+          "title": {
+            "en": "Operation",
+            "fr": "Fonctionnement"
+          },
+          "example": {
+            "en": "Heating",
+            "fr": "Chauffe en cours"
+          }
+        }
+      ]
     }
   ],
   "conditions": [
     {
       "id": "dhw_antilegionella_running",
-      "title": { "en": "Anti-legionella cycle is !{{|not}} running", "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours" }
+      "title": {
+        "en": "Anti-legionella cycle is !{{|not}} running",
+        "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours"
+      }
+    },
+    {
+      "id": "dhw_heating",
+      "title": {
+        "en": "The water !{{is|is not}} being heated",
+        "fr": "L'eau !{{est|n'est pas}} en chauffe"
+      }
     }
   ]
 }

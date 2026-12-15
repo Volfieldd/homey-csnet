@@ -52,6 +52,8 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Le mode confort / éco a changé (n'importe lequel, confort ou éco) | Quand |
 | Le mode confort / éco est (ou n'est pas) … | Et |
 | Régler le mode confort / éco | Alors |
+| Le fonctionnement a changé (variable : fonctionnement) | Quand |
+| Le circuit est (ou n'est pas) en chauffe ou en rafraîchissement | Et |
 
 Homey ajoute ses cartes habituelles de thermostat : consigne, température, mode.
 
@@ -77,8 +79,21 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 | Le cycle anti-légionelle a démarré | Quand |
 | Le cycle anti-légionelle est terminé | Quand |
 | Le cycle anti-légionelle est (ou n'est pas) en cours | Et |
+| Le fonctionnement a changé (variable : fonctionnement) | Quand |
+| L'eau est (ou n'est pas) en chauffe | Et |
 
 Homey ajoute ses propres cartes pour la consigne, la marche/arrêt et le boost.
+
+**Widget de tableau de bord : Température de l'eau chaude.** Ajoutez-le à un tableau de bord Homey et choisissez votre objet eau chaude. Il affiche la température du ballon, un curseur de consigne coloré par plages, des boutons − et + et le boost :
+
+| Couleur | Plage (par défaut) | Signification |
+| --- | --- | --- |
+| Bleu | jusqu'à 45 °C | Éco : eau tiède, le moins cher à chauffer |
+| Vert | 45–55 °C | Confort : douche et vaisselle |
+| Orange | 55–60 °C | Chaud : la pompe à chaleur force |
+| Rouge | au-delà de 60 °C | Très chaud : risque de brûlure, souvent l'appoint électrique (seulement si la consigne maximale le permet) |
+
+Les limites se changent dans les réglages du widget. La consigne part quand vous lâchez le curseur, ou un instant après le dernier appui sur − ou +.
 
 > Lancer un cycle anti-légionelle depuis Homey n'est pas encore possible : CSNet Manager ne montre pas comment le déclencher. L'app indique quand l'unité le fait.
 
@@ -98,7 +113,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Compresseur en marche | oui/non | Si le compresseur tourne. |
 | Fréquence du compresseur | Hz | À quelle vitesse il tourne. |
 | Dégivrage | oui/non | L'unité extérieure dégivre. |
-| Alarme, code d'alarme | | Actif quand l'unité signale une alarme, avec son code (le même que sur la télécommande de l'unité). |
+| Alarme, code d'alarme | | Actif quand l'unité signale une alarme, avec son code tel que l'affiche la télécommande de l'unité (`18`, `3E`…). |
+| Alarme (texte) | | Ce que signifie l'alarme, dans la langue de Homey, comme l'explique CSNet Manager. Les textes sont lus sur CSNet Manager quand une alarme survient. |
 | Électricité consommée (total), chaleur produite (total) | kWh | Depuis la mise en service. Voir [Énergie et COP](#énergie-et-cop). |
 | Électricité / chaleur aujourd'hui, ce mois-ci | kWh | |
 | COP du mois, COP sur 12 mois | | La chaleur produite par kWh d'électricité. |
@@ -109,13 +125,17 @@ Une valeur que l'unité n'a pas (sonde non installée) reste vide.
 
 | Carte | Type |
 | --- | --- |
-| Une alarme s'est déclenchée (variable : code d'alarme) | Quand |
+| Une alarme s'est déclenchée (variables : code, description, origine, points à vérifier) | Quand |
+| Une mesure a changé (variable : valeur) | Quand |
+| Une mesure est (ou n'est pas) au-dessus d'une valeur | Et |
 | Le compresseur a démarré / s'est arrêté | Quand |
 | Le dégivrage a commencé / est terminé | Quand |
 | Le compresseur est (ou n'est pas) en marche | Et |
 | Le dégivrage est (ou n'est pas) en cours | Et |
 
-Homey ajoute ses propres cartes pour le débit d'eau, l'alarme et le compteur d'électricité. Des cartes pour les autres valeurs (température extérieure, COP…) sont prévues.
+Les deux cartes de mesure proposent la température extérieure, les températures d'eau (départ, retour, consigne), le débit et la pression d'eau, la vitesse de la pompe, la fréquence du compresseur, l'électricité et la chaleur du jour, le COP du mois et sur 12 mois. La valeur est dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Par exemple : *Quand* la température extérieure a changé, *et* qu'elle n'est pas au-dessus de 2, *alors* envoyer une notification.
+
+Homey ajoute aussi ses propres cartes pour l'alarme et le compteur d'électricité.
 
 ## Énergie et COP
 

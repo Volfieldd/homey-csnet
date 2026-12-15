@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { CsnetClient } from '../lib/csnet/index.js';
 import {
-  CsnetService, ENERGY_INTERVAL_MS, REFRESH_AFTER_ORDER_MS, type CsnetFailure, type CsnetSnapshot, type Timers,
+  CsnetService, ENERGY_INTERVAL_MS, TEXTS_RETRY_MS, REFRESH_AFTER_ORDER_MS, type CsnetFailure, type CsnetSnapshot, type Timers,
 } from '../lib/CsnetService.js';
 import {
   FakeClock, FakeCsnet, fixture, json,
@@ -132,5 +132,29 @@ describe('CsnetService', () => {
     const later = await service.refresh();
     assert.equal(server.count('GET /data/power/indoors'), 2);
     assert.deepEqual(later?.energy, [{ indoorId: 6996, monthly: [] }], 'a failed read keeps the last records');
+  });
+
+  it('reads CSNet texts once, English filling what the language misses', async () => {
+    const reads: string[] = [];
+    let frenchOk = false;
+    server.authed('GET /translations/english.json', () => {
+      reads.push('en');
+      return json({ name: 'English', translations: { A: 'a', B: 'b' } });
+    });
+    server.authed('GET /translations/french.json', () => {
+      reads.push('fr');
+      return frenchOk ? json({ name: 'Français', translations: { A: 'à' } }) : { status: 500, body: '' };
+    });
+
+    assert.equal(await service.getTexts('fr'), null, 'a file that cannot be read gives no texts');
+    assert.equal(await service.getTexts('fr'), null, 'and is not read again at once');
+    assert.deepEqual(reads, ['en', 'fr']);
+
+    frenchOk = true;
+    clock.time += TEXTS_RETRY_MS;
+    assert.deepEqual(await service.getTexts('fr'), { A: 'à', B: 'b' });
+    assert.deepEqual(await service.getTexts('fr'), { A: 'à', B: 'b' });
+    assert.deepEqual(await service.getTexts('en'), { A: 'a', B: 'b' });
+    assert.deepEqual(reads, ['en', 'fr', 'en', 'fr', 'en'], 'each language is read once');
   });
 });

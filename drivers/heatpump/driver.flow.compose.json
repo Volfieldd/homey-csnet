@@ -14,7 +14,43 @@
             "en": "Alarm code",
             "fr": "Code d'alarme"
           },
-          "example": "23"
+          "example": "18"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "title": {
+            "en": "Description",
+            "fr": "Description"
+          },
+          "example": {
+            "en": "Auxiliary sensor 1 thermistor anomaly",
+            "fr": "Anomalie de la sonde auxiliaire 1"
+          }
+        },
+        {
+          "name": "origin",
+          "type": "string",
+          "title": {
+            "en": "Origin",
+            "fr": "Origine"
+          },
+          "example": {
+            "en": "Indoor Unit",
+            "fr": "Unité intérieure"
+          }
+        },
+        {
+          "name": "check_points",
+          "type": "string",
+          "title": {
+            "en": "What to check",
+            "fr": "Points à vérifier"
+          },
+          "example": {
+            "en": "Sensor disconnected…",
+            "fr": "Sonde déconnectée…"
+          }
         }
       ]
     },
@@ -45,6 +81,128 @@
         "en": "Defrosting ended",
         "fr": "Le dégivrage est terminé"
       }
+    },
+    {
+      "id": "heatpump_reading_changed",
+      "title": {
+        "en": "A reading changed",
+        "fr": "Une mesure a changé"
+      },
+      "titleFormatted": {
+        "en": "[[reading]] changed",
+        "fr": "[[reading]] a changé"
+      },
+      "hint": {
+        "en": "Runs when the chosen reading takes a new value.",
+        "fr": "Se déclenche quand la mesure choisie prend une nouvelle valeur."
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "reading",
+          "title": {
+            "en": "Reading",
+            "fr": "Mesure"
+          },
+          "values": [
+            {
+              "id": "outdoor",
+              "title": {
+                "en": "outdoor temperature",
+                "fr": "la température extérieure"
+              }
+            },
+            {
+              "id": "water_out",
+              "title": {
+                "en": "water outlet temperature",
+                "fr": "la température de départ d'eau"
+              }
+            },
+            {
+              "id": "water_in",
+              "title": {
+                "en": "water inlet temperature",
+                "fr": "la température de retour d'eau"
+              }
+            },
+            {
+              "id": "water_target",
+              "title": {
+                "en": "water target temperature",
+                "fr": "la consigne d'eau"
+              }
+            },
+            {
+              "id": "water_flow",
+              "title": {
+                "en": "water flow",
+                "fr": "le débit d'eau"
+              }
+            },
+            {
+              "id": "water_pressure",
+              "title": {
+                "en": "water pressure",
+                "fr": "la pression d'eau"
+              }
+            },
+            {
+              "id": "pump_speed",
+              "title": {
+                "en": "pump speed",
+                "fr": "la vitesse de la pompe"
+              }
+            },
+            {
+              "id": "compressor_frequency",
+              "title": {
+                "en": "compressor frequency",
+                "fr": "la fréquence du compresseur"
+              }
+            },
+            {
+              "id": "electricity_today",
+              "title": {
+                "en": "electricity used today",
+                "fr": "l'électricité consommée aujourd'hui"
+              }
+            },
+            {
+              "id": "heat_today",
+              "title": {
+                "en": "heat produced today",
+                "fr": "la chaleur produite aujourd'hui"
+              }
+            },
+            {
+              "id": "cop_month",
+              "title": {
+                "en": "COP of the month",
+                "fr": "le COP du mois"
+              }
+            },
+            {
+              "id": "cop_year",
+              "title": {
+                "en": "COP over 12 months",
+                "fr": "le COP sur 12 mois"
+              }
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Value",
+            "fr": "Valeur"
+          },
+          "example": 4.5
+        }
+      ]
     }
   ],
   "conditions": [
@@ -61,6 +219,130 @@
         "en": "Defrosting !{{is|is not}} in progress",
         "fr": "Le dégivrage !{{est|n'est pas}} en cours"
       }
+    },
+    {
+      "id": "heatpump_reading_above",
+      "title": {
+        "en": "A reading !{{is|is not}} above",
+        "fr": "Une mesure !{{est|n'est pas}} au-dessus de"
+      },
+      "titleFormatted": {
+        "en": "[[reading]] !{{is|is not}} above [[value]]",
+        "fr": "[[reading]] !{{est|n'est pas}} au-dessus de [[value]]"
+      },
+      "hint": {
+        "en": "Compares the last reading with a value, in the reading's unit (°C, L/min, bar, %, Hz, kWh). False when the unit does not report it.",
+        "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas."
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "reading",
+          "title": {
+            "en": "Reading",
+            "fr": "Mesure"
+          },
+          "values": [
+            {
+              "id": "outdoor",
+              "title": {
+                "en": "outdoor temperature",
+                "fr": "la température extérieure"
+              }
+            },
+            {
+              "id": "water_out",
+              "title": {
+                "en": "water outlet temperature",
+                "fr": "la température de départ d'eau"
+              }
+            },
+            {
+              "id": "water_in",
+              "title": {
+                "en": "water inlet temperature",
+                "fr": "la température de retour d'eau"
+              }
+            },
+            {
+              "id": "water_target",
+              "title": {
+                "en": "water target temperature",
+                "fr": "la consigne d'eau"
+              }
+            },
+            {
+              "id": "water_flow",
+              "title": {
+                "en": "water flow",
+                "fr": "le débit d'eau"
+              }
+            },
+            {
+              "id": "water_pressure",
+              "title": {
+                "en": "water pressure",
+                "fr": "la pression d'eau"
+              }
+            },
+            {
+              "id": "pump_speed",
+              "title": {
+                "en": "pump speed",
+                "fr": "la vitesse de la pompe"
+              }
+            },
+            {
+              "id": "compressor_frequency",
+              "title": {
+                "en": "compressor frequency",
+                "fr": "la fréquence du compresseur"
+              }
+            },
+            {
+              "id": "electricity_today",
+              "title": {
+                "en": "electricity used today",
+                "fr": "l'électricité consommée aujourd'hui"
+              }
+            },
+            {
+              "id": "heat_today",
+              "title": {
+                "en": "heat produced today",
+                "fr": "la chaleur produite aujourd'hui"
+              }
+            },
+            {
+              "id": "cop_month",
+              "title": {
+                "en": "COP of the month",
+                "fr": "le COP du mois"
+              }
+            },
+            {
+              "id": "cop_year",
+              "title": {
+                "en": "COP over 12 months",
+                "fr": "le COP sur 12 mois"
+              }
+            }
+          ]
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "fr": "Valeur"
+          },
+          "placeholder": {
+            "en": "5",
+            "fr": "5"
+          },
+          "step": 0.1
+        }
+      ]
     }
   ]
 }

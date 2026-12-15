@@ -18,6 +18,18 @@ export const POWER_INDOORS_PATH = '/data/power/indoors';
 export const INSTALLATIONS_PATH = '/data/installations';
 export const DELETE_ALARM_PATH = '/data/deletemyspecificalarm';
 export const HEAT_SETTINGS_PATH = '/data/indoor/heat_setting';
+/** CSNet Manager's texts, one file per language (alarm descriptions among them). */
+export const TRANSLATIONS_PATH = '/translations';
+export const TRANSLATION_FILES: Readonly<Record<string, string>> = {
+  en: 'english.json',
+  fr: 'french.json',
+  es: 'spanish.json',
+  pl: 'polish.json',
+  de: 'german.json',
+  it: 'italian.json',
+  nl: 'dutch.json',
+  pt: 'portuguesse.json', // sic
+};
 
 /** CSNet Manager serves its login page (HTTP 200) when the session is not valid. */
 export const LOGIN_PAGE_MARKER = 'loadContent("login")';

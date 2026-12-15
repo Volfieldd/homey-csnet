@@ -65,7 +65,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     await this.show('measure_temperature', zone.currentTemperature);
     await this.show('target_temperature', zone.settingTemperature);
     await this.show('thermostat_mode', thermostatMode(zone));
-    await this.show('csnet_operation_status', operationStatusId(zone.operationStatus));
+    await this.showOperation(operationStatusId(zone.operationStatus), 'heating_zone_operation_changed');
 
     await this.ensureCapability('csnet_preset', hasPreset(zone));
     const current = preset(zone);
