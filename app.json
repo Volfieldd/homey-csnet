@@ -13,8 +13,8 @@
     "fr": "CSNet Home (non officielle)"
   },
   "description": {
-    "en": "Control your heat pump through CSNet Manager",
-    "fr": "Pilotez votre pompe à chaleur via CSNet Manager"
+    "en": "Warm rooms and hot water, on your terms",
+    "fr": "Chaleur et eau chaude, à votre rythme"
   },
   "category": [
     "climate"
@@ -23,16 +23,28 @@
     "en": [
       "heat pump",
       "hot water",
+      "heating",
       "CSNet",
+      "CSNet Manager",
       "ATW-IOT-01",
-      "Yutaki"
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energy",
+      "COP"
     ],
     "fr": [
       "pompe à chaleur",
       "eau chaude",
+      "chauffage",
       "CSNet",
+      "CSNet Manager",
       "ATW-IOT-01",
-      "Yutaki"
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "énergie",
+      "COP"
     ]
   },
   "brandColor": "#1F4E79",
@@ -44,6 +56,16 @@
   },
   "author": {
     "name": "Volfieldd"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Volfieldd"
+      },
+      {
+        "name": "mmornati and the contributors of CSNet Home for Home Assistant"
+      }
+    ]
   },
   "homepage": "https://github.com/Volfieldd/homey-csnet",
   "support": "https://github.com/Volfieldd/homey-csnet/issues",

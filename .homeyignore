@@ -1,0 +1,9 @@
+# Not part of the app sent to Homey
+design/
+docs/
+fixtures/
+scripts/
+test/
+PLAN.md
+README.md
+.github/

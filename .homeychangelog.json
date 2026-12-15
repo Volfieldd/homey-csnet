@@ -1,6 +1,6 @@
 {
   "0.1.0": {
-    "en": "Project skeleton.",
-    "fr": "Squelette du projet."
+    "en": "First release: heating zones, hot water with boost, and the heat pump's readings, alarms and energy.",
+    "fr": "Première version : zones de chauffage, eau chaude avec boost, et mesures, alarmes et énergie de la pompe à chaleur."
   }
 }

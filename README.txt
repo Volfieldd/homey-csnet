@@ -1,3 +1,3 @@
-Control a Hitachi heat pump connected to the CSNet Manager cloud (ATW-IOT-01 module) from Homey: heating zones, domestic hot water and the unit's measurements.
+Bring your Hitachi air-to-water heat pump into Homey. Each heating circuit becomes a thermostat, the hot water tank a water heater you can boost before a busy evening, and the heat pump itself shows what it is doing: outdoor and water temperatures, flow, compressor, defrosting, alarms, and the electricity and heat it records, ready for Homey Energy. Lower the heating when everyone leaves, warm the water when the sun is out, get told the moment the unit raises an alarm.
 
-This app is unofficial. It is not affiliated with, endorsed by or supported by Hitachi. Hitachi, Yutaki and CSNet Manager are trademarks of their respective owners.
+The app connects through the CSNet Manager cloud, the service behind the ATW-IOT-01 module and the CSNET Home phone app, with your usual account. It is a community app: it is not affiliated with, endorsed or supported by Hitachi. Hitachi, Yutaki, Yutampo and CSNet are trademarks of their owners.
