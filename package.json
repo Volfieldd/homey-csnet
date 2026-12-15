@@ -1,0 +1,26 @@
+{
+  "name": "io.github.volfieldd.csnet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial Homey app for Hitachi heat pumps connected to CSNet Manager (ATW-IOT-01)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
+    "validate": "homey app validate --level debug",
+    "validate:publish": "homey app validate --level publish"
+  },
+  "devDependencies": {
+    "@tsconfig/node22": "^22.0.8",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
+    "@types/node": "^22.20.8",
+    "@typescript/native": "npm:typescript@^7.1.0-dev.20261202.1",
+    "eslint": "~8.57.1",
+    "eslint-config-athom": "~4.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
