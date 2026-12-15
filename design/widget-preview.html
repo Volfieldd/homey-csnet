@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Preview of the hot water widget, for widgets/dhw-temperature/preview-{light,dark}.png.
-  Renders the real widget page with a stand-in for the Homey object and Homey's widget
-  styles. scripts/render-images.sh opens it as widget-preview.html?light and ?dark.
+  Preview of a widget, for widgets/<id>/preview-{light,dark}.png. Renders the real widget
+  page with a stand-in for the Homey object and Homey's widget styles.
+  scripts/render-images.sh opens it as widget-preview.html?widget=<id>&mode=light|dark.
 -->
 <html>
 <head>
@@ -11,7 +11,7 @@
     html, body { margin: 0; height: 100%; background: transparent; }
     body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
     .card {
-      width: 448px; height: 212px; border-radius: 24px; overflow: hidden;
+      width: 448px; border-radius: 24px; overflow: hidden;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
     }
     .light .card { background: #fff; }
@@ -20,9 +20,11 @@
   </style>
 </head>
 <body>
-  <div class="card"><iframe id="widget" src="../widgets/dhw-temperature/public/index.html"></iframe></div>
+  <div class="card"><iframe id="widget"></iframe></div>
   <script>
-    const dark = location.search.includes('dark');
+    const params = new URLSearchParams(location.search);
+    const widget = params.get('widget') || 'dhw-temperature';
+    const dark = params.get('mode') === 'dark';
     document.body.className = dark ? 'dark' : 'light';
 
     // Homey's widget variables, as far as the widget uses them
@@ -41,6 +43,7 @@
         --homey-text-color-light: ${dark ? '#9a9aa5' : '#8a8a95'};
         --homey-line-color: ${dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)'};
         --homey-color-mono-100: ${dark ? '#34353f' : '#ececf0'};
+        --homey-background-color: ${dark ? '#1f2029' : '#fff'};
       }
       body {
         font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: transparent;
@@ -52,18 +55,35 @@
       .homey-text-small-light { font-size: 14px; line-height: 20px; color: var(--homey-text-color-light); }
     `;
 
-    const state = {
-      name: 'Hot water', available: true, message: null, current: 52, target: 50,
-      min: 30, max: 60, step: 1, on: true, boost: false,
-      zones: [
-        { id: 'eco', from: 30, to: 45 },
-        { id: 'comfort', from: 45, to: 55 },
-        { id: 'hot', from: 55, to: 60 },
-      ],
-      zone: 'comfort',
+    const states = {
+      'dhw-temperature': {
+        name: 'Hot water', available: true, message: null, current: 52, target: 50,
+        min: 30, max: 60, step: 1, on: true, boost: false,
+        zones: [
+          { id: 'eco', from: 30, to: 45 },
+          { id: 'comfort', from: 45, to: 55 },
+          { id: 'hot', from: 55, to: 60 },
+        ],
+        zone: 'comfort',
+      },
+      heating: {
+        name: 'Living room', available: true, message: null, water: false, current: 19.5, target: 20,
+        min: 11, max: 30, step: 0.5, mode: 'heat', preset: 'comfort', operation: 'Heating', running: true,
+        zones: [
+          { id: 'eco', from: 11, to: 19 },
+          { id: 'comfort', from: 19, to: 21 },
+          { id: 'hot', from: 21, to: 23 },
+          { id: 'very_hot', from: 23, to: 30 },
+        ],
+        zone: 'comfort',
+      },
     };
+    const state = states[widget];
 
     const iframe = document.getElementById('widget');
+    iframe.src = `../widgets/${widget}/public/index.html`;
+    // the height the widget asks for in its widget.compose.json
+    document.querySelector('.card').style.height = `${{ 'dhw-temperature': 212, heating: 236 }[widget]}px`;
     iframe.addEventListener('load', async () => {
       const texts = await fetch('../locales/en.json').then((response) => response.json());
       const frame = iframe.contentWindow;

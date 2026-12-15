@@ -1,0 +1,76 @@
+{
+  "name": {
+    "en": "Heating",
+    "fr": "Chauffage"
+  },
+  "height": 236,
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "class": "thermostat"
+    }
+  },
+  "settings": [
+    {
+      "id": "eco",
+      "type": "number",
+      "title": {
+        "en": "Eco up to (°C)",
+        "fr": "Éco jusqu'à (°C)"
+      },
+      "hint": {
+        "en": "Blue below this. Empty: 19 °C for a room, 35 °C for a circuit controlled on the water.",
+        "fr": "Bleu en dessous. Vide : 19 °C pour une pièce, 35 °C pour un circuit piloté sur l'eau."
+      },
+      "min": 5,
+      "max": 80
+    },
+    {
+      "id": "comfort",
+      "type": "number",
+      "title": {
+        "en": "Comfort up to (°C)",
+        "fr": "Confort jusqu'à (°C)"
+      },
+      "hint": {
+        "en": "Green up to this. Empty: 21 °C for a room, 45 °C for the water.",
+        "fr": "Vert jusque-là. Vide : 21 °C pour une pièce, 45 °C pour l'eau."
+      },
+      "min": 5,
+      "max": 80
+    },
+    {
+      "id": "hot",
+      "type": "number",
+      "title": {
+        "en": "Warm up to (°C)",
+        "fr": "Chaud jusqu'à (°C)"
+      },
+      "hint": {
+        "en": "Orange up to this, red above. Empty: 23 °C for a room, 55 °C for the water.",
+        "fr": "Orange jusque-là, rouge au-delà. Vide : 23 °C pour une pièce, 55 °C pour l'eau."
+      },
+      "min": 5,
+      "max": 80
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setTarget": {
+      "method": "PUT",
+      "path": "/target"
+    },
+    "setPower": {
+      "method": "PUT",
+      "path": "/power"
+    },
+    "setPreset": {
+      "method": "PUT",
+      "path": "/preset"
+    }
+  }
+}

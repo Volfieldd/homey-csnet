@@ -41,6 +41,26 @@
       "very_hot": "Very hot: scalding, often the backup heater"
     },
     "decrease": "Lower the target",
-    "increase": "Raise the target"
+    "increase": "Raise the target",
+    "no_zone": "Choose a heating zone in the widget's settings.",
+    "in_room": "in the room",
+    "water_temp": "water",
+    "power_on": "Turn heating on",
+    "power_off": "Turn heating off",
+    "heating_off": "Heating is off",
+    "comfort": "Comfort",
+    "eco": "Eco",
+    "room_zone": {
+      "eco": "Eco: cool, cheapest",
+      "comfort": "Comfort: the usual advice is 19 °C",
+      "hot": "Warm: each degree costs about 7 % more",
+      "very_hot": "Very warm: high consumption"
+    },
+    "water_zone": {
+      "eco": "Low: the heat pump is at its most efficient",
+      "comfort": "Medium: radiators",
+      "hot": "High: efficiency drops",
+      "very_hot": "Very high: poor efficiency, often the backup heater"
+    }
   }
 }
