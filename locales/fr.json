@@ -18,6 +18,10 @@
     "eco": "Éco"
   },
   "device": {
-    "dhw": "Eau chaude"
+    "dhw": "Eau chaude",
+    "heatpump": "Pompe à chaleur"
+  },
+  "alarm": {
+    "none": "Aucune"
   }
 }

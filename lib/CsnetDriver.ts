@@ -1,7 +1,15 @@
 import Homey from 'homey';
 import type PairSession from 'homey/lib/PairSession.js';
 import type CsnetApp from '../app.js';
+import type { CsnetSnapshot } from './CsnetService.js';
 import type { CsnetZone } from './csnet/types.js';
+
+export interface PairDevice {
+  name: string;
+  data: { id: string };
+  store?: Record<string, unknown>;
+  capabilitiesOptions?: Record<string, Record<string, unknown>>;
+}
 
 interface Credentials {
   username: string;
@@ -10,15 +18,17 @@ interface Credentials {
 
 /**
  * Pairing shared by the drivers: sign in to CSNet Manager (skipped when the app already
- * has an account), then list the zones of this driver's types.
+ * has an account), then list this driver's devices (by default its zones).
  */
 export default abstract class CsnetDriver extends Homey.Driver {
 
-  /** elementType values this driver pairs. */
-  protected abstract readonly zoneTypes: readonly number[];
+  /** elementType values this driver pairs (zone drivers). */
+  protected readonly zoneTypes: readonly number[] = [];
 
-  /** Name of a new device. */
-  protected abstract deviceName(zone: CsnetZone): string;
+  /** Name of a new zone device. */
+  protected deviceName(zone: CsnetZone): string {
+    return zone.roomName;
+  }
 
   /**
    * Capability options of a new device. Some (the values of an enum such as
@@ -52,15 +62,20 @@ export default abstract class CsnetDriver extends Homey.Driver {
     session.setHandler('list_devices', async () => {
       const snapshot = await this.app.getService().refresh();
       if (!snapshot) throw new Error(this.homey.__('errors.cloud_unreachable'));
-      return snapshot.elements.zones
-        .filter((zone) => zone.zoneType !== null && zone.parentId !== null && this.zoneTypes.includes(zone.zoneType))
-        .map((zone) => ({
-          name: this.deviceName(zone),
-          data: { id: zone.key },
-          store: { parentId: zone.parentId, zoneType: zone.zoneType },
-          capabilitiesOptions: this.capabilitiesOptions(zone),
-        }));
+      return this.listDevices(snapshot);
     });
+  }
+
+  /** Devices to offer: by default the zones of this driver's types. */
+  protected listDevices(snapshot: CsnetSnapshot): PairDevice[] {
+    return snapshot.elements.zones
+      .filter((zone) => zone.zoneType !== null && zone.parentId !== null && this.zoneTypes.includes(zone.zoneType))
+      .map((zone) => ({
+        name: this.deviceName(zone),
+        data: { id: zone.key },
+        store: { parentId: zone.parentId, zoneType: zone.zoneType },
+        capabilitiesOptions: this.capabilitiesOptions(zone),
+      }));
   }
 
   /** New credentials for the account (all devices share it). */

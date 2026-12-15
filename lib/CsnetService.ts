@@ -8,6 +8,8 @@ export interface CsnetSnapshot {
   elements: CsnetElements;
   /** Answer of /data/installationdevices; the previous one is kept when a poll misses it. */
   devices: JsonObject | null;
+  /** Answer of /data/power/indoors (energy records), read every ENERGY_INTERVAL_MS; the previous one is kept. */
+  energy: unknown[] | null;
   at: number;
 }
 
@@ -30,6 +32,9 @@ export interface Timers {
 /** Delays of the reads that follow an order: CSNet applies orders after a while. */
 export const REFRESH_AFTER_ORDER_MS = [5_000, 30_000];
 
+/** The server records energy by the hour: no need to read it at every poll. */
+export const ENERGY_INTERVAL_MS = 15 * 60_000;
+
 /**
  * One poller per account, shared by every device: reads the zones and the indoor units
  * every interval and emits `update` (CsnetSnapshot) or `failure` (CsnetFailure).
@@ -43,6 +48,7 @@ export class CsnetService extends EventEmitter {
   private readonly pending = new Set<unknown>();
   private inFlight: Promise<CsnetSnapshot | null> | null = null;
   private stopped = false;
+  private energyReadAt: number | null = null;
 
   constructor(
     readonly client: CsnetClient,
@@ -95,13 +101,17 @@ export class CsnetService extends EventEmitter {
   }
 
   private async poll(): Promise<CsnetSnapshot | null> {
-    const [elements, devices] = await Promise.all([
+    const energyDue = this.energyReadAt === null || this.now() - this.energyReadAt >= ENERGY_INTERVAL_MS;
+    if (energyDue) this.energyReadAt = this.now();
+    const [elements, devices, energy] = await Promise.all([
       this.client.getElements(),
       this.client.getInstallationDevices(),
+      energyDue ? this.client.getPowerData().catch(() => null) : Promise.resolve(null),
     ]);
     if (this.stopped) return null;
 
     if (!elements) {
+      if (energyDue && !energy) this.energyReadAt = null;
       this.consecutiveFailures++;
       const failure: CsnetFailure = {
         consecutiveFailures: this.consecutiveFailures,
@@ -117,6 +127,7 @@ export class CsnetService extends EventEmitter {
     this.snapshot = {
       elements,
       devices: devices ?? this.snapshot?.devices ?? null,
+      energy: energy ?? this.snapshot?.energy ?? null,
       at: this.now(),
     };
     this.emit('update', this.snapshot);

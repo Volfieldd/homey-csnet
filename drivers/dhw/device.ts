@@ -1,4 +1,4 @@
-import CsnetDevice from '../../lib/CsnetDevice.js';
+import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
@@ -6,7 +6,7 @@ import {
 } from '../../lib/mapping.js';
 
 /** The domestic hot water tank. */
-export default class DhwDevice extends CsnetDevice {
+export default class DhwDevice extends CsnetZoneDevice {
 
   protected override async registerListeners(): Promise<void> {
     // devices paired before 0.1.0 had 0 ("what the unit reports") in this setting

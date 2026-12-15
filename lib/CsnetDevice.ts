@@ -1,25 +1,18 @@
 import Homey from 'homey';
 import type CsnetApp from '../app.js';
 import type { CsnetFailure, CsnetSnapshot } from './CsnetService.js';
-import type { CsnetZone } from './csnet/types.js';
 
 /** Polls in a row without readings before the device shows as unavailable. */
 const FAILURES_BEFORE_UNAVAILABLE = 3;
 /** How long a value the user just set wins over older readings that do not show it yet. */
 const PENDING_MS = 3 * 60_000;
 
-export interface ZoneStore {
-  parentId: number;
-  zoneType: number;
-}
-
 /**
- * A device for one CSNet zone (circuit or hot water tank). Data id: the zone key.
- * Subclasses map the zone to capabilities in `applyZone`.
+ * A device fed by the account's poller. Subclasses find their part of a snapshot and
+ * show it in `applySnapshot`; the base handles availability, pending values and orders.
  */
 export default abstract class CsnetDevice extends Homey.Device {
 
-  protected zone: CsnetZone | null = null;
   protected snapshot: CsnetSnapshot | null = null;
   private readonly pending = new Map<string, { value: unknown; until: number }>();
   private readonly onUpdate = (snapshot: CsnetSnapshot) => {
@@ -32,14 +25,6 @@ export default abstract class CsnetDevice extends Homey.Device {
 
   protected get app(): CsnetApp {
     return this.homey.app as CsnetApp;
-  }
-
-  protected get zoneKey(): string {
-    return (this.getData() as { id: string }).id;
-  }
-
-  protected get zoneStore(): ZoneStore {
-    return this.getStore() as ZoneStore;
   }
 
   override async onInit(): Promise<void> {
@@ -66,19 +51,18 @@ export default abstract class CsnetDevice extends Homey.Device {
   /** Register the capability listeners (orders). */
   protected abstract registerListeners(): Promise<void>;
 
-  /** Show the zone's readings. */
-  protected abstract applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void>;
+  /**
+   * Show this device's readings. Returns false when the snapshot does not have this
+   * device's zone or unit (the device then shows as unavailable).
+   */
+  protected abstract applySnapshot(snapshot: CsnetSnapshot): Promise<boolean>;
 
   private async handleUpdate(snapshot: CsnetSnapshot): Promise<void> {
     this.snapshot = snapshot;
-    const zone = snapshot.elements.zones.find((item) => item.key === this.zoneKey) ?? null;
-    if (!zone) {
-      this.zone = null;
+    if (!(await this.applySnapshot(snapshot))) {
       await this.setUnavailable(this.homey.__('errors.zone_not_found'));
       return;
     }
-    this.zone = zone;
-    await this.applyZone(zone, snapshot);
     if (!this.getAvailable()) await this.setAvailable();
   }
 
@@ -118,12 +102,6 @@ export default abstract class CsnetDevice extends Homey.Device {
     const current = this.getCapabilityOptions(capability) as Record<string, unknown>;
     const changed = Object.entries(options).some(([key, value]) => JSON.stringify(current[key]) !== JSON.stringify(value));
     if (changed) await this.setCapabilityOptions(capability, { ...current, ...options });
-  }
-
-  /** The zone as last read, or an error for the user. */
-  protected requireZone(): CsnetZone {
-    if (!this.zone) throw new Error(this.homey.__('errors.no_reading_yet'));
-    return this.zone;
   }
 
   /**

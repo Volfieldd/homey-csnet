@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { CsnetClient } from '../lib/csnet/index.js';
 import {
-  CsnetService, REFRESH_AFTER_ORDER_MS, type CsnetFailure, type CsnetSnapshot, type Timers,
+  CsnetService, ENERGY_INTERVAL_MS, REFRESH_AFTER_ORDER_MS, type CsnetFailure, type CsnetSnapshot, type Timers,
 } from '../lib/CsnetService.js';
 import {
   FakeClock, FakeCsnet, fixture, json,
@@ -117,5 +117,20 @@ describe('CsnetService', () => {
     service.stop();
     assert.equal(timers.timeouts.size, 0);
     assert.equal(timers.intervals.size, 0);
+  });
+
+  it('reads the energy records every 15 minutes and keeps the last ones', async () => {
+    let energyOk = true;
+    server.authed('GET /data/power/indoors', () => (energyOk ? json({ data: [{ indoorId: 6996, monthly: [] }] }) : { status: 500, body: '' }));
+    const first = await service.refresh();
+    assert.deepEqual(first?.energy, [{ indoorId: 6996, monthly: [] }]);
+    await service.refresh();
+    assert.equal(server.count('GET /data/power/indoors'), 1, 'not at every poll');
+
+    clock.time += ENERGY_INTERVAL_MS;
+    energyOk = false;
+    const later = await service.refresh();
+    assert.equal(server.count('GET /data/power/indoors'), 2);
+    assert.deepEqual(later?.energy, [{ indoorId: 6996, monthly: [] }], 'a failed read keeps the last records');
   });
 });

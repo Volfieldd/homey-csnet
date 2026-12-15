@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Heat today",
+    "fr": "Chaleur aujourd'hui"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "kWh"
+  }
+}

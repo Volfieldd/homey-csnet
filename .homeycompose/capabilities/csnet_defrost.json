@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Defrosting",
+    "fr": "Dégivrage"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Defrost started",
+    "fr": "Dégivrage démarré"
+  },
+  "insightsTitleFalse": {
+    "en": "Defrost ended",
+    "fr": "Dégivrage terminé"
+  }
+}
