@@ -61,6 +61,8 @@
       "comfort": "Moyenne : radiateurs",
       "hot": "Haute : le rendement baisse",
       "very_hot": "Très haute : mauvais rendement, souvent l'appoint électrique"
-    }
+    },
+    "dhw_on": "Allumer l'eau chaude",
+    "dhw_off": "Éteindre l'eau chaude"
   }
 }

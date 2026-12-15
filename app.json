@@ -1212,6 +1212,10 @@
         "setBoost": {
           "method": "PUT",
           "path": "/boost"
+        },
+        "setPower": {
+          "method": "PUT",
+          "path": "/power"
         }
       },
       "id": "dhw-temperature"

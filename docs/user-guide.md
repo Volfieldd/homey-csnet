@@ -95,7 +95,7 @@ The domestic hot water tank. Homey shows it as a water heater.
 
 Homey adds its own cards for the target temperature, on/off and boost.
 
-**Dashboard widget: Hot water temperature.** Add it to a Homey dashboard and choose your hot water device. It shows the tank temperature, a target slider coloured by range, − and + buttons and the boost:
+**Dashboard widget: Hot water temperature.** Add it to a Homey dashboard and choose your hot water device. It shows the tank temperature, a target slider coloured by range, − and + buttons, the boost and an on/off button:
 
 | Colour | Range (default) | Meaning |
 | --- | --- | --- |

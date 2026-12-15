@@ -44,7 +44,7 @@
       border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.3)); background: transparent;
     }
     .power svg { width: 16px; height: 16px; }
-    .power[aria-pressed="true"] { background: var(--zone-hot); border-color: var(--zone-hot); color: var(--homey-text-color-white, #fff); }
+    .power[aria-pressed="true"] { background: var(--zone-comfort); border-color: var(--zone-comfort); color: var(--homey-text-color-white, #fff); }
     .status { display: flex; align-items: center; gap: var(--homey-su-1, 4px); min-width: 0; }
     .status svg { width: 14px; height: 14px; flex: none; color: var(--zone-hot); }
     .status span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -89,6 +89,7 @@
     .zone { display: flex; align-items: center; gap: var(--homey-su-2, 8px); margin-top: var(--homey-su-2, 8px); min-height: 20px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--thumb-color, transparent); }
     .message { color: var(--homey-text-color-light, #888); }
+    .message .dot, .zone.message .dot { background: var(--homey-text-color-light, #888); }
     .message.error { color: var(--homey-text-color-danger, #e74c3c); }
     [hidden] { display: none !important; }
   </style>
@@ -211,6 +212,7 @@
         }
 
         const text = $('zone');
+        text.parentElement.classList.toggle('message', message !== null || !usable || off);
         text.classList.toggle('message', message !== null || !usable || off);
         text.classList.toggle('error', message?.error === true || !usable);
         if (message) text.textContent = message.text;
@@ -302,6 +304,16 @@
       setInterval(() => {
         if (local === null) load();
       }, REFRESH_MS);
+
+      // grow or shrink with the content: on a narrow dashboard the controls take a second line
+      let height = 0;
+      new ResizeObserver(() => {
+        const next = Math.ceil(document.body.getBoundingClientRect().height);
+        if (next !== height) {
+          height = next;
+          Homey.setHeight?.(next)?.catch?.(() => undefined);
+        }
+      }).observe(document.body);
 
       load().finally(() => Homey.ready());
     }

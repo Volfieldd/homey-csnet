@@ -79,6 +79,8 @@
       },
     };
     const state = states[widget];
+    // ?off shows the circuit or the tank switched off
+    if (params.has('off')) Object.assign(state, { on: false, mode: 'off', running: false, operation: 'Off' });
 
     const iframe = document.getElementById('widget');
     iframe.src = `../widgets/${widget}/public/index.html`;
@@ -99,6 +101,9 @@
         api: async () => state,
         on() {},
         hapticFeedback() {},
+        async setHeight(height) {
+          document.querySelector('.card').style.height = `${height}px`;
+        },
         __: (key) => key.split('.').reduce((node, part) => node?.[part], texts) ?? key,
       });
     });
