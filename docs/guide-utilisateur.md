@@ -1,0 +1,156 @@
+# Guide utilisateur
+
+*[English version](user-guide.md)*
+
+CSNet Home relie Homey à une pompe à chaleur air-eau Hitachi par le cloud CSNet Manager. Ce guide présente l'ajout des objets, les trois types d'objets, leurs réglages et cartes Flow, les chiffres d'énergie, et que faire en cas de souci.
+
+- [Avant de commencer](#avant-de-commencer)
+- [Ajouter les objets](#ajouter-les-objets)
+- [Zone de chauffage](#zone-de-chauffage)
+- [Eau chaude sanitaire](#eau-chaude-sanitaire)
+- [Pompe à chaleur](#pompe-à-chaleur)
+- [Énergie et COP](#énergie-et-cop)
+- [Fraîcheur des valeurs](#fraîcheur-des-valeurs)
+- [En cas de problème](#en-cas-de-problème)
+- [Confidentialité](#confidentialité)
+
+## Avant de commencer
+
+Il vous faut :
+
+- un Homey Pro ou un Homey Self-Hosted Server, en version 12.11.0 ou plus ;
+- une pompe à chaleur Hitachi équipée du module **ATW-IOT-01**, qui fonctionne dans l'application CSNET Home ;
+- l'identifiant et le mot de passe de votre compte **CSNet Manager** (csnetmanager.com).
+
+Tout passe par le cloud d'Hitachi : si l'application CSNET Home n'arrive pas à joindre votre pompe à chaleur, Homey non plus.
+
+## Ajouter les objets
+
+1. Dans l'app Homey : *Appareils → + → CSNet Home*.
+2. Choisissez le type d'objet : **Zone de chauffage**, **Eau chaude sanitaire** ou **Pompe à chaleur**.
+3. La première fois, connectez-vous avec votre compte CSNet Manager. Les objets suivants sautent cette étape.
+4. Sélectionnez les objets à ajouter. La liste reprend votre installation : une zone par circuit de chauffage (C1, C2), un ballon d'eau chaude, une pompe à chaleur par unité intérieure.
+
+Tous les objets partagent une seule connexion à CSNet Manager. Pour changer de compte, utilisez **Réparer** sur l'un d'eux (*objet → réglages → Réparer*) et reconnectez-vous.
+
+## Zone de chauffage
+
+Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (avec un thermostat d'ambiance) ou sur la température de l'eau. Homey l'affiche comme un thermostat.
+
+| Valeur | Ce que c'est |
+| --- | --- |
+| Consigne | La température demandée. Pilotage sur la pièce : pas de 0,5 °C dans les limites de l'unité (11 à 35 °C par défaut). Pilotage sur l'eau : pas de 1 °C. |
+| Température | La température mesurée par le circuit (pièce ou eau). |
+| Mode du thermostat | **Chauffage** ou **Arrêt**. Les unités qui rafraîchissent ou ont un mode auto proposent aussi **Rafraîchissement** et **Auto**. |
+| Confort / éco | La consigne confort ou éco du circuit, comme sur la télécommande de l'unité. Seulement sur les circuits qui l'ont. |
+| État de fonctionnement | Ce que fait le circuit : chauffe, consigne atteinte, arrêt, etc. |
+
+**Cartes Flow**
+
+| Carte | Type |
+| --- | --- |
+| Le mode confort / éco a changé (n'importe lequel, confort ou éco) | Quand |
+| Le mode confort / éco est (ou n'est pas) … | Et |
+| Régler le mode confort / éco | Alors |
+
+Homey ajoute ses cartes habituelles de thermostat : consigne, température, mode.
+
+## Eau chaude sanitaire
+
+Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
+
+| Valeur | Ce que c'est |
+| --- | --- |
+| Consigne | La température demandée pour le ballon, de 30 °C à la consigne maximale (voir le réglage ci-dessous). |
+| Température | La température dans le ballon. |
+| Marche / arrêt | La production d'eau chaude. |
+| Chauffe forcée (boost) | Chauffe le ballon tout de suite, quelle que soit la programmation. L'activer met aussi l'eau chaude en marche. |
+| Cycle anti-légionelle | Actif pendant que l'unité fait son cycle anti-légionelle. |
+| État de fonctionnement | Ce que fait le ballon. |
+
+**Réglage : Consigne maximale.** La plupart des unités n'indiquent pas à CSNet la température maximale de leur ballon. L'app propose alors jusqu'à **60 °C**. Réglez ce maximum selon ce que permettent votre ballon et votre pompe à chaleur, jusqu'à 80 °C. Une limite plus basse indiquée par l'unité s'applique toujours.
+
+**Cartes Flow**
+
+| Carte | Type |
+| --- | --- |
+| Le cycle anti-légionelle a démarré | Quand |
+| Le cycle anti-légionelle est terminé | Quand |
+| Le cycle anti-légionelle est (ou n'est pas) en cours | Et |
+
+Homey ajoute ses propres cartes pour la consigne, la marche/arrêt et le boost.
+
+> Lancer un cycle anti-légionelle depuis Homey n'est pas encore possible : CSNet Manager ne montre pas comment le déclencher. L'app indique quand l'unité le fait.
+
+## Pompe à chaleur
+
+L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yutaki SC, Yutaki S80…) quand CSNet l'indique.
+
+| Valeur | Unité | Ce que c'est |
+| --- | --- | --- |
+| Température extérieure | °C | Mesurée par la sonde extérieure de l'unité. |
+| Température de départ d'eau | °C | L'eau qui part de la pompe à chaleur vers le chauffage. |
+| Température de retour d'eau | °C | L'eau qui revient du chauffage. |
+| Consigne d'eau | °C | La température d'eau visée par l'unité (loi d'eau comprise). |
+| Débit d'eau | L/min | Le débit du circuit d'eau. |
+| Pression d'eau | bar | La pression du circuit d'eau. |
+| Vitesse du circulateur | % | La vitesse de la pompe de circulation. |
+| Compresseur en marche | oui/non | Si le compresseur tourne. |
+| Fréquence du compresseur | Hz | À quelle vitesse il tourne. |
+| Dégivrage | oui/non | L'unité extérieure dégivre. |
+| Alarme, code d'alarme | | Actif quand l'unité signale une alarme, avec son code (le même que sur la télécommande de l'unité). |
+| Électricité consommée (total), chaleur produite (total) | kWh | Depuis la mise en service. Voir [Énergie et COP](#énergie-et-cop). |
+| Électricité / chaleur aujourd'hui, ce mois-ci | kWh | |
+| COP du mois, COP sur 12 mois | | La chaleur produite par kWh d'électricité. |
+
+Une valeur que l'unité n'a pas (sonde non installée) reste vide.
+
+**Cartes Flow**
+
+| Carte | Type |
+| --- | --- |
+| Une alarme s'est déclenchée (variable : code d'alarme) | Quand |
+| Le compresseur a démarré / s'est arrêté | Quand |
+| Le dégivrage a commencé / est terminé | Quand |
+| Le compresseur est (ou n'est pas) en marche | Et |
+| Le dégivrage est (ou n'est pas) en cours | Et |
+
+Homey ajoute ses propres cartes pour le débit d'eau, l'alarme et le compteur d'électricité. Des cartes pour les autres valeurs (température extérieure, COP…) sont prévues.
+
+## Énergie et COP
+
+Les chiffres viennent des relevés d'énergie que CSNet Manager tient pour votre unité, les mêmes que sur la page de consommation de l'application web CSNet : électricité consommée et chaleur produite, pour le chauffage, le rafraîchissement, l'eau chaude et la piscine, comptées en **kWh entiers**.
+
+- **Électricité consommée (total)** est un compteur qui ne fait que monter. Homey Énergie l'utilise comme consommation de la pompe à chaleur.
+- **Aujourd'hui** et **ce mois-ci** suivent le fuseau horaire de votre Homey. Comme CSNet compte en kWh entiers, ces valeurs avancent par paliers.
+- **COP** : chaleur produite divisée par l'électricité consommée. Il reste vide en dessous de 1 kWh d'électricité.
+- Les relevés sont lus toutes les 15 minutes, et CSNet les met à jour environ toutes les heures.
+
+La façon dont CSNet mesure l'électricité dépend de votre installation (compteur électrique raccordé à l'unité, ou estimation d'Hitachi). Comparez avec votre propre compteur si vous avez besoin de chiffres exacts.
+
+## Fraîcheur des valeurs
+
+- Mesures : toutes les minutes.
+- Après une modification : nouvelle lecture après 5 et 30 secondes. La valeur réglée reste affichée en attendant, jusqu'à 3 minutes, car CSNet met un moment à appliquer les ordres.
+- Énergie : toutes les 15 minutes.
+- Les ordres partent un par un, espacés de 1,5 seconde, comme dans l'application web CSNet.
+
+## En cas de problème
+
+| Vous voyez | Que faire |
+| --- | --- |
+| *CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.* | Votre mot de passe a changé, ou CSNet l'a refusé plusieurs fois. Utilisez **Réparer** sur un objet et reconnectez-vous. |
+| *CSNet Manager ne répond pas. L'app continue d'essayer.* | CSNet Manager (ou votre connexion internet) est injoignable depuis environ 3 minutes. Les objets reviennent d'eux-mêmes. Vérifiez que l'application CSNET Home fonctionne. |
+| *Cette zone ne fait plus partie de l'installation CSNet Manager.* | Le circuit ou le ballon a été supprimé ou recréé dans CSNet. Supprimez l'objet et ajoutez-le à nouveau. |
+| *CSNet Manager n'a pas accepté la commande. Réessayez plus tard.* | Réessayez un peu plus tard. Si cela continue, vérifiez que la même modification fonctionne dans l'application CSNET Home. |
+| Une valeur est figée ou fausse | Comparez avec l'application CSNET Home, puis [ouvrez un ticket](https://github.com/Volfieldd/homey-csnet/issues) en précisant votre modèle de pompe à chaleur. |
+
+Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte.
+
+## Confidentialité
+
+Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs.
+
+## Crédits
+
+Cette app est un portage de [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home), de Marco Mornati (@mmornati) et de ses contributeurs. Voir [CREDITS.md](../CREDITS.md).

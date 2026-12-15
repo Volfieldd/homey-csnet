@@ -1,0 +1,20 @@
+name: Feature request
+description: Something the app could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you would like to do
+      description: The situation and the result you want, for example a Flow you cannot build today.
+    validations:
+      required: true
+  - type: textarea
+    id: csnet
+    attributes:
+      label: In CSNet
+      description: Can you do it in the CSNET Home app or on csnetmanager.com? Where?
+  - type: input
+    id: model
+    attributes:
+      label: Heat pump model

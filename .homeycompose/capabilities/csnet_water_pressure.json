@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Water pressure",
+    "fr": "Pression d'eau"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 2,
+  "units": {
+    "en": "bar"
+  }
+}

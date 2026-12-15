@@ -1,0 +1,96 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Operation",
+    "fr": "Fonctionnement"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "values": [
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "fr": "Arrêt"
+      }
+    },
+    {
+      "id": "heat_demand_off",
+      "title": {
+        "en": "Heating, no demand",
+        "fr": "Chauffage, pas de demande"
+      }
+    },
+    {
+      "id": "heat_thermo_off",
+      "title": {
+        "en": "Heating, target reached",
+        "fr": "Chauffage, consigne atteinte"
+      }
+    },
+    {
+      "id": "heat_thermo_on",
+      "title": {
+        "en": "Heating",
+        "fr": "Chauffe en cours"
+      }
+    },
+    {
+      "id": "cool_demand_off",
+      "title": {
+        "en": "Cooling, no demand",
+        "fr": "Rafraîchissement, pas de demande"
+      }
+    },
+    {
+      "id": "cool_thermo_off",
+      "title": {
+        "en": "Cooling, target reached",
+        "fr": "Rafraîchissement, consigne atteinte"
+      }
+    },
+    {
+      "id": "cool_thermo_on",
+      "title": {
+        "en": "Cooling",
+        "fr": "Rafraîchissement en cours"
+      }
+    },
+    {
+      "id": "dhw_off",
+      "title": {
+        "en": "Hot water, idle",
+        "fr": "Eau chaude, au repos"
+      }
+    },
+    {
+      "id": "dhw_on",
+      "title": {
+        "en": "Heating hot water",
+        "fr": "Chauffe de l'eau chaude"
+      }
+    },
+    {
+      "id": "swp_off",
+      "title": {
+        "en": "Pool, idle",
+        "fr": "Piscine, au repos"
+      }
+    },
+    {
+      "id": "swp_on",
+      "title": {
+        "en": "Heating the pool",
+        "fr": "Chauffe de la piscine"
+      }
+    },
+    {
+      "id": "alarm",
+      "title": {
+        "en": "Alarm",
+        "fr": "Alarme"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Compressor running",
+    "fr": "Compresseur en marche"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Compressor started",
+    "fr": "Compresseur démarré"
+  },
+  "insightsTitleFalse": {
+    "en": "Compressor stopped",
+    "fr": "Compresseur arrêté"
+  }
+}

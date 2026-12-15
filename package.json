@@ -1,0 +1,51 @@
+{
+  "name": "io.github.volfieldd.csnet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Homey app for Hitachi air-to-water heat pumps connected to CSNet Manager (ATW-IOT-01). Unofficial.",
+  "keywords": [
+    "homey",
+    "homey-app",
+    "hitachi",
+    "yutaki",
+    "yutampo",
+    "csnet",
+    "heat-pump"
+  ],
+  "homepage": "https://github.com/Volfieldd/homey-csnet#readme",
+  "bugs": {
+    "url": "https://github.com/Volfieldd/homey-csnet/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Volfieldd/homey-csnet.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Volfieldd",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
+    "validate": "homey app validate --level debug",
+    "validate:publish": "homey app validate --level publish",
+    "test": "node --import tsx --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit -p tsconfig.dev.json",
+    "probe": "node --import tsx scripts/probe.ts",
+    "images": "sh scripts/render-images.sh",
+    "check": "npm run lint && npm run typecheck && npm test && homey app validate --level publish",
+    "coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-lines=90 'test/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@tsconfig/node22": "^22.0.8",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
+    "@types/node": "^22.20.8",
+    "@typescript/native": "npm:typescript@^7.1.0-dev.20261202.1",
+    "eslint": "~8.57.1",
+    "eslint-config-athom": "~4.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}

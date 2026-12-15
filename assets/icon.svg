@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" fill="none" stroke="#000" stroke-width="48" stroke-linecap="round" stroke-linejoin="round">
+  <!-- a house heated by a heat pump: roof, walls, and the unit's fan -->
+  <path d="M96 452 480 132 864 452"/>
+  <path d="M184 380v448h592V380"/>
+  <circle cx="480" cy="596" r="164"/>
+  <g stroke-width="40">
+    <path d="M480 596c-14-58 8-104 66-118 10 52-14 98-66 118z"/>
+    <path d="M480 596c-14-58 8-104 66-118 10 52-14 98-66 118z" transform="rotate(120 480 596)"/>
+    <path d="M480 596c-14-58 8-104 66-118 10 52-14 98-66 118z" transform="rotate(240 480 596)"/>
+  </g>
+</svg>

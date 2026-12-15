@@ -1,0 +1,145 @@
+{
+  "name": {
+    "en": "Heat pump",
+    "fr": "Pompe à chaleur"
+  },
+  "class": "heatpump",
+  "capabilities": [
+    "measure_temperature.outdoor",
+    "measure_temperature.water_out",
+    "measure_temperature.water_in",
+    "measure_temperature.water_target",
+    "measure_water",
+    "csnet_water_pressure",
+    "csnet_pump_speed",
+    "csnet_compressor",
+    "csnet_compressor_frequency",
+    "csnet_defrost",
+    "alarm_generic",
+    "csnet_alarm_code",
+    "meter_power",
+    "csnet_meter_heat",
+    "csnet_electricity_today",
+    "csnet_heat_today",
+    "csnet_electricity_month",
+    "csnet_heat_month",
+    "csnet_cop_month",
+    "csnet_cop_year"
+  ],
+  "capabilitiesOptions": {
+    "measure_temperature.outdoor": {
+      "title": {
+        "en": "Outdoor temperature",
+        "fr": "Température extérieure"
+      }
+    },
+    "measure_temperature.water_out": {
+      "title": {
+        "en": "Water flow temperature",
+        "fr": "Température de départ d'eau"
+      }
+    },
+    "measure_temperature.water_in": {
+      "title": {
+        "en": "Water return temperature",
+        "fr": "Température de retour d'eau"
+      }
+    },
+    "measure_temperature.water_target": {
+      "title": {
+        "en": "Water target temperature",
+        "fr": "Consigne d'eau"
+      }
+    },
+    "measure_water": {
+      "title": {
+        "en": "Water flow",
+        "fr": "Débit d'eau"
+      },
+      "decimals": 1
+    },
+    "alarm_generic": {
+      "title": {
+        "en": "Alarm",
+        "fr": "Alarme"
+      }
+    },
+    "meter_power": {
+      "title": {
+        "en": "Electricity used (total)",
+        "fr": "Électricité consommée (total)"
+      },
+      "decimals": 0
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "CSNet Manager account",
+          "fr": "Compte CSNet Manager"
+        },
+        "usernameLabel": {
+          "en": "User name",
+          "fr": "Identifiant"
+        },
+        "usernamePlaceholder": {
+          "en": "CSNet Manager user name",
+          "fr": "Identifiant CSNet Manager"
+        },
+        "passwordLabel": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        },
+        "passwordPlaceholder": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        }
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "repair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "CSNet Manager account",
+          "fr": "Compte CSNet Manager"
+        },
+        "usernameLabel": {
+          "en": "User name",
+          "fr": "Identifiant"
+        },
+        "passwordLabel": {
+          "en": "Password",
+          "fr": "Mot de passe"
+        }
+      }
+    }
+  ]
+}

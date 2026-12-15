@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import { CsnetClient } from '../lib/csnet/index.js';
+import {
+  CsnetService, ENERGY_INTERVAL_MS, REFRESH_AFTER_ORDER_MS, type CsnetFailure, type CsnetSnapshot, type Timers,
+} from '../lib/CsnetService.js';
+import {
+  FakeClock, FakeCsnet, fixture, json,
+} from './helpers/fakeCsnet.js';
+
+interface Timer {
+  callback: () => void;
+  ms: number;
+}
+
+class FakeTimers implements Timers {
+
+  readonly timeouts = new Map<number, Timer>();
+  readonly intervals = new Map<number, Timer>();
+  private next = 1;
+
+  setTimeout(callback: () => void, ms: number): number {
+    const id = this.next++;
+    this.timeouts.set(id, { callback, ms });
+    return id;
+  }
+
+  clearTimeout(handle: unknown): void {
+    this.timeouts.delete(handle as number);
+  }
+
+  setInterval(callback: () => void, ms: number): number {
+    const id = this.next++;
+    this.intervals.set(id, { callback, ms });
+    return id;
+  }
+
+  clearInterval(handle: unknown): void {
+    this.intervals.delete(handle as number);
+  }
+
+  /** Run the timeouts that are due, as if their time came. */
+  fireTimeouts(): void {
+    for (const [id, { callback }] of [...this.timeouts]) {
+      this.timeouts.delete(id);
+      callback();
+    }
+  }
+
+}
+
+describe('CsnetService', () => {
+  let server: FakeCsnet;
+  let clock: FakeClock;
+  let timers: FakeTimers;
+  let service: CsnetService;
+
+  beforeEach(() => {
+    server = new FakeCsnet();
+    clock = new FakeClock();
+    timers = new FakeTimers();
+    server.authed('GET /data/elements', () => json(fixture('ha-yutaki-s/elements.json')));
+    server.authed('GET /data/installationdevices', () => json(fixture('ha-yutaki-s/installation_devices.json')));
+    const client = new CsnetClient({
+      username: server.username, password: server.password, baseUrl: 'https://csnet.test', fetch: server.fetch, now: clock.now, sleep: clock.sleep,
+    });
+    service = new CsnetService(client, timers, clock.now, 1_000);
+  });
+
+  it('polls at least every minute and emits the readings', async () => {
+    const updates: CsnetSnapshot[] = [];
+    service.on('update', (snapshot: CsnetSnapshot) => updates.push(snapshot));
+    service.start();
+    await service.refresh();
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].elements.zones.length, 2);
+    assert.ok(updates[0].devices);
+    const [interval] = [...timers.intervals.values()];
+    assert.equal(interval.ms, 60_000, 'the polling floor applies');
+  });
+
+  it('shares one read between parallel callers', async () => {
+    await Promise.all([service.refresh(), service.refresh(), service.refresh()]);
+    assert.equal(server.count('GET /data/elements'), 1);
+  });
+
+  it('keeps the previous unit readings when a poll misses them', async () => {
+    await service.refresh();
+    server.routes.set('GET /data/installationdevices', () => ({ status: 500, body: '' }));
+    const snapshot = await service.refresh();
+    assert.ok(snapshot?.devices);
+  });
+
+  it('counts failed polls and clears the count on success', async () => {
+    const failures: CsnetFailure[] = [];
+    service.on('failure', (failure: CsnetFailure) => failures.push(failure));
+    server.routes.set('GET /data/elements', () => ({ status: 500, body: '' }));
+    await service.refresh();
+    await service.refresh();
+    assert.deepEqual(failures.map((failure) => failure.consecutiveFailures), [1, 2]);
+    assert.equal(failures[1].authFailed, false);
+    assert.ok(failures[1].problems.elements);
+    server.authed('GET /data/elements', () => json(fixture('ha-yutaki-s/elements.json')));
+    await service.refresh();
+    assert.equal(service.consecutiveFailures, 0);
+  });
+
+  it('reads again after an order, and stops cleanly', async () => {
+    service.refreshSoon();
+    assert.deepEqual([...timers.timeouts.values()].map((timeout) => timeout.ms), REFRESH_AFTER_ORDER_MS);
+    timers.fireTimeouts();
+    // both timeouts fired at once: one read, which this call joins
+    await service.refresh();
+    assert.equal(server.count('GET /data/elements'), 1, 'the two reads were shared');
+    service.refreshSoon();
+    service.start();
+    service.stop();
+    assert.equal(timers.timeouts.size, 0);
+    assert.equal(timers.intervals.size, 0);
+  });
+
+  it('reads the energy records every 15 minutes and keeps the last ones', async () => {
+    let energyOk = true;
+    server.authed('GET /data/power/indoors', () => (energyOk ? json({ data: [{ indoorId: 6996, monthly: [] }] }) : { status: 500, body: '' }));
+    const first = await service.refresh();
+    assert.deepEqual(first?.energy, [{ indoorId: 6996, monthly: [] }]);
+    await service.refresh();
+    assert.equal(server.count('GET /data/power/indoors'), 1, 'not at every poll');
+
+    clock.time += ENERGY_INTERVAL_MS;
+    energyOk = false;
+    const later = await service.refresh();
+    assert.equal(server.count('GET /data/power/indoors'), 2);
+    assert.deepEqual(later?.energy, [{ indoorId: 6996, monthly: [] }], 'a failed read keeps the last records');
+  });
+});
