@@ -1,0 +1,18 @@
+{
+  "triggers": [
+    {
+      "id": "dhw_antilegionella_started",
+      "title": { "en": "Anti-legionella cycle started", "fr": "Le cycle anti-légionelle a démarré" }
+    },
+    {
+      "id": "dhw_antilegionella_ended",
+      "title": { "en": "Anti-legionella cycle ended", "fr": "Le cycle anti-légionelle est terminé" }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "dhw_antilegionella_running",
+      "title": { "en": "Anti-legionella cycle is !{{|not}} running", "fr": "Le cycle anti-légionelle !{{est|n'est pas}} en cours" }
+    }
+  ]
+}

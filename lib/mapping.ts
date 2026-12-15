@@ -1,0 +1,125 @@
+/**
+ * From CSNet readings to Homey capability values, and back. Pure functions, tested
+ * without Homey.
+ */
+
+import {
+  Mode, OperationStatus, WATER_HEATER_MAX_TEMPERATURE, ZoneType,
+} from './csnet/constants.js';
+import type { Preset } from './csnet/commands.js';
+import { indoorSection, num, temperatureLimits } from './csnet/parse.js';
+import type { CsnetZone, JsonObject } from './csnet/types.js';
+
+export type ThermostatMode = 'heat' | 'cool' | 'auto' | 'off';
+
+export type OperationStatusId =
+  | 'off'
+  | 'heat_demand_off'
+  | 'heat_thermo_off'
+  | 'heat_thermo_on'
+  | 'cool_demand_off'
+  | 'cool_thermo_off'
+  | 'cool_thermo_on'
+  | 'dhw_off'
+  | 'dhw_on'
+  | 'swp_off'
+  | 'swp_on'
+  | 'alarm';
+
+const OPERATION_STATUS_IDS: Record<number, OperationStatusId> = {
+  [OperationStatus.OFF]: 'off',
+  [OperationStatus.COOL_DEMAND_OFF]: 'cool_demand_off',
+  [OperationStatus.COOL_THERMO_OFF]: 'cool_thermo_off',
+  [OperationStatus.COOL_THERMO_ON]: 'cool_thermo_on',
+  [OperationStatus.HEAT_DEMAND_OFF]: 'heat_demand_off',
+  [OperationStatus.HEAT_THERMO_OFF]: 'heat_thermo_off',
+  [OperationStatus.HEAT_THERMO_ON]: 'heat_thermo_on',
+  [OperationStatus.DHW_OFF]: 'dhw_off',
+  [OperationStatus.DHW_ON]: 'dhw_on',
+  [OperationStatus.SWP_OFF]: 'swp_off',
+  [OperationStatus.SWP_ON]: 'swp_on',
+  [OperationStatus.ALARM]: 'alarm',
+};
+
+export function operationStatusId(status: number | null): OperationStatusId | null {
+  return status === null ? null : OPERATION_STATUS_IDS[status] ?? null;
+}
+
+/** Zone types each driver pairs. */
+export const HEATING_ZONE_TYPES: readonly number[] = [ZoneType.C1_AIR, ZoneType.C2_AIR, ZoneType.C1_WATER, ZoneType.C2_WATER];
+export const DHW_ZONE_TYPES: readonly number[] = [ZoneType.DHW];
+
+export function thermostatMode(zone: Pick<CsnetZone, 'onOff' | 'mode'>): ThermostatMode | null {
+  if (zone.onOff === 0) return 'off';
+  if (zone.onOff !== 1) return null;
+  if (zone.mode === Mode.HEAT) return 'heat';
+  if (zone.mode === Mode.COOL) return 'cool';
+  if (zone.mode === Mode.AUTO) return 'auto';
+  return null;
+}
+
+/** Modes the zone offers: off and heat always, cool and auto when the unit has them. */
+export function availableThermostatModes(zone: Pick<CsnetZone, 'hasCooling' | 'hasAuto'>): ThermostatMode[] {
+  const modes: ThermostatMode[] = ['heat'];
+  if (zone.hasCooling) modes.push('cool');
+  if (zone.hasAuto) modes.push('auto');
+  modes.push('off');
+  return modes;
+}
+
+/** eco / comfort, or null when the circuit has no such choice (-1). */
+export function preset(zone: Pick<CsnetZone, 'ecoComfort'>): Preset | null {
+  if (zone.ecoComfort === 0) return 'eco';
+  if (zone.ecoComfort === 1) return 'comfort';
+  return null;
+}
+
+/** The circuit offers eco / comfort (CSNet sends -1 where it does not). */
+export function hasPreset(zone: Pick<CsnetZone, 'ecoComfort'>): boolean {
+  return zone.ecoComfort === 0 || zone.ecoComfort === 1;
+}
+
+export interface TargetRange {
+  min: number;
+  max: number;
+  step: number;
+}
+
+/** Range and step of the target temperature of a heating zone. */
+export function heatingTargetRange(zone: CsnetZone, devices: JsonObject | null): TargetRange {
+  const zoneType = zone.zoneType ?? ZoneType.C1_AIR;
+  const water = zoneType === ZoneType.C1_WATER || zoneType === ZoneType.C2_WATER;
+  const limits = temperatureLimits(zoneType, zone.mode, devices, zone.parentId);
+  return {
+    min: limits.min ?? (water ? 20 : 5),
+    max: limits.max ?? (water ? 80 : 35),
+    // room circuits take tenths of a degree, water circuits whole degrees
+    step: water ? 1 : 0.5,
+  };
+}
+
+/**
+ * Range of the hot water target. CSNet reports dhwMax = 0 on some units, which means
+ * 80 °C; a user setting (> 0) narrows it to what the tank really allows.
+ */
+export function dhwTargetRange(zone: CsnetZone, devices: JsonObject | null, maxOverride = 0): TargetRange {
+  const limits = temperatureLimits(ZoneType.DHW, zone.mode, devices, zone.parentId);
+  const min = limits.min ?? 30;
+  let max = limits.max ?? WATER_HEATER_MAX_TEMPERATURE;
+  if (maxOverride > min) max = Math.min(max, maxOverride);
+  return { min, max, step: 1 };
+}
+
+/** Anti-legionella cycle running, from the indoor unit's heatingStatus (null when not reported). */
+export function antiLegionellaRunning(devices: JsonObject | null, parentId: number | null): boolean | null {
+  const status = indoorSection(devices, 'heatingStatus', parentId);
+  const value = num(status?.antiLegionellaStatusDHW);
+  return value === null ? null : value > 0;
+}
+
+/** Anti-legionella target temperature (°C), or null. */
+export function antiLegionellaSetting(devices: JsonObject | null, parentId: number | null): number | null {
+  const status = indoorSection(devices, 'heatingStatus', parentId);
+  const value = num(status?.antiLegionellaSettingDHW);
+  return value !== null && value > 0 ? value : null;
+}

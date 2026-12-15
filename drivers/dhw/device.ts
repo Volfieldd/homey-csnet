@@ -1,0 +1,70 @@
+import CsnetDevice from '../../lib/CsnetDevice.js';
+import type { CsnetSnapshot } from '../../lib/CsnetService.js';
+import type { CsnetZone } from '../../lib/csnet/types.js';
+import {
+  antiLegionellaRunning, dhwTargetRange, operationStatusId,
+} from '../../lib/mapping.js';
+
+/** The domestic hot water tank. */
+export default class DhwDevice extends CsnetDevice {
+
+  protected override async registerListeners(): Promise<void> {
+    const { parentId, zoneType } = this.zoneStore;
+
+    this.registerCapabilityListener('target_temperature', async (value: number) => {
+      const zone = this.requireZone();
+      await this.order(
+        () => this.app.getService().client.setTemperature(zoneType, parentId, zone.mode, value),
+        { target_temperature: value },
+      );
+    });
+
+    this.registerCapabilityListener('onoff', async (value: boolean) => {
+      await this.order(
+        () => this.app.getService().client.setDhwMode(parentId, value ? 'on' : 'off'),
+        { onoff: value },
+      );
+    });
+
+    // Boost (forced heating) also switches the tank on, as the CSNet web app does.
+    // It is offered even where the unit reports hasBoost = false: some units say so
+    // and run the boost anyway.
+    this.registerCapabilityListener('power_boost', async (value: boolean) => {
+      const { client } = this.app.getService();
+      await this.order(
+        () => (value ? client.setDhwMode(parentId, 'performance') : client.setDhwBoost(parentId, false)),
+        value ? { power_boost: true, onoff: true } : { power_boost: false },
+      );
+    });
+  }
+
+  override async onSettings({ changedKeys }: { changedKeys: string[] }): Promise<void> {
+    if (changedKeys.includes('max_temperature') && this.zone && this.snapshot) {
+      // the new range applies once the settings are saved
+      this.homey.setTimeout(() => {
+        if (this.zone && this.snapshot) this.applyZone(this.zone, this.snapshot).catch((err) => this.error(err));
+      }, 0);
+    }
+  }
+
+  protected override async applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
+    const maxOverride = Number(this.getSetting('max_temperature')) || 0;
+    const range = dhwTargetRange(zone, snapshot.devices, maxOverride);
+    await this.ensureOptions('target_temperature', { min: range.min, max: range.max, step: range.step });
+
+    await this.show('measure_temperature', zone.currentTemperature);
+    await this.show('target_temperature', zone.settingTemperature);
+    await this.show('onoff', zone.onOff === null ? null : zone.onOff === 1);
+    await this.show('power_boost', zone.doingBoost);
+    await this.show('csnet_operation_status', operationStatusId(zone.operationStatus));
+
+    const running = antiLegionellaRunning(snapshot.devices, zone.parentId);
+    const before = this.getCapabilityValue('csnet_antilegionella') as boolean | null;
+    await this.show('csnet_antilegionella', running);
+    if (running !== null && before !== null && running !== before) {
+      const card = running ? 'dhw_antilegionella_started' : 'dhw_antilegionella_ended';
+      await this.homey.flow.getDeviceTriggerCard(card).trigger(this).catch((err) => this.error('Flow trigger failed', err));
+    }
+  }
+
+}
