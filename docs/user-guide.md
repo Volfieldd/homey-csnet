@@ -1,0 +1,152 @@
+# User guide
+
+*[Version française](guide-utilisateur.md)*
+
+CSNet Home connects Homey to a Hitachi air-to-water heat pump through the CSNet Manager cloud. This guide covers pairing, the three kinds of devices, their settings and Flow cards, the energy figures, and what to do when something goes wrong.
+
+- [Before you start](#before-you-start)
+- [Adding devices](#adding-devices)
+- [Heating zone](#heating-zone)
+- [Hot water](#hot-water)
+- [Heat pump](#heat-pump)
+- [Energy and COP](#energy-and-cop)
+- [How fresh the values are](#how-fresh-the-values-are)
+- [Troubleshooting](#troubleshooting)
+- [Privacy](#privacy)
+
+## Before you start
+
+You need:
+
+- Homey Pro or Homey Self-Hosted Server, version 12.11.0 or later;
+- a Hitachi heat pump with the **ATW-IOT-01** module, working in the CSNET Home phone app;
+- the user name and password of your **CSNet Manager** account (csnetmanager.com).
+
+Everything goes through Hitachi's cloud: if the CSNET Home app cannot reach your heat pump, Homey cannot either.
+
+## Adding devices
+
+1. In the Homey app: *Devices → + → CSNet Home*.
+2. Choose the kind of device: **Heating zone**, **Hot water** or **Heat pump**.
+3. The first time, sign in with your CSNet Manager account. The next devices skip this step.
+4. Select the devices to add. The list shows what your installation has: one heating zone per circuit (C1, C2), one hot water tank, one heat pump per indoor unit.
+
+All devices share one connection to CSNet Manager. To change the account, use **Repair** on any of them (*device → settings → Repair*) and sign in again.
+
+## Heating zone
+
+A heating circuit (C1 or C2), controlled on the room temperature (with a room thermostat) or on the water temperature. Homey shows it as a thermostat.
+
+| Value | What it is |
+| --- | --- |
+| Target temperature | The setpoint. Room control: 0.5 °C steps within the unit's limits (11–35 °C by default). Water control: 1 °C steps. |
+| Temperature | The temperature the circuit measures (room or water). |
+| Thermostat mode | **Heat** or **Off**. Units that can cool or run on auto also get **Cool** and **Auto**. |
+| Comfort / eco | The circuit's comfort or eco setpoint, as on the unit's controller. Only on circuits that have it. |
+| Operation status | What the circuit is doing: heating, setpoint reached, off, and so on. |
+
+**Flow cards**
+
+| Card | Kind |
+| --- | --- |
+| Comfort / eco changed (any, comfort or eco) | When |
+| Comfort / eco is (or is not) … | And |
+| Set comfort / eco | Then |
+
+Homey adds its usual thermostat cards: target temperature, temperature, thermostat mode.
+
+## Hot water
+
+The domestic hot water tank. Homey shows it as a water heater.
+
+| Value | What it is |
+| --- | --- |
+| Target temperature | The tank setpoint, from 30 °C to the highest target (see the setting below). |
+| Temperature | The temperature in the tank. |
+| On / off | Hot water production. |
+| Forced heating (boost) | Heats the tank now, whatever the schedule. Turning it on also turns hot water on. |
+| Anti-legionella cycle | On while the unit runs its anti-legionella cycle. |
+| Operation status | What the tank is doing. |
+
+**Setting: Highest target temperature.** Most units do not tell CSNet how hot their tank may go. The app then offers up to **60 °C**. Set this to what your tank and heat pump allow, up to 80 °C. A lower limit reported by the unit always applies.
+
+**Flow cards**
+
+| Card | Kind |
+| --- | --- |
+| Anti-legionella cycle started | When |
+| Anti-legionella cycle ended | When |
+| Anti-legionella cycle is (or is not) running | And |
+
+Homey adds its own cards for the target temperature, on/off and boost.
+
+> Starting an anti-legionella cycle from Homey is not possible yet: CSNet Manager does not show how to start one. The app shows when the unit runs it.
+
+## Heat pump
+
+The indoor unit and what it measures. It is named after its model (Yutaki SC, Yutaki S80…) when CSNet reports it.
+
+| Value | Unit | What it is |
+| --- | --- | --- |
+| Outdoor temperature | °C | Measured by the unit's outdoor probe. |
+| Water flow temperature | °C | Water leaving the heat pump towards the heating. |
+| Water return temperature | °C | Water coming back from the heating. |
+| Water target temperature | °C | The water temperature the unit aims for (weather compensation included). |
+| Water flow | L/min | Flow in the water circuit. |
+| Water pressure | bar | Pressure of the water circuit. |
+| Pump speed | % | Speed of the circulation pump. |
+| Compressor running | yes/no | Whether the compressor runs. |
+| Compressor frequency | Hz | How fast it runs. |
+| Defrosting | yes/no | The outdoor unit is defrosting. |
+| Alarm, alarm code | | On when the unit reports an alarm, with its code (as on the unit's controller). |
+| Electricity used (total), heat produced (total) | kWh | Since installation. See [Energy and COP](#energy-and-cop). |
+| Electricity / heat today, this month | kWh | |
+| COP this month, COP over 12 months | | Heat produced per kWh of electricity. |
+
+A value the unit does not have (a probe that is not fitted) stays empty.
+
+**Flow cards**
+
+| Card | Kind |
+| --- | --- |
+| An alarm was raised (token: alarm code) | When |
+| The compressor started / stopped | When |
+| Defrosting started / ended | When |
+| The compressor is (or is not) running | And |
+| Defrosting is (or is not) in progress | And |
+
+Homey adds its own cards for the water flow, the alarm and the electricity meter. Cards for the other values (outdoor temperature, COP…) are planned.
+
+## Energy and COP
+
+The figures come from the energy records CSNet Manager keeps for your unit, the same as on the consumption page of the CSNet web app: electricity taken and heat produced, for heating, cooling, hot water and pool, counted in **whole kWh**.
+
+- **Electricity used (total)** is a meter that only goes up. Homey Energy uses it as the heat pump's consumption.
+- **Today** and **this month** follow your Homey's time zone. Since CSNet counts whole kWh, they move in steps.
+- **COP** is heat produced divided by electricity used. It stays empty below 1 kWh of electricity.
+- The records are read every 15 minutes, and CSNet updates them about once an hour.
+
+How CSNet measures the electricity depends on your installation (an electricity meter connected to the unit, or Hitachi's own estimate). Compare with your own meter if you need exact figures.
+
+## How fresh the values are
+
+- Readings: every minute.
+- After you change something: read again after 5 and 30 seconds. The value you set stays on screen meanwhile, for up to 3 minutes, because CSNet takes a moment to apply orders.
+- Energy: every 15 minutes.
+- Orders are sent one at a time, 1.5 seconds apart, as the CSNet web app does.
+
+## Troubleshooting
+
+| You see | What to do |
+| --- | --- |
+| *CSNet Manager refused the credentials. Repair the device to enter them again.* | Your password changed, or CSNet refused it several times. Use **Repair** on a device and sign in again. |
+| *CSNet Manager does not answer. The app keeps trying.* | CSNet Manager (or your internet) has been unreachable for about 3 minutes. The devices come back by themselves. Check that the CSNET Home app works. |
+| *This zone is no longer in the CSNet Manager installation.* | The circuit or tank was removed or re-created in CSNet. Remove the device and add it again. |
+| *CSNet Manager did not accept the order. Try again later.* | Try again a little later. If it keeps happening, check that the same change works in the CSNET Home app. |
+| A value is stuck or wrong | Compare with the CSNET Home app, then [open an issue](https://github.com/Volfieldd/homey-csnet/issues) with your heat pump model. |
+
+After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account.
+
+## Privacy
+
+Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else.

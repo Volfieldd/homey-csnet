@@ -164,23 +164,25 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 
 > Les identifiants CSNet restent chez toi : fichier `.env` ignoré par git en local, puis réglages chiffrés de l'app sur la Homey. Ils ne sont jamais commités.
 
-### Phase 2 : MVP Homey *(chauffage + ECS)*
+### Phase 2 : MVP Homey *(chauffage + ECS)* — **fait, essayé sur la vraie PAC le 15/12/2026**
 - Drivers `heating-zone` et `dhw`, appairage, polling central.
 - Consignes, on/off, confort/éco, boost ECS, modes ECS.
 - `homey app run` sur ton Homey Self-Hosted Server, tests réels sur ta PAC.
 - **Jalon** : piloter le chauffage et l'ECS depuis l'app Homey et depuis des Flows.
 
-### Phase 3 : métriques et énergie
-- Driver `heatpump-unit` : tous les capteurs disponibles sur ta Yutaki. Chaque capability n'est ajoutée que si la donnée existe (`addCapability`/`removeCapability` dynamiques, comme HA qui ne crée que les entités présentes).
+### Phase 3 : métriques et énergie — **fait** (reste : libellés des codes d'alarme, capabilities ajoutées selon les données présentes)
+- Driver `heatpump` : tous les capteurs disponibles sur ta Yutaki. Chaque capability n'est ajoutée que si la donnée existe (`addCapability`/`removeCapability` dynamiques, comme HA qui ne crée que les entités présentes).
 - Débit, pressions, compresseur, COP, consommation, intégration Homey Energy.
 - Alarmes, avec libellés FR/EN.
 
 ### Phase 4 : Flows avancés et finition
 - Ensemble complet des cartes Flow, anti-légionelle (si la R&D aboutit).
+- Cartes pour les sous-capabilities de la PAC (température extérieure, COP…), que Homey ne génère pas.
+- Widget de tableau de bord avec un curseur de consigne ECS à plages de couleur (le cadran natif ne peut pas être coloré).
 - Réglages : intervalle de polling, consigne max ECS, option « toujours proposer le boost », user-agent.
 - Insights (historiques), capabilities masquées par défaut pour les données très techniques.
 
-### Phase 5 : qualité et publication Store
+### Phase 5 : qualité et publication Store — **assets, README et doc faits**, publication à lancer (voir `docs/publishing.md`)
 - `homey app validate --level publish` sans erreur.
 - **Assets Store** : icône SVG de l'app, images de l'app et des drivers aux tailles imposées (small/large/xlarge), `brandColor`, `README.txt` FR/EN, URL de support (issues GitHub), `homepage`.
 - **Nom et marque** : l'app est non officielle. Je propose un nom du type *« CSNet Home (unofficial) »*, une description qui le précise et **aucun logo Hitachi**. Les marques Hitachi/Yutaki ne doivent apparaître que pour décrire la compatibilité. Athom refuse les apps qui laissent croire à une affiliation : point à relire attentivement avec les guidelines.

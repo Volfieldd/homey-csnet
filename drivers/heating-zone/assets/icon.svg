@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <path d="M224 64a64 64 0 0 1 128 0v222a112 112 0 1 1-128 0V64zm64-24a24 24 0 0 0-24 24v242l-9 6a72 72 0 1 0 66 0l-9-6V64a24 24 0 0 0-24-24z"/>
-  <path d="M268 160h40v170a48 48 0 1 1-40 0V160z"/>
-  <path d="M96 128h80v32H96zm0 80h80v32H96zm0 80h64v32H96z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+  <!-- room thermostat seen from the right: body with depth, dial, setpoint mark and flame -->
+  <rect x="112" y="232" width="560" height="560" rx="112"/>
+  <path d="M224 232l96-96h336c62 0 112 50 112 112v336c0 30-12 58-33 79l-96 96"/>
+  <circle cx="392" cy="512" r="176"/>
+  <path d="M392 336v72"/>
+  <path d="M392 640c-58 0-96-38-96-90 0-58 42-88 62-140 30 24 42 54 40 84 20-12 32-32 36-54 36 32 54 70 54 110 0 52-38 90-96 90z"/>
 </svg>

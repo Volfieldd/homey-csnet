@@ -15,7 +15,9 @@
     "validate:publish": "homey app validate --level publish",
     "test": "node --import tsx --test 'test/**/*.test.ts'",
     "typecheck": "tsc --noEmit -p tsconfig.dev.json",
-    "probe": "node --import tsx scripts/probe.ts"
+    "probe": "node --import tsx scripts/probe.ts",
+    "images": "sh scripts/render-images.sh",
+    "check": "npm run lint && npm run typecheck && npm test && homey app validate --level publish"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.8",
