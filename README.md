@@ -4,6 +4,11 @@
 
 # CSNet Home for Homey
 
+[![CI](https://github.com/Volfieldd/homey-csnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Volfieldd/homey-csnet/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Homey](https://img.shields.io/badge/Homey-%E2%89%A512.11.0-1F4E79.svg)](https://homey.app)
+[![Homey Apps SDK](https://img.shields.io/badge/Homey%20Apps%20SDK-v3-1F4E79.svg)](https://apps.developer.homey.app)
+
 A [Homey](https://homey.app) app for **Hitachi air-to-water heat pumps** (Yutaki, Yutampo) connected to the **CSNet Manager** cloud through the ATW-IOT-01 module, the service behind the CSNET Home phone app.
 
 Ported from [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati: see [Credits](#credits).
@@ -52,7 +57,8 @@ Then, in the Homey app, go to *Devices → + → CSNet Home*, choose **Heating z
 | [docs/guide-utilisateur.md](docs/guide-utilisateur.md) | The same, in French |
 | [docs/development.md](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
 | [docs/publishing.md](docs/publishing.md) | How the app gets to the Homey App Store |
-| [PLAN.md](PLAN.md) | Roadmap (French) |
+| [docs/roadmap.md](docs/roadmap.md) | Roadmap (French) |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [CREDITS.md](CREDITS.md) | Where the code comes from, and who to thank |
 
 ## Development
@@ -66,6 +72,10 @@ homey app install    # keeps the app installed after you quit
 ```
 
 Details in [docs/development.md](docs/development.md).
+
+## Contributing
+
+Bug reports, reports from other heat pump models and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report security issues privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## Credits
 

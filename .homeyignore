@@ -1,9 +1,15 @@
-# Not part of the app sent to Homey
+# Not part of the app sent to Homey (LICENSE, NOTICE and CREDITS.md ship with it)
+.github/
 design/
 docs/
 fixtures/
 scripts/
 test/
-PLAN.md
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
 README.md
-.github/
+SECURITY.md
+.editorconfig
+.gitattributes
+.nvmrc
