@@ -1,3 +1,12 @@
+/*
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/api.py
+ * Modified for Homey: TypeScript types of the fields the Python code reads.
+ * See CREDITS.md and NOTICE.
+ */
 export type JsonObject = Record<string, unknown>;
 
 /** One zone (circuit, hot water tank or pool) as /data/elements describes it. */

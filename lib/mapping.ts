@@ -1,3 +1,12 @@
+/*
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/climate.py, custom_components/csnet_home/water_heater.py, custom_components/csnet_home/api.py
+ * Modified for Homey: modes, presets and temperature limits rewritten as pure functions for Homey capabilities.
+ * See CREDITS.md and NOTICE.
+ */
 /**
  * From CSNet readings to Homey capability values, and back. Pure functions, tested
  * without Homey.

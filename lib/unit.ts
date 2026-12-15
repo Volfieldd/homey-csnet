@@ -1,7 +1,14 @@
 /*
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/sensor.py, custom_components/csnet_home/binary_sensor.py, custom_components/csnet_home/unit_sensors.py
+ * Modified for Homey: field names, scales, probe markers and status flags, rewritten for one Homey device.
+ * See CREDITS.md and NOTICE.
+ */
+/*
  * Readings of the indoor unit (heat pump) from /data/installationdevices.
- * Field names, scales and markers follow the CSNet Home integration for Home Assistant
- * (https://github.com/mmornati/home-assistant-csnet-home, Apache 2.0). Modified.
  */
 import { isObject, num } from './csnet/parse.js';
 import type { CsnetZone, JsonObject } from './csnet/types.js';

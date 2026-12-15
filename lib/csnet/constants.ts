@@ -1,6 +1,11 @@
 /*
- * Ported from home-assistant-csnet-home (custom_components/csnet_home/const.py and api.py),
- * Copyright mmornati and contributors, Apache License 2.0. Modified: TypeScript port for Homey.
+ * Derived from CSNet Home for Home Assistant
+ *   https://github.com/mmornati/home-assistant-csnet-home
+ *   Copyright Marco Mornati (mmornati) and the project's contributors
+ *   Licensed under the Apache License, Version 2.0
+ * Upstream: custom_components/csnet_home/const.py, custom_components/csnet_home/api.py
+ * Modified for Homey: TypeScript port.
+ * See CREDITS.md and NOTICE.
  */
 
 export const API_URL = 'https://www.csnetmanager.com';

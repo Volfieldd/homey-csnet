@@ -6,6 +6,8 @@
 
 A [Homey](https://homey.app) app for **Hitachi air-to-water heat pumps** (Yutaki, Yutampo) connected to the **CSNet Manager** cloud through the ATW-IOT-01 module, the service behind the CSNET Home phone app.
 
+Ported from [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati: see [Credits](#credits).
+
 Each heating circuit becomes a thermostat, the hot water tank becomes a water heater with boost, and the heat pump shows its readings, its alarms and the energy CSNet records, which Homey Energy can count.
 
 > [!IMPORTANT]
@@ -51,6 +53,7 @@ Then, in the Homey app, go to *Devices → + → CSNet Home*, choose **Heating z
 | [docs/development.md](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
 | [docs/publishing.md](docs/publishing.md) | How the app gets to the Homey App Store |
 | [PLAN.md](PLAN.md) | Roadmap (French) |
+| [CREDITS.md](CREDITS.md) | Where the code comes from, and who to thank |
 
 ## Development
 
@@ -66,7 +69,10 @@ Details in [docs/development.md](docs/development.md).
 
 ## Credits
 
-The CSNet Manager client, the meaning of the unit's fields and the energy records come from [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by mmornati and its contributors, under the Apache License 2.0. Files ported from it say so in their header. See [NOTICE](NOTICE).
+> [!NOTE]
+> **This app is a port of [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by [Marco Mornati (@mmornati)](https://github.com/mmornati) and its contributors** (Apache License 2.0). They worked out how CSNet Manager works, without any public API: the sign-in, the requests, the meaning of the unit's fields, the orders and the energy records. Everything this app knows about CSNet comes from their work. Thank you!
+
+[CREDITS.md](CREDITS.md) lists the contributors and, file by file, what was ported and from where. Each derived file also says so in its header, and [NOTICE](NOTICE) carries the attribution the licence asks for.
 
 ## License
 

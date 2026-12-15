@@ -150,3 +150,7 @@ After several failed sign-ins the app waits longer and longer before trying agai
 ## Privacy
 
 Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else.
+
+## Credits
+
+This app is a port of [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati (@mmornati) and its contributors. See [CREDITS.md](../CREDITS.md).

@@ -21,7 +21,7 @@ homey app install      # installs for good: updates keep the paired devices
 
 ```
 app.ts                      the app: account settings, one poller per account
-lib/csnet/                  CSNet Manager client, independent of Homey (ported from Home Assistant)
+lib/csnet/                  CSNet Manager client, independent of Homey (ported from Home Assistant, see CREDITS.md)
   CsnetClient.ts            sign-in, session, reads, orders
   CookieJar.ts              cookies of the session
   commands.ts               forms of the orders
@@ -66,7 +66,7 @@ flowchart LR
 
 ## CSNet Manager
 
-There is no public API. The client does what the web app at www.csnetmanager.com does, as the Home Assistant integration found out:
+There is no public API. The client does what the web app at www.csnetmanager.com does, as [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati found out (see [CREDITS.md](../CREDITS.md)):
 
 | Step | Request |
 | --- | --- |
