@@ -12,7 +12,10 @@
     "build": "tsc",
     "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
     "validate": "homey app validate --level debug",
-    "validate:publish": "homey app validate --level publish"
+    "validate:publish": "homey app validate --level publish",
+    "test": "node --import tsx --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit -p tsconfig.dev.json",
+    "probe": "node --import tsx scripts/probe.ts"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.8",
@@ -21,6 +24,7 @@
     "@typescript/native": "npm:typescript@^7.1.0-dev.20261202.1",
     "eslint": "~8.57.1",
     "eslint-config-athom": "~4.0.2",
+    "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

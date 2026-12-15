@@ -4,5 +4,5 @@
 # Local CSNet credentials and captured raw data: never commit
 .env
 .env.*
-/fixtures/raw/
+/fixtures/raw
 .DS_Store

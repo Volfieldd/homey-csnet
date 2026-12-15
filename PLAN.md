@@ -2,7 +2,7 @@
 
 Objectif : une app Homey (SDK v3, plateforme `local`), publiable sur le Homey App Store, qui pilote une PAC Hitachi Yutaki via le cloud CSNet Manager (module ATW-IOT-01). Elle doit gérer le chauffage multizone (C1/C2), l'eau chaude sanitaire (ECS) et exposer un maximum de métriques.
 
-**Installation cible** : Homey Self-Hosted Server (dernière version), Yutaki S80 (à confirmer), **un seul circuit (C1) + ECS** à ce jour. Le code gère C2 dès le départ, mais les tests réels porteront sur C1 + ECS.
+**Installation cible** : Homey Self-Hosted Server 13.6.0, **un seul circuit (C1) + ECS** à ce jour. Le code gère C2 dès le départ, mais les tests réels porteront sur C1 + ECS.
 
 Référence : [mmornati/home-assistant-csnet-home](https://github.com/mmornati/home-assistant-csnet-home), sous licence **Apache 2.0**. On peut porter la logique en TypeScript à condition de conserver la licence, d'ajouter un fichier `NOTICE` qui crédite le projet d'origine et de signaler les fichiers modifiés.
 
@@ -40,6 +40,20 @@ Champs d'écriture connus : `settingTempDHW`, `runStopDHW`, `boostDHW`, consigne
 Dans HA, l'anti-légionelle est **en lecture seule** : un statut (`antiLegionellaStatusDHW`) et une consigne (`antiLegionellaSettingDHW`). Aucune commande de déclenchement n'est implémentée. Il faut donc une phase de R&D : capturer les requêtes réseau de la web app CSNet Manager quand on lance le cycle (si l'interface le permet), puis reproduire l'appel. **Si la web app n'expose pas ce déclenchement, on ne pourra pas le faire.** Solution de repli : un « boost » ECS à 60-65 °C piloté par un Flow.
 
 ---
+
+### Relevé de l'installation réelle (Phase 1, 15/12/2026)
+
+| Donnée | Valeur relevée | Conséquence |
+|---|---|---|
+| `heatingStatus.unitModel` | `1` | D'après la table de HA, c'est une **Yutaki SC** (S Combi, ballon intégré), pas une S80 (`2`). À confirmer sur la plaque de l'unité |
+| Zone C1 | `elementType 1` (régulation sur la température de la pièce), nommée « Thermostat Mobile » | Consigne en dixièmes de degré (`settingTempRoomZ1`), plage 11–35 °C, confort/éco disponible (`ecocomfort = 1`) |
+| Zone ECS | `elementType 3`, consigne 54 °C, ballon à 50 °C | `dhwMax = 0`, donc la limite retombe sur 80 °C par défaut. Il faudra un réglage « consigne max ECS » |
+| Boost ECS | `hasBoost = false` mais `doingBoost = true` | L'unité annonce ne pas avoir de boost alors qu'elle en exécute un : **le boost doit être proposé quoi que dise `hasBoost`** (même constat que l'option `always_offer_dhw_boost` de HA) |
+| Anti-légionelle | `antiLegionellaStatusDHW = 0`, consigne 55 °C | Lecture OK ; le déclenchement reste à étudier (R&D) |
+| Hydraulique | `waterFlow = 10`, `waterPressure = 63` | Selon HA : débit = valeur / 10 (1,0 m³/h), pression = valeur / 50 (1,26 bar) |
+| Réponses | 112 champs `heatingStatus`, historique d'énergie disponible (`/data/power/indoors`) | Base de la Phase 3 |
+
+Les réponses anonymisées sont dans `fixtures/raw/` (ignoré par git).
 
 ## 1. Architecture cible de l'app Homey
 
@@ -140,7 +154,9 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 4. ~~Initialiser le projet~~ : fait, en reprenant le gabarit TypeScript de `homey app create` (Homey Compose, ESLint athom, `@types/homey`), avec `LICENSE` Apache-2.0, `NOTICE` et un workflow GitHub `validate`. `homey app validate --level debug` passe.
 5. Démarrer OrbStack (Docker) avant le premier `homey app run`.
 
-### Phase 1 : client CSNet + R&D API *(moi, avec ton compte CSNet en local)*
+### Phase 1 : client CSNet + R&D API *(moi, avec ton compte CSNet en local)* — **client fait**
+> Fait : `lib/csnet/` (connexion, ré-authentification, backoff, file d'ordres espacés, lectures, formulaires de commande), 37 tests sur un faux serveur CSNet et sur des réponses réelles anonymisées, script `npm run probe`. Reste : la R&D sur l'anti-légionelle.
+
 1. Port de `api.py` vers `lib/CsnetClient.ts` : login, CSRF, détection de session expirée, ré-authentification, backoff, écritures sérialisées.
 2. Petit script CLI de diagnostic (`npm run probe`) qui se connecte et **enregistre des fixtures JSON anonymisées** de *ta* Yutaki. Cela permet de voir exactement quels champs ton modèle renvoie.
 3. **R&D anti-légionelle** : tu ouvres CSNet Manager dans le navigateur intégré et tu lances le cycle (ou tu me montres où il se trouve dans l'interface). Je capture la requête et on décide si on l'intègre.
@@ -190,6 +206,6 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 
 ## 5. Ce dont j'ai besoin de toi
 1. ~~Modèle de Homey~~ : Homey Self-Hosted Server, dernière version.
-2. ~~Modèle de Yutaki~~ : S80 (à confirmer par le relevé de la Phase 1), C1 + ECS.
+2. ~~Modèle de Yutaki~~ : le relevé indique une Yutaki SC (`unitModel = 1`), avec C1 + ECS. À confirmer sur la plaque.
 3. La vérification du compte développeur (§ Phase 0.2) et `homey login`.
-4. Tes identifiants CSNet dans un fichier `.env` local (ignoré par git) pour la Phase 1.
+4. ~~Identifiants CSNet~~ : `.env` en place, relevé effectué.

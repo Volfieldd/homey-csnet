@@ -7,5 +7,10 @@
     "noImplicitOverride": true,
     "skipLibCheck": true
   },
-  "exclude": ["node_modules", ".homeybuild", "test"]
+  "exclude": [
+    "node_modules",
+    ".homeybuild",
+    "test",
+    "scripts"
+  ]
 }
