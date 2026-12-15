@@ -1,0 +1,38 @@
+{
+  "id": "io.github.volfieldd.csnet",
+  "version": "0.1.0",
+  "compatibility": ">=12.9.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": ["local"],
+  "name": {
+    "en": "CSNet Home (unofficial)",
+    "fr": "CSNet Home (non officielle)"
+  },
+  "description": {
+    "en": "Control your heat pump through CSNet Manager",
+    "fr": "Pilotez votre pompe à chaleur via CSNet Manager"
+  },
+  "category": ["climate"],
+  "tags": {
+    "en": ["heat pump", "hot water", "CSNet", "ATW-IOT-01", "Yutaki"],
+    "fr": ["pompe à chaleur", "eau chaude", "CSNet", "ATW-IOT-01", "Yutaki"]
+  },
+  "brandColor": "#1F4E79",
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Volfieldd"
+  },
+  "homepage": "https://github.com/Volfieldd/homey-csnet",
+  "support": "https://github.com/Volfieldd/homey-csnet/issues",
+  "bugs": {
+    "url": "https://github.com/Volfieldd/homey-csnet/issues"
+  },
+  "source": "https://github.com/Volfieldd/homey-csnet",
+  "license": "Apache-2.0"
+}

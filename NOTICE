@@ -1,0 +1,13 @@
+homey-csnet
+Copyright 2026 Volfieldd
+
+This product includes software derived from "CSNet Home for Home Assistant"
+(https://github.com/mmornati/home-assistant-csnet-home), Copyright mmornati
+and contributors, licensed under the Apache License, Version 2.0.
+The CSNet Manager API client, the data mappings and the alarm code table are
+ports of that project's Python code to TypeScript; ported files say so in
+their header.
+
+This project is not affiliated with, endorsed by or supported by Hitachi.
+Hitachi, Yutaki, Yutampo and CSNet Manager are trademarks of their respective
+owners.

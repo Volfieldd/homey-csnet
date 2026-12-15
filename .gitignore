@@ -1,0 +1,8 @@
+/env.json
+/node_modules/
+/.homeybuild/
+# Local CSNet credentials and captured raw data: never commit
+.env
+.env.*
+/fixtures/raw/
+.DS_Store
