@@ -27,13 +27,15 @@
     }
     .unit { font-size: 0.6em; font-weight: var(--homey-font-weight-medium, 500); }
 
-    .controls { display: flex; align-items: center; gap: var(--homey-su-2, 8px); flex: none; }
+    /* the controls never leave the frame: on a very narrow widget they go under the temperature */
+    .top { flex-wrap: wrap; row-gap: var(--homey-su-1, 4px); }
+    .controls { display: flex; align-items: center; gap: var(--homey-su-2, 8px); flex: none; margin-left: auto; }
     .segmented {
       display: inline-flex; border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.3));
       border-radius: 999px; overflow: hidden;
     }
     .segmented button {
-      border: 0; background: transparent; padding: var(--homey-su-1, 4px) var(--homey-su-3, 12px);
+      border: 0; background: transparent; padding: var(--homey-su-1, 4px) var(--homey-su-2, 8px);
       font-size: var(--homey-font-size-small, 14px); line-height: var(--homey-line-height-small, 20px);
     }
     .segmented button[aria-pressed="true"] { background: var(--homey-text-color, #1f2029); color: var(--homey-background-color, #fff); }
@@ -92,15 +94,9 @@
   </style>
 </head>
 <body class="homey-widget">
-  <div class="row">
-    <div>
-      <div class="current">
-        <span class="current-value"><span id="current">–</span><span class="unit"> °C</span></span>
-      </div>
-      <div class="status homey-text-small-light">
-        <svg id="flame" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.4 1.2-4.2 2.6-5.6.2 1.6 1 2.7 2.2 3.3C11.4 8 11 5 12 2z"/></svg>
-        <span id="status"></span>
-      </div>
+  <div class="row top">
+    <div class="current">
+      <span class="current-value"><span id="current">–</span><span class="unit"> °C</span></span>
     </div>
     <div class="controls">
       <div class="segmented" id="presets" hidden>
@@ -111,6 +107,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 3v8M7.1 6.3a7 7 0 1 0 9.8 0"/></svg>
       </button>
     </div>
+  </div>
+  <div class="status homey-text-small-light">
+    <svg id="flame" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.4 1.2-4.2 2.6-5.6.2 1.6 1 2.7 2.2 3.3C11.4 8 11 5 12 2z"/></svg>
+    <span id="status"></span>
   </div>
 
   <div class="row target-row">
