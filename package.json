@@ -41,9 +41,9 @@
   "devDependencies": {
     "@tsconfig/node22": "^22.0.8",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.1.0-dev.20261202.1",
-    "eslint": "~8.57.1",
+    "eslint": "~10.17.0",
     "eslint-config-athom": "~4.0.2",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
