@@ -17,11 +17,16 @@ export default class HeatingZoneDriver extends CsnetDriver {
     return zone.roomName;
   }
 
-  /** Only the modes the unit offers (heat and off without cooling). */
-  protected override capabilitiesOptions(zone: CsnetZone): Record<string, Record<string, unknown>> {
+  /**
+   * Heat and off come from the manifest. A unit that also cools or has an auto mode
+   * gets its own list at pairing.
+   */
+  protected override capabilitiesOptions(zone: CsnetZone): Record<string, Record<string, unknown>> | undefined {
+    const modes = availableThermostatModes(zone);
+    if (modes.every((mode) => mode === 'heat' || mode === 'off')) return undefined;
     return {
       thermostat_mode: {
-        values: availableThermostatModes(zone).map((id) => ({ id, title: THERMOSTAT_MODE_TITLES[id] })),
+        values: modes.map((id) => ({ id, title: THERMOSTAT_MODE_TITLES[id] })),
       },
     };
   }

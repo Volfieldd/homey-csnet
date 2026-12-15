@@ -59,10 +59,12 @@ describe('hot water mapping', () => {
   const devices = (status: Record<string, unknown>) => ({ data: [{ indoors: [{ id: 1, heatingStatus: status }] }] });
 
   it('reads 80 °C when the unit reports dhwMax = 0, and applies the user limit', () => {
-    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 })), { min: 30, max: 80, step: 1 });
-    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 }), 60), { min: 30, max: 60, step: 1 });
-    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 55 }), 70), { min: 30, max: 55, step: 1 });
-    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 55 }), 20), { min: 30, max: 55, step: 1 }, 'a limit under the minimum is ignored');
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 })), { min: 30, max: 60, step: 1 }, 'no limit, no setting: 60');
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 }), 70), { min: 30, max: 70, step: 1 }, 'the setting raises it');
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 }), 90), { min: 30, max: 80, step: 1 }, 'never above 80');
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 55 }), 70), { min: 30, max: 55, step: 1 }, 'the unit limit wins');
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 55 })), { min: 30, max: 55, step: 1 });
+    assert.deepEqual(dhwTargetRange(tank, devices({ dhwMax: 0 }), 20), { min: 30, max: 60, step: 1 }, 'a setting under the minimum is ignored');
   });
 
   it('reads the anti-legionella cycle', () => {
