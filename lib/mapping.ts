@@ -137,6 +137,12 @@ export function antiLegionellaRunning(devices: JsonObject | null, parentId: numb
   return value === null ? null : value > 0;
 }
 
+/** Temperatures at the top and the bottom of the tank (°C), null where not reported. */
+export function dhwTankTemperatures(devices: JsonObject | null, parentId: number | null): { top: number | null; bottom: number | null } {
+  const status = indoorSection(devices, 'heatingStatus', parentId);
+  return { top: num(status?.topTempDHW), bottom: num(status?.bottomTempDHW) };
+}
+
 /** Anti-legionella target temperature (°C), or null. */
 export function antiLegionellaSetting(devices: JsonObject | null, parentId: number | null): number | null {
   const status = indoorSection(devices, 'heatingStatus', parentId);

@@ -86,6 +86,21 @@
           "en": "Anti-legionella cycle started",
           "fr": "Le cycle anti-légionelle a démarré"
         },
+        "hint": {
+          "en": "The unit's own weekly cycle, set on its controller.",
+          "fr": "Le cycle hebdomadaire de l'unité, réglé sur son contrôleur."
+        },
+        "tokens": [
+          {
+            "name": "target",
+            "type": "number",
+            "title": {
+              "en": "Setting (°C)",
+              "fr": "Consigne (°C)"
+            },
+            "example": 55
+          }
+        ],
         "args": [
           {
             "type": "device",
@@ -100,6 +115,48 @@
           "en": "Anti-legionella cycle ended",
           "fr": "Le cycle anti-légionelle est terminé"
         },
+        "hint": {
+          "en": "Temperature: the highest the coldest part of the tank reached. Duration and temperature are measured at each reading of the unit, about once a minute.",
+          "fr": "Température : la plus haute atteinte par la partie la plus froide du ballon. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute."
+        },
+        "tokens": [
+          {
+            "name": "duration",
+            "type": "number",
+            "title": {
+              "en": "Duration (min)",
+              "fr": "Durée (min)"
+            },
+            "example": 60
+          },
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature reached (°C)",
+              "fr": "Température atteinte (°C)"
+            },
+            "example": 55
+          },
+          {
+            "name": "target",
+            "type": "number",
+            "title": {
+              "en": "Setting (°C)",
+              "fr": "Consigne (°C)"
+            },
+            "example": 55
+          },
+          {
+            "name": "reached",
+            "type": "boolean",
+            "title": {
+              "en": "Setting reached",
+              "fr": "Consigne atteinte"
+            },
+            "example": true
+          }
+        ],
         "args": [
           {
             "type": "device",

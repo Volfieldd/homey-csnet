@@ -49,7 +49,7 @@ Dans HA, l'anti-légionelle est **en lecture seule** : un statut (`antiLegionell
 | Zone C1 | `elementType 1` (régulation sur la température de la pièce), nommée « Thermostat Mobile » | Consigne en dixièmes de degré (`settingTempRoomZ1`), plage 11–35 °C, confort/éco disponible (`ecocomfort = 1`) |
 | Zone ECS | `elementType 3`, consigne 54 °C, ballon à 50 °C | `dhwMax = 0`, donc la limite retombe sur 80 °C par défaut. Il faudra un réglage « consigne max ECS » |
 | Boost ECS | `hasBoost = false` mais `doingBoost = true` | L'unité annonce ne pas avoir de boost alors qu'elle en exécute un : **le boost doit être proposé quoi que dise `hasBoost`** (même constat que l'option `always_offer_dhw_boost` de HA) |
-| Anti-légionelle | `antiLegionellaStatusDHW = 0`, consigne 55 °C | Lecture OK ; le déclenchement reste à étudier (R&D) |
+| Anti-légionelle | `antiLegionellaStatusDHW = 0`, consigne 55 °C | Lecture OK, bilan de fin de cycle ; CSNet ne permet pas de le déclencher (vérifié par l'utilisateur), c'est le cycle de l'unité, réglé sur son contrôleur |
 | Hydraulique | `waterFlow = 10`, `waterPressure = 63` | Selon HA : débit = valeur / 10 (1,0 m³/h), pression = valeur / 50 (1,26 bar) |
 | Réponses | 112 champs `heatingStatus`, historique d'énergie disponible (`/data/power/indoors`) | Base de la Phase 3 |
 

@@ -87,8 +87,8 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 
 | Carte | Type |
 | --- | --- |
-| Le cycle anti-légionelle a démarré | Quand |
-| Le cycle anti-légionelle est terminé | Quand |
+| Le cycle anti-légionelle a démarré | Quand ; jeton : la consigne |
+| Le cycle anti-légionelle est terminé | Quand ; jetons : durée, température atteinte par la partie la plus froide du ballon, consigne, consigne atteinte ou non |
 | Le cycle anti-légionelle est (ou n'est pas) en cours | Et |
 | Le fonctionnement a changé (variable : fonctionnement) | Quand |
 | L'eau est (ou n'est pas) en chauffe | Et |
@@ -106,7 +106,15 @@ Homey ajoute ses propres cartes pour la consigne, la marche/arrêt et le boost.
 
 Les limites se changent dans les réglages du widget. La consigne part quand vous lâchez le curseur, ou un instant après le dernier appui sur − ou +.
 
-> Lancer un cycle anti-légionelle depuis Homey n'est pas encore possible : CSNet Manager ne montre pas comment le déclencher. L'app indique quand l'unité le fait.
+Pendant le cycle anti-légionelle de l'unité, le widget l'indique, avec la consigne du cycle.
+
+### Cycle anti-légionelle
+
+Le cycle est celui de l'unité : on l'active, et on choisit son jour, son heure, sa température et sa durée, sur le contrôleur de la PAC (menu installateur, *System configuration → DHW*, dernière page). CSNet Manager ne permet pas de le lancer, Homey non plus ; l'app indique quand il tourne et, à la fin, ce qu'il a fait. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute.
+
+La température proposée par le contrôleur est plafonnée par le maximum ECS. Sans la résistance électrique du ballon, la PAC seule plafonne vers 55 °C : de quoi empêcher les légionelles de se développer, pas de quoi désinfecter (il faut 60 °C pendant une heure, ou 65 °C quelques minutes). Pour aller plus haut, un installateur doit activer la résistance du ballon.
+
+> Par exemple : *Quand le cycle anti-légionelle est terminé, et que la consigne n'a pas été atteinte, envoyer une notification avec la température atteinte.*
 
 ## Pompe à chaleur
 

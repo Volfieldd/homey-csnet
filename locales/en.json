@@ -63,6 +63,7 @@
       "very_hot": "Very high: poor efficiency, often the backup heater"
     },
     "dhw_on": "Turn hot water on",
-    "dhw_off": "Turn hot water off"
+    "dhw_off": "Turn hot water off",
+    "legionella": "Anti-legionella cycle running"
   }
 }

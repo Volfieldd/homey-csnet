@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { ZoneType, parseElements } from '../lib/csnet/index.js';
 import type { CsnetZone } from '../lib/csnet/types.js';
 import {
-  antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, dhwTargetRange, hasPreset,
+  antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, dhwTankTemperatures, dhwTargetRange, hasPreset,
   heatingTargetRange, operationStatusId, preset, thermostatMode,
 } from '../lib/mapping.js';
 import { fixture } from './helpers/fakeCsnet.js';
@@ -73,5 +73,7 @@ describe('hot water mapping', () => {
     assert.equal(antiLegionellaRunning(devices({}), 1), null);
     assert.equal(antiLegionellaSetting(devices({ antiLegionellaSettingDHW: 55 }), 1), 55);
     assert.equal(antiLegionellaSetting(devices({ antiLegionellaSettingDHW: 0 }), 1), null);
+    assert.deepEqual(dhwTankTemperatures(devices({ topTempDHW: 50, bottomTempDHW: 49 }), 1), { top: 50, bottom: 49 });
+    assert.deepEqual(dhwTankTemperatures(devices({}), 1), { top: null, bottom: null });
   });
 });
