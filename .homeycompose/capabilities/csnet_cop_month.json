@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": {
+    "en": "COP this month",
+    "fr": "COP du mois"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1
+}

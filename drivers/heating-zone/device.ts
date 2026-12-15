@@ -1,4 +1,4 @@
-import CsnetDevice from '../../lib/CsnetDevice.js';
+import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { Preset } from '../../lib/csnet/commands.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
@@ -8,7 +8,7 @@ import {
 } from '../../lib/mapping.js';
 
 /** A heating circuit (C1 or C2), controlled on the room or on the water temperature. */
-export default class HeatingZoneDevice extends CsnetDevice {
+export default class HeatingZoneDevice extends CsnetZoneDevice {
 
   protected override async registerListeners(): Promise<void> {
     this.log('thermostat_mode options', JSON.stringify(this.getCapabilityOptions('thermostat_mode')));

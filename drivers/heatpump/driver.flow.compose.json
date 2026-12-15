@@ -1,0 +1,66 @@
+{
+  "triggers": [
+    {
+      "id": "heatpump_alarm_raised",
+      "title": {
+        "en": "An alarm was raised",
+        "fr": "Une alarme s'est déclenchée"
+      },
+      "tokens": [
+        {
+          "name": "code",
+          "type": "string",
+          "title": {
+            "en": "Alarm code",
+            "fr": "Code d'alarme"
+          },
+          "example": "23"
+        }
+      ]
+    },
+    {
+      "id": "heatpump_compressor_started",
+      "title": {
+        "en": "The compressor started",
+        "fr": "Le compresseur a démarré"
+      }
+    },
+    {
+      "id": "heatpump_compressor_stopped",
+      "title": {
+        "en": "The compressor stopped",
+        "fr": "Le compresseur s'est arrêté"
+      }
+    },
+    {
+      "id": "heatpump_defrost_started",
+      "title": {
+        "en": "Defrosting started",
+        "fr": "Le dégivrage a commencé"
+      }
+    },
+    {
+      "id": "heatpump_defrost_ended",
+      "title": {
+        "en": "Defrosting ended",
+        "fr": "Le dégivrage est terminé"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "heatpump_compressor_running",
+      "title": {
+        "en": "The compressor !{{is|is not}} running",
+        "fr": "Le compresseur !{{est|n'est pas}} en marche"
+      }
+    },
+    {
+      "id": "heatpump_defrosting",
+      "title": {
+        "en": "Defrosting !{{is|is not}} in progress",
+        "fr": "Le dégivrage !{{est|n'est pas}} en cours"
+      }
+    }
+  ]
+}

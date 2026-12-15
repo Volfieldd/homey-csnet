@@ -141,6 +141,87 @@
             }
           }
         ]
+      },
+      {
+        "id": "heatpump_alarm_raised",
+        "title": {
+          "en": "An alarm was raised",
+          "fr": "Une alarme s'est déclenchée"
+        },
+        "tokens": [
+          {
+            "name": "code",
+            "type": "string",
+            "title": {
+              "en": "Alarm code",
+              "fr": "Code d'alarme"
+            },
+            "example": "23"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          }
+        ]
+      },
+      {
+        "id": "heatpump_compressor_started",
+        "title": {
+          "en": "The compressor started",
+          "fr": "Le compresseur a démarré"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          }
+        ]
+      },
+      {
+        "id": "heatpump_compressor_stopped",
+        "title": {
+          "en": "The compressor stopped",
+          "fr": "Le compresseur s'est arrêté"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          }
+        ]
+      },
+      {
+        "id": "heatpump_defrost_started",
+        "title": {
+          "en": "Defrosting started",
+          "fr": "Le dégivrage a commencé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          }
+        ]
+      },
+      {
+        "id": "heatpump_defrost_ended",
+        "title": {
+          "en": "Defrosting ended",
+          "fr": "Le dégivrage est terminé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          }
+        ]
       }
     ],
     "conditions": [
@@ -193,6 +274,34 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "heatpump_compressor_running",
+        "title": {
+          "en": "The compressor !{{is|is not}} running",
+          "fr": "Le compresseur !{{est|n'est pas}} en marche"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
+          }
+        ]
+      },
+      {
+        "id": "heatpump_defrosting",
+        "title": {
+          "en": "Defrosting !{{is|is not}} in progress",
+          "fr": "Le dégivrage !{{est|n'est pas}} en cours"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heatpump"
           }
         ]
       }
@@ -468,9 +577,165 @@
         }
       ],
       "id": "heating-zone"
+    },
+    {
+      "name": {
+        "en": "Heat pump",
+        "fr": "Pompe à chaleur"
+      },
+      "class": "heatpump",
+      "capabilities": [
+        "measure_temperature.outdoor",
+        "measure_temperature.water_out",
+        "measure_temperature.water_in",
+        "measure_temperature.water_target",
+        "measure_water",
+        "csnet_water_pressure",
+        "csnet_pump_speed",
+        "csnet_compressor",
+        "csnet_compressor_frequency",
+        "csnet_defrost",
+        "alarm_generic",
+        "csnet_alarm_code",
+        "meter_power",
+        "csnet_meter_heat",
+        "csnet_electricity_today",
+        "csnet_heat_today",
+        "csnet_electricity_month",
+        "csnet_heat_month",
+        "csnet_cop_month",
+        "csnet_cop_year"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature.outdoor": {
+          "title": {
+            "en": "Outdoor temperature",
+            "fr": "Température extérieure"
+          }
+        },
+        "measure_temperature.water_out": {
+          "title": {
+            "en": "Water flow temperature",
+            "fr": "Température de départ d'eau"
+          }
+        },
+        "measure_temperature.water_in": {
+          "title": {
+            "en": "Water return temperature",
+            "fr": "Température de retour d'eau"
+          }
+        },
+        "measure_temperature.water_target": {
+          "title": {
+            "en": "Water target temperature",
+            "fr": "Consigne d'eau"
+          }
+        },
+        "measure_water": {
+          "title": {
+            "en": "Water flow",
+            "fr": "Débit d'eau"
+          },
+          "decimals": 1
+        },
+        "alarm_generic": {
+          "title": {
+            "en": "Alarm",
+            "fr": "Alarme"
+          }
+        },
+        "meter_power": {
+          "title": {
+            "en": "Electricity used (total)",
+            "fr": "Électricité consommée (total)"
+          },
+          "decimals": 0
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "images": {
+        "small": "/drivers/heatpump/assets/images/small.png",
+        "large": "/drivers/heatpump/assets/images/large.png",
+        "xlarge": "/drivers/heatpump/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "CSNet Manager account",
+              "fr": "Compte CSNet Manager"
+            },
+            "usernameLabel": {
+              "en": "User name",
+              "fr": "Identifiant"
+            },
+            "usernamePlaceholder": {
+              "en": "CSNet Manager user name",
+              "fr": "Identifiant CSNet Manager"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            },
+            "passwordPlaceholder": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            }
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "CSNet Manager account",
+              "fr": "Compte CSNet Manager"
+            },
+            "usernameLabel": {
+              "en": "User name",
+              "fr": "Identifiant"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "fr": "Mot de passe"
+            }
+          }
+        }
+      ],
+      "id": "heatpump"
     }
   ],
   "capabilities": {
+    "csnet_alarm_code": {
+      "type": "string",
+      "title": {
+        "en": "Alarm code",
+        "fr": "Code d'alarme"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
     "csnet_antilegionella": {
       "type": "boolean",
       "title": {
@@ -487,6 +752,158 @@
       "insightsTitleFalse": {
         "en": "Anti-legionella cycle ended",
         "fr": "Cycle anti-légionelle terminé"
+      }
+    },
+    "csnet_compressor": {
+      "type": "boolean",
+      "title": {
+        "en": "Compressor running",
+        "fr": "Compresseur en marche"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Compressor started",
+        "fr": "Compresseur démarré"
+      },
+      "insightsTitleFalse": {
+        "en": "Compressor stopped",
+        "fr": "Compresseur arrêté"
+      }
+    },
+    "csnet_compressor_frequency": {
+      "type": "number",
+      "title": {
+        "en": "Compressor frequency",
+        "fr": "Fréquence du compresseur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "Hz"
+      }
+    },
+    "csnet_cop_month": {
+      "type": "number",
+      "title": {
+        "en": "COP this month",
+        "fr": "COP du mois"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 1
+    },
+    "csnet_cop_year": {
+      "type": "number",
+      "title": {
+        "en": "COP over 12 months",
+        "fr": "COP sur 12 mois"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 1
+    },
+    "csnet_defrost": {
+      "type": "boolean",
+      "title": {
+        "en": "Defrosting",
+        "fr": "Dégivrage"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Defrost started",
+        "fr": "Dégivrage démarré"
+      },
+      "insightsTitleFalse": {
+        "en": "Defrost ended",
+        "fr": "Dégivrage terminé"
+      }
+    },
+    "csnet_electricity_month": {
+      "type": "number",
+      "title": {
+        "en": "Electricity this month",
+        "fr": "Électricité ce mois-ci"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "kWh"
+      }
+    },
+    "csnet_electricity_today": {
+      "type": "number",
+      "title": {
+        "en": "Electricity today",
+        "fr": "Électricité aujourd'hui"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "kWh"
+      }
+    },
+    "csnet_heat_month": {
+      "type": "number",
+      "title": {
+        "en": "Heat this month",
+        "fr": "Chaleur ce mois-ci"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "kWh"
+      }
+    },
+    "csnet_heat_today": {
+      "type": "number",
+      "title": {
+        "en": "Heat today",
+        "fr": "Chaleur aujourd'hui"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "kWh"
+      }
+    },
+    "csnet_meter_heat": {
+      "type": "number",
+      "title": {
+        "en": "Heat produced (total)",
+        "fr": "Chaleur produite (total)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "kWh"
       }
     },
     "csnet_operation_status": {
@@ -610,6 +1027,36 @@
           }
         }
       ]
+    },
+    "csnet_pump_speed": {
+      "type": "number",
+      "title": {
+        "en": "Pump speed",
+        "fr": "Vitesse du circulateur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "%"
+      }
+    },
+    "csnet_water_pressure": {
+      "type": "number",
+      "title": {
+        "en": "Water pressure",
+        "fr": "Pression d'eau"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 2,
+      "units": {
+        "en": "bar"
+      }
     }
   }
 }
