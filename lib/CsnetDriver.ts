@@ -20,6 +20,14 @@ export default abstract class CsnetDriver extends Homey.Driver {
   /** Name of a new device. */
   protected abstract deviceName(zone: CsnetZone): string;
 
+  /**
+   * Capability options of a new device. Some (the values of an enum such as
+   * thermostat_mode) can only be set here: setCapabilityOptions refuses them later.
+   */
+  protected capabilitiesOptions(_zone: CsnetZone): Record<string, Record<string, unknown>> | undefined {
+    return undefined;
+  }
+
   protected get app(): CsnetApp {
     return this.homey.app as CsnetApp;
   }
@@ -50,6 +58,7 @@ export default abstract class CsnetDriver extends Homey.Driver {
           name: this.deviceName(zone),
           data: { id: zone.key },
           store: { parentId: zone.parentId, zoneType: zone.zoneType },
+          capabilitiesOptions: this.capabilitiesOptions(zone),
         }));
     });
   }

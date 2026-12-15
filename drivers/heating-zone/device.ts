@@ -7,13 +7,6 @@ import {
   type ThermostatMode,
 } from '../../lib/mapping.js';
 
-const MODE_TITLES: Record<ThermostatMode, { en: string; fr: string }> = {
-  heat: { en: 'Heat', fr: 'Chauffage' },
-  cool: { en: 'Cool', fr: 'Rafraîchissement' },
-  auto: { en: 'Auto', fr: 'Auto' },
-  off: { en: 'Off', fr: 'Arrêt' },
-};
-
 /** A heating circuit (C1 or C2), controlled on the room or on the water temperature. */
 export default class HeatingZoneDevice extends CsnetDevice {
 
@@ -67,11 +60,6 @@ export default class HeatingZoneDevice extends CsnetDevice {
   protected override async applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
     const range = heatingTargetRange(zone, snapshot.devices);
     await this.ensureOptions('target_temperature', { min: range.min, max: range.max, step: range.step });
-
-    const modes = availableThermostatModes(zone);
-    await this.ensureOptions('thermostat_mode', {
-      values: modes.map((id) => ({ id, title: MODE_TITLES[id] })),
-    }).catch((err) => this.error('Could not restrict the thermostat modes', err));
 
     await this.show('measure_temperature', zone.currentTemperature);
     await this.show('target_temperature', zone.settingTemperature);
