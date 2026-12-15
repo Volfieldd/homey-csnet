@@ -58,7 +58,7 @@
     const states = {
       'dhw-temperature': {
         name: 'Hot water', available: true, message: null, current: 52, target: 50,
-        min: 30, max: 60, step: 1, on: true, boost: false,
+        min: 30, max: 60, step: 1, on: true, boost: false, legionella: false, legionellaTarget: 55,
         zones: [
           { id: 'eco', from: 30, to: 45 },
           { id: 'comfort', from: 45, to: 55 },
@@ -80,6 +80,8 @@
     };
     const state = states[widget];
     // ?off shows the circuit or the tank switched off
+    // ?legionella shows the unit's anti-legionella cycle running
+    if (params.has('legionella')) Object.assign(state, { legionella: true, legionellaTarget: 55, current: 54 });
     if (params.has('off')) Object.assign(state, { on: false, mode: 'off', running: false, operation: 'Off' });
 
     const iframe = document.getElementById('widget');

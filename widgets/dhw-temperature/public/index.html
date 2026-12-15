@@ -88,6 +88,7 @@
     .zone { display: flex; align-items: center; gap: var(--homey-su-2, 8px); margin-top: var(--homey-su-2, 8px); min-height: 20px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--thumb-color, transparent); }
     .message { color: var(--homey-text-color-light, #888); }
+    .zone.legionella .dot { background: var(--zone-hot); }
     .message .dot, .zone.message .dot { background: var(--homey-text-color-light, #888); }
     .message.error { color: var(--homey-text-color-danger, #e74c3c); }
     [hidden] { display: none !important; }
@@ -202,9 +203,13 @@
         text.parentElement.classList.toggle('message', message !== null || !usable || state.on === false);
         text.classList.toggle('message', message !== null || !usable || state.on === false);
         text.classList.toggle('error', message?.error === true || !usable);
+        const legionella = usable && !message && state.legionella === true;
+        text.parentElement.classList.toggle('legionella', legionella);
         if (message) text.textContent = message.text;
         else if (!usable) text.textContent = state.message ?? Homey.__('widget.no_device');
-        else if (state.on === false) text.textContent = Homey.__('widget.off');
+        else if (legionella) {
+          text.textContent = Homey.__('widget.legionella') + (state.legionellaTarget ? ` · ${state.legionellaTarget} °C` : '');
+        } else if (state.on === false) text.textContent = Homey.__('widget.off');
         else text.textContent = zone ? Homey.__(`widget.zone.${zone}`) : '';
       }
 

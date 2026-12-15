@@ -87,8 +87,8 @@ The domestic hot water tank. Homey shows it as a water heater.
 
 | Card | Kind |
 | --- | --- |
-| Anti-legionella cycle started | When |
-| Anti-legionella cycle ended | When |
+| Anti-legionella cycle started | When; token: the setting |
+| Anti-legionella cycle ended | When; tokens: duration, temperature reached by the coldest part of the tank, setting, whether it was reached |
 | Anti-legionella cycle is (or is not) running | And |
 | Operation changed (token: operation) | When |
 | The water is (or is not) being heated | And |
@@ -106,7 +106,15 @@ Homey adds its own cards for the target temperature, on/off and boost.
 
 Change the limits in the widget's settings. The target is sent when you let go of the slider, or a moment after the last tap on − or +.
 
-> Starting an anti-legionella cycle from Homey is not possible yet: CSNet Manager does not show how to start one. The app shows when the unit runs it.
+While the unit runs its anti-legionella cycle, the widget says so, with the cycle's setting.
+
+### Anti-legionella cycle
+
+The cycle is the unit's own: turn it on, and choose its day, time, temperature and duration, on the unit's controller (installer menu, *System configuration → DHW*, last page). CSNet Manager cannot start it, so Homey cannot either; the app tells when it runs and, at the end, what it did. Duration and temperature are measured at each reading of the unit, about once a minute.
+
+The temperature the controller lets you choose is capped by the hot water maximum. Without the tank's electric heater, the heat pump alone tops out around 55 °C, which keeps legionella from growing but does not disinfect: a disinfection takes 60 °C for an hour, or 65 °C for a few minutes. To go higher, an installer has to enable the tank heater.
+
+> For example: *When the anti-legionella cycle ended, and the setting was not reached, send a notification with the temperature reached.*
 
 ## Heat pump
 
