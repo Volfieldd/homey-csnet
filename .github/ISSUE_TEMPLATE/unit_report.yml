@@ -1,0 +1,41 @@
+name: Unit report
+description: Tell us how the app behaves with your heat pump, to support more models and setups.
+labels: [unit report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports from real installations are how new models get supported. The probe (`npm run probe`, see the development guide) records what CSNet Manager sends, with names, e-mail addresses, serial numbers and addresses removed. **Read the files before attaching them.**
+  - type: input
+    id: model
+    attributes:
+      label: Heat pump model
+      placeholder: Yutaki S80 RWH-4.0VNFWE
+    validations:
+      required: true
+  - type: checkboxes
+    id: equipment
+    attributes:
+      label: Equipment
+      options:
+        - label: Circuit 1
+        - label: Circuit 2
+        - label: Room thermostat (air control)
+        - label: Water control (no room thermostat)
+        - label: Hot water tank
+        - label: Cooling
+        - label: Pool
+        - label: Electricity meter connected to the unit
+  - type: textarea
+    id: works
+    attributes:
+      label: What works and what does not
+      description: Values that look right or wrong compared with the CSNET Home app, orders that work or not.
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Probe output
+      description: The summary printed by `npm run probe`, and optionally the redacted files from `fixtures/raw/` as attachments.
+      render: text

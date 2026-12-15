@@ -2,8 +2,26 @@
   "name": "io.github.volfieldd.csnet",
   "version": "0.1.0",
   "private": true,
-  "description": "Unofficial Homey app for Hitachi heat pumps connected to CSNet Manager (ATW-IOT-01)",
+  "description": "Homey app for Hitachi air-to-water heat pumps connected to CSNet Manager (ATW-IOT-01). Unofficial.",
+  "keywords": [
+    "homey",
+    "homey-app",
+    "hitachi",
+    "yutaki",
+    "yutampo",
+    "csnet",
+    "heat-pump"
+  ],
+  "homepage": "https://github.com/Volfieldd/homey-csnet#readme",
+  "bugs": {
+    "url": "https://github.com/Volfieldd/homey-csnet/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Volfieldd/homey-csnet.git"
+  },
   "license": "Apache-2.0",
+  "author": "Volfieldd",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -17,7 +35,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.dev.json",
     "probe": "node --import tsx scripts/probe.ts",
     "images": "sh scripts/render-images.sh",
-    "check": "npm run lint && npm run typecheck && npm test && homey app validate --level publish"
+    "check": "npm run lint && npm run typecheck && npm test && homey app validate --level publish",
+    "coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-lines=90 'test/**/*.test.ts'"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.8",

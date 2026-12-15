@@ -11,6 +11,7 @@ How the app is built, how it talks to CSNet Manager, and how to test, draw and r
 ```bash
 npm install
 npm run check          # lint, types, tests, then validation at the publish level
+npm run coverage       # tests with coverage (90 % of lines at least)
 homey app run          # development run: logs in the terminal, removed from Homey when you quit
 homey app install      # installs for good: updates keep the paired devices
 ```
@@ -117,4 +118,4 @@ Then run `npm run probe`. It only reads: it signs in, prints the zones and indoo
 
 ## Branches
 
-`main` holds what is released. Work happens on a branch per phase or fix (`feat/…`, `fix/…`) and comes back through a pull request. CI (`.github/workflows/homey-app-validate.yml`) runs lint, types, tests and the publish-level validation.
+`main` holds what is released. Work happens on a branch per phase or fix (`feat/…`, `fix/…`) and comes back through a pull request. CI (`.github/workflows/ci.yml`) runs lint, types and tests with coverage on Node.js 22 and 24, and the publish-level validation. Dependabot proposes dependency updates every week. See also [CONTRIBUTING.md](../CONTRIBUTING.md).
