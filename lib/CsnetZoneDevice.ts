@@ -27,11 +27,11 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
   /** Show the zone's readings. */
   protected abstract applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void>;
 
-  protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<boolean> {
+  protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<string | null> {
     this.zone = snapshot.elements.zones.find((item) => item.key === this.zoneKey) ?? null;
-    if (!this.zone) return false;
+    if (!this.zone) return this.homey.__('errors.zone_not_found');
     await this.applyZone(this.zone, snapshot);
-    return true;
+    return null;
   }
 
   /**
