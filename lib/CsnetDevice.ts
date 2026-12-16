@@ -60,6 +60,7 @@ export default abstract class CsnetDevice extends Homey.Device {
 
   override async onDeleted(): Promise<void> {
     await this.onUninit();
+    await this.app.forgetAccountIfUnused(this);
   }
 
   /** Register the capability listeners (orders). */

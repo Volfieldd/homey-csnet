@@ -10,6 +10,7 @@
 
 import {
   API_URL,
+  AUTH_FAILED_RETRY_MS,
   COMMON_HEADERS,
   DEFAULT_TIMEOUT_MS,
   DEFAULT_USER_AGENT,
@@ -28,6 +29,8 @@ import {
   LOGIN_PATH,
   MAX_AUTH_REJECTIONS,
   MAX_REDIRECTS,
+  MAX_RESPONSE_BYTES,
+  MAX_WAITING_ORDERS,
   POWER_INDOORS_PATH,
   READINGS_TIMEOUT_MS,
   TRANSLATIONS_PATH,
@@ -98,6 +101,28 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => {
   setTimeout(resolve, ms);
 });
 
+/** The body of an answer as text, refused beyond `max` bytes (an answer that never ends). */
+async function readText(response: Response, max: number): Promise<string> {
+  const declared = Number(response.headers.get('content-length'));
+  if (declared > max) throw new Error(`Answer too large (${declared} bytes)`);
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => undefined);
+      throw new Error(`Answer too large (over ${max} bytes)`);
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 function describeError(err: unknown): string {
   if (err instanceof Error) {
     const cause = err.cause instanceof Error ? ` (${err.cause.message})` : '';
@@ -141,6 +166,8 @@ export class CsnetClient {
   private lastLoginRejected = false;
   private writeQueue: Promise<unknown> = Promise.resolve();
   private lastWriteAt: number | null = null;
+  /** Orders not sent yet, by kind: a newer order of the same kind takes the place of the older. */
+  private readonly waitingOrders = new Map<string, { form: CsnetForm; description: string; result: Promise<boolean> }>();
 
   /** Consecutive logins where CSNet showed the login page again (wrong credentials). */
   authRejections = 0;
@@ -186,11 +213,16 @@ export class CsnetClient {
 
   // ---------------------------------------------------------------- HTTP
 
-  /** One request, following redirects by hand so the cookies of every hop are kept. */
+  /**
+   * One request, following redirects by hand so the cookies of every hop are kept.
+   * A redirect is only followed on CSNet's own site: the cookies (and, on 307/308, the
+   * login form) must never go to another host or over plain http.
+   */
   private async request(
     path: string,
     init: { method: 'GET' | 'POST'; headers: Record<string, string>; body?: string; timeoutMs: number },
   ): Promise<RawResponse> {
+    const { origin } = new URL(this.baseUrl);
     let url = new URL(path, this.baseUrl);
     let { method, body } = init;
     const signal = AbortSignal.timeout(init.timeoutMs);
@@ -206,8 +238,9 @@ export class CsnetClient {
         this.jar.store(response.headers);
         const location = response.headers.get('location');
         if (response.status >= 300 && response.status < 400 && location) {
-          await response.arrayBuffer().catch(() => undefined);
+          await response.body?.cancel().catch(() => undefined);
           url = new URL(location, url);
+          if (url.origin !== origin) throw new Error(`Redirect to another site refused (${url.origin})`);
           // 307/308 keep the method and body; the others become a GET
           if (response.status !== 307 && response.status !== 308) {
             method = 'GET';
@@ -219,7 +252,7 @@ export class CsnetClient {
           status: response.status,
           path: url.pathname,
           contentType: response.headers.get('content-type') ?? '',
-          text: await response.text(),
+          text: await readText(response, MAX_RESPONSE_BYTES),
         };
       }
       throw new Error(`Too many redirects (last: ${url.pathname})`);
@@ -282,7 +315,10 @@ export class CsnetClient {
   private registerLoginFailure(rejected: boolean): void {
     this.loginFailures++;
     this.authRejections = rejected ? this.authRejections + 1 : 0;
-    const delay = Math.min(LOGIN_BACKOFF_BASE_MS * 2 ** (this.loginFailures - 1), LOGIN_BACKOFF_MAX_MS);
+    // refused again and again: wait for a repair rather than get the account locked
+    const delay = this.authFailed
+      ? AUTH_FAILED_RETRY_MS
+      : Math.min(LOGIN_BACKOFF_BASE_MS * 2 ** (this.loginFailures - 1), LOGIN_BACKOFF_MAX_MS);
     this.nextLoginAttempt = this.now() + delay;
     this.error(`CSNet login failed (${this.loginFailures} in a row), next attempt in ${delay / 1000} s`);
   }
@@ -476,22 +512,41 @@ export class CsnetClient {
   /**
    * Post a form (an order), one at a time and spaced apart as the web app sends them.
    * An expired session answers with the login page: sign in again and retry once.
+   *
+   * `kind` names what the order sets (the target of a zone...). While an order of that
+   * kind waits its turn, a newer one replaces it: both callers get the newer's result.
+   * Beyond MAX_WAITING_ORDERS waiting, orders are refused.
    */
-  async send(form: CsnetForm, description: string, path: string = HEAT_SETTINGS_PATH): Promise<boolean> {
+  async send(form: CsnetForm, description: string, kind: string = description, path: string = HEAT_SETTINGS_PATH): Promise<boolean> {
+    const waiting = this.waitingOrders.get(kind);
+    if (waiting) {
+      waiting.form = form;
+      waiting.description = description;
+      return waiting.result;
+    }
+    if (this.waitingOrders.size >= MAX_WAITING_ORDERS) {
+      this.error(`CSNet order "${description}" refused: ${MAX_WAITING_ORDERS} orders are already waiting`);
+      this.noteProblem(description, 'too_many_orders');
+      return false;
+    }
+    const order = { form, description, result: Promise.resolve(false) };
     const run = async (): Promise<boolean> => {
+      // from now on, an order of the same kind waits for the next turn
+      this.waitingOrders.delete(kind);
       if (this.lastWriteAt !== null) {
         const wait = WRITE_SPACING_MS - (this.now() - this.lastWriteAt);
         if (wait > 0) await this.sleep(wait);
       }
       try {
-        return await this.sendNow(form, description, path);
+        return await this.sendNow(order.form, order.description, path);
       } finally {
         this.lastWriteAt = this.now();
       }
     };
-    const result = this.writeQueue.then(run, run);
-    this.writeQueue = result.catch(() => undefined);
-    return result;
+    order.result = this.writeQueue.then(run, run);
+    this.waitingOrders.set(kind, order);
+    this.writeQueue = order.result.catch(() => undefined);
+    return order.result;
   }
 
   private async sendNow(form: CsnetForm, description: string, path: string): Promise<boolean> {
@@ -536,7 +591,11 @@ export class CsnetClient {
   }
 
   setTemperature(zoneType: number, parentId: number, mode: number | null, temperature: number): Promise<boolean> {
-    return this.send(setTemperatureForm(zoneType, parentId, mode, temperature), `set temperature ${temperature} (zone ${zoneType})`);
+    return this.send(
+      setTemperatureForm(zoneType, parentId, mode, temperature),
+      `set temperature ${temperature} (zone ${zoneType})`,
+      `temperature ${parentId}/${zoneType}`,
+    );
   }
 
   setFixedWaterTemperature(circuit: 1 | 2, parentId: number, mode: number, temperature: number): Promise<boolean> {
@@ -544,19 +603,23 @@ export class CsnetClient {
   }
 
   setHvacMode(zoneType: number, parentId: number, mode: HvacMode): Promise<boolean> {
-    return this.send(setHvacModeForm(zoneType, parentId, mode, this.now()), `set mode ${mode} (zone ${zoneType})`);
+    return this.send(setHvacModeForm(zoneType, parentId, mode, this.now()), `set mode ${mode} (zone ${zoneType})`, `mode ${parentId}/${zoneType}`);
   }
 
   setPreset(zoneType: number, parentId: number, preset: Preset, current: { mode?: number | null; onOff?: number | null } = {}): Promise<boolean> {
-    return this.send(setPresetForm(zoneType, parentId, preset, this.now(), current), `set preset ${preset} (zone ${zoneType})`);
+    return this.send(
+      setPresetForm(zoneType, parentId, preset, this.now(), current),
+      `set preset ${preset} (zone ${zoneType})`,
+      `preset ${parentId}/${zoneType}`,
+    );
   }
 
   setDhwMode(parentId: number, mode: DhwMode): Promise<boolean> {
-    return this.send(setDhwModeForm(parentId, mode), `set hot water mode ${mode}`);
+    return this.send(setDhwModeForm(parentId, mode), `set hot water mode ${mode}`, `hot water mode ${parentId}`);
   }
 
   setDhwBoost(parentId: number, on: boolean): Promise<boolean> {
-    return this.send(setDhwBoostForm(parentId, on), `set hot water boost ${on ? 'on' : 'off'}`);
+    return this.send(setDhwBoostForm(parentId, on), `set hot water boost ${on ? 'on' : 'off'}`, `hot water boost ${parentId}`);
   }
 
   setSilentMode(zoneType: number, parentId: number, on: boolean): Promise<boolean> {
@@ -564,7 +627,7 @@ export class CsnetClient {
   }
 
   deleteAlarm(installationId: string | number, alarmId: string | number): Promise<boolean> {
-    return this.send(deleteAlarmForm(installationId, alarmId), `delete alarm ${alarmId}`, DELETE_ALARM_PATH);
+    return this.send(deleteAlarmForm(installationId, alarmId), `delete alarm ${alarmId}`, `delete alarm ${alarmId}`, DELETE_ALARM_PATH);
   }
 
 }
