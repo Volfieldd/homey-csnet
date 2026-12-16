@@ -101,6 +101,7 @@ describe('alarm codes', () => {
   it('cleans CSNet texts', () => {
     assert.equal(cleanText('A<br>B <b>bold</b>&amp;  more<br/><br />'), 'A\nB bold& more');
     assert.equal(cleanText('caf&#233; &#x41;'), 'café A');
+    assert.equal(cleanText('bad &#99999999; &#x110000; &#0;'), 'bad &#99999999; &#x110000; &#0;', 'invalid code points are kept');
     assert.equal(cleanText('  '), null);
     assert.equal(cleanText(null), null);
   });

@@ -5,7 +5,7 @@ import { ZoneType } from '../../lib/csnet/constants.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
   availableThermostatModes, hasPreset, heatingTargetRange, operationStatusId, preset, thermostatMode,
-  type ThermostatMode,
+  type TargetRange, type ThermostatMode,
 } from '../../lib/mapping.js';
 
 /** What the dashboard widget shows of a circuit. */
@@ -38,9 +38,10 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
   protected override async registerListeners(): Promise<void> {
     this.registerCapabilityListener('target_temperature', async (value: number) => {
       const zone = this.requireZone();
+      const target = this.boundedTarget(value);
       await this.order(
-        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, zone.mode, value),
-        { target_temperature: value },
+        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, zone.mode, target),
+        { target_temperature: target },
       );
     });
 
@@ -89,7 +90,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
       water,
       current: this.currentValue<number>('measure_temperature'),
       target: this.currentValue<number>('target_temperature'),
-      ...this.targetRange(water ? { min: 20, max: 80, step: 1 } : { min: 5, max: 35, step: 0.5 }),
+      ...this.targetRange(),
       mode: this.currentValue<ThermostatMode>('thermostat_mode'),
       preset: this.currentValue<Preset>('csnet_preset'),
       operation: operation ? this.operationTitle(operation) : null,
@@ -97,9 +98,25 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     };
   }
 
-  /** Turn the circuit on (heating) or off from the widget. */
+  protected override defaultTargetRange(): TargetRange {
+    const { zoneType } = this.zoneStore;
+    const water = zoneType === ZoneType.C1_WATER || zoneType === ZoneType.C2_WATER;
+    return water ? { min: 20, max: 80, step: 1 } : { min: 5, max: 35, step: 0.5 };
+  }
+
+  /**
+   * Turn the circuit on or off from the widget. It comes back on in the mode it had
+   * (CSNet keeps it while the circuit is off), heating when that is unknown.
+   */
   async setPowerFromWidget(on: boolean): Promise<void> {
-    await this.triggerCapabilityListener('thermostat_mode', on ? 'heat' : 'off');
+    const mode = on ? this.resumeMode() : 'off';
+    await this.triggerCapabilityListener('thermostat_mode', mode);
+  }
+
+  private resumeMode(): ThermostatMode {
+    const zone = this.requireZone();
+    const mode = thermostatMode({ onOff: 1, mode: zone.mode });
+    return mode && availableThermostatModes(zone).includes(mode) ? mode : 'heat';
   }
 
   private async triggerPresetChanged(value: Preset): Promise<void> {
