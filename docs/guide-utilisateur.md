@@ -20,7 +20,7 @@ Il vous faut :
 
 - un Homey Pro ou un Homey Self-Hosted Server, en version 12.11.0 ou plus ;
 - une pompe à chaleur Hitachi équipée du module **ATW-IOT-01**, qui fonctionne dans l'application CSNET Home ;
-- l'identifiant et le mot de passe de votre compte **CSNet Manager** (csnetmanager.com).
+- l'identifiant et le mot de passe de votre compte **CSNet Manager** (csnetmanager.com). Lisez d'abord [Protéger votre compte CSNet](#protéger-votre-compte-csnet) : un compte secondaire réservé à Homey est recommandé.
 
 Tout passe par le cloud d'Hitachi : si l'application CSNET Home n'arrive pas à joindre votre pompe à chaleur, Homey non plus.
 
@@ -184,11 +184,37 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 | *CSNet Manager n'a pas accepté la commande. Réessayez plus tard.* | Réessayez un peu plus tard. Si cela continue, vérifiez que la même modification fonctionne dans l'application CSNET Home. |
 | Une valeur est figée ou fausse | Comparez avec l'application CSNET Home, puis [ouvrez un ticket](https://github.com/Volfieldd/homey-csnet/issues) en précisant votre modèle de pompe à chaleur. |
 
-Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte.
+Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte. Si CSNet refuse le mot de passe trois fois de suite, elle ne réessaie plus que toutes les 6 heures, jusqu'à ce que vous répariez un objet.
 
 ## Confidentialité
 
 Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, elle les oublie.
+
+## Protéger votre compte CSNet
+
+Celui qui se connecte à votre compte CSNet Manager peut changer le chauffage et l'eau chaude de la maison. Voici comment l'app traite vos identifiants, et ce que vous pouvez faire de votre côté.
+
+**Ce que fait l'app**
+
+- Le mot de passe est vérifié auprès de CSNet avant d'être enregistré : un mot de passe refusé n'est pas gardé.
+- Il est enregistré **en clair** dans les réglages de l'app sur le Homey. Homey n'offre pas aux apps de coffre chiffré, et CSNet n'a pas d'accès par jeton : l'app doit garder le mot de passe pour se reconnecter quand la session expire.
+- Il n'est envoyé qu'au site de CSNet Manager, en HTTPS. L'app ne suit pas une redirection vers un autre site, ne l'écrit jamais dans ses journaux et ne l'affiche nulle part.
+- La session (cookies) ne vit qu'en mémoire : un redémarrage de l'app la fait oublier.
+- Supprimer le dernier objet de l'app efface l'identifiant et le mot de passe.
+
+**Ce que vous pouvez faire**
+
+- **Un compte secondaire réservé à Homey (recommandé).** CSNet Manager permet d'inviter un autre utilisateur sur votre installation :
+  1. prenez une adresse e-mail que vous n'utilisez que pour cela ;
+  2. depuis votre compte CSNet Manager, invitez cette adresse sur votre installation ;
+  3. acceptez l'invitation reçue à cette adresse et choisissez un mot de passe que vous n'utilisez nulle part ailleurs ;
+  4. connectez-vous une fois avec ce compte dans l'application CSNET Home et vérifiez qu'il peut changer une consigne : l'app Homey a besoin des mêmes droits ;
+  5. utilisez ce compte, et non le vôtre, pour ajouter les objets dans Homey (ou **Réparer** un objet existant pour changer de compte).
+
+  Vous pourrez couper l'accès de Homey à tout moment en retirant cet utilisateur de l'installation, sans toucher à votre compte principal ni à l'application CSNET Home sur votre téléphone.
+- **Sinon, un mot de passe propre à CSNet.** Ne réutilisez pas celui de votre messagerie ou d'un autre service : s'il fuyait du Homey, seul CSNet serait exposé.
+- **Protégez le Homey lui-même.** Sur un Homey Self-Hosted Server, les réglages des apps sont stockés sur la machine qui héberge le serveur : limitez qui y a accès, et chiffrez ou protégez ses sauvegardes. Les scripts HomeyScript et les apps ayant un accès complet à Homey peuvent en principe lire les réglages des autres apps : n'installez que ce que vous connaissez.
+- **En cas de doute**, changez le mot de passe sur csnetmanager.com, puis utilisez **Réparer** sur un objet de l'app pour saisir le nouveau.
 
 ## Crédits
 
