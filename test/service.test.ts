@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { CsnetClient } from '../lib/csnet/index.js';
 import {
-  CsnetService, ENERGY_INTERVAL_MS, TEXTS_RETRY_MS, REFRESH_AFTER_ORDER_MS, type CsnetFailure, type CsnetSnapshot, type Timers,
+  CsnetService, DEVICES_STALE_MS, ENERGY_INTERVAL_MS, ENERGY_RETRY_MS, TEXTS_RETRY_MS, REFRESH_AFTER_ORDER_MS,
+  type CsnetFailure, type CsnetSnapshot, type Timers,
 } from '../lib/CsnetService.js';
 import {
   FakeClock, FakeCsnet, fixture, json,
@@ -89,6 +90,9 @@ describe('CsnetService', () => {
     server.routes.set('GET /data/installationdevices', () => ({ status: 500, body: '' }));
     const snapshot = await service.refresh();
     assert.ok(snapshot?.devices);
+    clock.time += DEVICES_STALE_MS;
+    const later = await service.refresh();
+    assert.equal(later?.devices, null, 'not for ever: frozen readings would look current');
   });
 
   it('counts failed polls and clears the count on success', async () => {
@@ -119,6 +123,13 @@ describe('CsnetService', () => {
     assert.equal(timers.intervals.size, 0);
   });
 
+  it('reads once after orders in a row', () => {
+    service.refreshSoon();
+    service.refreshSoon();
+    service.refreshSoon();
+    assert.equal(timers.timeouts.size, REFRESH_AFTER_ORDER_MS.length);
+  });
+
   it('reads the energy records every 15 minutes and keeps the last ones', async () => {
     let energyOk = true;
     server.authed('GET /data/power/indoors', () => (energyOk ? json({ data: [{ indoorId: 6996, monthly: [] }] }) : { status: 500, body: '' }));
@@ -132,6 +143,12 @@ describe('CsnetService', () => {
     const later = await service.refresh();
     assert.equal(server.count('GET /data/power/indoors'), 2);
     assert.deepEqual(later?.energy, [{ indoorId: 6996, monthly: [] }], 'a failed read keeps the last records');
+
+    // and is tried again soon, not a whole interval later
+    energyOk = true;
+    clock.time += ENERGY_RETRY_MS;
+    await service.refresh();
+    assert.equal(server.count('GET /data/power/indoors'), 3);
   });
 
   it('reads CSNet texts once, English filling what the language misses', async () => {
@@ -156,5 +173,9 @@ describe('CsnetService', () => {
     assert.deepEqual(await service.getTexts('fr'), { A: 'à', B: 'b' });
     assert.deepEqual(await service.getTexts('en'), { A: 'a', B: 'b' });
     assert.deepEqual(reads, ['en', 'fr', 'en', 'fr', 'en'], 'each language is read once');
+
+    // a language CSNet has no file for: English, read once
+    assert.deepEqual(await service.getTexts('sv'), { A: 'a', B: 'b' });
+    assert.deepEqual(reads, ['en', 'fr', 'en', 'fr', 'en', 'en']);
   });
 });

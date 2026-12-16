@@ -552,6 +552,7 @@ export class CsnetClient {
   private async sendNow(form: CsnetForm, description: string, path: string): Promise<boolean> {
     if (!(await this.ensureSession())) return false;
     for (let attempt = 1; attempt <= 2; attempt++) {
+      const generation = this.loginGeneration;
       const body = new URLSearchParams({ ...form, _csrf: this.xsrfToken ?? '' }).toString();
       let response: RawResponse;
       try {
@@ -580,7 +581,8 @@ export class CsnetClient {
         this.log(`CSNet order sent: ${description}`, redact(form));
         return true;
       }
-      this.loggedIn = false;
+      // reads run in parallel: reuse a session one of them already renewed
+      if (this.loginGeneration === generation) this.loggedIn = false;
       if (attempt === 1) {
         this.log(`CSNet session expired during "${description}", signing in again`);
         if (!(await this.login())) return false;

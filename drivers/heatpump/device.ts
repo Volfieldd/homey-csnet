@@ -19,11 +19,11 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.ensureCapability('csnet_alarm_text', true);
   }
 
-  protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<boolean> {
-    // the units list may be missing from one poll: keep the last values then
-    if (!snapshot.devices) return true;
+  protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<string | null> {
+    // the service keeps an earlier units list for a while: none means none for too long
+    if (!snapshot.devices) return this.homey.__('errors.cloud_unreachable');
     const indoor = indoorUnitById(snapshot.devices, this.indoorId);
-    if (!indoor) return false;
+    if (!indoor) return this.homey.__('errors.zone_not_found');
 
     const before = this.readingValues();
     const readings = unitReadings(indoor, snapshot.elements.zones);
@@ -40,7 +40,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy);
     await this.triggerReadingChanges(before);
-    return true;
+    return null;
   }
 
   private readingValues(): Map<string, unknown> {
@@ -126,8 +126,8 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.show('csnet_heat_today', day.heat);
     await this.show('csnet_electricity_month', month.electricity);
     await this.show('csnet_heat_month', month.heat);
-    await this.show('csnet_cop_month', cop(summary.month));
-    await this.show('csnet_cop_year', cop(summary.year));
+    await this.showComputed('csnet_cop_month', cop(summary.month));
+    await this.showComputed('csnet_cop_year', cop(summary.year));
   }
 
 }

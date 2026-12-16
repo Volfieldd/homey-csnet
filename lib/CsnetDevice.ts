@@ -67,15 +67,16 @@ export default abstract class CsnetDevice extends Homey.Device {
   protected abstract registerListeners(): Promise<void>;
 
   /**
-   * Show this device's readings. Returns false when the snapshot does not have this
-   * device's zone or unit (the device then shows as unavailable).
+   * Show this device's readings. Returns why the device is unavailable (the snapshot
+   * does not have its zone or unit), or null.
    */
-  protected abstract applySnapshot(snapshot: CsnetSnapshot): Promise<boolean>;
+  protected abstract applySnapshot(snapshot: CsnetSnapshot): Promise<string | null>;
 
   private async handleUpdate(snapshot: CsnetSnapshot): Promise<void> {
     this.snapshot = snapshot;
-    if (!(await this.applySnapshot(snapshot))) {
-      await this.markUnavailable(this.homey.__('errors.zone_not_found'));
+    const problem = await this.applySnapshot(snapshot);
+    if (problem !== null) {
+      await this.markUnavailable(problem);
       return;
     }
     if (!this.getAvailable()) await this.setAvailable();
@@ -83,6 +84,7 @@ export default abstract class CsnetDevice extends Homey.Device {
   }
 
   private async markUnavailable(message: string): Promise<void> {
+    if (!this.getAvailable() && this.unavailableMessage === message) return;
     this.unavailableMessage = message;
     await this.setUnavailable(message);
   }
@@ -108,6 +110,18 @@ export default abstract class CsnetDevice extends Homey.Device {
     }
     if (this.getCapabilityValue(capability) !== value) {
       await this.setCapabilityValue(capability, value).catch((err) => this.error(`Could not set ${capability}`, err));
+    }
+  }
+
+  /**
+   * Like show, for a value the app computes: null clears what an earlier reading set
+   * (a monthly COP at the start of a month).
+   */
+  protected async showComputed(capability: string, value: number | null): Promise<void> {
+    if (value !== null) {
+      await this.show(capability, value);
+    } else if (this.hasCapability(capability) && this.getCapabilityValue(capability) !== null) {
+      await this.setCapabilityValue(capability, null).catch((err) => this.error(`Could not clear ${capability}`, err));
     }
   }
 
