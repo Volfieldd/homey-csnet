@@ -1,90 +1,153 @@
 <p align="center">
-  <img src="assets/images/large.png" alt="A house on a winter evening, heated by its heat pump" width="500">
+  <img src="assets/images/large.png" alt="A house on a winter evening, heated by its heat pump" width="420">
 </p>
 
-# CSNet Home for Homey
+<h1 align="center">CSNet Home for Homey</h1>
 
-[![CI](https://github.com/Volfieldd/homey-csnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Volfieldd/homey-csnet/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Homey](https://img.shields.io/badge/Homey-%E2%89%A512.11.0-1F4E79.svg)](https://homey.app)
-[![Homey Apps SDK](https://img.shields.io/badge/Homey%20Apps%20SDK-v3-1F4E79.svg)](https://apps.developer.homey.app)
+<p align="center">
+  <strong>Your Hitachi Yutaki or Yutampo heat pump in Homey, through CSNet Manager.</strong>
+</p>
 
-A [Homey](https://homey.app) app for **Hitachi air-to-water heat pumps** (Yutaki, Yutampo) connected to the **CSNet Manager** cloud through the ATW-IOT-01 module, the service behind the CSNET Home phone app.
+<p align="center">
+  <a href="https://github.com/Volfieldd/homey-csnet/actions/workflows/ci.yml"><img src="https://github.com/Volfieldd/homey-csnet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
+  <a href="https://homey.app"><img src="https://img.shields.io/badge/Homey-%E2%89%A512.11.0-1F4E79.svg" alt="Homey 12.11.0 or later"></a>
+  <a href="https://apps.developer.homey.app"><img src="https://img.shields.io/badge/Homey%20Apps%20SDK-v3-1F4E79.svg" alt="Homey Apps SDK v3"></a>
+</p>
 
-Ported from [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati: see [Credits](#credits).
+<p align="center">
+  <a href="docs/user-guide.md">User guide</a> ·
+  <a href="docs/guide-utilisateur.md">Guide en français</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/Volfieldd/homey-csnet/issues">Report a problem</a>
+</p>
 
-Each heating circuit becomes a thermostat, the hot water tank becomes a water heater with boost, and the heat pump shows its readings, its alarms and the energy CSNet records, which Homey Energy can count.
+---
+
+Heat your home from Homey: each heating circuit becomes a thermostat, the hot water tank a water heater with boost, and the heat pump shows its readings, explains its alarms and reports the energy it uses and produces, which Homey Energy can count.
+
+The app talks to **CSNet Manager**, the Hitachi cloud behind the CSNET Home phone app, through the unit's **ATW-IOT-01** module. It is a port of [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati ([credits](#credits)).
 
 > [!IMPORTANT]
-> **Unofficial community app.** It is not affiliated with, endorsed or supported by Hitachi. CSNet Manager has no public API, so this app talks to it the way its web application does. It can stop working when Hitachi changes that service.
+> **Unofficial community app**, not affiliated with, endorsed or supported by Hitachi. CSNet Manager has no public API: the app uses it the way its web application does, and can stop working if Hitachi changes that service.
+
+## Devices
 
 | Heat pump | Heating zone | Hot water |
 | :---: | :---: | :---: |
-| <img src="drivers/heatpump/assets/images/large.png" width="180" alt="Outdoor unit"> | <img src="drivers/heating-zone/assets/images/large.png" width="180" alt="Room thermostat"> | <img src="drivers/dhw/assets/images/large.png" width="180" alt="Hot water tank"> |
-| Temperatures, water flow and pressure, compressor, defrost, alarms, energy and COP | Target temperature, heat/off, comfort/eco, operation status | Target temperature, on/off, boost, anti-legionella cycle |
+| <img src="drivers/heatpump/assets/images/large.png" width="160" alt="Outdoor unit"> | <img src="drivers/heating-zone/assets/images/large.png" width="160" alt="Room thermostat"> | <img src="drivers/dhw/assets/images/large.png" width="160" alt="Hot water tank"> |
+| Temperatures, water flow and pressure, compressor, defrost, alarms, energy and COP | Target temperature, heat / off, comfort / eco, what the circuit is doing | Target temperature, on / off, boost, anti-legionella cycle |
+
+## Dashboard widgets
+
+| Heating | Hot water |
+| :---: | :---: |
+| <img src="docs/images/widget-heating.png" width="400" alt="Heating widget: room temperature, target slider coloured by range, comfort / eco and on / off"> | <img src="docs/images/widget-dhw-temperature.png" width="400" alt="Hot water widget: tank temperature, target slider coloured by range, boost and on / off"> |
+| Temperature, target slider coloured from eco to very hot, comfort / eco, on / off | Tank temperature, target slider coloured from eco to very hot, boost, on / off |
+
+The colour ranges can be changed in each widget's settings.
 
 ## Features
 
-- **Heating zones** (C1 and C2, room or water controlled): target temperature within the unit's limits, heat/off mode (cool and auto on units that have them), comfort/eco, what the circuit is doing right now.
-- **Domestic hot water**: target temperature with an adjustable maximum, on/off, boost (forced heating), anti-legionella cycle status.
-- **Heat pump**: outdoor temperature, outgoing, return and target water temperatures, water flow rate and pressure, pump speed, compressor state and frequency, defrosting, alarm code and what it means (CSNet Manager's own text, in your language).
-- **Energy**: electricity used and heat produced since installation, today and this month, COP of the month and over 12 months. The electricity total feeds **Homey Energy**.
-- **Flow cards**: comfort/eco, operation changed, heating or not, anti-legionella cycle, alarm raised with its code and text, compressor and defrosting, and *a reading changed* / *a reading is above* for every heat pump reading (outdoor temperature, water temperatures, COP…). Homey adds its own cards for the thermostat, on/off, boost and alarm.
-- **Dashboard widgets** for the heating and the hot water: the temperature and a target slider coloured by range (eco, comfort, hot, very hot), with on/off and comfort/eco for the heating, on/off and boost for the hot water.
-- English, French, Dutch and German. The user guide is in English and French.
+**Heating**
+- One device per circuit (C1, C2), controlled on the room or on the water temperature.
+- Target temperature within the unit's own limits; heat / off, plus cool and auto on units that have them; comfort / eco.
 
-See the [user guide](docs/user-guide.md) ([guide en français](docs/guide-utilisateur.md)) for every capability, setting and Flow card.
+**Hot water**
+- Target temperature with an adjustable maximum, on / off, boost (forced heating).
+- The unit's anti-legionella cycle: when it starts, and at the end how long it ran and how hot the tank got.
 
-## Requirements
+**Heat pump**
+- Outdoor temperature; outgoing, return and target water temperatures; water flow and pressure; pump speed; compressor state and frequency; defrosting.
+- Alarm code shown as on the unit, with what it means in your language, from CSNet Manager's own texts.
+
+**Energy**
+- Electricity used and heat produced since installation, today and this month; COP of the month and over 12 months.
+- The electricity total feeds **Homey Energy**.
+
+**Flow cards**
+- *A reading changed* and *A reading is above* for every heat pump reading.
+- Alarm raised (code, text, origin, what to check), compressor, defrosting, operation changed, comfort / eco, anti-legionella cycle.
+- Homey adds its own cards for the thermostat, on / off, boost and alarm.
+
+**Languages**: English, French, Dutch and German. The user guide is in English and French.
+
+## Getting started
+
+### Requirements
 
 - Homey Pro or Homey Self-Hosted Server, version **12.11.0** or later.
 - A Hitachi heat pump with an **ATW-IOT-01** module, working in the CSNET Home app.
-- Your **CSNet Manager** user name and password, the ones you use at csnetmanager.com.
+- A **CSNet Manager** account (csnetmanager.com).
 
-Tested on a Yutaki SC with one heating circuit and a hot water tank. Other Yutaki models, a second circuit, cooling and pools follow what the Home Assistant integration supports, but they have not been tried with this app yet: [reports are welcome](https://github.com/Volfieldd/homey-csnet/issues).
+> [!TIP]
+> Give Homey its own CSNet account: CSNet Manager lets you invite a second user to your installation. You can then cut Homey's access without touching your own account. See [Protecting your CSNet account](docs/user-guide.md#protecting-your-csnet-account).
 
-## Installation
+### Installation
 
-- **Homey App Store**: not published yet.
-- **From source**: see [docs/development.md](docs/development.md) (`homey app install`).
+- **Homey App Store**: coming soon.
+- **From source**: `homey app install`, see [docs/development.md](docs/development.md).
 
-Then, in the Homey app, go to *Devices → + → CSNet Home*, choose **Heating zone**, **Hot water** or **Heat pump**, and sign in with your CSNet Manager account. You only sign in once: the next devices use the same account.
+### Add your devices
+
+1. In the Homey app, go to *Devices → + → CSNet Home*.
+2. Choose **Heating zone**, **Hot water** or **Heat pump**.
+3. Sign in with your CSNet Manager account. You sign in once: the next devices use the same account.
+4. Pick the circuits, tank or unit to add.
+
+The [user guide](docs/user-guide.md) describes every value, setting and Flow card.
+
+## Compatibility
+
+| Hardware | Status |
+| --- | --- |
+| Yutaki SC, one room-controlled circuit and a hot water tank | ✅ Tested |
+| Other Yutaki models and Yutampo | Should work (same CSNet fields as the Home Assistant integration), not tested yet |
+| Second circuit (C2), water-controlled circuits, cooling and auto modes | Supported, not tested yet |
+| Swimming pool | Not supported |
+
+Tried it on another setup? [Tell us how it went](https://github.com/Volfieldd/homey-csnet/issues): it helps everyone.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [docs/user-guide.md](docs/user-guide.md) | Pairing, devices, settings, Flow cards, energy, troubleshooting |
-| [docs/guide-utilisateur.md](docs/guide-utilisateur.md) | The same, in French |
-| [docs/development.md](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
-| [docs/publishing.md](docs/publishing.md) | How the app gets to the Homey App Store |
-| [docs/roadmap.md](docs/roadmap.md) | Roadmap (French) |
-| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
-| [CREDITS.md](CREDITS.md) | Where the code comes from, and who to thank |
+| [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
+| [Development](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
+| [Publishing](docs/publishing.md) | How the app gets to the Homey App Store |
+| [Roadmap](docs/roadmap.md) | What comes next (French) |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+| [Credits](CREDITS.md) | Where the code comes from, and who to thank |
 
 ## Development
 
+<details>
+<summary>Build, test and run the app on your Homey</summary>
+
 ```bash
 npm install
-npm run lint && npm run typecheck && npm test
-homey app validate --level publish
+npm run check        # lint, types, tests and Homey validation at the publish level
 homey app run        # development run on the Homey chosen with `homey select`
 homey app install    # keeps the app installed after you quit
 ```
 
 Details in [docs/development.md](docs/development.md).
 
+</details>
+
 ## Contributing
 
-Bug reports, reports from other heat pump models and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report security issues privately, as [SECURITY.md](SECURITY.md) explains.
+Bug reports, reports from other heat pump models, translations and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Please report security issues privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## Credits
 
 > [!NOTE]
-> **This app is a port of [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by [Marco Mornati (@mmornati)](https://github.com/mmornati) and its contributors** (Apache License 2.0). They worked out how CSNet Manager works, without any public API: the sign-in, the requests, the meaning of the unit's fields, the orders and the energy records. Everything this app knows about CSNet comes from their work. Thank you!
+> **This app is a port of [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by [Marco Mornati (@mmornati)](https://github.com/mmornati) and its contributors** (Apache License 2.0). They worked out how CSNet Manager works without any public API: the sign-in, the requests, the meaning of the unit's fields, the orders and the energy records. Thank you!
 
-[CREDITS.md](CREDITS.md) lists the contributors and, file by file, what was ported and from where. Each derived file also says so in its header, and [NOTICE](NOTICE) carries the attribution the licence asks for.
+[CREDITS.md](CREDITS.md) lists the contributors and, file by file, what was ported. Each derived file says so in its header, and [NOTICE](NOTICE) carries the attribution the licence asks for.
 
 ## License
 
-[Apache License 2.0](LICENSE). Hitachi, Yutaki, Yutampo and CSNet are trademarks of their owners.
+[Apache License 2.0](LICENSE).
+
+Hitachi, Yutaki, Yutampo and CSNet are trademarks of their owners. Homey is a trademark of Athom B.V.
