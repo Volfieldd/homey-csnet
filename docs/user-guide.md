@@ -178,7 +178,7 @@ How CSNet measures the electricity depends on your installation (an electricity 
 
 | You see | What to do |
 | --- | --- |
-| *CSNet Manager refused the credentials. Repair the device to enter them again.* | Your password changed, or CSNet refused it several times. Use **Repair** on a device and sign in again. |
+| *CSNet Manager refused the credentials. Repair the device to enter them again.* | Your password changed, or CSNet refused it several times. The app then tries it only every 6 hours, so the account does not get locked. Use **Repair** on a device and sign in again. |
 | *CSNet Manager does not answer. The app keeps trying.* | CSNet Manager (or your internet) has been unreachable for about 3 minutes. The devices come back by themselves. Check that the CSNET Home app works. |
 | *This zone is no longer in the CSNet Manager installation.* | The circuit or tank was removed or re-created in CSNet. Remove the device and add it again. |
 | *CSNet Manager did not accept the order. Try again later.* | Try again a little later. If it keeps happening, check that the same change works in the CSNET Home app. |
@@ -188,7 +188,7 @@ After several failed sign-ins the app waits longer and longer before trying agai
 
 ## Privacy
 
-Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else.
+Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, it forgets them.
 
 ## Credits
 
