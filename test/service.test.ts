@@ -90,9 +90,20 @@ describe('CsnetService', () => {
     server.routes.set('GET /data/installationdevices', () => ({ status: 500, body: '' }));
     const snapshot = await service.refresh();
     assert.ok(snapshot?.devices);
+    assert.equal(snapshot.devicesStale, false);
     clock.time += DEVICES_STALE_MS;
     const later = await service.refresh();
     assert.equal(later?.devices, null, 'not for ever: frozen readings would look current');
+    assert.equal(later?.devicesStale, true);
+  });
+
+  it('does not call a units list missing at start stale', async () => {
+    server.routes.set('GET /data/installationdevices', () => ({ status: 500, body: '' }));
+    service.start();
+    const snapshot = await service.refresh();
+    assert.equal(snapshot?.devices, null);
+    assert.equal(snapshot?.devicesStale, false);
+    service.stop();
   });
 
   it('counts failed polls and clears the count on success', async () => {

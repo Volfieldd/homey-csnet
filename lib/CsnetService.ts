@@ -11,6 +11,8 @@ export interface CsnetSnapshot {
   devices: JsonObject | null;
   /** Answer of /data/power/indoors (energy records), read every ENERGY_INTERVAL_MS; the previous one is kept. */
   energy: unknown[] | null;
+  /** No units list for DEVICES_STALE_MS: the unit's readings would be frozen. */
+  devicesStale: boolean;
   at: number;
 }
 
@@ -81,6 +83,8 @@ export class CsnetService<H = unknown> extends EventEmitter {
   /** Read now, then every interval. */
   start(): void {
     this.stopped = false;
+    // a units list missing at start is not stale yet
+    if (this.devicesReadAt === 0) this.devicesReadAt = this.now();
     if (this.interval === null) {
       this.interval = this.timers.setInterval(() => {
         this.refresh().catch(() => undefined);
@@ -179,6 +183,7 @@ export class CsnetService<H = unknown> extends EventEmitter {
       elements,
       devices: devices ?? (fresh ? this.snapshot?.devices ?? null : null),
       energy: energy ?? (fresh ? this.snapshot?.energy ?? null : null),
+      devicesStale: !fresh,
       at: this.now(),
     };
     this.emit('update', this.snapshot);

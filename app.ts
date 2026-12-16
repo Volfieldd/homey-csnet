@@ -17,6 +17,20 @@ export default class CsnetApp extends Homey.App {
 
   readonly events = new EventEmitter();
   private service: CsnetService<NodeJS.Timeout> | null = null;
+  /** Pairing sessions open now: the account must not be forgotten under them. */
+  private pairing = 0;
+  /** Devices deleted, which getDevices may still list while they go. */
+  private readonly deleted = new Set<string>();
+
+  /** Track a pairing session until it closes. */
+  pairingStarted(): () => void {
+    this.pairing++;
+    let open = true;
+    return () => {
+      if (open) this.pairing--;
+      open = false;
+    };
+  }
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
@@ -61,10 +75,11 @@ export default class CsnetApp extends Homey.App {
    * the Homey for nothing. Adding a device asks for it again.
    */
   async forgetAccountIfUnused(deleted: Homey.Device): Promise<void> {
+    this.deleted.add(deleted.getId());
     const others = Object.values(this.homey.drivers.getDrivers())
       .flatMap((driver) => driver.getDevices())
-      .filter((device) => device.getId() !== deleted.getId());
-    if (others.length > 0) return;
+      .filter((device) => !this.deleted.has(device.getId()));
+    if (others.length > 0 || this.pairing > 0) return;
     this.service?.stop();
     this.service = null;
     this.homey.settings.unset(SETTING_USERNAME);

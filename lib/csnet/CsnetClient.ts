@@ -162,8 +162,12 @@ export class CsnetClient {
   private lastLoginRejected = false;
   private writeQueue: Promise<unknown> = Promise.resolve();
   private lastWriteAt: number | null = null;
-  /** Orders not sent yet, by kind: a newer order of the same kind takes the place of the older. */
+  /** The last order queued of each kind, while it waits its turn. */
   private readonly waitingOrders = new Map<string, { form: CsnetForm; description: string; result: Promise<boolean> }>();
+  /** Orders queued and not started yet. */
+  private waitingCount = 0;
+  /** Kind of the last order queued: only it may be replaced (see send). */
+  private lastQueuedKind: string | null = null;
 
   /** Consecutive logins where CSNet showed the login page again (wrong credentials). */
   authRejections = 0;
@@ -472,7 +476,9 @@ export class CsnetClient {
     const answer = await this.getJson(`${POWER_INDOORS_PATH}?${query}`, 'energy records', {
       renewSession: false, timeoutMs: ENERGY_RECORDS_TIMEOUT_MS, accept: '*/*',
     });
-    return isObject(answer) && Array.isArray(answer.data) ? answer.data : null;
+    if (!isObject(answer)) return null;
+    // an answer without records (a unit that does not count energy) is not a failure
+    return Array.isArray(answer.data) ? answer.data : [];
   }
 
   /**
@@ -504,26 +510,29 @@ export class CsnetClient {
    * Post a form (an order), one at a time and spaced apart as the web app sends them.
    * An expired session answers with the login page: sign in again and retry once.
    *
-   * `kind` names what the order sets (the target of a zone...). While an order of that
-   * kind waits its turn, a newer one replaces it: both callers get the newer's result.
+   * `kind` names what the order sets (the target of a zone...). When the last order
+   * queued is of the same kind and has not started, the newer one replaces it: both
+   * callers get the newer's result. Only the last one, so that orders of different
+   * kinds still go in the order they were given (boost on, boost off, boost on).
    * Beyond MAX_WAITING_ORDERS waiting, orders are refused.
    */
   async send(form: CsnetForm, description: string, kind: string = description): Promise<boolean> {
     const waiting = this.waitingOrders.get(kind);
-    if (waiting) {
+    if (waiting && this.lastQueuedKind === kind) {
       waiting.form = form;
       waiting.description = description;
       return waiting.result;
     }
-    if (this.waitingOrders.size >= MAX_WAITING_ORDERS) {
+    if (this.waitingCount >= MAX_WAITING_ORDERS) {
       this.error(`CSNet order "${description}" refused: ${MAX_WAITING_ORDERS} orders are already waiting`);
       this.noteProblem(description, 'too_many_orders');
       return false;
     }
     const order = { form, description, result: Promise.resolve(false) };
     const run = async (): Promise<boolean> => {
-      // from now on, an order of the same kind waits for the next turn
-      this.waitingOrders.delete(kind);
+      // from now on this order cannot be replaced: a newer one waits for its own turn
+      this.waitingCount--;
+      if (this.waitingOrders.get(kind) === order) this.waitingOrders.delete(kind);
       if (this.lastWriteAt !== null) {
         const wait = WRITE_SPACING_MS - (this.now() - this.lastWriteAt);
         if (wait > 0) await this.sleep(wait);
@@ -535,7 +544,9 @@ export class CsnetClient {
       }
     };
     order.result = this.writeQueue.then(run, run);
+    this.waitingCount++;
     this.waitingOrders.set(kind, order);
+    this.lastQueuedKind = kind;
     this.writeQueue = order.result.catch(() => undefined);
     return order.result;
   }

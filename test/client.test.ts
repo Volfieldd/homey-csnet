@@ -197,6 +197,12 @@ describe('CsnetClient reads', () => {
     assert.equal(await client.getPowerData(), null);
     assert.equal(server.count('POST /login'), 1);
   });
+
+  it('reads an answer without energy records as no records, not a failure', async () => {
+    server.authed('GET /data/power/indoors', () => json({ status: 'success' }));
+    const client = makeClient(server, clock);
+    assert.deepEqual(await client.getPowerData(), []);
+  });
 });
 
 describe('CsnetClient orders', () => {
@@ -274,6 +280,13 @@ describe('CsnetClient orders', () => {
     const results = await Promise.all([20, 21, 22].map((value) => client.setTemperature(ZoneType.C1_AIR, 6996, 1, value)));
     assert.deepEqual(results, [true, true, true]);
     assert.deepEqual(orders.map((order) => order.get('settingTempRoomZ1')), ['220']);
+  });
+
+  it('keeps orders of different kinds in the order they were given', async () => {
+    const client = makeClient(server, clock);
+    // boost on, off, on again: the last on must not join the first and pass the off
+    await Promise.all([client.setDhwMode(1, 'performance'), client.setDhwBoost(1, false), client.setDhwMode(1, 'performance')]);
+    assert.deepEqual(orders.map((order) => order.get('boostDHW')), ['1', '0', '1']);
   });
 
   it('refuses orders beyond the waiting limit', async () => {
