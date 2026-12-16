@@ -20,7 +20,7 @@ You need:
 
 - Homey Pro or Homey Self-Hosted Server, version 12.11.0 or later;
 - a Hitachi heat pump with the **ATW-IOT-01** module, working in the CSNET Home phone app;
-- the user name and password of your **CSNet Manager** account (csnetmanager.com). Read [Protecting your CSNet account](#protecting-your-csnet-account) first: a password used only for CSNet is recommended.
+- the user name and password of your **CSNet Manager** account (csnetmanager.com). Read [Protecting your CSNet account](#protecting-your-csnet-account) first: a secondary account for Homey alone is recommended.
 
 Everything goes through Hitachi's cloud: if the CSNET Home app cannot reach your heat pump, Homey cannot either.
 
@@ -204,8 +204,15 @@ Whoever signs in to your CSNet Manager account can change the heating and hot wa
 
 **What you can do**
 
-- **A password used only for CSNet.** Do not reuse the one of your e-mail or another service: if it leaked from the Homey, only CSNet would be exposed.
-- **An account for Homey alone, if you can.** If CSNet Manager or your installer lets you add another user to your installation, create one for Homey, with its own e-mail address and password. You can then cut Homey's access (by deleting that user or changing its password) without touching your main account or the CSNET Home app.
+- **A secondary account for Homey alone (recommended).** CSNet Manager lets you invite another user to your installation:
+  1. take an e-mail address you use for nothing else;
+  2. from your CSNet Manager account, invite that address to your installation;
+  3. accept the invitation received at that address and choose a password you use nowhere else;
+  4. sign in once with that account in the CSNET Home app and check that it can change a target: the Homey app needs the same rights;
+  5. use that account, not yours, to add the devices in Homey (or **Repair** an existing device to switch accounts).
+
+  You can cut Homey's access at any time by removing that user from the installation, without touching your main account or the CSNET Home app on your phone.
+- **Otherwise, a password used only for CSNet.** Do not reuse the one of your e-mail or another service: if it leaked from the Homey, only CSNet would be exposed.
 - **Protect the Homey itself.** On a Homey Self-Hosted Server, the apps' settings are stored on the machine that runs the server: limit who can reach it, and encrypt or protect its backups. HomeyScript scripts and apps with full access to Homey can in principle read other apps' settings: install only what you know.
 - **When in doubt**, change the password on csnetmanager.com, then use **Repair** on a device of the app to enter the new one.
 

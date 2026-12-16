@@ -20,7 +20,7 @@ Il vous faut :
 
 - un Homey Pro ou un Homey Self-Hosted Server, en version 12.11.0 ou plus ;
 - une pompe à chaleur Hitachi équipée du module **ATW-IOT-01**, qui fonctionne dans l'application CSNET Home ;
-- l'identifiant et le mot de passe de votre compte **CSNet Manager** (csnetmanager.com). Lisez d'abord [Protéger votre compte CSNet](#protéger-votre-compte-csnet) : un mot de passe propre à CSNet est recommandé.
+- l'identifiant et le mot de passe de votre compte **CSNet Manager** (csnetmanager.com). Lisez d'abord [Protéger votre compte CSNet](#protéger-votre-compte-csnet) : un compte secondaire réservé à Homey est recommandé.
 
 Tout passe par le cloud d'Hitachi : si l'application CSNET Home n'arrive pas à joindre votre pompe à chaleur, Homey non plus.
 
@@ -204,8 +204,15 @@ Celui qui se connecte à votre compte CSNet Manager peut changer le chauffage et
 
 **Ce que vous pouvez faire**
 
-- **Un mot de passe propre à CSNet.** Ne réutilisez pas celui de votre messagerie ou d'un autre service : s'il fuyait du Homey, seul CSNet serait exposé.
-- **Un compte dédié à Homey, si possible.** Si CSNet Manager ou votre installateur vous permet d'ajouter un autre utilisateur à votre installation, créez-en un pour Homey, avec sa propre adresse e-mail et son propre mot de passe. Vous pourrez alors couper l'accès de Homey (en supprimant cet utilisateur ou en changeant son mot de passe) sans toucher à votre compte principal ni à l'application CSNET Home.
+- **Un compte secondaire réservé à Homey (recommandé).** CSNet Manager permet d'inviter un autre utilisateur sur votre installation :
+  1. prenez une adresse e-mail que vous n'utilisez que pour cela ;
+  2. depuis votre compte CSNet Manager, invitez cette adresse sur votre installation ;
+  3. acceptez l'invitation reçue à cette adresse et choisissez un mot de passe que vous n'utilisez nulle part ailleurs ;
+  4. connectez-vous une fois avec ce compte dans l'application CSNET Home et vérifiez qu'il peut changer une consigne : l'app Homey a besoin des mêmes droits ;
+  5. utilisez ce compte, et non le vôtre, pour ajouter les objets dans Homey (ou **Réparer** un objet existant pour changer de compte).
+
+  Vous pourrez couper l'accès de Homey à tout moment en retirant cet utilisateur de l'installation, sans toucher à votre compte principal ni à l'application CSNET Home sur votre téléphone.
+- **Sinon, un mot de passe propre à CSNet.** Ne réutilisez pas celui de votre messagerie ou d'un autre service : s'il fuyait du Homey, seul CSNet serait exposé.
 - **Protégez le Homey lui-même.** Sur un Homey Self-Hosted Server, les réglages des apps sont stockés sur la machine qui héberge le serveur : limitez qui y a accès, et chiffrez ou protégez ses sauvegardes. Les scripts HomeyScript et les apps ayant un accès complet à Homey peuvent en principe lire les réglages des autres apps : n'installez que ce que vous connaissez.
 - **En cas de doute**, changez le mot de passe sur csnetmanager.com, puis utilisez **Réparer** sur un objet de l'app pour saisir le nouveau.
 
