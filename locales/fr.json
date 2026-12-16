@@ -63,7 +63,17 @@
     },
     "dhw_on": "Allumer l'eau chaude",
     "dhw_off": "Éteindre l'eau chaude",
-    "legionella": "Cycle anti-légionelle en cours"
+    "legionella": "Cycle anti-légionelle en cours",
+    "no_heatpump": "Choisissez une pompe à chaleur dans les réglages du widget.",
+    "health": {
+      "ok": "Tout va bien",
+      "warning": "À surveiller",
+      "problem": "Problème",
+      "unit_alarm": "Alarme de l'unité",
+      "since": "depuis",
+      "pressure": "Pression",
+      "flow": "Débit"
+    }
   },
   "health": {
     "severity": {

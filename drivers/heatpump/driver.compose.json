@@ -88,6 +88,18 @@
         "fr": "Problème détecté",
         "nl": "Probleem gedetecteerd",
         "de": "Problem erkannt"
+      },
+      "titleTrue": {
+        "en": "Problem",
+        "fr": "Problème",
+        "nl": "Probleem",
+        "de": "Problem"
+      },
+      "titleFalse": {
+        "en": "OK",
+        "fr": "OK",
+        "nl": "OK",
+        "de": "OK"
       }
     },
     "meter_power": {

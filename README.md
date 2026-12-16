@@ -47,6 +47,12 @@ The app talks to **CSNet Manager**, the Hitachi cloud behind the CSNET Home phon
 
 The colour ranges can be changed in each widget's settings.
 
+<p align="center">
+  <img src="docs/images/widget-heatpump-health.png" width="400" alt="Heat pump health widget: a red Problem badge, a low water pressure and short cycles with what to check, the water pressure and flow">
+  <br>
+  <em>Heat pump health: green, orange or red, each problem with what to check</em>
+</p>
+
 ## Features
 
 **Heating**

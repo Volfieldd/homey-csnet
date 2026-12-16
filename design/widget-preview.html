@@ -77,8 +77,25 @@
         ],
         zone: 'comfort',
       },
+      'heatpump-health': {
+        name: 'Yutaki SC', available: true, message: null, status: 'problem', alarm: null, pressure: 0.86, flow: 18.3,
+        issues: [
+          {
+            check: 'pressure_low', severity: 'problem', since: Date.now() - 42 * 60_000,
+            title: 'Low water pressure',
+            message: 'Water pressure is 0.86 bar, under 1 bar. Top up the heating circuit; if it drops again, look for a leak.',
+          },
+          {
+            check: 'short_cycling', severity: 'warning', since: Date.now() - 3 * 3_600_000,
+            title: 'Short cycles',
+            message: 'The compressor started 8 times in an hour (limit 6). Frequent starts wear it: have the settings checked.',
+          },
+        ],
+      },
     };
     const state = states[widget];
+    // ?ok shows a heat pump without any problem
+    if (params.has('ok')) Object.assign(state, { status: 'ok', issues: [], pressure: 1.32 });
     // ?off shows the circuit or the tank switched off
     // ?legionella shows the unit's anti-legionella cycle running
     if (params.has('legionella')) Object.assign(state, { legionella: true, legionellaTarget: 55, current: 54 });
@@ -89,7 +106,7 @@
     // the height the widget asks for in its widget.compose.json
     // ?width=300 checks a narrow dashboard (a phone); the previews use 448
     document.querySelector('.card').style.width = `${params.get('width') || 448}px`;
-    document.querySelector('.card').style.height = `${{ 'dhw-temperature': 212, heating: 236 }[widget]}px`;
+    document.querySelector('.card').style.height = `${{ 'dhw-temperature': 212, heating: 236, 'heatpump-health': 120 }[widget]}px`;
     iframe.addEventListener('load', async () => {
       const texts = await fetch(`../locales/${params.get('lang') || 'en'}.json`).then((response) => response.json());
       const frame = iframe.contentWindow;

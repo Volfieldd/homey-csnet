@@ -1,0 +1,22 @@
+{
+  "name": {
+    "en": "Heat pump health",
+    "fr": "Santé de la pompe à chaleur",
+    "nl": "Gezondheid van de warmtepomp",
+    "de": "Zustand der Wärmepumpe"
+  },
+  "height": 120,
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "class": "heatpump"
+    }
+  },
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

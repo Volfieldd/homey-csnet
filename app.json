@@ -2165,6 +2165,18 @@
             "fr": "Problème détecté",
             "nl": "Probleem gedetecteerd",
             "de": "Problem erkannt"
+          },
+          "titleTrue": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          },
+          "titleFalse": {
+            "en": "OK",
+            "fr": "OK",
+            "nl": "OK",
+            "de": "OK"
           }
         },
         "meter_power": {
@@ -2678,6 +2690,30 @@
         }
       },
       "id": "heating"
+    },
+    "heatpump-health": {
+      "name": {
+        "en": "Heat pump health",
+        "fr": "Santé de la pompe à chaleur",
+        "nl": "Gezondheid van de warmtepomp",
+        "de": "Zustand der Wärmepumpe"
+      },
+      "height": 120,
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "class": "heatpump"
+        }
+      },
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "heatpump-health",
+      "settings": []
     }
   },
   "capabilities": {
