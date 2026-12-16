@@ -198,6 +198,27 @@ Comment ça marche :
 
 Par exemple : *Quand* un problème est détecté (*n'importe lequel*), *alors* envoyer une notification push avec les variables *Problème* et *Détails*.
 
+**Flows d'alerte recommandés**
+
+Tous les problèmes ne méritent pas la même alerte. Une fuite ou une pompe à chaleur qui ne chauffe plus en plein hiver doit vous réveiller ; des cycles courts peuvent attendre le lendemain. Quelques Flows pour commencer, à adapter :
+
+| Flow | Quand | Et | Alors |
+| --- | --- | --- | --- |
+| **1. Urgent : fuite ou chauffage en panne** | Problème détecté : *chute de pression*, *pression basse*, *mauvaise circulation*, *pas de chaleur produite* (un Flow par problème, ou un Flow avec plusieurs cartes *Quand*) | | Notification push à tous les utilisateurs : *Problème* et *Détails* ; allumer une lampe en rouge |
+| **2. Risque de gel** | Problème détecté : *unité muette* | La température extérieure n'est pas au-dessus de 3 | Notification push urgente : « La PAC ne répond plus et il gèle : vérifiez le disjoncteur et le module Wi-Fi » |
+| **3. Alarme de l'unité** | Une alarme s'est déclenchée | | Notification push avec *Code d'alarme*, *Description* et *Points à vérifier* |
+| **4. Pression à refaire bientôt** | La pression d'eau passe sous 1,2 | | Notification simple : « Pensez à refaire la pression du circuit » (avant le seuil de 1 bar) |
+| **5. À surveiller** | Problème détecté : *pression haute*, *eau sous sa consigne*, *cycles courts* | | Notification simple, ou un message dans la timeline seulement |
+| **6. Retour à la normale** | Problème terminé : *n'importe lequel* | | Notification simple : *Problème* « terminé » ; éteindre la lampe rouge |
+| **7. Rappel quotidien** | Tous les jours à 9:00 | Un problème est en cours | Notification simple avec *Détail de la santé* de la pompe à chaleur |
+
+Conseils :
+
+- **Pour qu'une alerte urgente vous réveille**, autorisez les notifications de l'app Homey en mode Concentration / Ne pas déranger sur votre téléphone, ou passez par une app de notification qui gère les priorités (Pushover, Telegram…), en réservant la priorité la plus haute aux Flows 1 et 2.
+- **Prévenez quelqu'un d'autre** quand vous êtes absent : ajoutez la personne qui garde la maison comme utilisateur Homey, ou envoyez un SMS ou un e-mail avec une app adaptée.
+- **Une lampe ou un bandeau LED** qui change de couleur est un bon signal pour toute la maison : rouge pour un problème, orange pour *À surveiller*.
+- **Pas d'action automatique sur la pompe à chaleur** dans ces Flows : couper le chauffage en cas de fuite ne la répare pas, et une PAC arrêtée en hiver peut geler. Laissez la décision à une personne.
+
 **Réglages** (appareil Pompe à chaleur → Réglages → Surveillance)
 
 | Réglage | Par défaut | |

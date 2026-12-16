@@ -198,6 +198,27 @@ How it works:
 
 For example: *When* a problem was detected (*any problem*), *then* send a push notification with the *Problem* and *Details* tokens.
 
+**Recommended alert Flows**
+
+Not every problem deserves the same alert. A leak, or a heat pump that stops heating in mid-winter, should wake you up; short cycles can wait for the next day. A few Flows to start with, to adapt:
+
+| Flow | When | And | Then |
+| --- | --- | --- | --- |
+| **1. Urgent: leak or heating down** | Problem detected: *water pressure drop*, *low water pressure*, *poor water circulation*, *no heat produced* (one Flow per problem, or one Flow with several *When* cards) | | Push notification to every user: *Problem* and *Details*; turn a light red |
+| **2. Frost risk** | Problem detected: *unit not reporting* | The outdoor temperature is not above 3 | Urgent push notification: "The heat pump no longer answers and it is freezing: check the breaker and the Wi-Fi module" |
+| **3. Unit alarm** | An alarm was raised | | Push notification with *Alarm code*, *Description* and *What to check* |
+| **4. Pressure to top up soon** | The water pressure fell below 1.2 | | Plain notification: "Top up the heating circuit pressure soon" (before the 1 bar threshold) |
+| **5. To watch** | Problem detected: *high water pressure*, *water not reaching its target*, *short cycles* | | Plain notification, or a timeline message only |
+| **6. Back to normal** | Problem over: *any problem* | | Plain notification: *Problem* "over"; turn the red light off |
+| **7. Daily reminder** | Every day at 9:00 | A problem is in progress | Plain notification with the heat pump's *Health details* |
+
+Tips:
+
+- **For an urgent alert to wake you up**, allow the Homey app's notifications through Focus / Do Not Disturb on your phone, or use a notification app that handles priorities (Pushover, Telegram…), keeping the highest priority for Flows 1 and 2.
+- **Tell someone else** while you are away: add the person looking after the house as a Homey user, or send a text or an e-mail with a suitable app.
+- **A light or LED strip** that changes colour is a good signal for the whole household: red for a problem, orange for *To watch*.
+- **No automatic action on the heat pump** in these Flows: turning the heating off on a leak does not fix it, and a heat pump stopped in winter can freeze. Leave the decision to a person.
+
 **Settings** (Heat pump device → Settings → Monitoring)
 
 | Setting | Default | |
