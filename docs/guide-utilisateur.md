@@ -9,10 +9,13 @@ CSNet Home relie Homey à une pompe à chaleur air-eau Hitachi par le cloud CSNe
 - [Zone de chauffage](#zone-de-chauffage)
 - [Eau chaude sanitaire](#eau-chaude-sanitaire)
 - [Pompe à chaleur](#pompe-à-chaleur)
+- [Surveillance](#surveillance)
 - [Énergie et COP](#énergie-et-cop)
 - [Fraîcheur des valeurs](#fraîcheur-des-valeurs)
 - [En cas de problème](#en-cas-de-problème)
 - [Confidentialité](#confidentialité)
+- [Protéger votre compte CSNet](#protéger-votre-compte-csnet)
+- [Crédits](#crédits)
 
 ## Avant de commencer
 
@@ -43,7 +46,7 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Température | La température mesurée par le circuit (pièce ou eau). |
 | Mode du thermostat | **Chauffage** ou **Arrêt**. Les unités qui rafraîchissent ou ont un mode auto proposent aussi **Rafraîchissement** et **Auto**. |
 | Confort / éco | La consigne confort ou éco du circuit, comme sur la télécommande de l'unité. Seulement sur les circuits qui l'ont. |
-| État de fonctionnement | Ce que fait le circuit : chauffe, consigne atteinte, arrêt, etc. |
+| Fonctionnement | Ce que fait le circuit : chauffe, consigne atteinte, arrêt, etc. |
 
 **Cartes Flow**
 
@@ -79,7 +82,7 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 | Marche / arrêt | La production d'eau chaude. |
 | Chauffe forcée (boost) | Chauffe le ballon tout de suite, quelle que soit la programmation. L'activer met aussi l'eau chaude en marche. |
 | Cycle anti-légionelle | Actif pendant que l'unité fait son cycle anti-légionelle. |
-| État de fonctionnement | Ce que fait le ballon. |
+| Fonctionnement | Ce que fait le ballon. |
 
 **Réglage : Consigne maximale.** La plupart des unités n'indiquent pas à CSNet la température maximale de leur ballon. L'app propose alors jusqu'à **60 °C**. Réglez ce maximum selon ce que permettent votre ballon et votre pompe à chaleur, jusqu'à 80 °C. Une limite plus basse indiquée par l'unité s'applique toujours.
 
@@ -270,11 +273,11 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 | *CSNet Manager n'a pas accepté la commande. Réessayez plus tard.* | Réessayez un peu plus tard. Si cela continue, vérifiez que la même modification fonctionne dans l'application CSNET Home. |
 | Une valeur est figée ou fausse | Comparez avec l'application CSNET Home, puis [ouvrez un ticket](https://github.com/Volfieldd/homey-csnet/issues) en précisant votre modèle de pompe à chaleur. |
 
-Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte. Si CSNet refuse le mot de passe trois fois de suite, elle ne réessaie plus que toutes les 6 heures, jusqu'à ce que vous répariez un objet.
+Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte. Si CSNet refuse le mot de passe trois fois de suite, elle ne réessaie plus que toutes les 6 heures, jusqu'à ce que vous répariez un objet. Cette pause tient même si l'app ou le Homey redémarre.
 
 ## Confidentialité
 
-Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, elle les oublie.
+Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, ou fermez l'ajout d'appareil sans en ajouter, elle les oublie.
 
 ## Protéger votre compte CSNet
 
@@ -286,7 +289,7 @@ Celui qui se connecte à votre compte CSNet Manager peut changer le chauffage et
 - Il est enregistré **en clair** dans les réglages de l'app sur le Homey. Homey n'offre pas aux apps de coffre chiffré, et CSNet n'a pas d'accès par jeton : l'app doit garder le mot de passe pour se reconnecter quand la session expire.
 - Il n'est envoyé qu'au site de CSNet Manager, en HTTPS. L'app ne suit pas une redirection vers un autre site, ne l'écrit jamais dans ses journaux et ne l'affiche nulle part.
 - La session (cookies) ne vit qu'en mémoire : un redémarrage de l'app la fait oublier.
-- Supprimer le dernier objet de l'app efface l'identifiant et le mot de passe.
+- Supprimer le dernier objet de l'app, ou fermer l'ajout d'appareil sans en ajouter, efface l'identifiant et le mot de passe.
 
 **Ce que vous pouvez faire**
 

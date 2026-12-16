@@ -1,10 +1,18 @@
 import { EventEmitter } from 'node:events';
 import Homey from 'homey';
 import { CsnetClient } from './lib/csnet/CsnetClient.js';
+import { AUTH_FAILED_RETRY_MS } from './lib/csnet/constants.js';
 import { CsnetService, type CsnetFailure, type CsnetSnapshot } from './lib/CsnetService.js';
 
 const SETTING_USERNAME = 'username';
 const SETTING_PASSWORD = 'password';
+/** Until when logins wait after repeated refusals (ms), kept across restarts. */
+const SETTING_AUTH_PAUSED_UNTIL = 'authPausedUntil';
+/**
+ * How long after the app starts or a pairing closes the account is checked for a device:
+ * long enough for Homey to start the drivers, or to create the devices just added.
+ */
+const UNUSED_ACCOUNT_CHECK_MS = 2 * 60_000;
 
 /**
  * CSNet Home app.
@@ -21,13 +29,17 @@ export default class CsnetApp extends Homey.App {
   private pairing = 0;
   /** Devices deleted, which getDevices may still list while they go. */
   private readonly deleted = new Set<string>();
+  private unusedCheck: NodeJS.Timeout | null = null;
 
-  /** Track a pairing session until it closes. */
+  /** Track a pairing session until it closes; then check the account was used. */
   pairingStarted(): () => void {
     this.pairing++;
     let open = true;
     return () => {
-      if (open) this.pairing--;
+      if (open) {
+        this.pairing--;
+        this.checkAccountUsedSoon();
+      }
       open = false;
     };
   }
@@ -38,11 +50,13 @@ export default class CsnetApp extends Homey.App {
     const password: unknown = this.homey.settings.get(SETTING_PASSWORD);
     if (typeof username === 'string' && typeof password === 'string' && username && password) {
       this.startService(this.createClient(username, password));
+      this.checkAccountUsedSoon();
     }
     this.log('CSNet Home has been initialized');
   }
 
   override async onUninit(): Promise<void> {
+    if (this.unusedCheck) this.homey.clearTimeout(this.unusedCheck);
     this.service?.stop();
     this.service = null;
   }
@@ -66,6 +80,7 @@ export default class CsnetApp extends Homey.App {
     if (!(await client.login())) return false;
     this.homey.settings.set(SETTING_USERNAME, username);
     this.homey.settings.set(SETTING_PASSWORD, password);
+    this.homey.settings.unset(SETTING_AUTH_PAUSED_UNTIL);
     this.startService(client);
     return true;
   }
@@ -76,19 +91,39 @@ export default class CsnetApp extends Homey.App {
    */
   async forgetAccountIfUnused(deleted: Homey.Device): Promise<void> {
     this.deleted.add(deleted.getId());
-    const others = Object.values(this.homey.drivers.getDrivers())
+    if (this.forgetIfNoDevice()) this.log('Last device deleted: the CSNet account is forgotten');
+    // a pairing open now: check again once it closes (see pairingStarted)
+  }
+
+  /**
+   * A little later, forget the account if no device uses it: a pairing closed without
+   * adding any, or the last device deleted while a pairing was open.
+   */
+  private checkAccountUsedSoon(): void {
+    if (this.unusedCheck) this.homey.clearTimeout(this.unusedCheck);
+    this.unusedCheck = this.homey.setTimeout(() => {
+      this.unusedCheck = null;
+      if (this.forgetIfNoDevice()) this.log('No device uses the CSNet account: it is forgotten');
+    }, UNUSED_ACCOUNT_CHECK_MS);
+  }
+
+  /** Stop polling and erase the credentials when no device is left and no pairing is open. */
+  private forgetIfNoDevice(): boolean {
+    if (this.pairing > 0 || !this.homey.settings.get(SETTING_USERNAME)) return false;
+    const devices = Object.values(this.homey.drivers.getDrivers())
       .flatMap((driver) => driver.getDevices())
       .filter((device) => !this.deleted.has(device.getId()));
-    if (others.length > 0 || this.pairing > 0) return;
+    if (devices.length > 0) return false;
     this.service?.stop();
     this.service = null;
     this.homey.settings.unset(SETTING_USERNAME);
     this.homey.settings.unset(SETTING_PASSWORD);
-    this.log('Last device deleted: the CSNet account is forgotten');
+    this.homey.settings.unset(SETTING_AUTH_PAUSED_UNTIL);
+    return true;
   }
 
   private createClient(username: string, password: string): CsnetClient {
-    return new CsnetClient({
+    const client = new CsnetClient({
       username,
       password,
       log: (...args) => this.log(...args),
@@ -97,6 +132,15 @@ export default class CsnetApp extends Homey.App {
         this.homey.setTimeout(resolve, ms);
       }),
     });
+    // refused credentials before a restart: keep waiting rather than try them again
+    const pausedUntil: unknown = this.homey.settings.get(SETTING_AUTH_PAUSED_UNTIL);
+    if (typeof pausedUntil === 'number' && pausedUntil > Date.now()) client.pauseLogins(pausedUntil);
+    return client;
+  }
+
+  /** Whether a pause after refused credentials is recorded. */
+  private get authPaused(): boolean {
+    return typeof this.homey.settings.get(SETTING_AUTH_PAUSED_UNTIL) === 'number';
   }
 
   private startService(client: CsnetClient): void {
@@ -107,8 +151,14 @@ export default class CsnetApp extends Homey.App {
       setInterval: (callback, ms) => this.homey.setInterval(callback, ms),
       clearInterval: (handle) => this.homey.clearInterval(handle),
     });
-    service.on('update', (snapshot: CsnetSnapshot) => this.events.emit('update', snapshot));
+    service.on('update', (snapshot: CsnetSnapshot) => {
+      if (this.authPaused) this.homey.settings.unset(SETTING_AUTH_PAUSED_UNTIL);
+      this.events.emit('update', snapshot);
+    });
     service.on('failure', (failure: CsnetFailure) => {
+      if (failure.authFailed && !this.authPaused) {
+        this.homey.settings.set(SETTING_AUTH_PAUSED_UNTIL, Date.now() + AUTH_FAILED_RETRY_MS);
+      }
       this.error('CSNet poll failed', failure.consecutiveFailures, JSON.stringify(failure.problems));
       this.events.emit('failure', failure);
     });

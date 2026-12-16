@@ -16,6 +16,13 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 ### Fixed
 
 - On circuits that can cool or run on auto, the thermostat modes showed in English in German and Dutch.
+- Comfort / eco, or a new target, given right after a mode change or switching a circuit off (in one Flow, or from the widget) no longer undoes that change, and a target set right after switching to cooling goes to the cooling setpoint.
+- Switching the hot water on and starting a boost in the same Flow no longer drops the boost.
+- Closing the pairing without adding a device no longer leaves the CSNet user name and password on the Homey, nor the app polling CSNet.
+- After CSNet refused the password three times, the 6-hour pause now lasts across restarts; pairing asks for the credentials again instead of failing.
+- When CSNet accepts the login but keeps refusing the session, the app now waits longer each time (up to 30 minutes) instead of signing in every minute or two.
+- Widgets show at once that a device became unavailable or available again; a new hot water maximum applies at once.
+- Hardening: a refused order no longer copies CSNet's error page into the logs, and alarm texts with stray `<` are cleaned in linear time.
 
 ## [0.1.0] - not released yet
 

@@ -32,7 +32,7 @@ export default abstract class CsnetDevice extends Homey.Device {
    * Run a task after the ones before it. Without this, a reading could start while the
    * previous one waits (alarm texts) and both would run the same Flow card.
    */
-  private serially(task: () => Promise<void>): Promise<void> {
+  protected serially(task: () => Promise<void>): Promise<void> {
     const run = this.queue.then(task);
     this.queue = run.catch(() => undefined);
     return run;
@@ -48,7 +48,8 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.app.events.on('failure', this.onFailure);
     const snapshot = this.app.hasCredentials ? this.app.getService().snapshot : null;
     if (snapshot) {
-      await this.serially(() => this.handleUpdate(snapshot));
+      // a failure here must not fail the device's start: the next poll tries again
+      await this.serially(() => this.handleUpdate(snapshot)).catch((err) => this.error('First update failed', err));
     } else if (!this.app.hasCredentials) {
       await this.markUnavailable(this.homey.__('errors.no_account'));
     }
@@ -80,14 +81,23 @@ export default abstract class CsnetDevice extends Homey.Device {
       await this.markUnavailable(problem);
       return;
     }
-    if (!this.getAvailable()) await this.setAvailable();
     this.unavailableMessage = null;
+    if (!this.getAvailable()) {
+      await this.setAvailable();
+      await this.availabilityChanged();
+    }
   }
 
   private async markUnavailable(message: string): Promise<void> {
     if (!this.getAvailable() && this.unavailableMessage === message) return;
     this.unavailableMessage = message;
     await this.setUnavailable(message);
+    await this.availabilityChanged();
+  }
+
+  /** The device became available or unavailable: subclasses tell their widgets. */
+  protected async availabilityChanged(): Promise<void> {
+    // nothing by default
   }
 
   private async handleFailure(failure: CsnetFailure): Promise<void> {
@@ -159,11 +169,29 @@ export default abstract class CsnetDevice extends Homey.Device {
    * undo them in the UI, and read again a little later.
    */
   protected async order(send: () => Promise<boolean>, expected: Record<string, unknown> = {}): Promise<void> {
-    const ok = await send();
-    if (!ok) throw new Error(this.homey.__('errors.order_failed'));
+    // expected from now on, so that an order given meanwhile (a Flow running several
+    // cards at once) builds on it rather than on the last reading
     const until = Date.now() + PENDING_MS;
     for (const [capability, value] of Object.entries(expected)) this.pending.set(capability, { value, until });
+    let ok = false;
+    try {
+      ok = await send();
+    } finally {
+      if (!ok) {
+        for (const capability of Object.keys(expected)) {
+          if (this.pending.get(capability)?.until === until) this.pending.delete(capability);
+        }
+      }
+    }
+    if (!ok) throw new Error(this.homey.__('errors.order_failed'));
     this.app.getService().refreshSoon();
+  }
+
+  /** A capability's value as the orders given will leave it: a pending order first, else the device's value. */
+  protected expectedValue<T>(capability: string): T | null {
+    const pending = this.pending.get(capability);
+    if (pending && Date.now() < pending.until) return pending.value as T;
+    return this.currentValue<T>(capability);
   }
 
 }

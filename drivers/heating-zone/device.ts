@@ -4,7 +4,7 @@ import type { Preset } from '../../lib/csnet/commands.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
   availableThermostatModes, defaultHeatingRange, hasPreset, heatingTargetRange, isWaterCircuit, operationStatusId, preset,
-  thermostatMode, type TargetRange, type ThermostatMode,
+  thermostatMode, zoneStateFor, type TargetRange, type ThermostatMode,
 } from '../../lib/mapping.js';
 
 /** What the dashboard widget shows of a circuit. */
@@ -36,10 +36,10 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
 
   protected override async registerListeners(): Promise<void> {
     this.registerCapabilityListener('target_temperature', async (value: number) => {
-      const zone = this.requireZone();
+      const { mode } = this.expectedZoneState();
       const target = this.boundedTarget(value);
       await this.order(
-        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, zone.mode, target),
+        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, mode, target),
         { target_temperature: target },
       );
     });
@@ -64,16 +64,22 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     if (!hasPreset(zone)) throw new Error(this.homey.__('errors.preset_not_supported'));
     const previous = this.getCapabilityValue('csnet_preset') as Preset | null;
     await this.order(
-      () => this.app.getService().client.setPreset(this.zoneStore.zoneType, this.zoneStore.parentId, value, {
-        mode: zone.mode,
-        onOff: zone.onOff,
-      }),
+      () => this.app.getService().client.setPreset(this.zoneStore.zoneType, this.zoneStore.parentId, value, this.expectedZoneState()),
       { csnet_preset: value },
     );
     if (this.hasCapability('csnet_preset') && previous !== value) {
       await this.setCapabilityValue('csnet_preset', value);
       await this.triggerPresetChanged(value);
     }
+  }
+
+  /** Mode and run state with the orders given so far, not only those the readings show. */
+  private expectedZoneState(): { mode: number | null; onOff: number | null } {
+    return zoneStateFor(this.expectedValue<ThermostatMode>('thermostat_mode'), this.requireZone());
+  }
+
+  protected override async availabilityChanged(): Promise<void> {
+    await this.publishWidgetState(HEATING_WIDGET_EVENT, this.widgetState());
   }
 
   /** The circuit as the dashboard widget shows it. */

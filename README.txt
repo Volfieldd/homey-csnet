@@ -1,3 +1,5 @@
 Bring your Hitachi air-to-water heat pump into Homey. Each heating circuit becomes a thermostat, the hot water tank a water heater you can boost before a busy evening, and the heat pump itself shows what it is doing: outdoor and water temperatures, flow, compressor, defrosting, alarms, and the electricity and heat it records, ready for Homey Energy. Lower the heating when everyone leaves, warm the water when the sun is out, get told the moment the unit raises an alarm.
 
+The app also keeps an eye on the heat pump: a pressure drop that may be a leak, poor water circulation, a compressor that runs without making heat, short cycles or a unit that no longer reports raise an alert, with what to check. Dashboard widgets show the heating, the hot water and the heat pump's health at a glance.
+
 The app connects through the CSNet Manager cloud, the service behind the ATW-IOT-01 module and the CSNET Home phone app, with your usual account. It is a community app: it is not affiliated with, endorsed or supported by Hitachi. Hitachi, Yutaki, Yutampo and CSNet are trademarks of their owners.

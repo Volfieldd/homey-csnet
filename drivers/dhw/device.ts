@@ -36,6 +36,8 @@ export const DHW_WIDGET_EVENT = 'dhw_state';
 export default class DhwDevice extends CsnetZoneDevice {
 
   private legionellaTarget: number | null = null;
+  /** The max temperature setting just changed, before Homey saves it; undefined: read the setting. */
+  private maxTemperature: number | undefined;
 
   protected override async registerListeners(): Promise<void> {
     // devices paired before 0.1.0 had 0 ("what the unit reports") in this setting
@@ -102,13 +104,17 @@ export default class DhwDevice extends CsnetZoneDevice {
     await this.triggerCapabilityListener('power_boost', on);
   }
 
-  override async onSettings({ changedKeys }: { changedKeys: string[] }): Promise<void> {
-    if (changedKeys.includes('max_temperature') && this.zone && this.snapshot) {
-      // the new range applies once the settings are saved
-      this.homey.setTimeout(() => {
-        if (this.zone && this.snapshot) this.applyZone(this.zone, this.snapshot).catch((err) => this.error(err));
-      }, 0);
-    }
+  override async onSettings({ newSettings, changedKeys }: { newSettings: Record<string, unknown>; changedKeys: string[] }): Promise<void> {
+    if (!changedKeys.includes('max_temperature')) return;
+    // the new range at once, in turn with the readings (they also follow the anti-legionella cycle)
+    this.maxTemperature = Number(newSettings.max_temperature) || 0;
+    this.serially(async () => {
+      if (this.zone && this.snapshot) await this.applyZone(this.zone, this.snapshot);
+    }).catch((err) => this.error('Could not apply the new maximum', err));
+  }
+
+  protected override async availabilityChanged(): Promise<void> {
+    await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
   }
 
   /** Show the unit's anti-legionella cycle, and say what it did when it ends. */
@@ -143,7 +149,7 @@ export default class DhwDevice extends CsnetZoneDevice {
   }
 
   protected override async applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
-    const maxOverride = Number(this.getSetting('max_temperature')) || 0;
+    const maxOverride = this.maxTemperature ?? (Number(this.getSetting('max_temperature')) || 0);
     const range = dhwTargetRange(zone, snapshot.devices, maxOverride);
     await this.ensureOptions('target_temperature', { min: range.min, max: range.max, step: range.step });
 

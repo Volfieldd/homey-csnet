@@ -9,10 +9,13 @@ CSNet Home verbindt Homey met een Hitachi lucht-waterwarmtepomp via de cloud van
 - [Verwarmingszone](#verwarmingszone)
 - [Warm water](#warm-water)
 - [Warmtepomp](#warmtepomp)
+- [Bewaking](#bewaking)
 - [Energie en COP](#energie-en-cop)
 - [Hoe actueel de waarden zijn](#hoe-actueel-de-waarden-zijn)
 - [Problemen oplossen](#problemen-oplossen)
 - [Privacy](#privacy)
+- [Je CSNet-account beschermen](#je-csnet-account-beschermen)
+- [Dankwoord](#dankwoord)
 
 ## Voordat je begint
 
@@ -270,11 +273,11 @@ Hoe CSNet de elektriciteit meet, hangt af van je installatie (een elektriciteits
 | *CSNet Manager heeft de opdracht niet aanvaard. Probeer het later opnieuw.* | Probeer het iets later opnieuw. Blijft het gebeuren, controleer dan of dezelfde wijziging werkt in de app CSNET Home. |
 | Een waarde blijft hangen of klopt niet | Vergelijk met de app CSNET Home en [open een issue](https://github.com/Volfieldd/homey-csnet/issues) met het model van je warmtepomp. |
 
-Na meerdere mislukte inlogpogingen wacht de app steeds langer voordat hij het opnieuw probeert (van 1 minuut tot 30 minuten), zodat CSNet je account niet blokkeert. Weigert CSNet het wachtwoord drie keer op rij, dan probeert de app het nog maar elke 6 uur, tot je een apparaat repareert.
+Na meerdere mislukte inlogpogingen wacht de app steeds langer voordat hij het opnieuw probeert (van 1 minuut tot 30 minuten), zodat CSNet je account niet blokkeert. Weigert CSNet het wachtwoord drie keer op rij, dan probeert de app het nog maar elke 6 uur, tot je een apparaat repareert. Deze pauze blijft gelden na een herstart van de app of de Homey.
 
 ## Privacy
 
-Je gebruikersnaam en wachtwoord van CSNet Manager worden bewaard in de instellingen van de app op je Homey en alleen naar CSNet Manager (www.csnetmanager.com) gestuurd. De app stuurt niets naar ergens anders. Verwijder je het laatste apparaat van de app, dan vergeet hij ze.
+Je gebruikersnaam en wachtwoord van CSNet Manager worden bewaard in de instellingen van de app op je Homey en alleen naar CSNet Manager (www.csnetmanager.com) gestuurd. De app stuurt niets naar ergens anders. Verwijder je het laatste apparaat van de app, of sluit je het toevoegen zonder een apparaat toe te voegen, dan vergeet hij ze.
 
 ## Je CSNet-account beschermen
 
@@ -286,7 +289,7 @@ Wie op je CSNet Manager-account inlogt, kan de verwarming en het warme water van
 - Het wordt **als platte tekst** bewaard in de instellingen van de app op de Homey. Homey biedt apps geen versleutelde kluis, en CSNet kent geen toegang met tokens: de app moet het wachtwoord bewaren om opnieuw in te loggen als de sessie verloopt.
 - Het wordt alleen naar de site van CSNet Manager gestuurd, via HTTPS. De app volgt geen doorverwijzing naar een andere site, schrijft het nooit in zijn logs en toont het nooit.
 - De sessie (cookies) staat alleen in het geheugen: herstart je de app, dan is ze weg.
-- Verwijder je het laatste apparaat van de app, dan worden gebruikersnaam en wachtwoord gewist.
+- Verwijder je het laatste apparaat van de app, of sluit je het toevoegen zonder apparaat, dan worden gebruikersnaam en wachtwoord gewist.
 
 **Wat je zelf kunt doen**
 
