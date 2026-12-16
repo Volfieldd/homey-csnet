@@ -27,19 +27,21 @@ Every file below starts with a header naming the upstream files it derives from 
 
 | File in this app | Derived from (`custom_components/csnet_home/`) | What was taken |
 | --- | --- | --- |
-| [lib/csnet/CsnetClient.ts](lib/csnet/CsnetClient.ts) | `api.py` | Sign-in (XSRF token, login form, password encoding), session detection and renewal, sign-in back-off, the read requests, spacing and retry of orders |
-| [lib/csnet/commands.ts](lib/csnet/commands.ts) | `api.py` | The form of every order: temperatures, modes, comfort/eco, hot water modes and boost, silent mode, fan speed, alarm reset |
+| [lib/csnet/CsnetClient.ts](lib/csnet/CsnetClient.ts) | `api.py` | Sign-in (XSRF token, login form, password encoding), session detection and renewal, sign-in back-off, the read requests, spacing and retry of orders (the order queue limits, the redirect rule and the answer size limit were written for this app) |
+| [lib/csnet/commands.ts](lib/csnet/commands.ts) | `api.py` | The form of the orders the app sends: temperatures, modes, comfort/eco, hot water modes and boost |
 | [lib/csnet/constants.ts](lib/csnet/constants.ts) | `const.py`, `api.py` | Addresses, headers, time-outs, element types, modes, operation statuses, temperature limits, the fields to redact |
 | [lib/csnet/parse.ts](lib/csnet/parse.ts) | `api.py`, `helpers.py` | Reading zones from `/data/elements`, finding the indoor unit, circuit numbering, temperature limits, redaction |
 | [lib/csnet/types.ts](lib/csnet/types.ts) | `api.py` | The zone fields the integration reads |
-| [lib/mapping.ts](lib/mapping.ts) | `climate.py`, `water_heater.py`, `api.py` | Modes and presets of the circuits and the tank, their temperature ranges, the anti-legionella status |
+| [lib/mapping.ts](lib/mapping.ts) | `climate.py`, `water_heater.py`, `api.py` | Modes and presets of the circuits and the tank, their temperature ranges, the anti-legionella status (the adjustable hot water maximum, target bounding and tank temperatures were written for this app) |
 | [lib/unit.ts](lib/unit.ts) | `sensor.py`, `binary_sensor.py`, `unit_sensors.py` | The indoor unit's fields, the flow and pressure scales, the missing-probe markers, the status flag bits, the model table |
 | [lib/energy.ts](lib/energy.ts) | `server_energy.py` | The energy records: uses, electricity (`input`) and heat (`capacity`), periods |
 | [lib/alarm.ts](lib/alarm.ts) | `alarm_codes.py`, `api.py` | What a Yutaki alarm code means: how CSNet Manager decodes and shows codes, its tables of text keys and origins, the check points, and reading CSNet Manager's translation files |
 | [test/alarm.test.ts](test/alarm.test.ts) | `tests/test_alarm_codes.py` | The Yutaki alarm cases |
 | [test/fixtures/](test/fixtures/README.md) | `tests/` | Sanitized answers of CSNet Manager from the integration's test suite and recorded samples, and excerpts of CSNet Manager's translation files |
 
-The Homey side (app, service, devices, drivers, Flow cards, settings, images and texts) was written for this app.
+The Homey side was written for this app: the app and its polling service, the devices and drivers, the Flow cards, the anti-legionella cycle report (`lib/legionella.ts`), the coloured ranges and the dashboard widgets, the cookie jar, the translations, images and texts.
+
+Orders the integration knows but this app does not send (silent mode, fan speed, swimming pool, fixed water temperature, alarm reset) were left out; they can be ported again from the same commit if a device needs them.
 
 ## Homey
 
