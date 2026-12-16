@@ -27,13 +27,14 @@ export default class HeatPumpDriver extends CsnetDriver {
   }
 
   protected override listDevices(snapshot: CsnetSnapshot): PairDevice[] {
-    return listIndoorUnits(snapshot.devices).map((indoor) => {
-      const indoorId = num(indoor.id) as number;
-      return {
+    return listIndoorUnits(snapshot.devices).flatMap((indoor) => {
+      const indoorId = num(indoor.id);
+      if (indoorId === null) return [];
+      return [{
         name: unitModelName(indoor) ?? this.homey.__('device.heatpump'),
         data: { id: `unit-${indoorId}` },
         store: { indoorId },
-      };
+      }];
     });
   }
 

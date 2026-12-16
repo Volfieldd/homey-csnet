@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LOGIN_PAGE_MARKER } from '../../lib/csnet/constants.js';
 import type { FetchFn } from '../../lib/csnet/CsnetClient.js';
@@ -65,9 +66,8 @@ export class FakeCsnet {
 
   /** Session id of a request, or null when it is not signed in (or the session expired). */
   session(request: RecordedRequest): string | null {
-    const match = /SESSION=(s\d+)/.exec(request.headers.cookie ?? '');
-    if (!match || this.expired.has(match[1])) return null;
-    return match[1];
+    const id = /SESSION=(s\d+)/.exec(request.headers.cookie ?? '')?.[1];
+    return id === undefined || this.expired.has(id) ? null : id;
   }
 
   /** A route that needs a session: without one, redirect to the login page like the site. */
@@ -116,4 +116,11 @@ export class FakeClock {
     this.time += ms;
   };
 
+}
+
+/** The first item; fails the test when there is none. */
+export function first<T>(items: readonly T[]): T {
+  const [item] = items;
+  assert.ok(item !== undefined, 'expected at least one item');
+  return item;
 }

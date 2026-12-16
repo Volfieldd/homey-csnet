@@ -1,11 +1,10 @@
 import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { Preset } from '../../lib/csnet/commands.js';
-import { ZoneType } from '../../lib/csnet/constants.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
-  availableThermostatModes, hasPreset, heatingTargetRange, operationStatusId, preset, thermostatMode,
-  type TargetRange, type ThermostatMode,
+  availableThermostatModes, defaultHeatingRange, hasPreset, heatingTargetRange, isWaterCircuit, operationStatusId, preset,
+  thermostatMode, type TargetRange, type ThermostatMode,
 } from '../../lib/mapping.js';
 
 /** What the dashboard widget shows of a circuit. */
@@ -80,8 +79,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
   /** The circuit as the dashboard widget shows it. */
   widgetState(): HeatingWidgetState {
     const available = this.getAvailable();
-    const { zoneType } = this.zoneStore;
-    const water = zoneType === ZoneType.C1_WATER || zoneType === ZoneType.C2_WATER;
+    const water = isWaterCircuit(this.zoneStore.zoneType);
     const operation = this.currentValue<string>('csnet_operation_status');
     return {
       name: this.getName(),
@@ -99,9 +97,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
   }
 
   protected override defaultTargetRange(): TargetRange {
-    const { zoneType } = this.zoneStore;
-    const water = zoneType === ZoneType.C1_WATER || zoneType === ZoneType.C2_WATER;
-    return water ? { min: 20, max: 80, step: 1 } : { min: 5, max: 35, step: 0.5 };
+    return defaultHeatingRange(isWaterCircuit(this.zoneStore.zoneType));
   }
 
   /**

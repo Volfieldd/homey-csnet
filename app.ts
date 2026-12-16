@@ -16,13 +16,15 @@ const SETTING_PASSWORD = 'password';
 export default class CsnetApp extends Homey.App {
 
   readonly events = new EventEmitter();
-  private service: CsnetService | null = null;
+  private service: CsnetService<NodeJS.Timeout> | null = null;
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
-    const username = this.homey.settings.get(SETTING_USERNAME) as string | null;
-    const password = this.homey.settings.get(SETTING_PASSWORD) as string | null;
-    if (username && password) this.startService(this.createClient(username, password));
+    const username: unknown = this.homey.settings.get(SETTING_USERNAME);
+    const password: unknown = this.homey.settings.get(SETTING_PASSWORD);
+    if (typeof username === 'string' && typeof password === 'string' && username && password) {
+      this.startService(this.createClient(username, password));
+    }
     this.log('CSNet Home has been initialized');
   }
 
@@ -36,7 +38,7 @@ export default class CsnetApp extends Homey.App {
   }
 
   /** The service, or an error telling the user to add a device first. */
-  getService(): CsnetService {
+  getService(): CsnetService<NodeJS.Timeout> {
     if (!this.service) throw new Error(this.homey.__('errors.no_account'));
     return this.service;
   }
@@ -84,11 +86,11 @@ export default class CsnetApp extends Homey.App {
 
   private startService(client: CsnetClient): void {
     this.service?.stop();
-    const service = new CsnetService(client, {
+    const service = new CsnetService<NodeJS.Timeout>(client, {
       setTimeout: (callback, ms) => this.homey.setTimeout(callback, ms),
-      clearTimeout: (handle) => this.homey.clearTimeout(handle as NodeJS.Timeout),
+      clearTimeout: (handle) => this.homey.clearTimeout(handle),
       setInterval: (callback, ms) => this.homey.setInterval(callback, ms),
-      clearInterval: (handle) => this.homey.clearInterval(handle as NodeJS.Timeout),
+      clearInterval: (handle) => this.homey.clearInterval(handle),
     });
     service.on('update', (snapshot: CsnetSnapshot) => this.events.emit('update', snapshot));
     service.on('failure', (failure: CsnetFailure) => {

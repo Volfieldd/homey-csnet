@@ -14,7 +14,6 @@ import {
   COMMON_HEADERS,
   DEFAULT_TIMEOUT_MS,
   DEFAULT_USER_AGENT,
-  DELETE_ALARM_PATH,
   ELEMENTS_PATH,
   ENERGY_RECORDS_TIMEOUT_MS,
   HEAT_SETTINGS_PATH,
@@ -39,13 +38,10 @@ import {
 } from './constants.js';
 import { CookieJar } from './CookieJar.js';
 import {
-  deleteAlarmForm,
   setDhwBoostForm,
   setDhwModeForm,
-  setFixedWaterTemperatureForm,
   setHvacModeForm,
   setPresetForm,
-  setSilentModeForm,
   setTemperatureForm,
   type DhwMode,
   type HvacMode,
@@ -186,11 +182,6 @@ export class CsnetClient {
     this.log = options.log ?? (() => {});
     this.error = options.error ?? this.log;
     this.onAnswer = options.onAnswer;
-  }
-
-  /** Sign in with the given credentials and say whether CSNet accepted them. */
-  static async validateCredentials(options: CsnetClientOptions): Promise<boolean> {
-    return new CsnetClient(options).login();
   }
 
   /** True once CSNet refused the credentials several times in a row: ask the user for new ones. */
@@ -517,7 +508,7 @@ export class CsnetClient {
    * kind waits its turn, a newer one replaces it: both callers get the newer's result.
    * Beyond MAX_WAITING_ORDERS waiting, orders are refused.
    */
-  async send(form: CsnetForm, description: string, kind: string = description, path: string = HEAT_SETTINGS_PATH): Promise<boolean> {
+  async send(form: CsnetForm, description: string, kind: string = description): Promise<boolean> {
     const waiting = this.waitingOrders.get(kind);
     if (waiting) {
       waiting.form = form;
@@ -538,7 +529,7 @@ export class CsnetClient {
         if (wait > 0) await this.sleep(wait);
       }
       try {
-        return await this.sendNow(order.form, order.description, path);
+        return await this.sendNow(order.form, order.description);
       } finally {
         this.lastWriteAt = this.now();
       }
@@ -549,14 +540,14 @@ export class CsnetClient {
     return order.result;
   }
 
-  private async sendNow(form: CsnetForm, description: string, path: string): Promise<boolean> {
+  private async sendNow(form: CsnetForm, description: string): Promise<boolean> {
     if (!(await this.ensureSession())) return false;
     for (let attempt = 1; attempt <= 2; attempt++) {
       const generation = this.loginGeneration;
       const body = new URLSearchParams({ ...form, _csrf: this.xsrfToken ?? '' }).toString();
       let response: RawResponse;
       try {
-        response = await this.request(path, {
+        response = await this.request(HEAT_SETTINGS_PATH, {
           method: 'POST',
           headers: {
             accept: '*/*',
@@ -600,10 +591,6 @@ export class CsnetClient {
     );
   }
 
-  setFixedWaterTemperature(circuit: 1 | 2, parentId: number, mode: number, temperature: number): Promise<boolean> {
-    return this.send(setFixedWaterTemperatureForm(circuit, parentId, mode, temperature), `set fixed water temperature ${temperature} (C${circuit})`);
-  }
-
   setHvacMode(zoneType: number, parentId: number, mode: HvacMode): Promise<boolean> {
     return this.send(setHvacModeForm(zoneType, parentId, mode, this.now()), `set mode ${mode} (zone ${zoneType})`, `mode ${parentId}/${zoneType}`);
   }
@@ -622,14 +609,6 @@ export class CsnetClient {
 
   setDhwBoost(parentId: number, on: boolean): Promise<boolean> {
     return this.send(setDhwBoostForm(parentId, on), `set hot water boost ${on ? 'on' : 'off'}`, `hot water boost ${parentId}`);
-  }
-
-  setSilentMode(zoneType: number, parentId: number, on: boolean): Promise<boolean> {
-    return this.send(setSilentModeForm(zoneType, parentId, on, this.now()), `set silent mode ${on ? 'on' : 'off'}`);
-  }
-
-  deleteAlarm(installationId: string | number, alarmId: string | number): Promise<boolean> {
-    return this.send(deleteAlarmForm(installationId, alarmId), `delete alarm ${alarmId}`, `delete alarm ${alarmId}`, DELETE_ALARM_PATH);
   }
 
 }

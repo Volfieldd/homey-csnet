@@ -16,7 +16,6 @@ export const INSTALLATION_DEVICES_PATH = '/data/installationdevices';
 export const INSTALLATION_ALARMS_PATH = '/data/installationalarms';
 export const POWER_INDOORS_PATH = '/data/power/indoors';
 export const INSTALLATIONS_PATH = '/data/installations';
-export const DELETE_ALARM_PATH = '/data/deletemyspecificalarm';
 export const HEAT_SETTINGS_PATH = '/data/indoor/heat_setting';
 /** CSNet Manager's texts, one file per language (alarm descriptions among them). */
 export const TRANSLATIONS_PATH = '/translations';

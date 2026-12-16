@@ -86,8 +86,8 @@ describe('CsnetClient login', () => {
 
   it('validates credentials', async () => {
     const base = { username: server.username, baseUrl: 'https://csnet.test', fetch: server.fetch };
-    assert.equal(await CsnetClient.validateCredentials({ ...base, password: server.password }), true);
-    assert.equal(await CsnetClient.validateCredentials({ ...base, password: 'nope' }), false);
+    assert.equal(await new CsnetClient({ ...base, password: server.password }).login(), true);
+    assert.equal(await new CsnetClient({ ...base, password: 'nope' }).login(), false);
   });
 
   it('reports a site that cannot be reached without throwing', async () => {
@@ -218,9 +218,9 @@ describe('CsnetClient orders', () => {
     const client = makeClient(server, clock);
     assert.equal(await client.setDhwBoost(6996, true), true);
     assert.equal(orders.length, 1);
-    assert.equal(orders[0].get('_csrf'), 'xsrf-1');
-    assert.equal(orders[0].get('boostDHW'), '1');
-    assert.equal(orders[0].get('indoorId'), '6996');
+    assert.equal(orders[0]?.get('_csrf'), 'xsrf-1');
+    assert.equal(orders[0]?.get('boostDHW'), '1');
+    assert.equal(orders[0]?.get('indoorId'), '6996');
     const post = server.requests.find((r) => r.path === '/data/indoor/heat_setting');
     assert.equal(post?.headers['content-type'], 'application/x-www-form-urlencoded; charset=UTF-8');
   });
@@ -243,7 +243,7 @@ describe('CsnetClient orders', () => {
     const client = makeClient(server, clock);
     await client.login();
     server.expired.add('s1');
-    assert.equal(await client.setSilentMode(ZoneType.C1_AIR, 6996, true), true);
+    assert.equal(await client.setDhwMode(6996, 'on'), true);
     assert.equal(server.count('POST /login'), 2);
     assert.equal(orders.length, 1);
   });
@@ -283,19 +283,6 @@ describe('CsnetClient orders', () => {
     assert.equal(results.filter(Boolean).length, MAX_WAITING_ORDERS);
     assert.equal(orders.length, MAX_WAITING_ORDERS);
     assert.equal(client.problems.get('set hot water mode on')?.problem, 'too_many_orders');
-  });
-
-  it('deletes an alarm on its own path', async () => {
-    let body = '';
-    server.authed('POST /data/deletemyspecificalarm', (request) => {
-      body = request.body;
-      return { status: 200, body: '' };
-    });
-    const client = makeClient(server, clock);
-    assert.equal(await client.deleteAlarm(1234, 42), true);
-    const form = new URLSearchParams(body);
-    assert.equal(form.get('installationId'), '1234');
-    assert.equal(form.get('alarmId'), '42');
   });
 });
 

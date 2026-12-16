@@ -25,7 +25,7 @@ const YUTAMPO = 5;
 /** heatingStatus.ouCode of an outdoor unit using R290. */
 const OU_CODE_R290 = 8;
 /** The code CSNet records when the IoT module lost the cloud. */
-export const CONNECTION_LOST_CODE = -1;
+const CONNECTION_LOST_CODE = -1;
 
 /** CSNet texts are keyed by these. */
 export type Texts = Readonly<Record<string, string>>;
