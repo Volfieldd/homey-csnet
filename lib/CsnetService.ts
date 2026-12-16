@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS } from './csnet/constants.js';
+import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS, TRANSLATION_FILES } from './csnet/constants.js';
 import type { Texts } from './alarm.js';
 import type { CsnetClient } from './csnet/CsnetClient.js';
 import type { CsnetElements, CsnetProblemRecord, JsonObject } from './csnet/types.js';
@@ -7,7 +7,7 @@ import type { CsnetElements, CsnetProblemRecord, JsonObject } from './csnet/type
 /** What the last successful poll read. */
 export interface CsnetSnapshot {
   elements: CsnetElements;
-  /** Answer of /data/installationdevices; the previous one is kept when a poll misses it. */
+  /** Answer of /data/installationdevices; the previous one stands in for a missing one (DEVICES_STALE_MS at most). */
   devices: JsonObject | null;
   /** Answer of /data/power/indoors (energy records), read every ENERGY_INTERVAL_MS; the previous one is kept. */
   energy: unknown[] | null;
@@ -36,6 +36,16 @@ export const REFRESH_AFTER_ORDER_MS = [5_000, 30_000];
 /** The server records energy by the hour: no need to read it at every poll. */
 export const ENERGY_INTERVAL_MS = 15 * 60_000;
 
+/** After a failed energy read: try again this soon rather than a whole interval later. */
+export const ENERGY_RETRY_MS = 2 * 60_000;
+
+/**
+ * The units list (and the energy records) of an earlier poll stand in for a missing one,
+ * but not for longer than this: past it, the heat pump shows as unavailable rather than
+ * with frozen readings.
+ */
+export const DEVICES_STALE_MS = 10 * 60_000;
+
 /** Wait this long before trying to read CSNet's texts again after a failure. */
 export const TEXTS_RETRY_MS = 10 * 60_000;
 
@@ -53,6 +63,8 @@ export class CsnetService extends EventEmitter {
   private inFlight: Promise<CsnetSnapshot | null> | null = null;
   private stopped = false;
   private energyReadAt: number | null = null;
+  /** When the units list in the snapshot was read. */
+  private devicesReadAt = 0;
   private readonly texts = new Map<string, Promise<Texts | null>>();
   private textsRetryAt = 0;
 
@@ -105,7 +117,8 @@ export class CsnetService extends EventEmitter {
     if (cached) return cached;
     if (this.now() < this.textsRetryAt) return null;
     const loading = (async () => {
-      const languages = language === 'en' ? ['en'] : ['en', language];
+      // a language CSNet has no file for gets English only, read once
+      const languages = language === 'en' || !(language in TRANSLATION_FILES) ? ['en'] : ['en', language];
       const files = await Promise.all(languages.map((code) => this.client.getTranslations(code).catch(() => null)));
       if (files.some((file) => file === null)) {
         this.texts.delete(language);
@@ -144,9 +157,10 @@ export class CsnetService extends EventEmitter {
       energyDue ? this.client.getPowerData().catch(() => null) : Promise.resolve(null),
     ]);
     if (this.stopped) return null;
+    // energy not read, or read with nothing to show it with: soon again
+    if (energyDue && (!energy || !elements)) this.energyReadAt = this.now() - ENERGY_INTERVAL_MS + ENERGY_RETRY_MS;
 
     if (!elements) {
-      if (energyDue && !energy) this.energyReadAt = null;
       this.consecutiveFailures++;
       const failure: CsnetFailure = {
         consecutiveFailures: this.consecutiveFailures,
@@ -159,10 +173,12 @@ export class CsnetService extends EventEmitter {
 
     this.consecutiveFailures = 0;
     this.client.problems.clear();
+    if (devices) this.devicesReadAt = this.now();
+    const fresh = this.now() - this.devicesReadAt < DEVICES_STALE_MS;
     this.snapshot = {
       elements,
-      devices: devices ?? this.snapshot?.devices ?? null,
-      energy: energy ?? this.snapshot?.energy ?? null,
+      devices: devices ?? (fresh ? this.snapshot?.devices ?? null : null),
+      energy: energy ?? (fresh ? this.snapshot?.energy ?? null : null),
       at: this.now(),
     };
     this.emit('update', this.snapshot);

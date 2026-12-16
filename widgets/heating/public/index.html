@@ -221,15 +221,21 @@
         else text.textContent = zone ? Homey.__(`widget.${state.water ? 'water_zone' : 'room_zone'}.${zone}`) : '';
       }
 
-      function showMessage(text, error = false) {
+      let messageTimer = null;
+
+      /** Show a message, for `ms` milliseconds when given; a newer message replaces it. */
+      function showMessage(text, error = false, ms = 0) {
+        clearTimeout(messageTimer);
         message = text ? { text, error } : null;
+        if (message && ms > 0) messageTimer = setTimeout(() => showMessage(null), ms);
         render();
       }
 
       function showError(err) {
-        showMessage(err?.message || Homey.__('widget.failed'), true);
-        setTimeout(() => showMessage(null), 5000);
+        showMessage(err?.message || Homey.__('widget.failed'), true, 5000);
       }
+
+      let loads = 0;
 
       async function load() {
         if (!deviceId) {
@@ -239,9 +245,13 @@
         }
         const query = new URLSearchParams({ device: deviceId });
         for (const key of ['eco', 'comfort', 'hot']) if (settings[key] !== undefined && settings[key] !== null && settings[key] !== '') query.set(key, settings[key]);
+        const request = ++loads;
         try {
-          state = await Homey.api('GET', `/?${query}`);
+          const answer = await Homey.api('GET', `/?${query}`);
+          if (request !== loads) return; // a newer read or reading came meanwhile
+          state = answer;
         } catch (err) {
+          if (request !== loads) return;
           state = { ...(state ?? EMPTY), available: false, message: err?.message ?? String(err) };
         }
         render();
@@ -299,7 +309,16 @@
 
       // the app tells open widgets when the circuit changes; a slow refresh covers the rest
       Homey.on('heating_state', (data) => {
-        if (data?.id === deviceId && local === null) load();
+        if (data?.id !== deviceId || local !== null) return;
+        // the event carries the new state: no need to read it again, unless the range
+        // changed (the coloured ranges of the slider depend on it)
+        if (state && data.state && data.state.min === state.min && data.state.max === state.max) {
+          loads++;
+          state = { ...state, ...data.state };
+          render();
+        } else {
+          load();
+        }
       });
       setInterval(() => {
         if (local === null) load();

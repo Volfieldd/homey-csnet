@@ -123,7 +123,9 @@ export default class DhwDevice extends CsnetZoneDevice {
     const temperature = coldestTemperature(tank.top, tank.bottom) ?? zone.currentTemperature;
     const stored = (this.getStoreValue(CYCLE_STORE) as LegionellaCycle | null) ?? null;
     const { cycle, report } = followCycle(stored, running, Date.now(), temperature, this.legionellaTarget);
-    if (cycle || stored) await this.setStoreValue(CYCLE_STORE, cycle).catch((err) => this.error('Could not keep the cycle', err));
+    if (JSON.stringify(cycle) !== JSON.stringify(stored)) {
+      await this.setStoreValue(CYCLE_STORE, cycle).catch((err) => this.error('Could not keep the cycle', err));
+    }
 
     if (before === null || running === before) return;
     const trigger = (card: string, tokens: Record<string, unknown>) => this.homey.flow.getDeviceTriggerCard(card)
