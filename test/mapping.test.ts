@@ -6,13 +6,13 @@ import {
   antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, boundTarget, dhwTankTemperatures, dhwTargetRange, hasPreset,
   heatingTargetRange, operationStatusId, preset, thermostatMode,
 } from '../lib/mapping.js';
-import { fixture } from './helpers/fakeCsnet.js';
+import { first, fixture } from './helpers/fakeCsnet.js';
 
 const DEVICES = fixture('ha-yutaki-s/installation_devices.json') as Record<string, unknown>;
 const ZONES = parseElements(fixture('ha-yutaki-s/elements.json'))?.zones ?? [];
 
 function zone(overrides: Partial<CsnetZone>): CsnetZone {
-  return { ...ZONES[0], ...overrides };
+  return { ...first(ZONES), ...overrides };
 }
 
 describe('heating zone mapping', () => {

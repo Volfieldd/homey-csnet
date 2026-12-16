@@ -63,19 +63,25 @@ export function zoneLimits(
 export function targetZones(min: number, max: number, limits: ZoneLimits = DHW_ZONE_LIMITS): Zone[] {
   if (!(max > min)) return [];
   const edges = [min];
+  let previous = min;
   for (const value of [limits.eco, limits.comfort, limits.hot]) {
-    edges.push(Math.min(max, Math.max(value, edges[edges.length - 1])));
+    previous = Math.min(max, Math.max(value, previous));
+    edges.push(previous);
   }
   edges.push(max);
-  return IDS
-    .map((id, index) => ({ id, from: edges[index], to: edges[index + 1] }))
-    .filter((zone) => zone.to > zone.from);
+  const zones: Zone[] = [];
+  IDS.forEach((id, index) => {
+    const from = edges[index];
+    const to = edges[index + 1];
+    if (from !== undefined && to !== undefined && to > from) zones.push({ id, from, to });
+  });
+  return zones;
 }
 
 /** The range a temperature falls in (a limit belongs to the range it starts). */
 export function zoneOf(value: number | null, zones: readonly Zone[]): ZoneId | null {
   if (value === null || zones.length === 0) return null;
-  let found = zones[0];
+  let [found] = zones;
   for (const zone of zones) if (value >= zone.from) found = zone;
-  return found.id;
+  return found?.id ?? null;
 }

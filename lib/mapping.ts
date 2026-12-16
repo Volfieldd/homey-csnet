@@ -13,7 +13,8 @@
  */
 
 import {
-  Mode, OperationStatus, WATER_HEATER_MAX_TEMPERATURE, WATER_HEATER_MIN_TEMPERATURE, ZoneType,
+  HEATING_MAX_TEMPERATURE, HEATING_MIN_TEMPERATURE, Mode, OperationStatus, WATER_CIRCUIT_MAX_HEAT, WATER_CIRCUIT_MIN_HEAT,
+  WATER_HEATER_MAX_TEMPERATURE, WATER_HEATER_MIN_TEMPERATURE, ZoneType,
 } from './csnet/constants.js';
 import type { Preset } from './csnet/commands.js';
 import { indoorSection, num, temperatureLimits } from './csnet/parse.js';
@@ -107,17 +108,27 @@ export function boundTarget(value: number, range: TargetRange): number | null {
   return Math.min(range.max, Math.max(range.min, Math.round(value / range.step) * range.step));
 }
 
+/** A circuit controlled on the water temperature (rather than the room's). */
+export function isWaterCircuit(zoneType: number | null): boolean {
+  return zoneType === ZoneType.C1_WATER || zoneType === ZoneType.C2_WATER;
+}
+
+/**
+ * Range of a heating zone's target before the unit reports one: the CSNet web app's
+ * defaults. Room circuits take tenths of a degree, water circuits whole degrees.
+ */
+export function defaultHeatingRange(water: boolean): TargetRange {
+  return water
+    ? { min: WATER_CIRCUIT_MIN_HEAT, max: WATER_CIRCUIT_MAX_HEAT, step: 1 }
+    : { min: HEATING_MIN_TEMPERATURE, max: HEATING_MAX_TEMPERATURE, step: 0.5 };
+}
+
 /** Range and step of the target temperature of a heating zone. */
 export function heatingTargetRange(zone: CsnetZone, devices: JsonObject | null): TargetRange {
   const zoneType = zone.zoneType ?? ZoneType.C1_AIR;
-  const water = zoneType === ZoneType.C1_WATER || zoneType === ZoneType.C2_WATER;
+  const fallback = defaultHeatingRange(isWaterCircuit(zoneType));
   const limits = temperatureLimits(zoneType, zone.mode, devices, zone.parentId);
-  return {
-    min: limits.min ?? (water ? 20 : 5),
-    max: limits.max ?? (water ? 80 : 35),
-    // room circuits take tenths of a degree, water circuits whole degrees
-    step: water ? 1 : 0.5,
-  };
+  return { min: limits.min ?? fallback.min, max: limits.max ?? fallback.max, step: fallback.step };
 }
 
 /** Highest hot water target when the unit reports none and the user set none. */

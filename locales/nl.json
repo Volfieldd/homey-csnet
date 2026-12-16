@@ -18,7 +18,6 @@
     "eco": "Eco"
   },
   "device": {
-    "dhw": "Warm water",
     "heatpump": "Warmtepomp"
   },
   "alarm": {

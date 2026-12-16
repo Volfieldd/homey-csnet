@@ -1,5 +1,6 @@
 import CsnetDevice from './CsnetDevice.js';
 import type { CsnetSnapshot } from './CsnetService.js';
+import { num } from './csnet/parse.js';
 import type { CsnetZone } from './csnet/types.js';
 import { boundTarget, type TargetRange } from './mapping.js';
 
@@ -20,8 +21,13 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
     return (this.getData() as { id: string }).id;
   }
 
+  /** Where the zone is, from the store written at pairing. */
   protected get zoneStore(): ZoneStore {
-    return this.getStore() as ZoneStore;
+    const store = this.getStore() as Record<string, unknown>;
+    const parentId = num(store.parentId);
+    const zoneType = num(store.zoneType);
+    if (parentId === null || zoneType === null) throw new Error(this.homey.__('errors.zone_not_found'));
+    return { parentId, zoneType };
   }
 
   /** Show the zone's readings. */

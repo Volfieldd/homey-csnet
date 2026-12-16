@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import {
   indoorUnitById, listIndoorUnits, unitModelName, unitReadings,
 } from '../lib/unit.js';
-import { fixture } from './helpers/fakeCsnet.js';
+import { first, fixture } from './helpers/fakeCsnet.js';
 
 const DEVICES = fixture('ha-yutaki-s/installation_devices.json') as Record<string, unknown>;
 
@@ -17,14 +17,14 @@ describe('indoor units', () => {
   it('lists the units of the installation and finds one by id only', () => {
     const units = listIndoorUnits(DEVICES);
     assert.equal(units.length, 1);
-    assert.equal(units[0].id, 6996);
+    assert.equal(units[0]?.id, 6996);
     assert.ok(indoorUnitById(DEVICES, 6996));
     assert.equal(indoorUnitById(DEVICES, 1), null, 'no fallback to another unit');
     assert.deepEqual(listIndoorUnits(null), []);
   });
 
   it('names the model', () => {
-    assert.equal(unitModelName(units()[0]), 'Yutaki S');
+    assert.equal(unitModelName(first(units())), 'Yutaki S');
     assert.equal(unitModelName(unit({ unitModel: 1 })), 'Yutaki SC');
     assert.equal(unitModelName(unit({ unitModel: 42 })), null);
     assert.equal(unitModelName(unit({})), null);
@@ -37,7 +37,7 @@ function units() {
 
 describe('unitReadings', () => {
   it('reads a running Yutaki S (Home Assistant sample)', () => {
-    assert.deepEqual(unitReadings(units()[0]), {
+    assert.deepEqual(unitReadings(first(units())), {
       outdoorTemperature: 3,
       waterInletTemperature: 39,
       waterOutletTemperature: 42,

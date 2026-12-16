@@ -60,7 +60,7 @@ describe('translations', () => {
     for (const file of files) {
       for (const [path, texts] of translations(read(file), file)) {
         for (const lang of LANGUAGES) {
-          if (texts[lang]) assert.deepEqual(marks(texts[lang]), marks(texts.en), `${path} (${lang})`);
+          if (texts[lang]) assert.deepEqual(marks(texts[lang]), marks(texts.en ?? ''), `${path} (${lang})`);
         }
       }
     }

@@ -14,6 +14,15 @@ export interface LegionellaCycle {
   reached: number | null;
 }
 
+/** A cycle read back from the device store, or null when the value is not one. */
+export function storedCycle(value: unknown): LegionellaCycle | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { startedAt, target, reached } = value as Record<string, unknown>;
+  const numberOrNull = (item: unknown) => (typeof item === 'number' && Number.isFinite(item) ? item : null);
+  const start = numberOrNull(startedAt);
+  return start === null ? null : { startedAt: start, target: numberOrNull(target), reached: numberOrNull(reached) };
+}
+
 /** What a finished cycle did. */
 export interface LegionellaReport {
   minutes: number;

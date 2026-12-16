@@ -62,18 +62,6 @@ export function setTemperatureForm(zoneType: number, parentId: number, mode: num
   return form;
 }
 
-/** Fixed water temperature of a circuit (only meaningful when its water law type is "fixed"). */
-export function setFixedWaterTemperatureForm(circuit: 1 | 2, parentId: number, mode: number, temperature: number): CsnetForm {
-  const form = base(parentId);
-  const whole = String(Math.trunc(temperature));
-  if (mode === Mode.HEAT || mode === Mode.AUTO) form[`fixTempHeatC${circuit}`] = whole;
-  if (mode === Mode.COOL || mode === Mode.AUTO) form[`fixTempCoolC${circuit}`] = whole;
-  if (mode !== Mode.HEAT && mode !== Mode.COOL && mode !== Mode.AUTO) {
-    throw new Error(`Invalid mode ${mode} for a fixed water temperature`);
-  }
-  return form;
-}
-
 /** Heat / cool / auto, which also switches the zone on; off only stops it and keeps the mode. */
 export function setHvacModeForm(zoneType: number, parentId: number, hvacMode: HvacMode, nowMs: number): CsnetForm {
   const form = zoneBase(zoneType, parentId, nowMs);
@@ -131,23 +119,4 @@ export function setDhwModeForm(parentId: number, dhwMode: DhwMode): CsnetForm {
 /** Hot water boost alone ("forced" heating of the tank). */
 export function setDhwBoostForm(parentId: number, on: boolean): CsnetForm {
   return { ...base(parentId), boostDHW: on ? '1' : '0' };
-}
-
-export function setSwimmingPoolForm(parentId: number, on: boolean): CsnetForm {
-  return { ...base(parentId), runStopSWP: on ? '1' : '0' };
-}
-
-/** Silent mode is a setting of the whole unit: there is no per-circuit key. */
-export function setSilentModeForm(zoneType: number, parentId: number, on: boolean, nowMs: number): CsnetForm {
-  return { ...zoneBase(zoneType, parentId, nowMs), silentMode: on ? '1' : '0' };
-}
-
-/** Fan coil speed of a circuit (standard models: 0 off, 1 low, 2 medium, 3 auto). */
-export function setFanSpeedForm(zoneType: number, parentId: number, speed: number, circuit: 1 | 2, nowMs: number): CsnetForm {
-  return { ...zoneBase(zoneType, parentId, nowMs), [`fan${circuit}Speed`]: String(speed) };
-}
-
-/** Form for /data/deletemyspecificalarm. */
-export function deleteAlarmForm(installationId: string | number, alarmId: string | number): CsnetForm {
-  return { installationId: String(installationId), alarmId: String(alarmId) };
 }

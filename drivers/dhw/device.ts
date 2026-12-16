@@ -1,7 +1,7 @@
 import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
-import { coldestTemperature, followCycle, type LegionellaCycle } from '../../lib/legionella.js';
+import { coldestTemperature, followCycle, storedCycle } from '../../lib/legionella.js';
 import {
   antiLegionellaRunning, antiLegionellaSetting, DHW_DEFAULT_MAX, dhwTankTemperatures, dhwTargetRange, operationStatusId,
   type TargetRange,
@@ -121,7 +121,7 @@ export default class DhwDevice extends CsnetZoneDevice {
 
     const tank = dhwTankTemperatures(snapshot.devices, zone.parentId);
     const temperature = coldestTemperature(tank.top, tank.bottom) ?? zone.currentTemperature;
-    const stored = (this.getStoreValue(CYCLE_STORE) as LegionellaCycle | null) ?? null;
+    const stored = storedCycle(this.getStoreValue(CYCLE_STORE));
     const { cycle, report } = followCycle(stored, running, Date.now(), temperature, this.legionellaTarget);
     if (JSON.stringify(cycle) !== JSON.stringify(stored)) {
       await this.setStoreValue(CYCLE_STORE, cycle).catch((err) => this.error('Could not keep the cycle', err));
