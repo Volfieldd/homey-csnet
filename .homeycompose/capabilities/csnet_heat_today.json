@@ -9,6 +9,7 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_heat_today.svg",
   "insights": true,
   "decimals": 0,
   "units": {

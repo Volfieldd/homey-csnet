@@ -9,6 +9,7 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_water_pressure.svg",
   "insights": true,
   "decimals": 2,
   "units": {

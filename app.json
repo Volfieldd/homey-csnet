@@ -2682,7 +2682,8 @@
       },
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_alarm_code.svg"
     },
     "csnet_alarm_text": {
       "type": "string",
@@ -2694,7 +2695,8 @@
       },
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_alarm_text.svg"
     },
     "csnet_antilegionella": {
       "type": "boolean",
@@ -2731,6 +2733,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_compressor.svg",
       "insights": true,
       "insightsTitleTrue": {
         "en": "Compressor started",
@@ -2756,6 +2759,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_compressor_frequency.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -2773,6 +2777,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_cop_month.svg",
       "insights": true,
       "decimals": 1
     },
@@ -2787,6 +2792,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_cop_year.svg",
       "insights": true,
       "decimals": 1
     },
@@ -2801,6 +2807,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_defrost.svg",
       "insights": true,
       "insightsTitleTrue": {
         "en": "Defrost started",
@@ -2826,6 +2833,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_electricity_month.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -2843,6 +2851,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_electricity_today.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -2860,6 +2869,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_health.svg",
       "values": [
         {
           "id": "ok",
@@ -2900,7 +2910,8 @@
       },
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_health_text.svg"
     },
     "csnet_heat_month": {
       "type": "number",
@@ -2913,6 +2924,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_heat_month.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -2930,6 +2942,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_heat_today.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -2947,6 +2960,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_meter_heat.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -3118,6 +3132,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_pump_speed.svg",
       "insights": true,
       "decimals": 0,
       "units": {
@@ -3135,6 +3150,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_water_pressure.svg",
       "insights": true,
       "decimals": 2,
       "units": {
