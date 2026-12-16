@@ -18,6 +18,8 @@
 <p align="center">
   <a href="docs/user-guide.md">User guide</a> ·
   <a href="docs/guide-utilisateur.md">Guide en français</a> ·
+  <a href="docs/benutzerhandbuch.md">Benutzerhandbuch</a> ·
+  <a href="docs/gebruikershandleiding.md">Gebruikershandleiding</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Volfieldd/homey-csnet/issues">Report a problem</a>
 </p>
@@ -123,7 +125,7 @@ Tried it on another setup? [Tell us how it went](https://github.com/Volfieldd/ho
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
+| [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md) · [Gebruikershandleiding](docs/gebruikershandleiding.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
 | [Development](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
 | [Publishing](docs/publishing.md) | How the app gets to the Homey App Store |
 | [Roadmap](docs/roadmap.md) | What comes next (French) |

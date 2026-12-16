@@ -7,10 +7,15 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 ### Added
 
 - Heat pump **monitoring**: low, high and falling water pressure (a possible leak, compared at the same water temperature), poor water circulation, a compressor that runs without making heat, water staying far under its target, short cycles, and a unit CSNet no longer hears from. Each check waits for the anomaly to last, is raised once until it is over, and can be turned off; the thresholds are device settings.
+- User guide in German and Dutch.
 - **Dashboard widget** for the heat pump's health: a green, orange or red badge, each problem in progress with when it started and what to check, the unit's own alarm, the water pressure and flow.
 - Heat pump **Health** and **Health details** capabilities, a **Problem detected** alarm for the device's status indicator (labelled *Problem* / *OK*), a Homey warning on the device while a problem is in progress, Flow cards **Problem detected**, **Problem over** and **A problem is in progress**, and a Homey timeline notification for each problem and its end.
 - Heat pump Flow cards **A reading fell below** and **A reading rose above**, for every reading of *A reading changed*.
 - Icons for the heat pump's own values: water pressure, circulator, compressor and its frequency, defrosting, alarm code and text, heat and electricity totals of the day and month, COP, health; and for the anti-legionella cycle, the operation status and comfort / eco.
+
+### Fixed
+
+- On circuits that can cool or run on auto, the thermostat modes showed in English in German and Dutch.
 
 ## [0.1.0] - not released yet
 

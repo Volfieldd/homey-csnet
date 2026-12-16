@@ -1,6 +1,6 @@
 # Guide utilisateur
 
-*[English version](user-guide.md)*
+*[English](user-guide.md) · [Deutsch](benutzerhandbuch.md) · [Nederlands](gebruikershandleiding.md)*
 
 CSNet Home relie Homey à une pompe à chaleur air-eau Hitachi par le cloud CSNet Manager. Ce guide présente l'ajout des objets, les trois types d'objets, leurs réglages et cartes Flow, les chiffres d'énergie, et que faire en cas de souci.
 

@@ -1,6 +1,6 @@
 # User guide
 
-*[Version française](guide-utilisateur.md)*
+*[Français](guide-utilisateur.md) · [Deutsch](benutzerhandbuch.md) · [Nederlands](gebruikershandleiding.md)*
 
 CSNet Home connects Homey to a Hitachi air-to-water heat pump through the CSNet Manager cloud. This guide covers pairing, the three kinds of devices, their settings and Flow cards, the energy figures, and what to do when something goes wrong.
 
