@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Forum post: the heat pump monitoring. Texts from locales/en.json. 1200 × 700. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="forum.css">
+<style>
+  body { height: 700px; background: #fff; }
+  .wrap { display: flex; gap: 34px; margin-top: 22px; }
+  .left { flex: 1; }
+  .right { width: 400px; flex: none; }
+  .states { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; font-size: 14px; color: var(--ink-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th { text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 0 10px 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 8.5px 10px 8.5px 0; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.3; }
+  td.check { font-weight: 600; white-space: nowrap; }
+  td.when { color: var(--ink-soft); font-size: 13.5px; }
+  .phone {
+    background: linear-gradient(160deg, #1F4E79, #0B2140 70%); border-radius: 30px; padding: 22px 16px 18px; height: 486px;
+    box-shadow: 0 10px 30px rgba(11, 33, 64, 0.25); position: relative;
+  }
+  .clock { text-align: center; color: #fff; font-size: 54px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; margin-top: 6px; }
+  .date { text-align: center; color: #C9D8E8; font-size: 14px; margin: 6px 0 22px; }
+  .notif { background: rgba(255,255,255,0.92); border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; }
+  .notif .h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+  .notif .h .ic { width: 20px; height: 20px; border-radius: 5px; background: #1F4E79; display: flex; align-items: center; justify-content: center; }
+  .notif .h .ic img { width: 14px; height: 14px; filter: invert(1); }
+  .notif .h span:last-child { margin-left: auto; }
+  .notif .t { margin-top: 6px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .notif .b { margin-top: 2px; font-size: 13.5px; line-height: 1.38; color: #3A3D48; }
+  .notif.faded { opacity: 0.8; }
+  .cap { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); text-align: center; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="eyebrow">Health monitoring</div>
+  <h1 class="title">Told about a leak before the unit raises an alarm</h1>
+  <p class="lead">The app checks every reading and waits for an anomaly to last before it tells you, once, until it is over. Every threshold is a device setting.</p>
+
+  <div class="wrap">
+    <div class="left">
+      <div class="states">Health:
+        <span class="pill ok"><span class="dot"></span>OK</span>
+        <span class="pill warn"><span class="dot"></span>To watch</span>
+        <span class="pill problem"><span class="dot"></span>Problem</span>
+      </div>
+      <table>
+        <tr><th>Check</th><th>Raised when</th><th></th></tr>
+        <tr><td class="check">Unit not reporting</td><td class="when">CSNet has not heard from the unit for 30 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Low water pressure</td><td class="when">Under the lowest pressure (1 bar) for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Water pressure drop</td><td class="when">−0.2 bar within 3 h, at a comparable water temperature</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Poor water circulation</td><td class="when">Pump running, flow under 5 L/min for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">No heat produced</td><td class="when">Compressor on for 45 min, under 1 °C between out and return</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">High water pressure</td><td class="when">Over the highest pressure (2.5 bar) for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Water not reaching its target</td><td class="when">More than 5 °C under its target for 2 h of running</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Short cycles</td><td class="when">More than 6 compressor starts in an hour</td><td><span class="pill warn">To watch</span></td></tr>
+      </table>
+    </div>
+
+    <div class="right">
+      <div class="phone">
+        <div class="clock">07:42</div>
+        <div class="date">Tuesday 16 December</div>
+        <div class="notif">
+          <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Flow</span><span>now</span></div>
+          <div class="t">Heat pump: water pressure drop</div>
+          <div class="b">Water pressure fell by 0.24 bar (from 1.45 to 1.21 bar) at the same water temperature. Look for a leak or a dripping safety valve.</div>
+        </div>
+        <div class="notif">
+          <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Timeline</span><span>now</span></div>
+          <div class="b"><b>Heat pump</b>: Water pressure drop. Water pressure fell by 0.24 bar (from 1.45 to 1.21 bar)…</div>
+        </div>
+        <div class="notif faded">
+          <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Timeline</span><span>yesterday</span></div>
+          <div class="b"><b>Heat pump</b>: Short cycles, back to normal.</div>
+        </div>
+      </div>
+      <div class="cap">Illustration: a Flow push notification and the timeline.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

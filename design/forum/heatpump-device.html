@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!-- Forum post: what the heat pump device shows, as a dark device sheet. Example values. 1200 × 500. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="forum.css">
+<style>
+  body { height: 500px; background: #121318; color: #F2F2F5; }
+  .frame { padding: 40px 48px 34px; }
+  .eyebrow { color: #FFC86B; }
+  h1.title { color: #fff; }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; }
+  .device { display: flex; align-items: center; gap: 14px; }
+  .device img { width: 62px; height: 62px; background: #fff; border-radius: 16px; padding: 4px; }
+  .device .n { font-size: 15px; color: #9A9AA5; }
+  .device .t { font-size: 22px; font-weight: 700; }
+  .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .group { background: #1F2029; border-radius: 18px; padding: 14px 16px 12px; }
+  .group.wide { grid-column: span 2; }
+  .group h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #9A9AA5; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; }
+  .wide .tiles { grid-template-columns: repeat(4, 1fr); }
+  .tile { display: flex; gap: 10px; align-items: center; padding: 7px 0; }
+  .tile .i { width: 34px; height: 34px; border-radius: 10px; background: #2B2C38; display: flex; align-items: center; justify-content: center; flex: none; }
+  .tile .i img, .tile .i svg { width: 19px; height: 19px; }
+  .tile .i img { filter: invert(1); opacity: 0.9; }
+  .tile .l { font-size: 12.5px; color: #9A9AA5; line-height: 1.2; }
+  .tile .v { font-size: 18px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+  .tile .v small { font-size: 13px; font-weight: 500; color: #9A9AA5; margin-left: 2px; }
+  .on { color: #2ECC71; }
+  .pill.ok { background: rgba(39, 174, 96, 0.18); color: #2ECC71; }
+  .note { margin-top: 18px; font-size: 13px; color: #6E7080; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top">
+    <div>
+      <div class="eyebrow">The heat pump device</div>
+      <h1 class="title">Everything the unit reports, in one place</h1>
+    </div>
+    <div class="device">
+      <img src="../../drivers/heatpump/assets/images/large.png" alt="">
+      <div><div class="n">Utility room</div><div class="t">Heat pump <span class="pill ok"><span class="dot"></span>OK</span></div></div>
+    </div>
+  </div>
+
+  <div class="groups">
+    <div class="group">
+      <h3>Temperatures</h3>
+      <div class="tiles">
+        <div class="tile"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div><div class="l">Outdoor</div><div class="v">3.5<small>°C</small></div></div></div>
+        <div class="tile"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><div><div class="l">Water target</div><div class="v">40<small>°C</small></div></div></div>
+        <div class="tile"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div><div class="l">Water out</div><div class="v">38.2<small>°C</small></div></div></div>
+        <div class="tile"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div><div class="l">Water return</div><div class="v">34.1<small>°C</small></div></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Water circuit</h3>
+      <div class="tiles">
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_water_pressure.svg" alt=""></div><div><div class="l">Water pressure</div><div class="v">1.26<small>bar</small></div></div></div>
+        <div class="tile"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div><div><div class="l">Water flow</div><div class="v">16.7<small>L/min</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_pump_speed.svg" alt=""></div><div><div class="l">Pump speed</div><div class="v">65<small>%</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_defrost.svg" alt=""></div><div><div class="l">Defrosting</div><div class="v">No</div></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Compressor</h3>
+      <div class="tiles">
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_compressor.svg" alt=""></div><div><div class="l">Compressor</div><div class="v on">Running</div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_compressor_frequency.svg" alt=""></div><div><div class="l">Frequency</div><div class="v">48<small>Hz</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_alarm_code.svg" alt=""></div><div><div class="l">Alarm code</div><div class="v">None</div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_health.svg" alt=""></div><div><div class="l">Health</div><div class="v on">OK</div></div></div>
+      </div>
+    </div>
+
+    <div class="group wide">
+      <h3>Energy · the electricity total feeds Homey Energy</h3>
+      <div class="tiles">
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_electricity_today.svg" alt=""></div><div><div class="l">Electricity today</div><div class="v">6.8<small>kWh</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_heat_today.svg" alt=""></div><div><div class="l">Heat today</div><div class="v">23.1<small>kWh</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_electricity_month.svg" alt=""></div><div><div class="l">Electricity this month</div><div class="v">112<small>kWh</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_heat_month.svg" alt=""></div><div><div class="l">Heat this month</div><div class="v">389<small>kWh</small></div></div></div>
+        <div class="tile"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div><div class="l">Electricity, total</div><div class="v">8 412<small>kWh</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_meter_heat.svg" alt=""></div><div><div class="l">Heat produced, total</div><div class="v">29 870<small>kWh</small></div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_cop_month.svg" alt=""></div><div><div class="l">COP this month</div><div class="v">3.47</div></div></div>
+        <div class="tile"><div class="i"><img src="../../assets/capabilities/csnet_cop_year.svg" alt=""></div><div><div class="l">COP over 12 months</div><div class="v">3.55</div></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>When the unit raises an alarm</h3>
+      <div style="font-size:14px; line-height:1.45; color:#C9CAD3;">
+        The code shows as on the unit (<b style="color:#fff">3E</b>), with <b style="color:#fff">what it means</b>, its origin and what to check, in your language, from CSNet Manager's own texts. Ready as Flow tokens for a push notification.
+      </div>
+    </div>
+  </div>
+
+  <div class="note">Illustration with example values. Every reading is also a Flow card: <i>changed</i>, <i>fell below</i>, <i>rose above</i>, <i>is above</i>.</div>
+</div>
+</body>
+</html>

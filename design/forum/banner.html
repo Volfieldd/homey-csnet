@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Forum post: opening banner. 1200 × 500. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="forum.css">
+<style>
+  body { height: 500px; background: var(--navy-900); overflow: hidden; position: relative; color: #fff; }
+  .scene { position: absolute; right: -95px; bottom: -60px; width: 880px; }
+  .fade {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #0B2140 0%, #0B2140 38%, rgba(11,33,64,0.85) 50%, rgba(11,33,64,0) 64%);
+  }
+  .text { position: absolute; left: 60px; top: 46px; width: 680px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #DDE7F2;
+  }
+  .badge b { color: var(--glow); }
+  h1 { margin: 20px 0 12px; font-size: 58px; line-height: 1; letter-spacing: -0.02em; }
+  h1 span { color: var(--glow); }
+  .sub { font-size: 21px; line-height: 1.4; color: #DDE7F2; margin: 0 0 24px; max-width: 520px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.09); font-size: 14px; font-weight: 500; color: #F3F6FA;
+  }
+  .chip svg { width: 17px; height: 17px; stroke: var(--glow); }
+  .foot { position: absolute; left: 60px; bottom: 26px; font-size: 14px; color: #9FB3C8; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+  <img class="scene" src="../app-image.svg" alt="">
+  <div class="fade"></div>
+  <div class="text">
+    <div class="badge"><b>●</b> Homey app · community · unofficial</div>
+    <h1>CSNet Home<br><span>for Homey</span></h1>
+    <p class="sub">Your Hitachi Yutaki or Yutampo heat pump in Homey, through CSNet Manager.</p>
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>Heating zones</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Hot water &amp; boost</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg>Heat pump readings</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Homey Energy &amp; COP</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Health monitoring</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Dashboard widgets</span>
+    </div>
+  </div>
+  <div class="foot">Homey Pro &amp; Self-Hosted Server 12.11+ · EN · FR · NL · DE</div>
+</body>
+</html>

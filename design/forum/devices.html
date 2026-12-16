@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Forum post: the three devices. 1200 × 580. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="forum.css">
+<style>
+  body { height: 580px; }
+  .cards { display: flex; gap: 20px; margin-top: 26px; }
+  .card { flex: 1; background: #fff; border-radius: 20px; box-shadow: 0 6px 24px rgba(15, 35, 60, 0.07); overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 14px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+  .head img { width: 84px; height: 84px; }
+  .head h2 { margin: 0; font-size: 21px; }
+  .head .cls { margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--navy-500); text-transform: uppercase; letter-spacing: 0.08em; }
+  .head .count { margin-top: 3px; font-size: 13px; color: var(--ink-soft); }
+  ul { list-style: none; margin: 0; padding: 12px 20px 16px; }
+  li { display: flex; gap: 11px; align-items: center; padding: 7px 0; font-size: 15px; line-height: 1.3; }
+  li img, li svg { width: 20px; height: 20px; flex: none; opacity: 0.8; }
+  li small { display: block; font-size: 12.5px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="eyebrow">Three kinds of devices</div>
+  <h1 class="title">Add what you have: each circuit, the tank and the unit</h1>
+
+  <div class="cards">
+    <div class="card">
+      <div class="head">
+        <img src="../../drivers/heating-zone/assets/images/large.png" alt="">
+        <div><div class="cls">Thermostat</div><h2>Heating zone</h2><div class="count">One per circuit: C1, C2</div></div>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Target temperature<small>within the unit's own limits</small></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg><span>Room or water temperature<small>room- and water-controlled circuits</small></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-7.5z"/></svg><span>Heat / off<small>cool and auto on units that have them</small></span></li>
+        <li><img src="../../assets/capabilities/csnet_preset.svg" alt=""><span>Comfort / eco</span></li>
+        <li><img src="../../assets/capabilities/csnet_operation_status.svg" alt=""><span>What the circuit is doing<small>heating, target reached, no demand…</small></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h10M9 10h6"/></svg><span>Dashboard widget</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <img src="../../drivers/dhw/assets/images/large.png" alt="">
+        <div><div class="cls">Water heater</div><h2>Hot water</h2><div class="count">The domestic hot water tank</div></div>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Target temperature<small>with an adjustable maximum</small></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg><span>Tank temperature</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M6.3 7.3a8 8 0 1 0 11.4 0"/></svg><span>On / off</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Boost<small>forced heating before a busy evening</small></span></li>
+        <li><img src="../../assets/capabilities/csnet_antilegionella.svg" alt=""><span>Anti-legionella cycle<small>when it starts, how long and how hot</small></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h10M9 10h6"/></svg><span>Dashboard widget</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <img src="../../drivers/heatpump/assets/images/large.png" alt="">
+        <div><div class="cls">Heat pump</div><h2>Heat pump</h2><div class="count">The outdoor unit, read-only</div></div>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg><span>Outdoor, outgoing, return and target water temperatures</span></li>
+        <li><img src="../../assets/capabilities/csnet_water_pressure.svg" alt=""><span>Water flow and pressure, pump speed</span></li>
+        <li><img src="../../assets/capabilities/csnet_compressor.svg" alt=""><span>Compressor and its frequency, defrosting</span></li>
+        <li><img src="../../assets/capabilities/csnet_alarm_text.svg" alt=""><span>Alarm code, and what it means<small>in your language, from CSNet's own texts</small></span></li>
+        <li><img src="../../assets/capabilities/csnet_health.svg" alt=""><span>Health: OK, to watch, problem</span></li>
+        <li><img src="../../assets/capabilities/csnet_cop_year.svg" alt=""><span>Electricity, heat and COP<small>the electricity feeds Homey Energy</small></span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>
