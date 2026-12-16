@@ -28,7 +28,7 @@ Found by a code review and a security audit before the first release.
 
 - Redirects are only followed on CSNet Manager's own site over HTTPS: the session cookies, and the login form, never go to another site or over plain HTTP.
 - After CSNet refused the credentials three times in a row, the app tries them only every 6 hours until a repair, so the CSNet account does not get locked.
-- At most 10 orders wait to be sent; a newer order of the same kind (the target of a zone...) replaces the one still waiting. A Flow in a loop can no longer flood CSNet.
+- At most 10 orders wait to be sent; a newer order of the same kind (the target of a zone...) replaces the last one queued if it has not started. A Flow in a loop can no longer flood CSNet.
 - Answers from CSNet larger than 8 MB are refused.
 - The credentials are forgotten when the last device of the app is deleted.
 - `.env` and system files can never be part of the app package; the CI actions are pinned by commit.

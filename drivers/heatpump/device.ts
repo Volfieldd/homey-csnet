@@ -22,8 +22,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<string | null> {
-    // the service keeps an earlier units list for a while: none means none for too long
-    if (!snapshot.devices) return this.homey.__('errors.cloud_unreachable');
+    // no units list in this poll: keep the last values, unless it has lasted too long
+    if (!snapshot.devices) return snapshot.devicesStale ? this.homey.__('errors.cloud_unreachable') : null;
     const { indoorId } = this;
     const indoor = indoorId === null ? null : indoorUnitById(snapshot.devices, indoorId);
     if (indoorId === null || !indoor) return this.homey.__('errors.zone_not_found');

@@ -52,6 +52,8 @@ export default abstract class CsnetDriver extends Homey.Driver {
   }
 
   override async onPair(session: PairSession): Promise<void> {
+    const ended = this.app.pairingStarted();
+    session.setHandler('disconnect', async () => ended());
     session.setHandler('showView', async (view: string) => {
       if (view === 'login_credentials' && this.app.hasCredentials && this.app.getService().snapshot) {
         await session.nextView();
