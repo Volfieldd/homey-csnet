@@ -187,7 +187,7 @@ How it works:
 **Being told**
 
 - The **Health** capability turns to *To watch* or *Problem*, and **Health details** says what to check.
-- The **Problem detected** alarm turns to *Problem* for a *Problem* (not for *To watch*): with the device's status indicator set to this alarm, the heat pump's tile shows it. Homey picks the tile's colour.
+- The **Problem detected** alarm (Homey's *Problem* alarm) turns on for a *Problem* (not for *To watch*) and when the unit raises its own alarm. Set the device's status indicator to this alarm: the heat pump's tile then shows "Problem". Homey picks the tile's colour. This alarm also brings Homey's Flow cards *A problem is detected*, *The problem is solved* and *There is a problem*.
 - While a problem or a *To watch* point is in progress, the device shows a Homey **warning** with the details; it goes away once everything is back to normal.
 - **Dashboard widget: Heat pump health.** Add it to a dashboard and choose your heat pump. It shows a green (*All good*), orange (*To watch*) or red (*Problem*) badge, each problem in progress with when it started and what to check, the unit's own alarm when it raises one, and the water pressure and flow.
 

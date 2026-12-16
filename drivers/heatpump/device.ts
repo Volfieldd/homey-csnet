@@ -56,7 +56,9 @@ export default class HeatPumpDevice extends CsnetDevice {
   protected override async registerListeners(): Promise<void> {
     // sensors only; devices added before the alarm texts or the monitoring get them
     await this.ensureCapability('csnet_alarm_text', true);
-    await this.ensureCapability('alarm_generic.health', true);
+    // Homey's Problem alarm replaces the first one, an alarm_generic shown as "Generic"
+    await this.ensureCapability('alarm_generic.health', false);
+    await this.ensureCapability('alarm_problem', true);
     await this.ensureCapability('csnet_health', true);
     await this.ensureCapability('csnet_health_text', true);
     this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')) };
@@ -140,8 +142,9 @@ export default class HeatPumpDevice extends CsnetDevice {
       await this.setStoreValue('health', state.active).catch((err) => this.error('Could not keep the health state', err));
     }
     const status = healthStatus(state.active);
-    // an alarm capability, so that the device's "any alarm" indicator shows a problem
-    await this.show('alarm_generic.health', status === 'problem');
+    // Homey's Problem alarm, for the device's status indicator: a problem the monitoring
+    // found, or the unit's own alarm (shown just before)
+    await this.show('alarm_problem', status === 'problem' || this.getCapabilityValue('alarm_generic') === true);
     await this.show('csnet_health', status);
     const text = this.healthText(state.active);
     await this.show('csnet_health_text', text);

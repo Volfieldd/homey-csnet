@@ -187,7 +187,7 @@ Comment ça marche :
 **Être prévenu**
 
 - La capacité **Santé** passe à *À surveiller* ou *Problème*, et **Détail de la santé** explique quoi vérifier.
-- L'alarme **Problème détecté** passe à *Problème* pour un *Problème* (pas pour *À surveiller*) : avec l'indicateur d'état de l'appareil réglé sur cette alarme, la tuile de la pompe à chaleur le montre. La couleur de la tuile est choisie par Homey.
+- L'alarme **Problème détecté** (l'alarme *Problème* de Homey) s'allume pour un *Problème* (pas pour *À surveiller*) et quand l'unité signale sa propre alarme. Réglez l'indicateur d'état de l'appareil sur cette alarme : la tuile de la pompe à chaleur affiche alors « Problème ». La couleur de la tuile est choisie par Homey. Cette alarme apporte aussi les cartes Flow de Homey *Un problème est détecté*, *Le problème est résolu* et *Il y a un problème*.
 - Tant qu'un problème ou un point *À surveiller* est en cours, l'appareil affiche un **avertissement** Homey avec le détail ; il disparaît quand tout est rentré dans l'ordre.
 - **Widget de tableau de bord : Santé de la pompe à chaleur.** Ajoutez-le à un tableau de bord et choisissez votre pompe à chaleur. Il affiche une pastille verte (*Tout va bien*), orange (*À surveiller*) ou rouge (*Problème*), chaque problème en cours avec son heure de début et quoi vérifier, l'alarme de l'unité si elle en signale une, et la pression et le débit d'eau.
 
