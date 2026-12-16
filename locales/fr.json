@@ -64,5 +64,48 @@
     "dhw_on": "Allumer l'eau chaude",
     "dhw_off": "Éteindre l'eau chaude",
     "legionella": "Cycle anti-légionelle en cours"
+  },
+  "health": {
+    "severity": {
+      "problem": "Problème",
+      "warning": "À surveiller"
+    },
+    "none": "Aucun problème détecté",
+    "notify": {
+      "raised": "**__device__** : __title__. __message__",
+      "resolved": "**__device__** : __title__, retour à la normale."
+    },
+    "unit_silent": {
+      "title": "Unité muette",
+      "message": "CSNet Manager n'a plus de nouvelles de la pompe à chaleur depuis __minutes__ min. Vérifiez son alimentation et le Wi-Fi du module ATW-IOT-01."
+    },
+    "pressure_low": {
+      "title": "Pression d'eau basse",
+      "message": "La pression d'eau est de __pressure__ bar, sous __min__ bar. Refaites le niveau du circuit de chauffage ; si elle baisse encore, cherchez une fuite."
+    },
+    "pressure_drop": {
+      "title": "Chute de pression",
+      "message": "La pression d'eau a baissé de __drop__ bar (de __reference__ à __pressure__ bar) à température d'eau comparable. Cherchez une fuite ou une soupape de sécurité qui goutte."
+    },
+    "pressure_high": {
+      "title": "Pression d'eau haute",
+      "message": "La pression d'eau est de __pressure__ bar, au-dessus de __max__ bar. Faites vérifier le vase d'expansion : la soupape de sécurité s'ouvre vers 3 bar."
+    },
+    "circulation": {
+      "title": "Mauvaise circulation d'eau",
+      "message": "La pompe tourne mais il ne passe que __flow__ L/min (minimum __min__ L/min). Vérifiez le filtre, l'air dans le circuit et les vannes."
+    },
+    "no_heat": {
+      "title": "Pas de chaleur produite",
+      "message": "Le compresseur tourne depuis __minutes__ min avec seulement __delta__ °C d'écart entre le départ et le retour d'eau : la pompe à chaleur ne chauffe pas. Appelez votre installateur si cela dure."
+    },
+    "slow_heating": {
+      "title": "Eau sous sa consigne",
+      "message": "Après __hours__ h de fonctionnement, l'eau de départ est à __temperature__ °C pour une consigne de __target__ °C."
+    },
+    "short_cycling": {
+      "title": "Cycles courts",
+      "message": "Le compresseur a démarré __starts__ fois en une heure (limite __limit__). Des démarrages fréquents l'usent : faites vérifier les réglages."
+    }
   }
 }

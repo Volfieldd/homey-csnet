@@ -5,11 +5,20 @@ import {
   cop, dateParts, energySummary, type EnergyAmounts,
 } from '../../lib/energy.js';
 import { num } from '../../lib/csnet/parse.js';
-import { alarmUnit, indoorUnitById, unitReadings } from '../../lib/unit.js';
+import {
+  activeIssues, checkHealth, emptyHealthState, HEALTH_CHECKS, healthSettings, healthStatus, storedIssues,
+  type HealthIssue, type HealthState,
+} from '../../lib/health.js';
+import {
+  alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings,
+} from '../../lib/unit.js';
 import { HEATPUMP_READINGS } from './readings.js';
 
 /** The indoor unit: temperatures, water circuit, compressor, alarms and energy. */
 export default class HeatPumpDevice extends CsnetDevice {
+
+  /** What the monitoring remembers between polls; the raised problems are also in the store. */
+  private health: HealthState = emptyHealthState();
 
   /** The indoor unit's id, from the store written at pairing; null if it is not there. */
   private get indoorId(): number | null {
@@ -17,8 +26,11 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   protected override async registerListeners(): Promise<void> {
-    // sensors only; devices added before the alarm texts get them
+    // sensors only; devices added before the alarm texts or the monitoring get them
     await this.ensureCapability('csnet_alarm_text', true);
+    await this.ensureCapability('csnet_health', true);
+    await this.ensureCapability('csnet_health_text', true);
+    this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')) };
   }
 
   protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<string | null> {
@@ -43,7 +55,76 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy, indoorId);
     await this.triggerReadingChanges(before);
+    await this.watchHealth(readings, unitLastContact(snapshot.devices, indoorId));
     return null;
+  }
+
+  /** Whether a problem of this kind ('any' for any) is in progress. */
+  hasHealthProblem(check: string): boolean {
+    return check === 'any' ? Object.keys(this.health.active).length > 0 : check in this.health.active;
+  }
+
+  /** Look for signs of trouble in this poll, show the result and report what changed. */
+  private async watchHealth(readings: UnitReadings, lastContact: number | null): Promise<void> {
+    const settings = this.getSettings() as Record<string, unknown>;
+    const before = this.health.active;
+    const { state, raised, resolved } = checkHealth(this.health, {
+      time: Date.now(),
+      lastContact,
+      pressure: readings.waterPressure,
+      flow: readings.waterFlow,
+      pumpRunning: readings.pumpRunning,
+      compressorRunning: readings.compressorRunning,
+      defrosting: readings.defrosting,
+      cooling: readings.cooling === true,
+      waterOut: readings.waterOutletTemperature,
+      waterIn: readings.waterInletTemperature,
+      waterTarget: readings.waterTargetTemperature,
+    }, healthSettings(settings));
+    this.health = state;
+
+    const key = (active: HealthState['active']) => HEALTH_CHECKS.map((check) => `${check}:${active[check]?.since ?? ''}`).join();
+    if (key(before) !== key(state.active)) {
+      await this.setStoreValue('health', state.active).catch((err) => this.error('Could not keep the health state', err));
+    }
+    await this.show('csnet_health', healthStatus(state.active));
+    await this.show('csnet_health_text', this.healthText(state.active));
+
+    const notify = settings.health_notify !== false;
+    for (const issue of raised) await this.reportHealth(issue, 'heatpump_health_problem', notify ? 'raised' : null);
+    for (const issue of resolved) await this.reportHealth(issue, 'heatpump_health_resolved', notify ? 'resolved' : null);
+  }
+
+  /** One problem: its whole text; several: their titles. */
+  private healthText(active: HealthState['active']): string {
+    const issues = activeIssues(active);
+    const [only] = issues;
+    if (!only) return this.homey.__('health.none');
+    if (issues.length === 1) return `${this.issueTexts(only).title}: ${this.issueTexts(only).message}`;
+    return issues.map((issue) => this.issueTexts(issue).title).join(' · ');
+  }
+
+  private issueTexts(issue: HealthIssue): { title: string; message: string } {
+    const decimal = this.homey.i18n.getLanguage() === 'en' ? '.' : ',';
+    const values = Object.fromEntries(Object.entries(issue.values)
+      .map(([name, value]) => [name, String(value).replace('.', decimal)]));
+    return {
+      title: this.homey.__(`health.${issue.check}.title`),
+      message: this.homey.__(`health.${issue.check}.message`, values),
+    };
+  }
+
+  private async reportHealth(issue: HealthIssue, card: string, notification: 'raised' | 'resolved' | null): Promise<void> {
+    const { title, message } = this.issueTexts(issue);
+    this.log(card === 'heatpump_health_problem' ? 'Problem' : 'Problem over', issue.check, issue.values);
+    await this.homey.flow.getDeviceTriggerCard(card)
+      .trigger(this, { title, message, severity: this.homey.__(`health.severity.${issue.severity}`) }, { check: issue.check })
+      .catch((err) => this.error(`Could not run ${card}`, err));
+    if (notification) {
+      const excerpt = this.homey.__(`health.notify.${notification}`, { device: this.getName(), title, message });
+      await this.homey.notifications.createNotification({ excerpt })
+        .catch((err) => this.error('Could not write the notification', err));
+    }
   }
 
   private readingValues(): Map<string, unknown> {
@@ -52,14 +133,19 @@ export default class HeatPumpDevice extends CsnetDevice {
     ]));
   }
 
-  /** Run "a reading changed" for each reading with a new value (not on the first reading). */
+  /**
+   * Run "a reading changed", "fell below" and "rose above" for each reading with a new
+   * value (not on the first reading); the cards compare with their own value.
+   */
   private async triggerReadingChanges(before: Map<string, unknown>): Promise<void> {
-    const card = this.homey.flow.getDeviceTriggerCard('heatpump_reading_changed');
+    const cards = ['heatpump_reading_changed', 'heatpump_reading_fell_below', 'heatpump_reading_rose_above'];
     for (const [id, value] of this.readingValues()) {
       const previous = before.get(id);
       if (typeof value !== 'number' || typeof previous !== 'number' || value === previous) continue;
-      await card.trigger(this, { value }, { reading: id })
-        .catch((err) => this.error('Could not run heatpump_reading_changed', err));
+      for (const card of cards) {
+        await this.homey.flow.getDeviceTriggerCard(card).trigger(this, { value }, { reading: id, previous, value })
+          .catch((err) => this.error(`Could not run ${card}`, err));
+      }
     }
   }
 

@@ -1,0 +1,12 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Health details",
+    "fr": "Détail de la santé",
+    "nl": "Details gezondheid",
+    "de": "Zustandsdetails"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

@@ -64,5 +64,48 @@
     "dhw_on": "Warmwasser einschalten",
     "dhw_off": "Warmwasser ausschalten",
     "legionella": "Legionellenschutz läuft"
+  },
+  "health": {
+    "severity": {
+      "problem": "Problem",
+      "warning": "Beobachten"
+    },
+    "none": "Kein Problem erkannt",
+    "notify": {
+      "raised": "**__device__**: __title__. __message__",
+      "resolved": "**__device__**: __title__, wieder normal."
+    },
+    "unit_silent": {
+      "title": "Gerät meldet sich nicht",
+      "message": "CSNet Manager hat seit __minutes__ min nichts von der Wärmepumpe gehört. Prüfen Sie die Stromversorgung und das WLAN des Moduls ATW-IOT-01."
+    },
+    "pressure_low": {
+      "title": "Niedriger Wasserdruck",
+      "message": "Der Wasserdruck beträgt __pressure__ bar, unter __min__ bar. Füllen Sie den Heizkreis nach; fällt er wieder, suchen Sie ein Leck."
+    },
+    "pressure_drop": {
+      "title": "Abfall des Wasserdrucks",
+      "message": "Der Wasserdruck ist um __drop__ bar gefallen (von __reference__ auf __pressure__ bar) bei gleicher Wassertemperatur. Suchen Sie ein Leck oder ein tropfendes Sicherheitsventil."
+    },
+    "pressure_high": {
+      "title": "Hoher Wasserdruck",
+      "message": "Der Wasserdruck beträgt __pressure__ bar, über __max__ bar. Lassen Sie das Ausdehnungsgefäß prüfen: Das Sicherheitsventil öffnet bei etwa 3 bar."
+    },
+    "circulation": {
+      "title": "Schlechter Wasserumlauf",
+      "message": "Die Pumpe läuft, aber es fließen nur __flow__ L/min (mindestens __min__ L/min). Prüfen Sie den Filter, Luft im Kreis und die Ventile."
+    },
+    "no_heat": {
+      "title": "Keine Wärme erzeugt",
+      "message": "Der Verdichter läuft seit __minutes__ min mit nur __delta__ °C zwischen Vor- und Rücklauf: Die Wärmepumpe heizt nicht. Rufen Sie Ihren Installateur, wenn es anhält."
+    },
+    "slow_heating": {
+      "title": "Wasser erreicht Sollwert nicht",
+      "message": "Nach __hours__ h Betrieb hat der Vorlauf __temperature__ °C bei einem Sollwert von __target__ °C."
+    },
+    "short_cycling": {
+      "title": "Kurze Takte",
+      "message": "Der Verdichter ist in einer Stunde __starts__-mal gestartet (Grenze __limit__). Häufige Starts verschleißen ihn: Lassen Sie die Einstellungen prüfen."
+    }
   }
 }
