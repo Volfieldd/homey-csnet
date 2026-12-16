@@ -2,7 +2,7 @@
 
 ## What this app holds
 
-The app stores the user's CSNet Manager user name and password in its settings on their Homey, and sends them only to CSNet Manager (`https://www.csnetmanager.com`) to sign in. It opens no port, calls no other service, and needs no Homey permission.
+The app stores the user's CSNet Manager user name and password in its settings on their Homey, and sends them only to CSNet Manager (`https://www.csnetmanager.com`) to sign in. It opens no port, calls no other service, and needs no Homey permission. It follows a redirect only on CSNet Manager's own site over HTTPS, so the session cookies and the login form never go elsewhere, and it forgets the credentials when the last device is deleted.
 
 Anyone who can sign in to CSNet Manager with those credentials can change the heating and hot water of the installation. A weakness that could expose the credentials, send them elsewhere, or let someone else send orders is a security issue.
 

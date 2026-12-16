@@ -178,7 +178,7 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 
 | Vous voyez | Que faire |
 | --- | --- |
-| *CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.* | Votre mot de passe a changé, ou CSNet l'a refusé plusieurs fois. Utilisez **Réparer** sur un objet et reconnectez-vous. |
+| *CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.* | Votre mot de passe a changé, ou CSNet l'a refusé plusieurs fois. L'app ne le réessaie alors que toutes les 6 heures, pour ne pas faire bloquer le compte. Utilisez **Réparer** sur un objet et reconnectez-vous. |
 | *CSNet Manager ne répond pas. L'app continue d'essayer.* | CSNet Manager (ou votre connexion internet) est injoignable depuis environ 3 minutes. Les objets reviennent d'eux-mêmes. Vérifiez que l'application CSNET Home fonctionne. |
 | *Cette zone ne fait plus partie de l'installation CSNet Manager.* | Le circuit ou le ballon a été supprimé ou recréé dans CSNet. Supprimez l'objet et ajoutez-le à nouveau. |
 | *CSNet Manager n'a pas accepté la commande. Réessayez plus tard.* | Réessayez un peu plus tard. Si cela continue, vérifiez que la même modification fonctionne dans l'application CSNET Home. |
@@ -188,7 +188,7 @@ Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps av
 
 ## Confidentialité
 
-Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs.
+Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, elle les oublie.
 
 ## Crédits
 
