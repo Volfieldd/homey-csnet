@@ -1,12 +1,41 @@
 import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
+import { coldestTemperature, followCycle, storedCycle } from '../../lib/legionella.js';
 import {
-  antiLegionellaRunning, DHW_DEFAULT_MAX, dhwTargetRange, operationStatusId,
+  antiLegionellaRunning, antiLegionellaSetting, DHW_DEFAULT_MAX, dhwTankTemperatures, dhwTargetRange, operationStatusId,
+  type TargetRange,
 } from '../../lib/mapping.js';
+import { WATER_HEATER_MIN_TEMPERATURE } from '../../lib/csnet/constants.js';
+
+/** Device store key of the anti-legionella cycle in progress. */
+const CYCLE_STORE = 'legionella_cycle';
+
+/** What the dashboard widget shows of the tank. */
+export interface DhwWidgetState {
+  name: string;
+  available: boolean;
+  message: string | null;
+  current: number | null;
+  target: number | null;
+  min: number;
+  max: number;
+  step: number;
+  on: boolean | null;
+  boost: boolean | null;
+  /** The unit's anti-legionella cycle is running. */
+  legionella: boolean | null;
+  /** Its setting (°C), when known. */
+  legionellaTarget: number | null;
+}
+
+/** The event the widget listens to; its data is the device id and a DhwWidgetState. */
+export const DHW_WIDGET_EVENT = 'dhw_state';
 
 /** The domestic hot water tank. */
 export default class DhwDevice extends CsnetZoneDevice {
+
+  private legionellaTarget: number | null = null;
 
   protected override async registerListeners(): Promise<void> {
     // devices paired before 0.1.0 had 0 ("what the unit reports") in this setting
@@ -17,9 +46,10 @@ export default class DhwDevice extends CsnetZoneDevice {
 
     this.registerCapabilityListener('target_temperature', async (value: number) => {
       const zone = this.requireZone();
+      const target = this.boundedTarget(value);
       await this.order(
-        () => this.app.getService().client.setTemperature(zoneType, parentId, zone.mode, value),
-        { target_temperature: value },
+        () => this.app.getService().client.setTemperature(zoneType, parentId, zone.mode, target),
+        { target_temperature: target },
       );
     });
 
@@ -42,12 +72,73 @@ export default class DhwDevice extends CsnetZoneDevice {
     });
   }
 
+  /** The tank as the dashboard widget shows it. */
+  widgetState(): DhwWidgetState {
+    const available = this.getAvailable();
+    return {
+      name: this.getName(),
+      available,
+      message: available ? null : this.unavailableMessage,
+      current: this.currentValue<number>('measure_temperature'),
+      target: this.currentValue<number>('target_temperature'),
+      ...this.targetRange(),
+      on: this.currentValue<boolean>('onoff'),
+      boost: this.currentValue<boolean>('power_boost'),
+      legionella: this.currentValue<boolean>('csnet_antilegionella'),
+      legionellaTarget: this.legionellaTarget,
+    };
+  }
+
+  protected override defaultTargetRange(): TargetRange {
+    return { min: WATER_HEATER_MIN_TEMPERATURE, max: DHW_DEFAULT_MAX, step: 1 };
+  }
+
+  /** Turn hot water production on or off from the widget. */
+  async setPowerFromWidget(on: boolean): Promise<void> {
+    await this.triggerCapabilityListener('onoff', on);
+  }
+
+  async setBoostFromWidget(on: boolean): Promise<void> {
+    await this.triggerCapabilityListener('power_boost', on);
+  }
+
   override async onSettings({ changedKeys }: { changedKeys: string[] }): Promise<void> {
     if (changedKeys.includes('max_temperature') && this.zone && this.snapshot) {
       // the new range applies once the settings are saved
       this.homey.setTimeout(() => {
         if (this.zone && this.snapshot) this.applyZone(this.zone, this.snapshot).catch((err) => this.error(err));
       }, 0);
+    }
+  }
+
+  /** Show the unit's anti-legionella cycle, and say what it did when it ends. */
+  private async followLegionella(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
+    const running = antiLegionellaRunning(snapshot.devices, zone.parentId);
+    this.legionellaTarget = antiLegionellaSetting(snapshot.devices, zone.parentId);
+    const before = this.getCapabilityValue('csnet_antilegionella') as boolean | null;
+    await this.show('csnet_antilegionella', running);
+    if (running === null) return;
+
+    const tank = dhwTankTemperatures(snapshot.devices, zone.parentId);
+    const temperature = coldestTemperature(tank.top, tank.bottom) ?? zone.currentTemperature;
+    const stored = storedCycle(this.getStoreValue(CYCLE_STORE));
+    const { cycle, report } = followCycle(stored, running, Date.now(), temperature, this.legionellaTarget);
+    if (JSON.stringify(cycle) !== JSON.stringify(stored)) {
+      await this.setStoreValue(CYCLE_STORE, cycle).catch((err) => this.error('Could not keep the cycle', err));
+    }
+
+    if (before === null || running === before) return;
+    const trigger = (card: string, tokens: Record<string, unknown>) => this.homey.flow.getDeviceTriggerCard(card)
+      .trigger(this, tokens).catch((err) => this.error('Flow trigger failed', err));
+    if (running) {
+      await trigger('dhw_antilegionella_started', { target: this.legionellaTarget ?? 0 });
+    } else {
+      await trigger('dhw_antilegionella_ended', {
+        duration: report?.minutes ?? 0,
+        temperature: report?.temperature ?? 0,
+        target: report?.target ?? this.legionellaTarget ?? 0,
+        reached: report?.reached === true,
+      });
     }
   }
 
@@ -60,15 +151,10 @@ export default class DhwDevice extends CsnetZoneDevice {
     await this.show('target_temperature', zone.settingTemperature);
     await this.show('onoff', zone.onOff === null ? null : zone.onOff === 1);
     await this.show('power_boost', zone.doingBoost);
-    await this.show('csnet_operation_status', operationStatusId(zone.operationStatus));
+    await this.showOperation(operationStatusId(zone.operationStatus), 'dhw_operation_changed');
 
-    const running = antiLegionellaRunning(snapshot.devices, zone.parentId);
-    const before = this.getCapabilityValue('csnet_antilegionella') as boolean | null;
-    await this.show('csnet_antilegionella', running);
-    if (running !== null && before !== null && running !== before) {
-      const card = running ? 'dhw_antilegionella_started' : 'dhw_antilegionella_ended';
-      await this.homey.flow.getDeviceTriggerCard(card).trigger(this).catch((err) => this.error('Flow trigger failed', err));
-    }
+    await this.followLegionella(zone, snapshot);
+    await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
   }
 
 }

@@ -14,14 +14,28 @@ const PENDING_MS = 3 * 60_000;
 export default abstract class CsnetDevice extends Homey.Device {
 
   protected snapshot: CsnetSnapshot | null = null;
+  /** Why the device is unavailable, as shown to the user; null while available. */
+  protected unavailableMessage: string | null = null;
   private readonly pending = new Map<string, { value: unknown; until: number }>();
+  /** Snapshots and failures are handled one at a time, in the order they came. */
+  private queue: Promise<void> = Promise.resolve();
   private readonly onUpdate = (snapshot: CsnetSnapshot) => {
-    this.handleUpdate(snapshot).catch((err) => this.error('Update failed', err));
+    this.serially(() => this.handleUpdate(snapshot)).catch((err) => this.error('Update failed', err));
   };
 
   private readonly onFailure = (failure: CsnetFailure) => {
-    this.handleFailure(failure).catch((err) => this.error('Failure handling failed', err));
+    this.serially(() => this.handleFailure(failure)).catch((err) => this.error('Failure handling failed', err));
   };
+
+  /**
+   * Run a task after the ones before it. Without this, a reading could start while the
+   * previous one waits (alarm texts) and both would run the same Flow card.
+   */
+  private serially(task: () => Promise<void>): Promise<void> {
+    const run = this.queue.then(task);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
 
   protected get app(): CsnetApp {
     return this.homey.app as CsnetApp;
@@ -33,9 +47,9 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.app.events.on('failure', this.onFailure);
     const snapshot = this.app.hasCredentials ? this.app.getService().snapshot : null;
     if (snapshot) {
-      await this.handleUpdate(snapshot);
+      await this.serially(() => this.handleUpdate(snapshot));
     } else if (!this.app.hasCredentials) {
-      await this.setUnavailable(this.homey.__('errors.no_account'));
+      await this.markUnavailable(this.homey.__('errors.no_account'));
     }
   }
 
@@ -46,31 +60,40 @@ export default abstract class CsnetDevice extends Homey.Device {
 
   override async onDeleted(): Promise<void> {
     await this.onUninit();
+    await this.app.forgetAccountIfUnused(this);
   }
 
   /** Register the capability listeners (orders). */
   protected abstract registerListeners(): Promise<void>;
 
   /**
-   * Show this device's readings. Returns false when the snapshot does not have this
-   * device's zone or unit (the device then shows as unavailable).
+   * Show this device's readings. Returns why the device is unavailable (the snapshot
+   * does not have its zone or unit), or null.
    */
-  protected abstract applySnapshot(snapshot: CsnetSnapshot): Promise<boolean>;
+  protected abstract applySnapshot(snapshot: CsnetSnapshot): Promise<string | null>;
 
   private async handleUpdate(snapshot: CsnetSnapshot): Promise<void> {
     this.snapshot = snapshot;
-    if (!(await this.applySnapshot(snapshot))) {
-      await this.setUnavailable(this.homey.__('errors.zone_not_found'));
+    const problem = await this.applySnapshot(snapshot);
+    if (problem !== null) {
+      await this.markUnavailable(problem);
       return;
     }
     if (!this.getAvailable()) await this.setAvailable();
+    this.unavailableMessage = null;
+  }
+
+  private async markUnavailable(message: string): Promise<void> {
+    if (!this.getAvailable() && this.unavailableMessage === message) return;
+    this.unavailableMessage = message;
+    await this.setUnavailable(message);
   }
 
   private async handleFailure(failure: CsnetFailure): Promise<void> {
     if (failure.authFailed) {
-      await this.setUnavailable(this.homey.__('errors.auth_failed'));
+      await this.markUnavailable(this.homey.__('errors.auth_failed'));
     } else if (failure.consecutiveFailures >= FAILURES_BEFORE_UNAVAILABLE) {
-      await this.setUnavailable(this.homey.__('errors.cloud_unreachable'));
+      await this.markUnavailable(this.homey.__('errors.cloud_unreachable'));
     }
   }
 
@@ -87,6 +110,18 @@ export default abstract class CsnetDevice extends Homey.Device {
     }
     if (this.getCapabilityValue(capability) !== value) {
       await this.setCapabilityValue(capability, value).catch((err) => this.error(`Could not set ${capability}`, err));
+    }
+  }
+
+  /**
+   * Like show, for a value the app computes: null clears what an earlier reading set
+   * (a monthly COP at the start of a month).
+   */
+  protected async showComputed(capability: string, value: number | null): Promise<void> {
+    if (value !== null) {
+      await this.show(capability, value);
+    } else if (this.hasCapability(capability) && this.getCapabilityValue(capability) !== null) {
+      await this.setCapabilityValue(capability, null).catch((err) => this.error(`Could not clear ${capability}`, err));
     }
   }
 

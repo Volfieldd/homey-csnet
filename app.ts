@@ -16,13 +16,29 @@ const SETTING_PASSWORD = 'password';
 export default class CsnetApp extends Homey.App {
 
   readonly events = new EventEmitter();
-  private service: CsnetService | null = null;
+  private service: CsnetService<NodeJS.Timeout> | null = null;
+  /** Pairing sessions open now: the account must not be forgotten under them. */
+  private pairing = 0;
+  /** Devices deleted, which getDevices may still list while they go. */
+  private readonly deleted = new Set<string>();
+
+  /** Track a pairing session until it closes. */
+  pairingStarted(): () => void {
+    this.pairing++;
+    let open = true;
+    return () => {
+      if (open) this.pairing--;
+      open = false;
+    };
+  }
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
-    const username = this.homey.settings.get(SETTING_USERNAME) as string | null;
-    const password = this.homey.settings.get(SETTING_PASSWORD) as string | null;
-    if (username && password) this.startService(username, password);
+    const username: unknown = this.homey.settings.get(SETTING_USERNAME);
+    const password: unknown = this.homey.settings.get(SETTING_PASSWORD);
+    if (typeof username === 'string' && typeof password === 'string' && username && password) {
+      this.startService(this.createClient(username, password));
+    }
     this.log('CSNet Home has been initialized');
   }
 
@@ -36,31 +52,43 @@ export default class CsnetApp extends Homey.App {
   }
 
   /** The service, or an error telling the user to add a device first. */
-  getService(): CsnetService {
+  getService(): CsnetService<NodeJS.Timeout> {
     if (!this.service) throw new Error(this.homey.__('errors.no_account'));
     return this.service;
   }
 
-  /** Check credentials against CSNet Manager without keeping them. */
-  async validateCredentials(username: string, password: string): Promise<boolean> {
-    return CsnetClient.validateCredentials({
-      username,
-      password,
-      log: (...args) => this.log(...args),
-      error: (...args) => this.error(...args),
-    });
-  }
-
-  /** Keep new credentials and start over with them. */
-  async setCredentials(username: string, password: string): Promise<void> {
+  /**
+   * Sign in with new credentials. When CSNet accepts them, keep them and start over
+   * with this signed-in client (no second login); otherwise change nothing.
+   */
+  async signIn(username: string, password: string): Promise<boolean> {
+    const client = this.createClient(username, password);
+    if (!(await client.login())) return false;
     this.homey.settings.set(SETTING_USERNAME, username);
     this.homey.settings.set(SETTING_PASSWORD, password);
-    this.startService(username, password);
+    this.startService(client);
+    return true;
   }
 
-  private startService(username: string, password: string): void {
+  /**
+   * Forget the account once its last device is gone: the password should not stay on
+   * the Homey for nothing. Adding a device asks for it again.
+   */
+  async forgetAccountIfUnused(deleted: Homey.Device): Promise<void> {
+    this.deleted.add(deleted.getId());
+    const others = Object.values(this.homey.drivers.getDrivers())
+      .flatMap((driver) => driver.getDevices())
+      .filter((device) => !this.deleted.has(device.getId()));
+    if (others.length > 0 || this.pairing > 0) return;
     this.service?.stop();
-    const client = new CsnetClient({
+    this.service = null;
+    this.homey.settings.unset(SETTING_USERNAME);
+    this.homey.settings.unset(SETTING_PASSWORD);
+    this.log('Last device deleted: the CSNet account is forgotten');
+  }
+
+  private createClient(username: string, password: string): CsnetClient {
+    return new CsnetClient({
       username,
       password,
       log: (...args) => this.log(...args),
@@ -69,11 +97,15 @@ export default class CsnetApp extends Homey.App {
         this.homey.setTimeout(resolve, ms);
       }),
     });
-    const service = new CsnetService(client, {
+  }
+
+  private startService(client: CsnetClient): void {
+    this.service?.stop();
+    const service = new CsnetService<NodeJS.Timeout>(client, {
       setTimeout: (callback, ms) => this.homey.setTimeout(callback, ms),
-      clearTimeout: (handle) => this.homey.clearTimeout(handle as NodeJS.Timeout),
+      clearTimeout: (handle) => this.homey.clearTimeout(handle),
       setInterval: (callback, ms) => this.homey.setInterval(callback, ms),
-      clearInterval: (handle) => this.homey.clearInterval(handle as NodeJS.Timeout),
+      clearInterval: (handle) => this.homey.clearInterval(handle),
     });
     service.on('update', (snapshot: CsnetSnapshot) => this.events.emit('update', snapshot));
     service.on('failure', (failure: CsnetFailure) => {

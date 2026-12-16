@@ -16,8 +16,19 @@ export const INSTALLATION_DEVICES_PATH = '/data/installationdevices';
 export const INSTALLATION_ALARMS_PATH = '/data/installationalarms';
 export const POWER_INDOORS_PATH = '/data/power/indoors';
 export const INSTALLATIONS_PATH = '/data/installations';
-export const DELETE_ALARM_PATH = '/data/deletemyspecificalarm';
 export const HEAT_SETTINGS_PATH = '/data/indoor/heat_setting';
+/** CSNet Manager's texts, one file per language (alarm descriptions among them). */
+export const TRANSLATIONS_PATH = '/translations';
+export const TRANSLATION_FILES: Readonly<Record<string, string>> = {
+  en: 'english.json',
+  fr: 'french.json',
+  es: 'spanish.json',
+  pl: 'polish.json',
+  de: 'german.json',
+  it: 'italian.json',
+  nl: 'dutch.json',
+  pt: 'portuguesse.json', // sic
+};
 
 /** CSNet Manager serves its login page (HTTP 200) when the session is not valid. */
 export const LOGIN_PAGE_MARKER = 'loadContent("login")';
@@ -49,6 +60,15 @@ export const LOGIN_BACKOFF_BASE_MS = 60_000;
 export const LOGIN_BACKOFF_MAX_MS = 1_800_000;
 /** Consecutive rejected logins before asking the user for new credentials. */
 export const MAX_AUTH_REJECTIONS = 3;
+/**
+ * Once the credentials were refused MAX_AUTH_REJECTIONS times: the delay before trying
+ * them again (a repair gives new ones at once). Rare enough not to get the account locked.
+ */
+export const AUTH_FAILED_RETRY_MS = 6 * 3_600_000;
+/** Orders waiting to be sent at most; more are refused (a Flow in a loop, a script). */
+export const MAX_WAITING_ORDERS = 10;
+/** Largest answer read from CSNet (the translation files are the largest, under 1 MB). */
+export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 
 /** Minimum time between two orders: CSNet ignores an order that follows another too closely. */
 export const WRITE_SPACING_MS = 1_500;

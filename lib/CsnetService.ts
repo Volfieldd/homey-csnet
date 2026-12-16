@@ -1,15 +1,18 @@
 import { EventEmitter } from 'node:events';
-import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS } from './csnet/constants.js';
+import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS, TRANSLATION_FILES } from './csnet/constants.js';
+import type { Texts } from './alarm.js';
 import type { CsnetClient } from './csnet/CsnetClient.js';
 import type { CsnetElements, CsnetProblemRecord, JsonObject } from './csnet/types.js';
 
 /** What the last successful poll read. */
 export interface CsnetSnapshot {
   elements: CsnetElements;
-  /** Answer of /data/installationdevices; the previous one is kept when a poll misses it. */
+  /** Answer of /data/installationdevices; the previous one stands in for a missing one (DEVICES_STALE_MS at most). */
   devices: JsonObject | null;
   /** Answer of /data/power/indoors (energy records), read every ENERGY_INTERVAL_MS; the previous one is kept. */
   energy: unknown[] | null;
+  /** No units list for DEVICES_STALE_MS: the unit's readings would be frozen. */
+  devicesStale: boolean;
   at: number;
 }
 
@@ -21,12 +24,12 @@ export interface CsnetFailure {
   problems: Record<string, CsnetProblemRecord>;
 }
 
-/** Timers of the app: Homey's managed timers in the app, fakes in tests. */
-export interface Timers {
-  setTimeout(callback: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-  setInterval(callback: () => void, ms: number): unknown;
-  clearInterval(handle: unknown): void;
+/** Timers of the app: Homey's managed timers in the app, fakes in tests. H: their handle. */
+export interface Timers<H> {
+  setTimeout(callback: () => void, ms: number): H;
+  clearTimeout(handle: H): void;
+  setInterval(callback: () => void, ms: number): H;
+  clearInterval(handle: H): void;
 }
 
 /** Delays of the reads that follow an order: CSNet applies orders after a while. */
@@ -35,24 +38,41 @@ export const REFRESH_AFTER_ORDER_MS = [5_000, 30_000];
 /** The server records energy by the hour: no need to read it at every poll. */
 export const ENERGY_INTERVAL_MS = 15 * 60_000;
 
+/** After a failed energy read: try again this soon rather than a whole interval later. */
+export const ENERGY_RETRY_MS = 2 * 60_000;
+
+/**
+ * The units list (and the energy records) of an earlier poll stand in for a missing one,
+ * but not for longer than this: past it, the heat pump shows as unavailable rather than
+ * with frozen readings.
+ */
+export const DEVICES_STALE_MS = 10 * 60_000;
+
+/** Wait this long before trying to read CSNet's texts again after a failure. */
+export const TEXTS_RETRY_MS = 10 * 60_000;
+
 /**
  * One poller per account, shared by every device: reads the zones and the indoor units
  * every interval and emits `update` (CsnetSnapshot) or `failure` (CsnetFailure).
  */
-export class CsnetService extends EventEmitter {
+export class CsnetService<H = unknown> extends EventEmitter {
 
   snapshot: CsnetSnapshot | null = null;
   consecutiveFailures = 0;
   private readonly pollIntervalMs: number;
-  private interval: unknown = null;
-  private readonly pending = new Set<unknown>();
+  private interval: H | null = null;
+  private readonly pending = new Set<H>();
   private inFlight: Promise<CsnetSnapshot | null> | null = null;
   private stopped = false;
   private energyReadAt: number | null = null;
+  /** When the units list in the snapshot was read. */
+  private devicesReadAt = 0;
+  private readonly texts = new Map<string, Promise<Texts | null>>();
+  private textsRetryAt = 0;
 
   constructor(
     readonly client: CsnetClient,
-    private readonly timers: Timers,
+    private readonly timers: Timers<H>,
     private readonly now: () => number = Date.now,
     pollIntervalMs: number = DEFAULT_POLL_INTERVAL_MS,
   ) {
@@ -63,6 +83,8 @@ export class CsnetService extends EventEmitter {
   /** Read now, then every interval. */
   start(): void {
     this.stopped = false;
+    // a units list missing at start is not stale yet
+    if (this.devicesReadAt === 0) this.devicesReadAt = this.now();
     if (this.interval === null) {
       this.interval = this.timers.setInterval(() => {
         this.refresh().catch(() => undefined);
@@ -89,8 +111,38 @@ export class CsnetService extends EventEmitter {
     return this.inFlight;
   }
 
-  /** Read again a little after an order, to show what the unit made of it. */
+  /**
+   * CSNet Manager's texts (alarm descriptions…) in a language, English filling what it
+   * misses. Read once per language; after a failure, not again for TEXTS_RETRY_MS.
+   * Returns null while they cannot be read.
+   */
+  async getTexts(language: string): Promise<Texts | null> {
+    const cached = this.texts.get(language);
+    if (cached) return cached;
+    if (this.now() < this.textsRetryAt) return null;
+    const loading = (async () => {
+      // a language CSNet has no file for gets English only, read once
+      const languages = language === 'en' || !(language in TRANSLATION_FILES) ? ['en'] : ['en', language];
+      const files = await Promise.all(languages.map((code) => this.client.getTranslations(code).catch(() => null)));
+      if (files.some((file) => file === null)) {
+        this.texts.delete(language);
+        this.textsRetryAt = this.now() + TEXTS_RETRY_MS;
+        return null;
+      }
+      // the last file wins for the keys they share
+      return Object.assign({}, ...files) as Texts;
+    })();
+    this.texts.set(language, loading);
+    return loading;
+  }
+
+  /**
+   * Read again a little after an order, to show what the unit made of it. Orders in a
+   * row share one series of reads, after the last one.
+   */
   refreshSoon(delays: number[] = REFRESH_AFTER_ORDER_MS): void {
+    for (const handle of this.pending) this.timers.clearTimeout(handle);
+    this.pending.clear();
     for (const delay of delays) {
       const handle = this.timers.setTimeout(() => {
         this.pending.delete(handle);
@@ -109,9 +161,10 @@ export class CsnetService extends EventEmitter {
       energyDue ? this.client.getPowerData().catch(() => null) : Promise.resolve(null),
     ]);
     if (this.stopped) return null;
+    // energy not read, or read with nothing to show it with: soon again
+    if (energyDue && (!energy || !elements)) this.energyReadAt = this.now() - ENERGY_INTERVAL_MS + ENERGY_RETRY_MS;
 
     if (!elements) {
-      if (energyDue && !energy) this.energyReadAt = null;
       this.consecutiveFailures++;
       const failure: CsnetFailure = {
         consecutiveFailures: this.consecutiveFailures,
@@ -124,10 +177,13 @@ export class CsnetService extends EventEmitter {
 
     this.consecutiveFailures = 0;
     this.client.problems.clear();
+    if (devices) this.devicesReadAt = this.now();
+    const fresh = this.now() - this.devicesReadAt < DEVICES_STALE_MS;
     this.snapshot = {
       elements,
-      devices: devices ?? this.snapshot?.devices ?? null,
-      energy: energy ?? this.snapshot?.energy ?? null,
+      devices: devices ?? (fresh ? this.snapshot?.devices ?? null : null),
+      energy: energy ?? (fresh ? this.snapshot?.energy ?? null : null),
+      devicesStale: !fresh,
       at: this.now(),
     };
     this.emit('update', this.snapshot);

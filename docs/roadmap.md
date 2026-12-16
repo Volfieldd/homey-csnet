@@ -49,7 +49,7 @@ Dans HA, l'anti-légionelle est **en lecture seule** : un statut (`antiLegionell
 | Zone C1 | `elementType 1` (régulation sur la température de la pièce), nommée « Thermostat Mobile » | Consigne en dixièmes de degré (`settingTempRoomZ1`), plage 11–35 °C, confort/éco disponible (`ecocomfort = 1`) |
 | Zone ECS | `elementType 3`, consigne 54 °C, ballon à 50 °C | `dhwMax = 0`, donc la limite retombe sur 80 °C par défaut. Il faudra un réglage « consigne max ECS » |
 | Boost ECS | `hasBoost = false` mais `doingBoost = true` | L'unité annonce ne pas avoir de boost alors qu'elle en exécute un : **le boost doit être proposé quoi que dise `hasBoost`** (même constat que l'option `always_offer_dhw_boost` de HA) |
-| Anti-légionelle | `antiLegionellaStatusDHW = 0`, consigne 55 °C | Lecture OK ; le déclenchement reste à étudier (R&D) |
+| Anti-légionelle | `antiLegionellaStatusDHW = 0`, consigne 55 °C | Lecture OK, bilan de fin de cycle ; CSNet ne permet pas de le déclencher (vérifié par l'utilisateur), c'est le cycle de l'unité, réglé sur son contrôleur |
 | Hydraulique | `waterFlow = 10`, `waterPressure = 63` | Selon HA : débit = valeur / 10 (1,0 m³/h), pression = valeur / 50 (1,26 bar) |
 | Réponses | 112 champs `heatingStatus`, historique d'énergie disponible (`/data/power/indoors`) | Base de la Phase 3 |
 
@@ -175,11 +175,12 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 - Débit, pressions, compresseur, COP, consommation, intégration Homey Energy.
 - Alarmes, avec libellés FR/EN.
 
-### Phase 4 : Flows avancés et finition
-- Ensemble complet des cartes Flow, anti-légionelle (si la R&D aboutit).
-- Cartes pour les sous-capabilities de la PAC (température extérieure, COP…), que Homey ne génère pas.
-- Widget de tableau de bord avec un curseur de consigne ECS à plages de couleur (le cadran natif ne peut pas être coloré).
-- Réglages : intervalle de polling, consigne max ECS, option « toujours proposer le boost », user-agent.
+### Phase 4 : Flows avancés et finition — **en grande partie faite**
+- ~~Cartes pour les sous-capabilities de la PAC (température extérieure, COP…)~~ : « une mesure a changé » et « une mesure est au-dessus de ».
+- ~~Cartes « fonctionnement »~~ pour les circuits et l'ECS.
+- ~~Libellés des codes d'alarme~~ : textes de CSNet Manager (repris de `alarm_codes.py`).
+- ~~Widgets de tableau de bord ECS et chauffage à plages de couleur~~.
+- Reste : lancer l'anti-légionelle (si la R&D aboutit) ; réglages (intervalle de polling, « toujours proposer le boost », user-agent).
 - Insights (historiques), capabilities masquées par défaut pour les données très techniques.
 
 ### Phase 5 : qualité et publication Store — **assets, README et doc faits**, publication à lancer (voir `docs/publishing.md`)

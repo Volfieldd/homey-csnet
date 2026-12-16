@@ -1,7 +1,9 @@
 {
   "name": {
     "en": "Hot water",
-    "fr": "Eau chaude sanitaire"
+    "fr": "Eau chaude sanitaire",
+    "nl": "Warm water",
+    "de": "Warmwasser"
   },
   "class": "waterheater",
   "capabilities": [
@@ -22,7 +24,9 @@
     "power_boost": {
       "title": {
         "en": "Forced heating (boost)",
-        "fr": "Chauffe forcée (boost)"
+        "fr": "Chauffe forcée (boost)",
+        "nl": "Geforceerd opwarmen (boost)",
+        "de": "Schnellaufheizung (Boost)"
       }
     }
   },
@@ -44,23 +48,33 @@
       "options": {
         "title": {
           "en": "CSNet Manager account",
-          "fr": "Compte CSNet Manager"
+          "fr": "Compte CSNet Manager",
+          "nl": "CSNet Manager-account",
+          "de": "CSNet Manager-Konto"
         },
         "usernameLabel": {
           "en": "User name",
-          "fr": "Identifiant"
+          "fr": "Identifiant",
+          "nl": "Gebruikersnaam",
+          "de": "Benutzername"
         },
         "usernamePlaceholder": {
           "en": "CSNet Manager user name",
-          "fr": "Identifiant CSNet Manager"
+          "fr": "Identifiant CSNet Manager",
+          "nl": "Gebruikersnaam CSNet Manager",
+          "de": "CSNet Manager-Benutzername"
         },
         "passwordLabel": {
           "en": "Password",
-          "fr": "Mot de passe"
+          "fr": "Mot de passe",
+          "nl": "Wachtwoord",
+          "de": "Passwort"
         },
         "passwordPlaceholder": {
           "en": "Password",
-          "fr": "Mot de passe"
+          "fr": "Mot de passe",
+          "nl": "Wachtwoord",
+          "de": "Passwort"
         }
       }
     },
@@ -83,15 +97,21 @@
       "options": {
         "title": {
           "en": "CSNet Manager account",
-          "fr": "Compte CSNet Manager"
+          "fr": "Compte CSNet Manager",
+          "nl": "CSNet Manager-account",
+          "de": "CSNet Manager-Konto"
         },
         "usernameLabel": {
           "en": "User name",
-          "fr": "Identifiant"
+          "fr": "Identifiant",
+          "nl": "Gebruikersnaam",
+          "de": "Benutzername"
         },
         "passwordLabel": {
           "en": "Password",
-          "fr": "Mot de passe"
+          "fr": "Mot de passe",
+          "nl": "Wachtwoord",
+          "de": "Passwort"
         }
       }
     }
@@ -108,11 +128,15 @@
       },
       "label": {
         "en": "Highest target temperature",
-        "fr": "Consigne maximale"
+        "fr": "Consigne maximale",
+        "nl": "Hoogste doeltemperatuur",
+        "de": "Höchste Solltemperatur"
       },
       "hint": {
         "en": "Highest target the app offers (60 °C by default). A lower limit reported by the unit still applies. Set it to what your tank and heat pump allow.",
-        "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur."
+        "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur.",
+        "nl": "Hoogste doeltemperatuur die de app aanbiedt (standaard 60 °C). Een lagere grens van het toestel blijft gelden. Stel in wat je boiler en warmtepomp toelaten.",
+        "de": "Höchste Solltemperatur, die die App anbietet (standardmäßig 60 °C). Eine niedrigere Grenze des Geräts gilt weiterhin. Stellen Sie ein, was Ihr Speicher und Ihre Wärmepumpe erlauben."
       }
     }
   ]

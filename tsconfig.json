@@ -5,6 +5,7 @@
     "outDir": ".homeybuild/",
     "strict": true,
     "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
     "skipLibCheck": true
   },
   "exclude": [

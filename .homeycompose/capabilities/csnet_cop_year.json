@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "COP over 12 months",
-    "fr": "COP sur 12 mois"
+    "fr": "COP sur 12 mois",
+    "nl": "COP over 12 maanden",
+    "de": "COP über 12 Monate"
   },
   "getable": true,
   "setable": false,

@@ -1,0 +1,90 @@
+{
+  "name": {
+    "en": "Heating",
+    "fr": "Chauffage",
+    "nl": "Verwarming",
+    "de": "Heizung"
+  },
+  "height": 236,
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "class": "thermostat"
+    }
+  },
+  "settings": [
+    {
+      "id": "eco",
+      "type": "number",
+      "title": {
+        "en": "Eco up to (°C)",
+        "fr": "Éco jusqu'à (°C)",
+        "nl": "Eco tot (°C)",
+        "de": "Eco bis (°C)"
+      },
+      "hint": {
+        "en": "Blue below this. Empty: 19 °C for a room, 35 °C for a circuit controlled on the water.",
+        "fr": "Bleu en dessous. Vide : 19 °C pour une pièce, 35 °C pour un circuit piloté sur l'eau.",
+        "nl": "Blauw hieronder. Leeg: 19 °C voor een kamer, 35 °C voor een circuit dat op de watertemperatuur regelt.",
+        "de": "Darunter blau. Leer: 19 °C für einen Raum, 35 °C für einen über die Wassertemperatur geregelten Heizkreis."
+      },
+      "min": 5,
+      "max": 80
+    },
+    {
+      "id": "comfort",
+      "type": "number",
+      "title": {
+        "en": "Comfort up to (°C)",
+        "fr": "Confort jusqu'à (°C)",
+        "nl": "Comfort tot (°C)",
+        "de": "Komfort bis (°C)"
+      },
+      "hint": {
+        "en": "Green up to this. Empty: 21 °C for a room, 45 °C for the water.",
+        "fr": "Vert jusque-là. Vide : 21 °C pour une pièce, 45 °C pour l'eau.",
+        "nl": "Groen tot hier. Leeg: 21 °C voor een kamer, 45 °C voor het water.",
+        "de": "Bis hier grün. Leer: 21 °C für einen Raum, 45 °C für das Wasser."
+      },
+      "min": 5,
+      "max": 80
+    },
+    {
+      "id": "hot",
+      "type": "number",
+      "title": {
+        "en": "Warm up to (°C)",
+        "fr": "Chaud jusqu'à (°C)",
+        "nl": "Warm tot (°C)",
+        "de": "Warm bis (°C)"
+      },
+      "hint": {
+        "en": "Orange up to this, red above. Empty: 23 °C for a room, 55 °C for the water.",
+        "fr": "Orange jusque-là, rouge au-delà. Vide : 23 °C pour une pièce, 55 °C pour l'eau.",
+        "nl": "Oranje tot hier, rood daarboven. Leeg: 23 °C voor een kamer, 55 °C voor het water.",
+        "de": "Bis hier orange, darüber rot. Leer: 23 °C für einen Raum, 55 °C für das Wasser."
+      },
+      "min": 5,
+      "max": 80
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setTarget": {
+      "method": "PUT",
+      "path": "/target"
+    },
+    "setPower": {
+      "method": "PUT",
+      "path": "/power"
+    },
+    "setPreset": {
+      "method": "PUT",
+      "path": "/preset"
+    }
+  }
+}

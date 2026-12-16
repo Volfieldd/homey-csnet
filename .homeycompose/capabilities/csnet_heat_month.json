@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Heat this month",
-    "fr": "Chaleur ce mois-ci"
+    "fr": "Chaleur ce mois-ci",
+    "nl": "Warmte deze maand",
+    "de": "Wärme diesen Monat"
   },
   "getable": true,
   "setable": false,

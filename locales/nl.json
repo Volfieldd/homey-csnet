@@ -1,0 +1,68 @@
+{
+  "errors": {
+    "no_account": "Nog geen CSNet Manager-account: voeg een apparaat toe om in te loggen.",
+    "auth_failed": "CSNet Manager weigerde de inloggegevens. Repareer het apparaat om ze opnieuw in te voeren.",
+    "cloud_unreachable": "CSNet Manager antwoordt niet. De app blijft het proberen.",
+    "zone_not_found": "Deze zone hoort niet meer bij de CSNet Manager-installatie.",
+    "no_reading_yet": "Nog geen gegevens van CSNet Manager. Probeer het over een minuut opnieuw.",
+    "order_failed": "CSNet Manager heeft de opdracht niet aanvaard. Probeer het later opnieuw.",
+    "mode_not_supported": "Je warmtepomp biedt deze modus niet.",
+    "preset_not_supported": "Dit circuit heeft geen keuze comfort / eco."
+  },
+  "pair": {
+    "missing_credentials": "Voer je gebruikersnaam en wachtwoord van CSNet Manager in.",
+    "login_failed": "CSNet Manager weigerde deze inloggegevens, of was niet bereikbaar."
+  },
+  "preset": {
+    "comfort": "Comfort",
+    "eco": "Eco"
+  },
+  "device": {
+    "heatpump": "Warmtepomp"
+  },
+  "alarm": {
+    "none": "Geen",
+    "unknown": "Onbekend alarm: zie de servicehandleiding"
+  },
+  "widget": {
+    "no_device": "Kies een warmwaterapparaat in de instellingen van de widget.",
+    "bad_value": "Geen temperatuur.",
+    "in_tank": "in de boiler",
+    "target": "Doel",
+    "boost": "Boost",
+    "off": "Warm water staat uit",
+    "sending": "Versturen…",
+    "failed": "Niet verstuurd, probeer opnieuw.",
+    "zone": {
+      "eco": "Eco: lauw, het goedkoopst",
+      "comfort": "Comfort: douchen en afwassen",
+      "hot": "Heet: de warmtepomp moet harder werken",
+      "very_hot": "Zeer heet: kans op verbranding, vaak het elektrische element"
+    },
+    "decrease": "Doel verlagen",
+    "increase": "Doel verhogen",
+    "no_zone": "Kies een verwarmingszone in de instellingen van de widget.",
+    "in_room": "in de kamer",
+    "water_temp": "water",
+    "power_on": "Verwarming aanzetten",
+    "power_off": "Verwarming uitzetten",
+    "heating_off": "Verwarming staat uit",
+    "comfort": "Comfort",
+    "eco": "Eco",
+    "room_zone": {
+      "eco": "Eco: koel, het goedkoopst",
+      "comfort": "Comfort: het gebruikelijke advies is 19 °C",
+      "hot": "Warm: elke graad kost ongeveer 7 % meer",
+      "very_hot": "Zeer warm: hoog verbruik"
+    },
+    "water_zone": {
+      "eco": "Laag: de warmtepomp is het efficiëntst",
+      "comfort": "Middel: radiatoren",
+      "hot": "Hoog: het rendement daalt",
+      "very_hot": "Zeer hoog: slecht rendement, vaak het elektrische element"
+    },
+    "dhw_on": "Warm water aanzetten",
+    "dhw_off": "Warm water uitzetten",
+    "legionella": "Anti-legionellacyclus bezig"
+  }
+}

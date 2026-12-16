@@ -1,11 +1,32 @@
 {
   "type": "enum",
-  "title": { "en": "Comfort / eco", "fr": "Confort / éco" },
+  "title": {
+    "en": "Comfort / eco",
+    "fr": "Confort / éco",
+    "nl": "Comfort / eco",
+    "de": "Komfort / Eco"
+  },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "comfort", "title": { "en": "Comfort", "fr": "Confort" } },
-    { "id": "eco", "title": { "en": "Eco", "fr": "Éco" } }
+    {
+      "id": "comfort",
+      "title": {
+        "en": "Comfort",
+        "fr": "Confort",
+        "nl": "Comfort",
+        "de": "Komfort"
+      }
+    },
+    {
+      "id": "eco",
+      "title": {
+        "en": "Eco",
+        "fr": "Éco",
+        "nl": "Eco",
+        "de": "Eco"
+      }
+    }
   ]
 }
