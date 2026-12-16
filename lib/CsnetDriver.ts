@@ -45,10 +45,9 @@ export default abstract class CsnetDriver extends Homey.Driver {
   private async login({ username, password }: Credentials): Promise<boolean> {
     const user = String(username ?? '').trim();
     if (!user || !password) throw new Error(this.homey.__('pair.missing_credentials'));
-    if (!(await this.app.validateCredentials(user, password))) {
+    if (!(await this.app.signIn(user, password))) {
       throw new Error(this.homey.__('pair.login_failed'));
     }
-    await this.app.setCredentials(user, password);
     return true;
   }
 
