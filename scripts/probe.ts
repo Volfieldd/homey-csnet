@@ -28,14 +28,22 @@ const ZONE_NAMES: Record<number, string> = {
 };
 
 /** Names of places and installations can be an address: hide them in the saved files. */
+const HIDDEN = '**REDACTED**';
+/** Names the user gave (gateway, rooms): they often say where the house is. */
+const NAME_KEYS = new Set(['name', 'deviceName', 'parentName']);
+
+function hideNamesDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(hideNamesDeep);
+  if (!isObject(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+    key,
+    NAME_KEYS.has(key) && typeof item === 'string' ? HIDDEN : hideNamesDeep(item),
+  ]));
+}
+
 function hideNames(description: string, answer: unknown): unknown {
-  if (description === 'elements' && isObject(answer) && isObject(answer.data)) {
-    return { ...answer, data: { ...answer.data, name: '**REDACTED**' } };
-  }
-  if (description === 'installations' && isObject(answer) && Array.isArray(answer.data)) {
-    return { ...answer, data: answer.data.map((item) => (isObject(item) ? { ...item, name: '**REDACTED**' } : item)) };
-  }
-  return answer;
+  const named = ['elements', 'installation devices', 'installations'];
+  return named.includes(description) ? hideNamesDeep(answer) : answer;
 }
 
 async function main(): Promise<void> {

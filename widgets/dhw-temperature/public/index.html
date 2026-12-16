@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --zone-eco: var(--homey-color-blue-500, #2b7de9);
+      --zone-comfort: var(--homey-color-green-500, #27ae60);
+      --zone-hot: var(--homey-color-orange-500, #f39c12);
+      --zone-very_hot: var(--homey-color-red-500, #e74c3c);
+      --track-height: 10px;
+      --thumb-size: 26px;
+    }
+
+    body { margin: 0; user-select: none; -webkit-user-select: none; }
+    button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:disabled { cursor: default; opacity: 0.4; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: var(--homey-su-2, 8px); }
+
+    .current { display: flex; align-items: baseline; gap: var(--homey-su-2, 8px); min-width: 0; }
+    .current-value {
+      font-size: var(--homey-font-size-xxlarge, 32px);
+      line-height: var(--homey-line-height-xxlarge, 40px);
+      font-weight: var(--homey-font-weight-bold, 700);
+      white-space: nowrap;
+    }
+    .unit { font-size: 0.6em; font-weight: var(--homey-font-weight-medium, 500); }
+
+    /* the controls never leave the frame: on a very narrow widget they go under the temperature */
+    .top { flex-wrap: wrap; row-gap: var(--homey-su-1, 4px); }
+    .controls { display: flex; align-items: center; gap: var(--homey-su-2, 8px); flex: none; margin-left: auto; }
+    .power {
+      width: 32px; height: 32px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.3)); background: transparent;
+    }
+    .power svg { width: 16px; height: 16px; }
+    .power[aria-pressed="true"] { background: var(--zone-comfort); border-color: var(--zone-comfort); color: var(--homey-text-color-white, #fff); }
+    .boost {
+      display: inline-flex; align-items: center; gap: var(--homey-su-1, 4px);
+      padding: var(--homey-su-1, 4px) var(--homey-su-3, 12px);
+      border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.3));
+      border-radius: 999px; background: transparent;
+      font-size: var(--homey-font-size-small, 14px); line-height: var(--homey-line-height-small, 20px);
+    }
+    .boost svg { width: 14px; height: 14px; }
+    .boost[aria-pressed="true"] {
+      background: var(--zone-hot); border-color: var(--zone-hot); color: var(--homey-text-color-white, #fff);
+    }
+
+    .target-row { margin-top: var(--homey-su-3, 12px); }
+    .target-value {
+      font-size: var(--homey-font-size-large, 20px); line-height: var(--homey-line-height-large, 28px);
+      font-weight: var(--homey-font-weight-medium, 500); min-width: 4.5ch; text-align: center;
+    }
+    .stepper { display: flex; align-items: center; gap: var(--homey-su-1, 4px); }
+    .step {
+      width: 32px; height: 32px; border-radius: 50%; padding: 0;
+      border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.3)); background: transparent;
+      font-size: 20px; line-height: 1;
+    }
+
+    .slider { position: relative; height: var(--thumb-size); margin-top: var(--homey-su-2, 8px); }
+    .track {
+      position: absolute; left: 0; right: 0; top: 50%; height: var(--track-height);
+      transform: translateY(-50%); border-radius: var(--track-height);
+      background: var(--homey-color-mono-100, #e5e5e5);
+    }
+    input[type="range"] {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+      background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+    }
+    input[type="range"]:disabled { cursor: default; }
+    input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: var(--thumb-size); }
+    input[type="range"]::-moz-range-track { background: transparent; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: var(--thumb-size); height: var(--thumb-size); border-radius: 50%;
+      background: var(--homey-color-white, #fff); border: 3px solid var(--thumb-color, var(--zone-comfort));
+      box-sizing: border-box; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: var(--thumb-size); height: var(--thumb-size); border-radius: 50%;
+      background: var(--homey-color-white, #fff); border: 3px solid var(--thumb-color, var(--zone-comfort));
+      box-sizing: border-box;
+    }
+
+    .scale { margin-top: var(--homey-su-1, 4px); }
+    .zone { display: flex; align-items: center; gap: var(--homey-su-2, 8px); margin-top: var(--homey-su-2, 8px); min-height: 20px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--thumb-color, transparent); }
+    .message { color: var(--homey-text-color-light, #888); }
+    .zone.legionella .dot { background: var(--zone-hot); }
+    .message .dot, .zone.message .dot { background: var(--homey-text-color-light, #888); }
+    .message.error { color: var(--homey-text-color-danger, #e74c3c); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="homey-widget">
+  <div class="row top">
+    <div class="current">
+      <span class="current-value"><span id="current">–</span><span class="unit"> °C</span></span>
+      <span class="homey-text-small-light" data-i18n="widget.in_tank"></span>
+    </div>
+    <div class="controls">
+      <button id="boost" class="boost" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+        <span data-i18n="widget.boost"></span>
+      </button>
+      <button id="power" class="power" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 3v8M7.1 6.3a7 7 0 1 0 9.8 0"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="row target-row">
+    <span class="homey-text-regular" data-i18n="widget.target"></span>
+    <div class="stepper">
+      <button id="minus" class="step" type="button" data-i18n-label="widget.decrease">−</button>
+      <span class="target-value"><span id="target">–</span> °C</span>
+      <button id="plus" class="step" type="button" data-i18n-label="widget.increase">+</button>
+    </div>
+  </div>
+
+  <div class="slider">
+    <div class="track" id="track"></div>
+    <input id="range" type="range" min="30" max="60" step="1" value="45">
+  </div>
+  <div class="row scale homey-text-small-light">
+    <span id="min">30 °C</span>
+    <span id="max">60 °C</span>
+  </div>
+
+  <div class="zone homey-text-small">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="zone"></span>
+  </div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      const $ = (id) => document.getElementById(id);
+      const settings = Homey.getSettings() || {};
+      const deviceId = (Homey.getDeviceIds ? Homey.getDeviceIds() : [])[0] || '';
+      const SEND_DELAY_MS = 700;
+      const REFRESH_MS = 60_000;
+
+      let state = null;
+      let local = null; // the target the user is choosing, shown until it is sent
+      let sendTimer = null;
+      let message = null;
+
+      for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = Homey.__(element.dataset.i18n);
+      for (const element of document.querySelectorAll('[data-i18n-label]')) element.setAttribute('aria-label', Homey.__(element.dataset.i18nLabel));
+
+      const format = (value) => (value === null || value === undefined ? '–' : value.toLocaleString(undefined, { maximumFractionDigits: 1 }));
+      const zoneOf = (value) => {
+        if (!state || value === null || state.zones.length === 0) return null;
+        let found = state.zones[0];
+        for (const zone of state.zones) if (value >= zone.from) found = zone;
+        return found.id;
+      };
+
+      function trackBackground() {
+        const span = state.max - state.min;
+        const stops = state.zones.map((zone) => {
+          const from = ((zone.from - state.min) / span) * 100;
+          const to = ((zone.to - state.min) / span) * 100;
+          return `var(--zone-${zone.id}) ${from}% ${to}%`;
+        });
+        return stops.length > 0 ? `linear-gradient(to right, ${stops.join(', ')})` : '';
+      }
+
+      function render() {
+        if (!state) return;
+        const target = local ?? state.target;
+        const usable = state.available && deviceId !== '';
+        const zone = zoneOf(target);
+
+        $('current').textContent = format(state.current);
+        $('target').textContent = format(target);
+        $('min').textContent = `${format(state.min)} °C`;
+        $('max').textContent = `${format(state.max)} °C`;
+
+        const range = $('range');
+        range.min = state.min;
+        range.max = state.max;
+        range.step = state.step;
+        if (document.activeElement !== range || local === null) range.value = target ?? state.min;
+        range.disabled = !usable;
+        $('minus').disabled = !usable || target === null || target <= state.min;
+        $('plus').disabled = !usable || target === null || target >= state.max;
+        $('track').style.background = trackBackground();
+        document.body.style.setProperty('--thumb-color', zone ? `var(--zone-${zone})` : 'transparent');
+
+        const power = $('power');
+        power.disabled = !usable || state.on === null;
+        power.setAttribute('aria-pressed', state.on === true ? 'true' : 'false');
+        power.setAttribute('aria-label', Homey.__(state.on === false ? 'widget.dhw_on' : 'widget.dhw_off'));
+
+        const boost = $('boost');
+        boost.disabled = !usable;
+        boost.setAttribute('aria-pressed', state.boost ? 'true' : 'false');
+
+        const text = $('zone');
+        text.parentElement.classList.toggle('message', message !== null || !usable || state.on === false);
+        text.classList.toggle('message', message !== null || !usable || state.on === false);
+        text.classList.toggle('error', message?.error === true || !usable);
+        const legionella = usable && !message && state.legionella === true;
+        text.parentElement.classList.toggle('legionella', legionella);
+        if (message) text.textContent = message.text;
+        else if (!usable) text.textContent = state.message ?? Homey.__('widget.no_device');
+        else if (legionella) {
+          text.textContent = Homey.__('widget.legionella') + (state.legionellaTarget ? ` · ${state.legionellaTarget} °C` : '');
+        } else if (state.on === false) text.textContent = Homey.__('widget.off');
+        else text.textContent = zone ? Homey.__(`widget.zone.${zone}`) : '';
+      }
+
+      let messageTimer = null;
+
+      /** Show a message, for `ms` milliseconds when given; a newer message replaces it. */
+      function showMessage(text, error = false, ms = 0) {
+        clearTimeout(messageTimer);
+        message = text ? { text, error } : null;
+        if (message && ms > 0) messageTimer = setTimeout(() => showMessage(null), ms);
+        render();
+      }
+
+      function showError(err) {
+        showMessage(err?.message || Homey.__('widget.failed'), true, 5000);
+      }
+
+      let loads = 0;
+
+      async function load() {
+        if (!deviceId) {
+          state = { available: false, zones: [], min: 30, max: 60, step: 1, current: null, target: null, message: Homey.__('widget.no_device') };
+          render();
+          return;
+        }
+        const query = new URLSearchParams({ device: deviceId });
+        for (const key of ['eco', 'comfort', 'hot']) if (settings[key] !== undefined && settings[key] !== null) query.set(key, settings[key]);
+        const request = ++loads;
+        try {
+          const answer = await Homey.api('GET', `/?${query}`);
+          if (request !== loads) return; // a newer read or reading came meanwhile
+          state = answer;
+        } catch (err) {
+          if (request !== loads) return;
+          state = state ?? { available: false, zones: [], min: 30, max: 60, step: 1, current: null, target: null };
+          state.message = err?.message ?? String(err);
+          state.available = false;
+        }
+        render();
+      }
+
+      async function send(value) {
+        showMessage(Homey.__('widget.sending'));
+        try {
+          await Homey.api('PUT', '/target', { device: deviceId, value });
+          local = null;
+          showMessage(null);
+          await load();
+        } catch (err) {
+          local = null;
+          showError(err);
+          await load();
+        }
+      }
+
+      function choose(value, now) {
+        const clamped = Math.min(state.max, Math.max(state.min, Math.round(value / state.step) * state.step));
+        local = clamped;
+        render();
+        clearTimeout(sendTimer);
+        sendTimer = setTimeout(() => send(clamped), now ? 0 : SEND_DELAY_MS);
+      }
+
+      $('range').addEventListener('input', (event) => {
+        local = Number(event.target.value);
+        clearTimeout(sendTimer);
+        render();
+      });
+      $('range').addEventListener('change', (event) => choose(Number(event.target.value), true));
+      $('minus').addEventListener('click', () => {
+        Homey.hapticFeedback?.();
+        choose((local ?? state.target ?? state.min) - state.step, false);
+      });
+      $('plus').addEventListener('click', () => {
+        Homey.hapticFeedback?.();
+        choose((local ?? state.target ?? state.min) + state.step, false);
+      });
+      $('boost').addEventListener('click', async () => {
+        Homey.hapticFeedback?.();
+        const on = !state.boost;
+        state.boost = on;
+        render();
+        try {
+          await Homey.api('PUT', '/boost', { device: deviceId, on });
+        } catch (err) {
+          showError(err);
+        }
+        await load();
+      });
+
+      $('power').addEventListener('click', async () => {
+        Homey.hapticFeedback?.();
+        const on = state.on === false;
+        state.on = on;
+        if (!on) state.boost = false;
+        showMessage(Homey.__('widget.sending'));
+        try {
+          await Homey.api('PUT', '/power', { device: deviceId, on });
+          showMessage(null);
+        } catch (err) {
+          showError(err);
+        }
+        await load();
+      });
+
+      // the app tells open widgets when the tank changes; a slow refresh covers the rest
+      Homey.on('dhw_state', (data) => {
+        if (data?.id !== deviceId || local !== null) return;
+        // the event carries the new state: no need to read it again, unless the range
+        // changed (the coloured ranges of the slider depend on it)
+        if (state && data.state && data.state.min === state.min && data.state.max === state.max) {
+          loads++;
+          state = { ...state, ...data.state };
+          render();
+        } else {
+          load();
+        }
+      });
+      setInterval(() => {
+        if (local === null) load();
+      }, REFRESH_MS);
+
+      // grow or shrink with the content: on a narrow dashboard the controls take a second line
+      let height = 0;
+      new ResizeObserver(() => {
+        const next = Math.ceil(document.body.getBoundingClientRect().height);
+        if (next !== height) {
+          height = next;
+          Homey.setHeight?.(next)?.catch?.(() => undefined);
+        }
+      }).observe(document.body);
+
+      load().finally(() => Homey.ready());
+    }
+  </script>
+</body>
+</html>

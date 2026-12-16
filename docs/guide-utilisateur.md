@@ -52,6 +52,19 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Le mode confort / éco a changé (n'importe lequel, confort ou éco) | Quand |
 | Le mode confort / éco est (ou n'est pas) … | Et |
 | Régler le mode confort / éco | Alors |
+| Le fonctionnement a changé (variable : fonctionnement) | Quand |
+| Le circuit est (ou n'est pas) en chauffe ou en rafraîchissement | Et |
+
+**Widget de tableau de bord : Chauffage.** Ajoutez-le à un tableau de bord Homey et choisissez une zone de chauffage. Il affiche la température, ce que fait le circuit (une flamme pendant la chauffe), un curseur de consigne coloré par plages, des boutons − et +, le bouton marche/arrêt et, sur les circuits qui l'ont, confort / éco :
+
+| Couleur | Pièce (par défaut) | Circuit piloté sur l'eau (par défaut) |
+| --- | --- | --- |
+| Bleu | jusqu'à 19 °C : éco | jusqu'à 35 °C : basse, meilleur rendement de la PAC |
+| Vert | 19–21 °C : confort | 35–45 °C : moyenne |
+| Orange | 21–23 °C : chaud, chaque degré coûte environ 7 % de plus | 45–55 °C : haute, le rendement baisse |
+| Rouge | au-delà de 23 °C : très chaud | au-delà de 55 °C : très haute |
+
+Les limites se changent dans les réglages du widget ; laissées vides, elles prennent les valeurs par défaut du type de circuit. Le bouton marche/arrêt bascule entre chauffage et arrêt.
 
 Homey ajoute ses cartes habituelles de thermostat : consigne, température, mode.
 
@@ -74,13 +87,34 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 
 | Carte | Type |
 | --- | --- |
-| Le cycle anti-légionelle a démarré | Quand |
-| Le cycle anti-légionelle est terminé | Quand |
+| Le cycle anti-légionelle a démarré | Quand ; jeton : la consigne |
+| Le cycle anti-légionelle est terminé | Quand ; jetons : durée, température atteinte par la partie la plus froide du ballon, consigne, consigne atteinte ou non |
 | Le cycle anti-légionelle est (ou n'est pas) en cours | Et |
+| Le fonctionnement a changé (variable : fonctionnement) | Quand |
+| L'eau est (ou n'est pas) en chauffe | Et |
 
 Homey ajoute ses propres cartes pour la consigne, la marche/arrêt et le boost.
 
-> Lancer un cycle anti-légionelle depuis Homey n'est pas encore possible : CSNet Manager ne montre pas comment le déclencher. L'app indique quand l'unité le fait.
+**Widget de tableau de bord : Température de l'eau chaude.** Ajoutez-le à un tableau de bord Homey et choisissez votre objet eau chaude. Il affiche la température du ballon, un curseur de consigne coloré par plages, des boutons − et +, le boost et un bouton marche/arrêt :
+
+| Couleur | Plage (par défaut) | Signification |
+| --- | --- | --- |
+| Bleu | jusqu'à 45 °C | Éco : eau tiède, le moins cher à chauffer |
+| Vert | 45–55 °C | Confort : douche et vaisselle |
+| Orange | 55–60 °C | Chaud : la pompe à chaleur force |
+| Rouge | au-delà de 60 °C | Très chaud : risque de brûlure, souvent l'appoint électrique (seulement si la consigne maximale le permet) |
+
+Les limites se changent dans les réglages du widget. La consigne part quand vous lâchez le curseur, ou un instant après le dernier appui sur − ou +.
+
+Pendant le cycle anti-légionelle de l'unité, le widget l'indique, avec la consigne du cycle.
+
+### Cycle anti-légionelle
+
+Le cycle est celui de l'unité : on l'active, et on choisit son jour, son heure, sa température et sa durée, sur le contrôleur de la PAC (menu installateur, *System configuration → DHW*, dernière page). CSNet Manager ne permet pas de le lancer, Homey non plus ; l'app indique quand il tourne et, à la fin, ce qu'il a fait. Durée et température sont mesurées à chaque lecture de l'unité, environ une fois par minute.
+
+La température proposée par le contrôleur est plafonnée par le maximum ECS. Sans la résistance électrique du ballon, la PAC seule plafonne vers 55 °C : de quoi empêcher les légionelles de se développer, pas de quoi désinfecter (il faut 60 °C pendant une heure, ou 65 °C quelques minutes). Pour aller plus haut, un installateur doit activer la résistance du ballon.
+
+> Par exemple : *Quand le cycle anti-légionelle est terminé, et que la consigne n'a pas été atteinte, envoyer une notification avec la température atteinte.*
 
 ## Pompe à chaleur
 
@@ -98,7 +132,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Compresseur en marche | oui/non | Si le compresseur tourne. |
 | Fréquence du compresseur | Hz | À quelle vitesse il tourne. |
 | Dégivrage | oui/non | L'unité extérieure dégivre. |
-| Alarme, code d'alarme | | Actif quand l'unité signale une alarme, avec son code (le même que sur la télécommande de l'unité). |
+| Alarme, code d'alarme | | Actif quand l'unité signale une alarme, avec son code tel que l'affiche la télécommande de l'unité (`18`, `3E`…). |
+| Alarme (texte) | | Ce que signifie l'alarme, dans la langue de Homey, comme l'explique CSNet Manager. Les textes sont lus sur CSNet Manager quand une alarme survient. |
 | Électricité consommée (total), chaleur produite (total) | kWh | Depuis la mise en service. Voir [Énergie et COP](#énergie-et-cop). |
 | Électricité / chaleur aujourd'hui, ce mois-ci | kWh | |
 | COP du mois, COP sur 12 mois | | La chaleur produite par kWh d'électricité. |
@@ -109,13 +144,17 @@ Une valeur que l'unité n'a pas (sonde non installée) reste vide.
 
 | Carte | Type |
 | --- | --- |
-| Une alarme s'est déclenchée (variable : code d'alarme) | Quand |
+| Une alarme s'est déclenchée (variables : code, description, origine, points à vérifier) | Quand |
+| Une mesure a changé (variable : valeur) | Quand |
+| Une mesure est (ou n'est pas) au-dessus d'une valeur | Et |
 | Le compresseur a démarré / s'est arrêté | Quand |
 | Le dégivrage a commencé / est terminé | Quand |
 | Le compresseur est (ou n'est pas) en marche | Et |
 | Le dégivrage est (ou n'est pas) en cours | Et |
 
-Homey ajoute ses propres cartes pour le débit d'eau, l'alarme et le compteur d'électricité. Des cartes pour les autres valeurs (température extérieure, COP…) sont prévues.
+Les deux cartes de mesure proposent la température extérieure, les températures d'eau (départ, retour, consigne), le débit et la pression d'eau, la vitesse de la pompe, la fréquence du compresseur, l'électricité et la chaleur du jour, le COP du mois et sur 12 mois. La valeur est dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Par exemple : *Quand* la température extérieure a changé, *et* qu'elle n'est pas au-dessus de 2, *alors* envoyer une notification.
+
+Homey ajoute aussi ses propres cartes pour l'alarme et le compteur d'électricité.
 
 ## Énergie et COP
 
@@ -139,7 +178,7 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 
 | Vous voyez | Que faire |
 | --- | --- |
-| *CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.* | Votre mot de passe a changé, ou CSNet l'a refusé plusieurs fois. Utilisez **Réparer** sur un objet et reconnectez-vous. |
+| *CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.* | Votre mot de passe a changé, ou CSNet l'a refusé plusieurs fois. L'app ne le réessaie alors que toutes les 6 heures, pour ne pas faire bloquer le compte. Utilisez **Réparer** sur un objet et reconnectez-vous. |
 | *CSNet Manager ne répond pas. L'app continue d'essayer.* | CSNet Manager (ou votre connexion internet) est injoignable depuis environ 3 minutes. Les objets reviennent d'eux-mêmes. Vérifiez que l'application CSNET Home fonctionne. |
 | *Cette zone ne fait plus partie de l'installation CSNet Manager.* | Le circuit ou le ballon a été supprimé ou recréé dans CSNet. Supprimez l'objet et ajoutez-le à nouveau. |
 | *CSNet Manager n'a pas accepté la commande. Réessayez plus tard.* | Réessayez un peu plus tard. Si cela continue, vérifiez que la même modification fonctionne dans l'application CSNET Home. |
@@ -149,7 +188,7 @@ Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps av
 
 ## Confidentialité
 
-Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs.
+Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, elle les oublie.
 
 ## Crédits
 

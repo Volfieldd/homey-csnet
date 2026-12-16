@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import {
-  CsnetClient, LOGIN_BACKOFF_BASE_MS, MAX_AUTH_REJECTIONS, WRITE_SPACING_MS, ZoneType,
+  AUTH_FAILED_RETRY_MS, CsnetClient, LOGIN_BACKOFF_BASE_MS, MAX_AUTH_REJECTIONS, MAX_RESPONSE_BYTES, MAX_WAITING_ORDERS,
+  WRITE_SPACING_MS, ZoneType,
 } from '../lib/csnet/index.js';
 import {
   FakeClock, FakeCsnet, LOGIN_PAGE, fixture, json,
@@ -79,12 +80,14 @@ describe('CsnetClient login', () => {
       await client.login();
     }
     assert.equal(client.authFailed, true);
+    // then rarely, until a repair gives new credentials: the account must not get locked
+    assert.equal(client.loginBackoffRemainingMs, AUTH_FAILED_RETRY_MS);
   });
 
   it('validates credentials', async () => {
     const base = { username: server.username, baseUrl: 'https://csnet.test', fetch: server.fetch };
-    assert.equal(await CsnetClient.validateCredentials({ ...base, password: server.password }), true);
-    assert.equal(await CsnetClient.validateCredentials({ ...base, password: 'nope' }), false);
+    assert.equal(await new CsnetClient({ ...base, password: server.password }).login(), true);
+    assert.equal(await new CsnetClient({ ...base, password: 'nope' }).login(), false);
   });
 
   it('reports a site that cannot be reached without throwing', async () => {
@@ -194,6 +197,12 @@ describe('CsnetClient reads', () => {
     assert.equal(await client.getPowerData(), null);
     assert.equal(server.count('POST /login'), 1);
   });
+
+  it('reads an answer without energy records as no records, not a failure', async () => {
+    server.authed('GET /data/power/indoors', () => json({ status: 'success' }));
+    const client = makeClient(server, clock);
+    assert.deepEqual(await client.getPowerData(), []);
+  });
 });
 
 describe('CsnetClient orders', () => {
@@ -215,9 +224,9 @@ describe('CsnetClient orders', () => {
     const client = makeClient(server, clock);
     assert.equal(await client.setDhwBoost(6996, true), true);
     assert.equal(orders.length, 1);
-    assert.equal(orders[0].get('_csrf'), 'xsrf-1');
-    assert.equal(orders[0].get('boostDHW'), '1');
-    assert.equal(orders[0].get('indoorId'), '6996');
+    assert.equal(orders[0]?.get('_csrf'), 'xsrf-1');
+    assert.equal(orders[0]?.get('boostDHW'), '1');
+    assert.equal(orders[0]?.get('indoorId'), '6996');
     const post = server.requests.find((r) => r.path === '/data/indoor/heat_setting');
     assert.equal(post?.headers['content-type'], 'application/x-www-form-urlencoded; charset=UTF-8');
   });
@@ -240,7 +249,7 @@ describe('CsnetClient orders', () => {
     const client = makeClient(server, clock);
     await client.login();
     server.expired.add('s1');
-    assert.equal(await client.setSilentMode(ZoneType.C1_AIR, 6996, true), true);
+    assert.equal(await client.setDhwMode(6996, 'on'), true);
     assert.equal(server.count('POST /login'), 2);
     assert.equal(orders.length, 1);
   });
@@ -262,20 +271,55 @@ describe('CsnetClient orders', () => {
       return { status: 200, body: '' };
     });
     const client = makeClient(server, clock);
-    const results = await Promise.all([client.setDhwBoost(1, true), client.setDhwBoost(1, false)]);
+    const results = await Promise.all([client.setDhwMode(1, 'on'), client.setDhwBoost(1, false)]);
     assert.deepEqual(results, [false, true]);
   });
 
-  it('deletes an alarm on its own path', async () => {
-    let body = '';
-    server.authed('POST /data/deletemyspecificalarm', (request) => {
-      body = request.body;
-      return { status: 200, body: '' };
-    });
+  it('sends only the newest of the waiting orders of a kind', async () => {
     const client = makeClient(server, clock);
-    assert.equal(await client.deleteAlarm(1234, 42), true);
-    const form = new URLSearchParams(body);
-    assert.equal(form.get('installationId'), '1234');
-    assert.equal(form.get('alarmId'), '42');
+    const results = await Promise.all([20, 21, 22].map((value) => client.setTemperature(ZoneType.C1_AIR, 6996, 1, value)));
+    assert.deepEqual(results, [true, true, true]);
+    assert.deepEqual(orders.map((order) => order.get('settingTempRoomZ1')), ['220']);
+  });
+
+  it('keeps orders of different kinds in the order they were given', async () => {
+    const client = makeClient(server, clock);
+    // boost on, off, on again: the last on must not join the first and pass the off
+    await Promise.all([client.setDhwMode(1, 'performance'), client.setDhwBoost(1, false), client.setDhwMode(1, 'performance')]);
+    assert.deepEqual(orders.map((order) => order.get('boostDHW')), ['1', '0', '1']);
+  });
+
+  it('refuses orders beyond the waiting limit', async () => {
+    const client = makeClient(server, clock);
+    const parents = Array.from({ length: MAX_WAITING_ORDERS + 2 }, (_, index) => index + 1);
+    const results = await Promise.all(parents.map((parent) => client.setDhwMode(parent, 'on')));
+    assert.equal(results.filter(Boolean).length, MAX_WAITING_ORDERS);
+    assert.equal(orders.length, MAX_WAITING_ORDERS);
+    assert.equal(client.problems.get('set hot water mode on')?.problem, 'too_many_orders');
+  });
+});
+
+describe('CsnetClient answers', () => {
+  let server: FakeCsnet;
+  let clock: FakeClock;
+
+  beforeEach(() => {
+    server = new FakeCsnet();
+    clock = new FakeClock();
+  });
+
+  it('does not follow a redirect to another site', async () => {
+    server.authed('GET /data/elements', () => ({ status: 307, headers: { location: 'http://elsewhere.test/steal' } }));
+    const client = makeClient(server, clock);
+    assert.equal(await client.getElements(), null);
+    assert.equal(server.requests.some((request) => request.path === '/steal'), false);
+    assert.match(client.problems.get('elements')?.detail ?? '', /another site/);
+  });
+
+  it('refuses an answer too large', async () => {
+    server.authed('GET /data/elements', () => ({ status: 200, body: 'x'.repeat(MAX_RESPONSE_BYTES + 1) }));
+    const client = makeClient(server, clock);
+    assert.equal(await client.getElements(), null);
+    assert.match(client.problems.get('elements')?.detail ?? '', /too large/);
   });
 });

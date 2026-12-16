@@ -1,5 +1,5 @@
 #!/bin/sh
-# Render the Store images from the SVG sources in design/ (needs Google Chrome and ImageMagick).
+# Render the Store images and the widget previews from the sources in design/ (needs Google Chrome and ImageMagick).
 set -eu
 cd "$(dirname "$0")/.."
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
@@ -25,4 +25,15 @@ for driver in heatpump heating-zone dhw; do
   magick "$TMP/$driver.png" -resize 500x500 -strip "$out/large.png"
   magick "$TMP/$driver.png" -resize 75x75 -strip "$out/small.png"
 done
+# Widget previews: the real widget pages in light and dark (design/widget-preview.html)
+for widget in dhw-temperature heating; do
+  for mode in light dark; do
+    "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+      --allow-file-access-from-files --default-background-color=00000000 --lang=en-US --virtual-time-budget=3000 \
+      --screenshot="$TMP/$widget-$mode.png" --window-size=512,512 \
+      "file://$PWD/design/widget-preview.html?widget=$widget&mode=$mode" >/dev/null 2>&1
+    magick "$TMP/$widget-$mode.png" -strip "widgets/$widget/preview-$mode.png"
+  done
+done
+
 echo "Images rendered."

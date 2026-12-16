@@ -52,6 +52,19 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Comfort / eco changed (any, comfort or eco) | When |
 | Comfort / eco is (or is not) … | And |
 | Set comfort / eco | Then |
+| Operation changed (token: operation) | When |
+| The circuit is (or is not) heating or cooling | And |
+
+**Dashboard widget: Heating.** Add it to a Homey dashboard and choose a heating zone. It shows the temperature, what the circuit is doing (a flame while it heats), a target slider coloured by range, − and + buttons, the on/off button and, on circuits that have it, comfort / eco:
+
+| Colour | Room (default) | Water-controlled circuit (default) |
+| --- | --- | --- |
+| Blue | up to 19 °C: eco | up to 35 °C: low, the heat pump at its most efficient |
+| Green | 19–21 °C: comfort | 35–45 °C: medium |
+| Orange | 21–23 °C: warm, each degree costs about 7 % more | 45–55 °C: high, efficiency drops |
+| Red | above 23 °C: very warm | above 55 °C: very high |
+
+Change the limits in the widget's settings; empty settings use the defaults of the circuit's kind. The on/off button switches between heat and off.
 
 Homey adds its usual thermostat cards: target temperature, temperature, thermostat mode.
 
@@ -74,13 +87,34 @@ The domestic hot water tank. Homey shows it as a water heater.
 
 | Card | Kind |
 | --- | --- |
-| Anti-legionella cycle started | When |
-| Anti-legionella cycle ended | When |
+| Anti-legionella cycle started | When; token: the setting |
+| Anti-legionella cycle ended | When; tokens: duration, temperature reached by the coldest part of the tank, setting, whether it was reached |
 | Anti-legionella cycle is (or is not) running | And |
+| Operation changed (token: operation) | When |
+| The water is (or is not) being heated | And |
 
 Homey adds its own cards for the target temperature, on/off and boost.
 
-> Starting an anti-legionella cycle from Homey is not possible yet: CSNet Manager does not show how to start one. The app shows when the unit runs it.
+**Dashboard widget: Hot water temperature.** Add it to a Homey dashboard and choose your hot water device. It shows the tank temperature, a target slider coloured by range, − and + buttons, the boost and an on/off button:
+
+| Colour | Range (default) | Meaning |
+| --- | --- | --- |
+| Blue | up to 45 °C | Eco: lukewarm, cheapest to heat |
+| Green | 45–55 °C | Comfort: showers and dishes |
+| Orange | 55–60 °C | Hot: the heat pump works harder |
+| Red | above 60 °C | Very hot: scalding, often the backup heater (only when the highest target allows it) |
+
+Change the limits in the widget's settings. The target is sent when you let go of the slider, or a moment after the last tap on − or +.
+
+While the unit runs its anti-legionella cycle, the widget says so, with the cycle's setting.
+
+### Anti-legionella cycle
+
+The cycle is the unit's own: turn it on, and choose its day, time, temperature and duration, on the unit's controller (installer menu, *System configuration → DHW*, last page). CSNet Manager cannot start it, so Homey cannot either; the app tells when it runs and, at the end, what it did. Duration and temperature are measured at each reading of the unit, about once a minute.
+
+The temperature the controller lets you choose is capped by the hot water maximum. Without the tank's electric heater, the heat pump alone tops out around 55 °C, which keeps legionella from growing but does not disinfect: a disinfection takes 60 °C for an hour, or 65 °C for a few minutes. To go higher, an installer has to enable the tank heater.
+
+> For example: *When the anti-legionella cycle ended, and the setting was not reached, send a notification with the temperature reached.*
 
 ## Heat pump
 
@@ -98,7 +132,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Compressor running | yes/no | Whether the compressor runs. |
 | Compressor frequency | Hz | How fast it runs. |
 | Defrosting | yes/no | The outdoor unit is defrosting. |
-| Alarm, alarm code | | On when the unit reports an alarm, with its code (as on the unit's controller). |
+| Alarm, alarm code | | On when the unit reports an alarm, with its code as on the unit's controller (`18`, `3E`…). |
+| Alarm (text) | | What the alarm means, in Homey's language, as CSNet Manager tells it. The texts are read from CSNet Manager when an alarm occurs. |
 | Electricity used (total), heat produced (total) | kWh | Since installation. See [Energy and COP](#energy-and-cop). |
 | Electricity / heat today, this month | kWh | |
 | COP this month, COP over 12 months | | Heat produced per kWh of electricity. |
@@ -109,13 +144,17 @@ A value the unit does not have (a probe that is not fitted) stays empty.
 
 | Card | Kind |
 | --- | --- |
-| An alarm was raised (token: alarm code) | When |
+| An alarm was raised (tokens: code, description, origin, what to check) | When |
+| A reading changed (token: value) | When |
+| A reading is (or is not) above a value | And |
 | The compressor started / stopped | When |
 | Defrosting started / ended | When |
 | The compressor is (or is not) running | And |
 | Defrosting is (or is not) in progress | And |
 
-Homey adds its own cards for the water flow, the alarm and the electricity meter. Cards for the other values (outdoor temperature, COP…) are planned.
+The two reading cards offer the outdoor temperature, the water temperatures (flow, return, target), the water flow and pressure, the pump speed, the compressor frequency, the electricity and heat of the day, and the COP of the month and over 12 months. The value is in the reading's unit (°C, L/min, bar, %, Hz, kWh). For example: *When* the outdoor temperature changed, *and* it is not above 2, *then* send a notification.
+
+Homey also adds its own cards for the alarm and the electricity meter.
 
 ## Energy and COP
 
@@ -139,7 +178,7 @@ How CSNet measures the electricity depends on your installation (an electricity 
 
 | You see | What to do |
 | --- | --- |
-| *CSNet Manager refused the credentials. Repair the device to enter them again.* | Your password changed, or CSNet refused it several times. Use **Repair** on a device and sign in again. |
+| *CSNet Manager refused the credentials. Repair the device to enter them again.* | Your password changed, or CSNet refused it several times. The app then tries it only every 6 hours, so the account does not get locked. Use **Repair** on a device and sign in again. |
 | *CSNet Manager does not answer. The app keeps trying.* | CSNet Manager (or your internet) has been unreachable for about 3 minutes. The devices come back by themselves. Check that the CSNET Home app works. |
 | *This zone is no longer in the CSNet Manager installation.* | The circuit or tank was removed or re-created in CSNet. Remove the device and add it again. |
 | *CSNet Manager did not accept the order. Try again later.* | Try again a little later. If it keeps happening, check that the same change works in the CSNET Home app. |
@@ -149,7 +188,7 @@ After several failed sign-ins the app waits longer and longer before trying agai
 
 ## Privacy
 
-Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else.
+Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, it forgets them.
 
 ## Credits
 

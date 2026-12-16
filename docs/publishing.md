@@ -24,9 +24,9 @@ flowchart LR
 ## Before publishing
 
 - [ ] `npm run check` passes (lint, types, tests, validation at the publish level).
-- [ ] Version and changelog: `homey app version minor` (or `patch`), with the English and French texts of what changed.
+- [ ] Version and changelog: `homey app version minor` (or `patch`), with the English, French, Dutch and German texts of what changed.
 - [ ] Images and icons up to date (`npm run images` after editing `design/`).
-- [ ] `README.txt` and `README.fr.txt` are short (two paragraphs), with no links and no list of features.
+- [ ] `README.txt`, `README.fr.txt`, `README.nl.txt` and `README.de.txt` are short (two paragraphs), with no links and no list of features.
 - [ ] The app works on a real installation, including after an update with `homey app install` (devices kept).
 - [ ] Optionally, `homey app review`: an AI check against the guidelines (needs an OpenAI or Anthropic API key).
 
@@ -51,7 +51,7 @@ Athom reviews within about two weeks, faster when everything meets the guideline
 - **Description**: a one-liner that does not repeat the name and does not say "adds support for…".
 - **Images**: app image lively and not a flat icon; driver images on white showing the device; no Homey logo anywhere.
 - **Icons**: line drawings, transparent background, full 960 × 960 canvas, a different icon for each driver.
-- **Translations**: everything in English and French, consistently.
+- **Translations**: everything in English, French, Dutch and German, consistently (`test/translations.test.ts` fails on a gap).
 - **Credits**: code based on another project must say so in the manifest (`contributors`) and have its author's consent. This app ports the Apache-2.0 [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati: the licence allows it, the manifest and [CREDITS.md](../CREDITS.md) credit it, and the guidelines ask for the author's consent, so tell the author before submitting.
 - **Duplicates**: one app per brand or concept. In December 2026 no CSNet or Yutaki app was in the App Store (only HomeyScript recipes on the community forum, and an app for Hitachi air conditioners on airCloud Go). Mention it when submitting.
 

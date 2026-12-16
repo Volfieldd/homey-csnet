@@ -13,3 +13,8 @@ SECURITY.md
 .editorconfig
 .gitattributes
 .nvmrc
+# Never in the package, whatever the CLI reads: local credentials and system files
+.env
+.env.*
+.DS_Store
+tsconfig.dev.json

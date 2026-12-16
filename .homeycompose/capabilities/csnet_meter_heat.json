@@ -2,7 +2,9 @@
   "type": "number",
   "title": {
     "en": "Heat produced (total)",
-    "fr": "Chaleur produite (total)"
+    "fr": "Chaleur produite (total)",
+    "nl": "Geproduceerde warmte (totaal)",
+    "de": "Erzeugte Wärme (gesamt)"
   },
   "getable": true,
   "setable": false,

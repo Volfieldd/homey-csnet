@@ -86,7 +86,7 @@ function list(unit: Record<string, unknown>, period: string): unknown[] {
 export function unitRecords(energy: readonly unknown[] | null, indoorId: number): Record<string, unknown> | null {
   if (!energy) return null;
   const units = energy.filter(isObject);
-  return units.find((unit) => num(unit.indoorId) === indoorId) ?? (units.length === 1 ? units[0] : null);
+  return units.find((unit) => num(unit.indoorId) === indoorId) ?? (units.length === 1 ? units[0] ?? null : null);
 }
 
 export function energySummary(energy: readonly unknown[] | null, indoorId: number, today: DateParts): EnergySummary | null {

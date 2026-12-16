@@ -7,7 +7,7 @@ Thank you for helping. This app controls real heating systems through a service 
 - **Report a bug** with the [bug form](https://github.com/Volfieldd/homey-csnet/issues/new?template=bug_report.yml).
 - **Report your heat pump**: a model, a second circuit, cooling, a pool… With the [unit report form](https://github.com/Volfieldd/homey-csnet/issues/new?template=unit_report.yml) and the output of `npm run probe`, support can be checked against real data.
 - **Suggest a feature** with the [feature form](https://github.com/Volfieldd/homey-csnet/issues/new?template=feature_request.yml).
-- **Translate**: the app is in English and French. Another language needs every text: `locales/`, `.homeycompose/`, the drivers' `*.compose.json`, `README.<lang>.txt`.
+- **Translate**: the app is in English, French, Dutch and German, and the Dutch and German texts would gain from a native speaker's eye. Another language needs every text: `locales/`, `.homeycompose/`, the drivers' and widgets' `*.compose.json`, `README.<lang>.txt`, `.homeychangelog.json`; add it to `LANGUAGES` in `test/translations.test.ts`, which then lists what is missing.
 - **Send a pull request** for an open issue. For anything large, discuss it in an issue first.
 
 How CSNet Manager works was worked out by [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) (see [CREDITS.md](CREDITS.md)). A fix to the shared understanding of CSNet (a field, an order, a bug in the protocol) is worth reporting there too.

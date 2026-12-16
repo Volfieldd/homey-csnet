@@ -3,20 +3,44 @@ import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { Preset } from '../../lib/csnet/commands.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
-  availableThermostatModes, hasPreset, heatingTargetRange, operationStatusId, preset, thermostatMode,
-  type ThermostatMode,
+  availableThermostatModes, defaultHeatingRange, hasPreset, heatingTargetRange, isWaterCircuit, operationStatusId, preset,
+  thermostatMode, type TargetRange, type ThermostatMode,
 } from '../../lib/mapping.js';
+
+/** What the dashboard widget shows of a circuit. */
+export interface HeatingWidgetState {
+  name: string;
+  available: boolean;
+  message: string | null;
+  /** Controlled on the water temperature rather than the room's. */
+  water: boolean;
+  current: number | null;
+  target: number | null;
+  min: number;
+  max: number;
+  step: number;
+  mode: ThermostatMode | null;
+  /** comfort / eco, null on circuits without the choice */
+  preset: Preset | null;
+  /** What the circuit is doing, in the user's language. */
+  operation: string | null;
+  /** The heat pump works for this circuit now. */
+  running: boolean;
+}
+
+/** The event the widget listens to; its data is the device id and a HeatingWidgetState. */
+export const HEATING_WIDGET_EVENT = 'heating_state';
 
 /** A heating circuit (C1 or C2), controlled on the room or on the water temperature. */
 export default class HeatingZoneDevice extends CsnetZoneDevice {
 
   protected override async registerListeners(): Promise<void> {
-    this.log('thermostat_mode options', JSON.stringify(this.getCapabilityOptions('thermostat_mode')));
     this.registerCapabilityListener('target_temperature', async (value: number) => {
       const zone = this.requireZone();
+      const target = this.boundedTarget(value);
       await this.order(
-        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, zone.mode, value),
-        { target_temperature: value },
+        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, zone.mode, target),
+        { target_temperature: target },
       );
     });
 
@@ -52,6 +76,45 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     }
   }
 
+  /** The circuit as the dashboard widget shows it. */
+  widgetState(): HeatingWidgetState {
+    const available = this.getAvailable();
+    const water = isWaterCircuit(this.zoneStore.zoneType);
+    const operation = this.currentValue<string>('csnet_operation_status');
+    return {
+      name: this.getName(),
+      available,
+      message: available ? null : this.unavailableMessage,
+      water,
+      current: this.currentValue<number>('measure_temperature'),
+      target: this.currentValue<number>('target_temperature'),
+      ...this.targetRange(),
+      mode: this.currentValue<ThermostatMode>('thermostat_mode'),
+      preset: this.currentValue<Preset>('csnet_preset'),
+      operation: operation ? this.operationTitle(operation) : null,
+      running: operation === 'heat_thermo_on' || operation === 'cool_thermo_on',
+    };
+  }
+
+  protected override defaultTargetRange(): TargetRange {
+    return defaultHeatingRange(isWaterCircuit(this.zoneStore.zoneType));
+  }
+
+  /**
+   * Turn the circuit on or off from the widget. It comes back on in the mode it had
+   * (CSNet keeps it while the circuit is off), heating when that is unknown.
+   */
+  async setPowerFromWidget(on: boolean): Promise<void> {
+    const mode = on ? this.resumeMode() : 'off';
+    await this.triggerCapabilityListener('thermostat_mode', mode);
+  }
+
+  private resumeMode(): ThermostatMode {
+    const zone = this.requireZone();
+    const mode = thermostatMode({ onOff: 1, mode: zone.mode });
+    return mode && availableThermostatModes(zone).includes(mode) ? mode : 'heat';
+  }
+
   private async triggerPresetChanged(value: Preset): Promise<void> {
     await this.homey.flow.getDeviceTriggerCard('heating_zone_preset_changed')
       .trigger(this, { preset: this.homey.__(`preset.${value}`) }, { preset: value })
@@ -65,7 +128,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     await this.show('measure_temperature', zone.currentTemperature);
     await this.show('target_temperature', zone.settingTemperature);
     await this.show('thermostat_mode', thermostatMode(zone));
-    await this.show('csnet_operation_status', operationStatusId(zone.operationStatus));
+    await this.showOperation(operationStatusId(zone.operationStatus), 'heating_zone_operation_changed');
 
     await this.ensureCapability('csnet_preset', hasPreset(zone));
     const current = preset(zone);
@@ -76,6 +139,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
       // a change made elsewhere (CSNet app, unit controller, schedule)
       if (before !== null && after !== before) await this.triggerPresetChanged(current);
     }
+    await this.publishWidgetState(HEATING_WIDGET_EVENT, this.widgetState());
   }
 
 }

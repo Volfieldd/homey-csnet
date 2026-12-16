@@ -24,9 +24,9 @@ export interface CsnetZone {
   operationStatus: number | null;
   /** 0 = cool, 1 = heat, 2 = auto. */
   mode: number | null;
-  realMode: number | null;
   /** 0 = off, 1 = on. */
   onOff: number | null;
+  /** A weekly schedule drives the zone now. */
   timerRunning: boolean | null;
   /** Raw alarm code as CSNet reports it (0 = none); decoded in a later phase. */
   alarmCode: number | null;
@@ -35,35 +35,16 @@ export interface CsnetZone {
   /** 0 = eco, 1 = comfort, -1 = no eco/comfort choice for this circuit. */
   ecoComfort: number | null;
   doingBoost: boolean | null;
-  /** 0 = off, 1 = on. */
-  silentMode: number | null;
   hasCooling: boolean | null;
   hasAuto: boolean | null;
   hasBoost: boolean | null;
-  deactivatedInCurrentMode: boolean | null;
   currentTemperature: number | null;
   /** `settingTemperature` exactly as received (see the note in parse.ts). */
   settingTemperature: number | null;
-  fan1Speed: number | null;
-  fan2Speed: number | null;
-  /** The element as received, for what this type does not name yet. */
-  raw: JsonObject;
-}
-
-export interface CsnetDeviceStatus {
-  name: string | null;
-  status: number | null;
-  firmware: string | null;
-  lastComm: number | null;
-  rssi: number | null;
 }
 
 export interface CsnetElements {
   installationId: string | number | null;
-  installationName: string | null;
-  weatherTemperature: number | null;
-  /** Gateway (ATW-IOT-01) status by device id. */
-  deviceStatus: Record<string, CsnetDeviceStatus>;
   zones: CsnetZone[];
 }
 
@@ -81,7 +62,8 @@ export type CsnetProblem =
   | 'error_answer'
   | 'login_failed'
   | 'login_rejected'
-  | 'login_waiting';
+  | 'login_waiting'
+  | 'too_many_orders';
 
 export interface CsnetProblemRecord {
   problem: CsnetProblem;

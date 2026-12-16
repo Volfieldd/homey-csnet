@@ -24,7 +24,7 @@ import {
   ZoneType,
 } from './constants.js';
 import type {
-  CsnetDeviceStatus, CsnetElements, CsnetZone, JsonObject, TemperatureLimits,
+  CsnetElements, CsnetZone, JsonObject, TemperatureLimits,
 } from './types.js';
 
 export function isObject(value: unknown): value is JsonObject {
@@ -70,20 +70,6 @@ export function parseElements(answer: unknown): CsnetElements | null {
   if (!isObject(answer) || answer.status !== 'success' || !isObject(answer.data)) return null;
   const { data } = answer;
 
-  const deviceStatus: Record<string, CsnetDeviceStatus> = {};
-  if (Array.isArray(data.device_status)) {
-    for (const device of data.device_status) {
-      if (!isObject(device)) continue;
-      deviceStatus[String(device.id)] = {
-        name: str(device.name),
-        status: num(device.status),
-        firmware: str(device.firmware),
-        lastComm: num(device.lastComm),
-        rssi: num(device.rssi),
-      };
-    }
-  }
-
   const zones: CsnetZone[] = [];
   const elements = Array.isArray(data.elements) ? data.elements : [];
   elements.forEach((element, index) => {
@@ -98,7 +84,6 @@ export function parseElements(answer: unknown): CsnetElements | null {
       zoneType: num(element.elementType),
       operationStatus: num(element.operationStatus),
       mode: num(element.mode),
-      realMode: num(element.realMode),
       onOff: num(element.onOff),
       timerRunning: bool(element.timerRunning),
       alarmCode: num(element.alarmCode),
@@ -106,31 +91,24 @@ export function parseElements(answer: unknown): CsnetElements | null {
       c2Demand: bool(element.c2Demand),
       ecoComfort: num(element.ecocomfort),
       doingBoost: bool(element.doingBoost),
-      silentMode: num(element.silentMode),
       hasCooling: bool(element.hasCooling),
       hasAuto: bool(element.hasAuto),
       hasBoost: bool(element.hasBoost),
-      deactivatedInCurrentMode: bool(element.deactivatedInCurrentMode),
       currentTemperature: num(element.currentTemperature),
       settingTemperature: num(element.settingTemperature),
-      fan1Speed: num(element.fan1Speed),
-      fan2Speed: num(element.fan2Speed),
-      raw: element,
     });
   });
 
   return {
     installationId: typeof data.installation === 'number' || typeof data.installation === 'string' ? data.installation : null,
-    installationName: str(data.name),
-    weatherTemperature: num(data.weatherTemperature),
-    deviceStatus,
     zones,
   };
 }
 
 /**
  * Return the indoor unit a zone belongs to in the answer of /data/installationdevices:
- * data[].indoors[id == indoorId], or the first indoor unit when indoorId is null or unknown.
+ * data[].indoors[id == indoorId], or the first indoor unit when indoorId is null. An unknown
+ * id gives null: another unit's readings would be wrong for this zone.
  */
 export function findIndoorUnit(installationDevices: unknown, indoorId: number | null = null): JsonObject | null {
   if (!isObject(installationDevices) || !Array.isArray(installationDevices.data)) return null;
@@ -142,6 +120,7 @@ export function findIndoorUnit(installationDevices: unknown, indoorId: number | 
       const found = indoors.find((indoor) => indoor.id !== undefined && indoor.id !== null && String(indoor.id) === String(indoorId));
       if (found) return found;
     }
+    return null;
   }
 
   const first = devices[0];
@@ -224,7 +203,7 @@ function limitValue(value: unknown, fallback: number): number {
   return parsed === null || parsed === 0 || parsed === -1 ? fallback : parsed;
 }
 
-/** Target temperature range of a zone in a mode (0 = cool, 1 = heat). */
+/** Target temperature range of a zone in a mode (0 = cool; heat, auto and unknown take the heating range). */
 export function temperatureLimits(
   zoneType: number,
   mode: number | null,
@@ -244,10 +223,11 @@ export function temperatureLimits(
   }
   const keys = LIMIT_KEYS[zoneType];
   if (!keys || !status) return { min: null, max: null };
-  if (mode === Mode.HEAT) {
-    return { min: limitValue(status[keys.heatMin], keys.defaultHeatMin), max: limitValue(status[keys.heatMax], keys.defaultHeatMax) };
+  // auto and an unknown mode take the heating limits, as the orders do (see setTemperatureForm)
+  if (mode === Mode.COOL) {
+    return { min: limitValue(status[keys.coolMin], keys.defaultCoolMin), max: limitValue(status[keys.coolMax], keys.defaultCoolMax) };
   }
-  return { min: limitValue(status[keys.coolMin], keys.defaultCoolMin), max: limitValue(status[keys.coolMax], keys.defaultCoolMax) };
+  return { min: limitValue(status[keys.heatMin], keys.defaultHeatMin), max: limitValue(status[keys.heatMax], keys.defaultHeatMax) };
 }
 
 const EMAIL = /[^\s@"]+@[^\s@"]+\.[^\s@"]+/;
