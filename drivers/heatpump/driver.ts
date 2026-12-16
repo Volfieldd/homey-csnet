@@ -3,7 +3,6 @@ import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import { num } from '../../lib/csnet/parse.js';
 import { listIndoorUnits, unitModelName } from '../../lib/unit.js';
 import type HeatPumpDevice from './device.js';
-import { HEATPUMP_READINGS } from './readings.js';
 
 type Args = { device: HeatPumpDevice };
 type ReadingArgs = Args & { reading: string; value?: number };
@@ -34,9 +33,8 @@ export default class HeatPumpDriver extends CsnetDriver {
       .registerRunListener(async ({ device, check }: CheckArgs) => device.hasHealthProblem(check));
     this.homey.flow.getConditionCard('heatpump_reading_above')
       .registerRunListener(async ({ device, reading, value }: ReadingArgs) => {
-        const capability = HEATPUMP_READINGS[reading];
-        const current = capability ? device.getCapabilityValue(capability) as number | null : null;
-        return typeof current === 'number' && typeof value === 'number' && current > value;
+        const current = device.readingValue(reading);
+        return current !== null && typeof value === 'number' && current > value;
       });
   }
 

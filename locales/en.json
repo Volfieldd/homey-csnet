@@ -51,7 +51,7 @@
     "eco": "Eco",
     "room_zone": {
       "eco": "Eco: cool, cheapest",
-      "comfort": "Comfort: the usual advice is 19 °C",
+      "comfort": "Comfort: the usual advice is __temperature__",
       "hot": "Warm: each degree costs about 7 % more",
       "very_hot": "Very warm: high consumption"
     },
@@ -91,31 +91,51 @@
     },
     "pressure_low": {
       "title": "Low water pressure",
-      "message": "Water pressure is __pressure__ bar, under __min__ bar. Top up the heating circuit; if it drops again, look for a leak."
+      "message": "Water pressure is __pressure__, under __min__. Top up the heating circuit; if it drops again, look for a leak."
     },
     "pressure_drop": {
       "title": "Water pressure drop",
-      "message": "Water pressure fell by __drop__ bar (from __reference__ to __pressure__ bar) at the same water temperature. Look for a leak or a dripping safety valve."
+      "message": "Water pressure fell by __drop__ (from __reference__ to __pressure__) at the same water temperature. Look for a leak or a dripping safety valve."
     },
     "pressure_high": {
       "title": "High water pressure",
-      "message": "Water pressure is __pressure__ bar, over __max__ bar. Have the expansion vessel checked: the safety valve opens near 3 bar."
+      "message": "Water pressure is __pressure__, over __max__. Have the expansion vessel checked: the safety valve opens near __valve__."
     },
     "circulation": {
       "title": "Poor water circulation",
-      "message": "The pump runs but only __flow__ L/min flows (minimum __min__ L/min). Check the filter, air in the circuit and the valves."
+      "message": "The pump runs but only __flow__ flows (minimum __min__). Check the filter, air in the circuit and the valves."
     },
     "no_heat": {
       "title": "No heat produced",
-      "message": "The compressor has run for __minutes__ min with only __delta__ °C between outgoing and return water: the heat pump does not heat. Call your installer if it lasts."
+      "message": "The compressor has run for __minutes__ min with only __delta__ between outgoing and return water: the heat pump does not heat. Call your installer if it lasts."
     },
     "slow_heating": {
       "title": "Water not reaching its target",
-      "message": "After __hours__ h of running, the outgoing water is at __temperature__ °C for a target of __target__ °C."
+      "message": "After __hours__ h of running, the outgoing water is at __temperature__ for a target of __target__."
     },
     "short_cycling": {
       "title": "Short cycles",
       "message": "The compressor started __starts__ times in an hour (limit __limit__). Frequent starts wear it: have the settings checked."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "intro": "Choose the units the app shows its values in: widgets, health texts and notifications, Flow cards, water pressure and flow.",
+    "units": "Units",
+    "temperature": "Temperature",
+    "pressure": "Water pressure",
+    "flow": "Water flow",
+    "auto": "Like the Homey",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)",
+    "bar": "bar",
+    "psi": "psi",
+    "kpa": "Kilopascal (kPa)",
+    "lpm": "Litres per minute (L/min)",
+    "gpm": "US gallons per minute (gal/min)",
+    "m3h": "Cubic metres per hour (m³/h)",
+    "tiles": "The temperatures on the devices' tiles are always shown in the Homey's own unit.",
+    "thresholds": "Device and widget settings (monitoring thresholds, hot water maximum, widget colour limits) stay in °C, bar and L/min.",
+    "saved": "Saved."
   }
 }

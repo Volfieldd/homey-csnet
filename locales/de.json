@@ -51,7 +51,7 @@
     "eco": "Eco",
     "room_zone": {
       "eco": "Eco: kühl, am günstigsten",
-      "comfort": "Komfort: Üblich empfohlen sind 19 °C",
+      "comfort": "Komfort: Üblich empfohlen sind __temperature__",
       "hot": "Warm: Jedes Grad kostet etwa 7 % mehr",
       "very_hot": "Sehr warm: hoher Verbrauch"
     },
@@ -91,31 +91,51 @@
     },
     "pressure_low": {
       "title": "Niedriger Wasserdruck",
-      "message": "Der Wasserdruck beträgt __pressure__ bar, unter __min__ bar. Füllen Sie den Heizkreis nach; fällt er wieder, suchen Sie ein Leck."
+      "message": "Der Wasserdruck beträgt __pressure__, unter __min__. Füllen Sie den Heizkreis nach; fällt er wieder, suchen Sie ein Leck."
     },
     "pressure_drop": {
       "title": "Abfall des Wasserdrucks",
-      "message": "Der Wasserdruck ist um __drop__ bar gefallen (von __reference__ auf __pressure__ bar) bei gleicher Wassertemperatur. Suchen Sie ein Leck oder ein tropfendes Sicherheitsventil."
+      "message": "Der Wasserdruck ist um __drop__ gefallen (von __reference__ auf __pressure__) bei gleicher Wassertemperatur. Suchen Sie ein Leck oder ein tropfendes Sicherheitsventil."
     },
     "pressure_high": {
       "title": "Hoher Wasserdruck",
-      "message": "Der Wasserdruck beträgt __pressure__ bar, über __max__ bar. Lassen Sie das Ausdehnungsgefäß prüfen: Das Sicherheitsventil öffnet bei etwa 3 bar."
+      "message": "Der Wasserdruck beträgt __pressure__, über __max__. Lassen Sie das Ausdehnungsgefäß prüfen: Das Sicherheitsventil öffnet bei etwa __valve__."
     },
     "circulation": {
       "title": "Schlechter Wasserumlauf",
-      "message": "Die Pumpe läuft, aber es fließen nur __flow__ L/min (mindestens __min__ L/min). Prüfen Sie den Filter, Luft im Kreis und die Ventile."
+      "message": "Die Pumpe läuft, aber es fließen nur __flow__ (mindestens __min__). Prüfen Sie den Filter, Luft im Kreis und die Ventile."
     },
     "no_heat": {
       "title": "Keine Wärme erzeugt",
-      "message": "Der Verdichter läuft seit __minutes__ min mit nur __delta__ °C zwischen Vor- und Rücklauf: Die Wärmepumpe heizt nicht. Rufen Sie Ihren Installateur, wenn es anhält."
+      "message": "Der Verdichter läuft seit __minutes__ min mit nur __delta__ zwischen Vor- und Rücklauf: Die Wärmepumpe heizt nicht. Rufen Sie Ihren Installateur, wenn es anhält."
     },
     "slow_heating": {
       "title": "Wasser erreicht Sollwert nicht",
-      "message": "Nach __hours__ h Betrieb hat der Vorlauf __temperature__ °C bei einem Sollwert von __target__ °C."
+      "message": "Nach __hours__ h Betrieb hat der Vorlauf __temperature__ bei einem Sollwert von __target__."
     },
     "short_cycling": {
       "title": "Kurze Takte",
       "message": "Der Verdichter ist in einer Stunde __starts__-mal gestartet (Grenze __limit__). Häufige Starts verschleißen ihn: Lassen Sie die Einstellungen prüfen."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "intro": "Wählen Sie die Einheiten, in denen die App ihre Werte zeigt: Widgets, Zustandstexte und Meldungen, Flow-Karten, Wasserdruck und Durchfluss.",
+    "units": "Einheiten",
+    "temperature": "Temperatur",
+    "pressure": "Wasserdruck",
+    "flow": "Durchfluss",
+    "auto": "Wie der Homey",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)",
+    "bar": "bar",
+    "psi": "psi",
+    "kpa": "Kilopascal (kPa)",
+    "lpm": "Liter pro Minute (L/min)",
+    "gpm": "US-Gallonen pro Minute (gal/min)",
+    "m3h": "Kubikmeter pro Stunde (m³/h)",
+    "tiles": "Die Temperaturen auf den Kacheln der Geräte erscheinen immer in der Einheit des Homey selbst.",
+    "thresholds": "Die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets) bleiben in °C, bar und L/min.",
+    "saved": "Gespeichert."
   }
 }

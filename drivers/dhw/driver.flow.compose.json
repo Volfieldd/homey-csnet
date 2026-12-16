@@ -19,10 +19,10 @@
           "name": "target",
           "type": "number",
           "title": {
-            "en": "Setting (°C)",
-            "fr": "Consigne (°C)",
-            "nl": "Instelling (°C)",
-            "de": "Sollwert (°C)"
+            "en": "Setting",
+            "fr": "Consigne",
+            "nl": "Instelling",
+            "de": "Sollwert"
           },
           "example": 55
         }
@@ -58,10 +58,10 @@
           "name": "temperature",
           "type": "number",
           "title": {
-            "en": "Temperature reached (°C)",
-            "fr": "Température atteinte (°C)",
-            "nl": "Bereikte temperatuur (°C)",
-            "de": "Erreichte Temperatur (°C)"
+            "en": "Temperature reached",
+            "fr": "Température atteinte",
+            "nl": "Bereikte temperatuur",
+            "de": "Erreichte Temperatur"
           },
           "example": 55
         },
@@ -69,10 +69,10 @@
           "name": "target",
           "type": "number",
           "title": {
-            "en": "Setting (°C)",
-            "fr": "Consigne (°C)",
-            "nl": "Instelling (°C)",
-            "de": "Sollwert (°C)"
+            "en": "Setting",
+            "fr": "Consigne",
+            "nl": "Instelling",
+            "de": "Sollwert"
           },
           "example": 55
         },

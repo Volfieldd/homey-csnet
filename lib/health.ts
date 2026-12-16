@@ -6,6 +6,8 @@
  * new state with the problems raised and resolved. The texts are the device's job.
  */
 
+import type { Quantity } from './units.js';
+
 /** The checks, in the order they are shown. */
 export const HEALTH_CHECKS = [
   'unit_silent',
@@ -32,6 +34,18 @@ export const HEALTH_SEVERITY: Readonly<Record<HealthCheck, HealthSeverity>> = {
   no_heat: 'problem',
   slow_heating: 'warning',
   short_cycling: 'warning',
+};
+
+/** What the values of each check's text measure, to show them in the user's units. */
+export const HEALTH_VALUE_QUANTITIES: Readonly<Record<HealthCheck, Readonly<Record<string, Quantity>>>> = {
+  unit_silent: {},
+  pressure_low: { pressure: 'pressure', min: 'pressure' },
+  pressure_drop: { pressure: 'pressure', reference: 'pressure', drop: 'pressure' },
+  pressure_high: { pressure: 'pressure', max: 'pressure' },
+  circulation: { flow: 'flow', min: 'flow' },
+  no_heat: { delta: 'temperature_delta' },
+  slow_heating: { temperature: 'temperature', target: 'temperature' },
+  short_cycling: {},
 };
 
 /** How long an anomaly must last before it is raised (ms). */

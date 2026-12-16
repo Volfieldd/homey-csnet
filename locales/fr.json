@@ -51,7 +51,7 @@
     "eco": "Éco",
     "room_zone": {
       "eco": "Éco : frais, le moins cher",
-      "comfort": "Confort : 19 °C est la valeur conseillée",
+      "comfort": "Confort : __temperature__ est la valeur conseillée",
       "hot": "Chaud : chaque degré coûte environ 7 % de plus",
       "very_hot": "Très chaud : consommation élevée"
     },
@@ -91,31 +91,51 @@
     },
     "pressure_low": {
       "title": "Pression d'eau basse",
-      "message": "La pression d'eau est de __pressure__ bar, sous __min__ bar. Refaites le niveau du circuit de chauffage ; si elle baisse encore, cherchez une fuite."
+      "message": "La pression d'eau est de __pressure__, sous __min__. Refaites le niveau du circuit de chauffage ; si elle baisse encore, cherchez une fuite."
     },
     "pressure_drop": {
       "title": "Chute de pression",
-      "message": "La pression d'eau a baissé de __drop__ bar (de __reference__ à __pressure__ bar) à température d'eau comparable. Cherchez une fuite ou une soupape de sécurité qui goutte."
+      "message": "La pression d'eau a baissé de __drop__ (de __reference__ à __pressure__) à température d'eau comparable. Cherchez une fuite ou une soupape de sécurité qui goutte."
     },
     "pressure_high": {
       "title": "Pression d'eau haute",
-      "message": "La pression d'eau est de __pressure__ bar, au-dessus de __max__ bar. Faites vérifier le vase d'expansion : la soupape de sécurité s'ouvre vers 3 bar."
+      "message": "La pression d'eau est de __pressure__, au-dessus de __max__. Faites vérifier le vase d'expansion : la soupape de sécurité s'ouvre vers __valve__."
     },
     "circulation": {
       "title": "Mauvaise circulation d'eau",
-      "message": "La pompe tourne mais il ne passe que __flow__ L/min (minimum __min__ L/min). Vérifiez le filtre, l'air dans le circuit et les vannes."
+      "message": "La pompe tourne mais il ne passe que __flow__ (minimum __min__). Vérifiez le filtre, l'air dans le circuit et les vannes."
     },
     "no_heat": {
       "title": "Pas de chaleur produite",
-      "message": "Le compresseur tourne depuis __minutes__ min avec seulement __delta__ °C d'écart entre le départ et le retour d'eau : la pompe à chaleur ne chauffe pas. Appelez votre installateur si cela dure."
+      "message": "Le compresseur tourne depuis __minutes__ min avec seulement __delta__ d'écart entre le départ et le retour d'eau : la pompe à chaleur ne chauffe pas. Appelez votre installateur si cela dure."
     },
     "slow_heating": {
       "title": "Eau sous sa consigne",
-      "message": "Après __hours__ h de fonctionnement, l'eau de départ est à __temperature__ °C pour une consigne de __target__ °C."
+      "message": "Après __hours__ h de fonctionnement, l'eau de départ est à __temperature__ pour une consigne de __target__."
     },
     "short_cycling": {
       "title": "Cycles courts",
       "message": "Le compresseur a démarré __starts__ fois en une heure (limite __limit__). Des démarrages fréquents l'usent : faites vérifier les réglages."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "intro": "Choisissez les unités dans lesquelles l'app affiche ses valeurs : widgets, textes et notifications de santé, cartes Flow, pression et débit d'eau.",
+    "units": "Unités",
+    "temperature": "Température",
+    "pressure": "Pression d'eau",
+    "flow": "Débit d'eau",
+    "auto": "Comme le Homey",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)",
+    "bar": "bar",
+    "psi": "psi",
+    "kpa": "Kilopascal (kPa)",
+    "lpm": "Litres par minute (L/min)",
+    "gpm": "Gallons US par minute (gal/min)",
+    "m3h": "Mètres cubes par heure (m³/h)",
+    "tiles": "Les températures des tuiles des appareils restent dans l'unité du Homey lui-même.",
+    "thresholds": "Les réglages des appareils et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets) restent en °C, bar et L/min.",
+    "saved": "Enregistré."
   }
 }

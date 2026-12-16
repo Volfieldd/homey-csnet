@@ -7,12 +7,15 @@ import {
 import { num } from '../../lib/csnet/parse.js';
 import {
   activeIssues, checkHealth, emptyHealthState, HEALTH_CHECKS, healthSettings, healthStatus, storedIssues,
-  type HealthIssue, type HealthState,
+  HEALTH_VALUE_QUANTITIES, type HealthIssue, type HealthState,
 } from '../../lib/health.js';
 import {
   alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings,
 } from '../../lib/unit.js';
-import { HEATPUMP_READINGS } from './readings.js';
+import {
+  DECIMALS, formatValue, symbolOf, toDisplay,
+} from '../../lib/units.js';
+import { HEATPUMP_READINGS, TEMPERATURE_READINGS } from './readings.js';
 
 /** Realtime event of the health widget. */
 export const HEALTH_WIDGET_EVENT = 'heatpump_health';
@@ -36,9 +39,16 @@ export interface HealthWidgetState {
   issues: HealthWidgetIssue[];
   /** The unit's own alarm, when it raises one. */
   alarm: { code: string | null; text: string | null } | null;
+  /** In pressureUnit. */
   pressure: number | null;
+  pressureUnit: string;
+  /** In flowUnit. */
   flow: number | null;
+  flowUnit: string;
 }
+
+/** The safety valve of a heating circuit opens near this pressure (bar). */
+const SAFETY_VALVE_BAR = 3;
 
 /** The indoor unit: temperatures, water circuit, compressor, alarms and energy. */
 export default class HeatPumpDevice extends CsnetDevice {
@@ -47,6 +57,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   private health: HealthState = emptyHealthState();
   /** The warning shown on the device; undefined until the first poll sets or clears it. */
   private warning: string | null | undefined;
+  /** Water pressure (bar) and flow (L/min) of the last reading, to show again in other units. */
+  private water: { pressure: number | null; flow: number | null } | null = null;
 
   /** The indoor unit's id, from the store written at pairing; null if it is not there. */
   private get indoorId(): number | null {
@@ -77,8 +89,8 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.show('measure_temperature.water_out', readings.waterOutletTemperature);
     await this.show('measure_temperature.water_in', readings.waterInletTemperature);
     await this.show('measure_temperature.water_target', readings.waterTargetTemperature);
-    await this.show('measure_water', readings.waterFlow);
-    await this.show('csnet_water_pressure', readings.waterPressure);
+    this.water = { pressure: readings.waterPressure, flow: readings.waterFlow };
+    await this.showWater();
     await this.show('csnet_pump_speed', readings.pumpSpeed);
     await this.show('csnet_compressor_frequency', readings.compressorFrequency);
     await this.change('csnet_compressor', readings.compressorRunning, 'heatpump_compressor_started', 'heatpump_compressor_stopped');
@@ -93,6 +105,25 @@ export default class HeatPumpDevice extends CsnetDevice {
 
   protected override async availabilityChanged(): Promise<void> {
     await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
+  }
+
+  protected override async unitsChanged(): Promise<void> {
+    await this.showWater();
+    const text = this.healthText(this.health.active);
+    await this.show('csnet_health_text', text);
+    await this.showWarning(healthStatus(this.health.active) === 'ok' ? null : text);
+    await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
+  }
+
+  /** Water pressure and flow in the units the user chose. */
+  private async showWater(): Promise<void> {
+    if (!this.water) return;
+    const { units } = this;
+    const { pressure, flow } = this.water;
+    await this.ensureOptions('csnet_water_pressure', { units: symbolOf('pressure', units), decimals: DECIMALS[units.pressure] });
+    await this.ensureOptions('measure_water', { units: symbolOf('flow', units), decimals: DECIMALS[units.flow] });
+    await this.show('csnet_water_pressure', pressure === null ? null : toDisplay(pressure, 'pressure', units));
+    await this.show('measure_water', flow === null ? null : toDisplay(flow, 'flow', units));
   }
 
   /** The heat pump's health as the dashboard widget shows it. */
@@ -113,7 +144,9 @@ export default class HeatPumpDevice extends CsnetDevice {
       issues,
       alarm,
       pressure: this.currentValue<number>('csnet_water_pressure'),
+      pressureUnit: symbolOf('pressure', this.units),
       flow: this.currentValue<number>('measure_water'),
+      flowUnit: symbolOf('flow', this.units),
     };
   }
 
@@ -178,8 +211,13 @@ export default class HeatPumpDevice extends CsnetDevice {
 
   private issueTexts(issue: HealthIssue): { title: string; message: string } {
     const decimal = this.homey.i18n.getLanguage() === 'en' ? '.' : ',';
-    const values = Object.fromEntries(Object.entries(issue.values)
-      .map(([name, value]) => [name, String(value).replace('.', decimal)]));
+    const { units } = this;
+    const quantities = HEALTH_VALUE_QUANTITIES[issue.check];
+    const values: Record<string, string> = Object.fromEntries(Object.entries(issue.values).map(([name, value]) => {
+      const quantity = quantities[name];
+      return [name, quantity ? formatValue(value, quantity, units, decimal) : String(value).replace('.', decimal)];
+    }));
+    values.valve = formatValue(SAFETY_VALVE_BAR, 'pressure', units, decimal);
     return {
       title: this.homey.__(`health.${issue.check}.title`),
       message: this.homey.__(`health.${issue.check}.message`, values),
@@ -199,10 +237,16 @@ export default class HeatPumpDevice extends CsnetDevice {
     }
   }
 
-  private readingValues(): Map<string, unknown> {
-    return new Map(Object.entries(HEATPUMP_READINGS).map(([id, capability]) => [
-      id, this.hasCapability(capability) ? this.getCapabilityValue(capability) : null,
-    ]));
+  /** A reading of the Flow cards, in the units the user chose; null when not known. */
+  readingValue(id: string): number | null {
+    const capability = HEATPUMP_READINGS[id];
+    const value: unknown = capability && this.hasCapability(capability) ? this.getCapabilityValue(capability) : null;
+    if (typeof value !== 'number') return null;
+    return TEMPERATURE_READINGS.has(id) ? toDisplay(value, 'temperature', this.units) : value;
+  }
+
+  private readingValues(): Map<string, number | null> {
+    return new Map(Object.keys(HEATPUMP_READINGS).map((id) => [id, this.readingValue(id)]));
   }
 
   /**
@@ -213,7 +257,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     const cards = ['heatpump_reading_changed', 'heatpump_reading_fell_below', 'heatpump_reading_rose_above'];
     for (const [id, value] of this.readingValues()) {
       const previous = before.get(id);
-      if (typeof value !== 'number' || typeof previous !== 'number' || value === previous) continue;
+      if (value === null || typeof previous !== 'number' || value === previous) continue;
       for (const card of cards) {
         await this.homey.flow.getDeviceTriggerCard(card).trigger(this, { value }, { reading: id, previous, value })
           .catch((err) => this.error(`Could not run ${card}`, err));

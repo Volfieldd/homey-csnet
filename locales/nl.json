@@ -51,7 +51,7 @@
     "eco": "Eco",
     "room_zone": {
       "eco": "Eco: koel, het goedkoopst",
-      "comfort": "Comfort: het gebruikelijke advies is 19 °C",
+      "comfort": "Comfort: het gebruikelijke advies is __temperature__",
       "hot": "Warm: elke graad kost ongeveer 7 % meer",
       "very_hot": "Zeer warm: hoog verbruik"
     },
@@ -91,31 +91,51 @@
     },
     "pressure_low": {
       "title": "Lage waterdruk",
-      "message": "De waterdruk is __pressure__ bar, onder __min__ bar. Vul het verwarmingscircuit bij; als hij weer daalt, zoek een lek."
+      "message": "De waterdruk is __pressure__, onder __min__. Vul het verwarmingscircuit bij; als hij weer daalt, zoek een lek."
     },
     "pressure_drop": {
       "title": "Daling van de waterdruk",
-      "message": "De waterdruk is __drop__ bar gedaald (van __reference__ naar __pressure__ bar) bij dezelfde watertemperatuur. Zoek een lek of een druppelend overdrukventiel."
+      "message": "De waterdruk is __drop__ gedaald (van __reference__ naar __pressure__) bij dezelfde watertemperatuur. Zoek een lek of een druppelend overdrukventiel."
     },
     "pressure_high": {
       "title": "Hoge waterdruk",
-      "message": "De waterdruk is __pressure__ bar, boven __max__ bar. Laat het expansievat controleren: het overdrukventiel opent rond 3 bar."
+      "message": "De waterdruk is __pressure__, boven __max__. Laat het expansievat controleren: het overdrukventiel opent rond __valve__."
     },
     "circulation": {
       "title": "Slechte watercirculatie",
-      "message": "De pomp draait maar er stroomt maar __flow__ L/min (minimaal __min__ L/min). Controleer het filter, lucht in het circuit en de kranen."
+      "message": "De pomp draait maar er stroomt maar __flow__ (minimaal __min__). Controleer het filter, lucht in het circuit en de kranen."
     },
     "no_heat": {
       "title": "Geen warmte geproduceerd",
-      "message": "De compressor draait al __minutes__ min met maar __delta__ °C verschil tussen aanvoer en retour: de warmtepomp verwarmt niet. Bel je installateur als het aanhoudt."
+      "message": "De compressor draait al __minutes__ min met maar __delta__ verschil tussen aanvoer en retour: de warmtepomp verwarmt niet. Bel je installateur als het aanhoudt."
     },
     "slow_heating": {
       "title": "Water haalt doel niet",
-      "message": "Na __hours__ u draaien is het aanvoerwater __temperature__ °C bij een doel van __target__ °C."
+      "message": "Na __hours__ u draaien is het aanvoerwater __temperature__ bij een doel van __target__."
     },
     "short_cycling": {
       "title": "Korte cycli",
       "message": "De compressor is __starts__ keer gestart in een uur (grens __limit__). Vaak starten verslijt hem: laat de instellingen controleren."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "intro": "Kies de eenheden waarin de app zijn waarden toont: widgets, gezondheidsteksten en meldingen, Flow-kaarten, waterdruk en debiet.",
+    "units": "Eenheden",
+    "temperature": "Temperatuur",
+    "pressure": "Waterdruk",
+    "flow": "Waterdebiet",
+    "auto": "Zoals de Homey",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)",
+    "bar": "bar",
+    "psi": "psi",
+    "kpa": "Kilopascal (kPa)",
+    "lpm": "Liter per minuut (L/min)",
+    "gpm": "Amerikaanse gallon per minuut (gal/min)",
+    "m3h": "Kubieke meter per uur (m³/h)",
+    "tiles": "De temperaturen op de tegels van de apparaten staan altijd in de eenheid van de Homey zelf.",
+    "thresholds": "De instellingen van apparaten en widgets (bewakingsdrempels, maximum warm water, kleurgrenzen van de widgets) blijven in °C, bar en L/min.",
+    "saved": "Opgeslagen."
   }
 }

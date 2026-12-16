@@ -7,6 +7,7 @@ import {
   type TargetRange,
 } from '../../lib/mapping.js';
 import { WATER_HEATER_MIN_TEMPERATURE } from '../../lib/csnet/constants.js';
+import { toDisplay, type TemperatureUnit } from '../../lib/units.js';
 
 /** Device store key of the anti-legionella cycle in progress. */
 const CYCLE_STORE = 'legionella_cycle';
@@ -27,6 +28,8 @@ export interface DhwWidgetState {
   legionella: boolean | null;
   /** Its setting (°C), when known. */
   legionellaTarget: number | null;
+  /** The unit to show temperatures in; the values above are in °C. */
+  temperatureUnit: TemperatureUnit;
 }
 
 /** The event the widget listens to; its data is the device id and a DhwWidgetState. */
@@ -88,6 +91,7 @@ export default class DhwDevice extends CsnetZoneDevice {
       boost: this.currentValue<boolean>('power_boost'),
       legionella: this.currentValue<boolean>('csnet_antilegionella'),
       legionellaTarget: this.legionellaTarget,
+      temperatureUnit: this.units.temperature,
     };
   }
 
@@ -117,6 +121,10 @@ export default class DhwDevice extends CsnetZoneDevice {
     await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
   }
 
+  protected override async unitsChanged(): Promise<void> {
+    await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
+  }
+
   /** Show the unit's anti-legionella cycle, and say what it did when it ends. */
   private async followLegionella(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
     const running = antiLegionellaRunning(snapshot.devices, zone.parentId);
@@ -136,13 +144,15 @@ export default class DhwDevice extends CsnetZoneDevice {
     if (before === null || running === before) return;
     const trigger = (card: string, tokens: Record<string, unknown>) => this.homey.flow.getDeviceTriggerCard(card)
       .trigger(this, tokens).catch((err) => this.error('Flow trigger failed', err));
+    // temperatures in the unit the user chose
+    const shown = (value: number | null | undefined) => (typeof value === 'number' ? toDisplay(value, 'temperature', this.units) : 0);
     if (running) {
-      await trigger('dhw_antilegionella_started', { target: this.legionellaTarget ?? 0 });
+      await trigger('dhw_antilegionella_started', { target: shown(this.legionellaTarget) });
     } else {
       await trigger('dhw_antilegionella_ended', {
         duration: report?.minutes ?? 0,
-        temperature: report?.temperature ?? 0,
-        target: report?.target ?? this.legionellaTarget ?? 0,
+        temperature: shown(report?.temperature),
+        target: shown(report?.target ?? this.legionellaTarget),
         reached: report?.reached === true,
       });
     }

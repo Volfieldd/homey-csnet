@@ -97,7 +97,7 @@
 <body class="homey-widget">
   <div class="row top">
     <div class="current">
-      <span class="current-value"><span id="current">–</span><span class="unit"> °C</span></span>
+      <span class="current-value"><span id="current">–</span><span class="unit temp-unit"> °C</span></span>
     </div>
     <div class="controls">
       <div class="segmented" id="presets" hidden>
@@ -118,7 +118,7 @@
     <span class="homey-text-regular" data-i18n="widget.target"></span>
     <div class="stepper">
       <button id="minus" class="step" type="button" data-i18n-label="widget.decrease">−</button>
-      <span class="target-value"><span id="target">–</span> °C</span>
+      <span class="target-value"><span id="target">–</span><span class="temp-unit"> °C</span></span>
       <button id="plus" class="step" type="button" data-i18n-label="widget.increase">+</button>
     </div>
   </div>
@@ -156,7 +156,12 @@
       for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = Homey.__(element.dataset.i18n);
       for (const element of document.querySelectorAll('[data-i18n-label]')) element.setAttribute('aria-label', Homey.__(element.dataset.i18nLabel));
 
-      const format = (value) => (value === null || value === undefined ? '–' : value.toLocaleString(undefined, { maximumFractionDigits: 1 }));
+      // the device sends °C; the user may want °F (app settings)
+      const fahrenheit = () => state?.temperatureUnit === 'fahrenheit';
+      const symbol = () => (fahrenheit() ? '°F' : '°C');
+      const shown = (celsius) => (fahrenheit() ? celsius * 1.8 + 32 : celsius);
+      const format = (value) => (value === null || value === undefined ? '–' : shown(value).toLocaleString(undefined, { maximumFractionDigits: 1 }));
+      const withUnit = (value) => `${format(value)}\u00a0${symbol()}`;
       const zoneOf = (value) => {
         if (!state || value === null || state.zones.length === 0) return null;
         let found = state.zones[0];
@@ -186,8 +191,9 @@
         $('status').textContent = state.operation ? `${where} · ${state.operation}` : where;
         $('flame').toggleAttribute('hidden', !state.running);
         $('target').textContent = format(target);
-        $('min').textContent = `${format(state.min)} °C`;
-        $('max').textContent = `${format(state.max)} °C`;
+        $('min').textContent = withUnit(state.min);
+        $('max').textContent = withUnit(state.max);
+        for (const element of document.querySelectorAll('.temp-unit')) element.textContent = `\u00a0${symbol()}`;
 
         const range = $('range');
         range.min = state.min;
@@ -218,7 +224,7 @@
         if (message) text.textContent = message.text;
         else if (!usable) text.textContent = state.message ?? Homey.__('widget.no_zone');
         else if (off) text.textContent = Homey.__('widget.heating_off');
-        else text.textContent = zone ? Homey.__(`widget.${state.water ? 'water_zone' : 'room_zone'}.${zone}`) : '';
+        else text.textContent = zone ? Homey.__(`widget.${state.water ? 'water_zone' : 'room_zone'}.${zone}`).replace('__temperature__', withUnit(19)) : '';
       }
 
       let messageTimer = null;
