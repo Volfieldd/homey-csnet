@@ -64,13 +64,6 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
 
   // ------------------------------------------------------------ dashboard widgets
 
-  private lastWidgetState = '';
-
-  /** A capability's value, or null when the device does not have it. */
-  protected currentValue<T>(capability: string): T | null {
-    return this.hasCapability(capability) ? this.getCapabilityValue(capability) as T | null : null;
-  }
-
   /** The range of the target temperature before the unit reports one. */
   protected abstract defaultTargetRange(): TargetRange;
 
@@ -94,15 +87,6 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
   /** Set the target from a widget (the capability listener bounds it). */
   async setTargetFromWidget(value: number): Promise<void> {
     await this.triggerCapabilityListener('target_temperature', value);
-  }
-
-  /** Tell open widgets that what they show changed (the event carries the device id). */
-  protected async publishWidgetState(event: string, state: unknown): Promise<void> {
-    const json = JSON.stringify(state);
-    if (json === this.lastWidgetState) return;
-    this.lastWidgetState = json;
-    await this.homey.api.realtime(event, { id: this.getId(), state })
-      .catch((err) => this.error('Could not update the widgets', err));
   }
 
   /** The zone as last read, or an error for the user. */

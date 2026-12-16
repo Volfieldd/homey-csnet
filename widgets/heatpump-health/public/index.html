@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --status-ok: var(--homey-color-green-500, #27ae60);
+      --status-warning: var(--homey-color-orange-500, #f39c12);
+      --status-problem: var(--homey-color-red-500, #e74c3c);
+    }
+
+    body { margin: 0; user-select: none; -webkit-user-select: none; }
+
+    .head { display: flex; align-items: center; gap: var(--homey-su-3, 12px); }
+    .badge {
+      flex: none; width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--status-color, var(--homey-color-mono-100, #e5e5e5)); color: var(--homey-text-color-white, #fff);
+    }
+    .badge svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .title {
+      font-size: var(--homey-font-size-large, 20px); line-height: var(--homey-line-height-large, 28px);
+      font-weight: var(--homey-font-weight-bold, 700); color: var(--status-color, inherit);
+    }
+
+    .issues { list-style: none; margin: var(--homey-su-3, 12px) 0 0; padding: 0; display: grid; gap: var(--homey-su-2, 8px); }
+    .issue { display: grid; grid-template-columns: 10px 1fr; column-gap: var(--homey-su-2, 8px); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; background: var(--dot, var(--status-warning)); }
+    .issue-title { font-weight: var(--homey-font-weight-medium, 500); }
+    .issue-text { grid-column: 2; }
+
+    .readings { margin-top: var(--homey-su-3, 12px); }
+  </style>
+</head>
+<body class="homey-widget">
+  <div class="head">
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M7 12h2.5l1.5-3 2 6 1.5-3H17"/></svg>
+    </div>
+    <div>
+      <div class="title" id="title">–</div>
+      <div class="homey-text-small-light" id="name"></div>
+    </div>
+  </div>
+
+  <ul class="issues homey-text-small" id="issues"></ul>
+  <div class="readings homey-text-small-light" id="readings"></div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      const $ = (id) => document.getElementById(id);
+      const deviceId = (Homey.getDeviceIds ? Homey.getDeviceIds() : [])[0] || '';
+      const REFRESH_MS = 60_000;
+      const COLORS = { ok: 'var(--status-ok)', warning: 'var(--status-warning)', problem: 'var(--status-problem)' };
+
+      let state = null;
+      let loads = 0;
+
+      const number = (value, unit) => (typeof value === 'number' ? `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${unit}` : null);
+      const since = (time) => {
+        const date = new Date(time);
+        const today = new Date().toDateString() === date.toDateString();
+        return today
+          ? date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+          : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      };
+
+      /** One line of the list: a coloured dot, a title in bold and what to check. */
+      function item(color, title, text) {
+        const li = document.createElement('li');
+        li.className = 'issue';
+        li.style.setProperty('--dot', color);
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        const head = document.createElement('span');
+        head.className = 'issue-title';
+        head.textContent = title;
+        li.append(dot, head);
+        if (text) {
+          const body = document.createElement('span');
+          body.className = 'issue-text homey-text-small-light';
+          body.textContent = text;
+          li.append(body);
+        }
+        return li;
+      }
+
+      function render() {
+        if (!state) return;
+        const usable = state.available && deviceId !== '';
+        const status = usable ? state.status : null;
+        document.body.style.setProperty('--status-color', status ? COLORS[status] : '');
+        $('title').textContent = usable ? Homey.__(`widget.health.${status}`) : (state.message ?? Homey.__('widget.no_heatpump'));
+        $('name').textContent = state.name ?? '';
+
+        const list = $('issues');
+        list.replaceChildren();
+        if (usable && state.alarm) {
+          const code = state.alarm.code ? ` ${state.alarm.code}` : '';
+          list.append(item(COLORS.problem, `${Homey.__('widget.health.unit_alarm')}${code}`, state.alarm.text));
+        }
+        for (const issue of usable ? state.issues : []) {
+          list.append(item(COLORS[issue.severity], `${issue.title} · ${Homey.__('widget.health.since')} ${since(issue.since)}`, issue.message));
+        }
+        list.hidden = list.children.length === 0;
+
+        const readings = [
+          number(state.pressure, 'bar') && `${Homey.__('widget.health.pressure')} ${number(state.pressure, 'bar')}`,
+          number(state.flow, 'L/min') && `${Homey.__('widget.health.flow')} ${number(state.flow, 'L/min')}`,
+        ].filter(Boolean);
+        $('readings').textContent = usable ? readings.join(' · ') : '';
+      }
+
+      async function load() {
+        if (!deviceId) {
+          state = { available: false, message: Homey.__('widget.no_heatpump'), issues: [] };
+          render();
+          return;
+        }
+        const request = ++loads;
+        try {
+          const answer = await Homey.api('GET', `/?${new URLSearchParams({ device: deviceId })}`);
+          if (request !== loads) return;
+          state = answer;
+        } catch (err) {
+          if (request !== loads) return;
+          state = { ...(state ?? { issues: [] }), available: false, message: err?.message ?? String(err) };
+        }
+        render();
+      }
+
+      // the app tells open widgets when the health changes; a slow refresh covers the rest
+      Homey.on('heatpump_health', (data) => {
+        if (data?.id !== deviceId || !data.state) return;
+        loads++;
+        state = data.state;
+        render();
+      });
+      setInterval(load, REFRESH_MS);
+
+      let height = 0;
+      new ResizeObserver(() => {
+        const next = Math.ceil(document.body.getBoundingClientRect().height);
+        if (next !== height) {
+          height = next;
+          Homey.setHeight?.(next)?.catch?.(() => undefined);
+        }
+      }).observe(document.body);
+
+      load().finally(() => Homey.ready());
+    }
+  </script>
+</body>
+</html>

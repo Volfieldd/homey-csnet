@@ -1,6 +1,6 @@
 # User guide
 
-*[Version française](guide-utilisateur.md)*
+*[Français](guide-utilisateur.md) · [Deutsch](benutzerhandbuch.md) · [Nederlands](gebruikershandleiding.md)*
 
 CSNet Home connects Homey to a Hitachi air-to-water heat pump through the CSNet Manager cloud. This guide covers pairing, the three kinds of devices, their settings and Flow cards, the energy figures, and what to do when something goes wrong.
 
@@ -187,7 +187,11 @@ How it works:
 **Being told**
 
 - The **Health** capability turns to *To watch* or *Problem*, and **Health details** says what to check.
-- The **Problem detected** alarm turns on for a *Problem* (not for *To watch*): with the device's status indicator set to any alarm, the heat pump's tile shows it.
+- The **Problem detected** alarm turns to *Problem* for a *Problem* (not for *To watch*): with the device's status indicator set to this alarm, the heat pump's tile shows it. Homey picks the tile's colour.
+- While a problem or a *To watch* point is in progress, the device shows a Homey **warning** with the details; it goes away once everything is back to normal.
+- **Dashboard widget: Heat pump health.** Add it to a dashboard and choose your heat pump. It shows a green (*All good*), orange (*To watch*) or red (*Problem*) badge, each problem in progress with when it started and what to check, the unit's own alarm when it raises one, and the water pressure and flow.
+
+  ![Heat pump health widget](images/widget-heatpump-health.png)
 - Each problem, and its end, is written in the Homey **timeline** (can be turned off in the device settings).
 - Flow cards, to send a push notification, a message or turn on a light:
 

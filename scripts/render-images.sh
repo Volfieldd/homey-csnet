@@ -26,7 +26,7 @@ for driver in heatpump heating-zone dhw; do
   magick "$TMP/$driver.png" -resize 75x75 -strip "$out/small.png"
 done
 # Widget previews: the real widget pages in light and dark (design/widget-preview.html)
-for widget in dhw-temperature heating; do
+for widget in dhw-temperature heating heatpump-health; do
   for mode in light dark; do
     "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
       --allow-file-access-from-files --default-background-color=00000000 --lang=en-US --virtual-time-budget=3000 \

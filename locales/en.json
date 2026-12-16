@@ -63,7 +63,17 @@
     },
     "dhw_on": "Turn hot water on",
     "dhw_off": "Turn hot water off",
-    "legionella": "Anti-legionella cycle running"
+    "legionella": "Anti-legionella cycle running",
+    "no_heatpump": "Choose a heat pump in the widget's settings.",
+    "health": {
+      "ok": "All good",
+      "warning": "To watch",
+      "problem": "Problem",
+      "unit_alarm": "Unit alarm",
+      "since": "since",
+      "pressure": "Pressure",
+      "flow": "Flow"
+    }
   },
   "health": {
     "severity": {

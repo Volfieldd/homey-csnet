@@ -17,6 +17,7 @@ export default abstract class CsnetDevice extends Homey.Device {
   /** Why the device is unavailable, as shown to the user; null while available. */
   protected unavailableMessage: string | null = null;
   private readonly pending = new Map<string, { value: unknown; until: number }>();
+  private lastWidgetState = '';
   /** Snapshots and failures are handled one at a time, in the order they came. */
   private queue: Promise<void> = Promise.resolve();
   private readonly onUpdate = (snapshot: CsnetSnapshot) => {
@@ -123,6 +124,20 @@ export default abstract class CsnetDevice extends Homey.Device {
     } else if (this.hasCapability(capability) && this.getCapabilityValue(capability) !== null) {
       await this.setCapabilityValue(capability, null).catch((err) => this.error(`Could not clear ${capability}`, err));
     }
+  }
+
+  /** Tell open widgets that what they show changed (the event carries the device id). */
+  protected async publishWidgetState(event: string, state: unknown): Promise<void> {
+    const json = JSON.stringify(state);
+    if (json === this.lastWidgetState) return;
+    this.lastWidgetState = json;
+    await this.homey.api.realtime(event, { id: this.getId(), state })
+      .catch((err) => this.error('Could not update the widgets', err));
+  }
+
+  /** A capability's value, or null when the device does not have it. */
+  protected currentValue<T>(capability: string): T | null {
+    return this.hasCapability(capability) ? (this.getCapabilityValue(capability) as T | null) : null;
   }
 
   /** Add or remove a capability to follow what the zone offers. */

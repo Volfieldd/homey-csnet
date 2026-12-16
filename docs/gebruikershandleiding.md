@@ -1,0 +1,307 @@
+# Gebruikershandleiding
+
+*[English](user-guide.md) · [Français](guide-utilisateur.md) · [Deutsch](benutzerhandbuch.md)*
+
+CSNet Home verbindt Homey met een Hitachi lucht-waterwarmtepomp via de cloud van CSNet Manager. Deze handleiding gaat over het koppelen, de drie soorten apparaten, hun instellingen en Flow-kaarten, de energiecijfers, en wat je doet als er iets misgaat.
+
+- [Voordat je begint](#voordat-je-begint)
+- [Apparaten toevoegen](#apparaten-toevoegen)
+- [Verwarmingszone](#verwarmingszone)
+- [Warm water](#warm-water)
+- [Warmtepomp](#warmtepomp)
+- [Energie en COP](#energie-en-cop)
+- [Hoe actueel de waarden zijn](#hoe-actueel-de-waarden-zijn)
+- [Problemen oplossen](#problemen-oplossen)
+- [Privacy](#privacy)
+
+## Voordat je begint
+
+Je hebt nodig:
+
+- Homey Pro of Homey Self-Hosted Server, versie 12.11.0 of later;
+- een Hitachi-warmtepomp met de module **ATW-IOT-01**, die werkt in de telefoonapp CSNET Home;
+- de gebruikersnaam en het wachtwoord van je **CSNet Manager**-account (csnetmanager.com). Lees eerst [Je CSNet-account beschermen](#je-csnet-account-beschermen): een apart account alleen voor Homey is aan te raden.
+
+Alles loopt via de cloud van Hitachi: als de app CSNET Home je warmtepomp niet kan bereiken, kan Homey dat ook niet.
+
+## Apparaten toevoegen
+
+1. In de Homey-app: *Apparaten → + → CSNet Home*.
+2. Kies het soort apparaat: **Verwarmingszone**, **Warm water** of **Warmtepomp**.
+3. De eerste keer log je in met je CSNet Manager-account. Bij de volgende apparaten sla je deze stap over.
+4. Kies de apparaten die je wilt toevoegen. De lijst toont wat je installatie heeft: één verwarmingszone per circuit (C1, C2), één warmwaterboiler, één warmtepomp per binnenunit.
+
+Alle apparaten delen één verbinding met CSNet Manager. Wil je een ander account gebruiken? Kies dan **Repareren** op een van de apparaten (*apparaat → instellingen → Repareren*) en log opnieuw in.
+
+## Verwarmingszone
+
+Een verwarmingscircuit (C1 of C2), geregeld op de kamertemperatuur (met een kamerthermostaat) of op de watertemperatuur. Homey toont het als een thermostaat.
+
+| Waarde | Wat het is |
+| --- | --- |
+| Ingestelde temperatuur | Het doel. Regeling op de kamer: stappen van 0,5 °C binnen de grenzen van het toestel (standaard 11–35 °C). Regeling op het water: stappen van 1 °C. |
+| Temperatuur | De temperatuur die het circuit meet (kamer of water). |
+| Thermostaatmodus | **Verwarmen** of **Uit**. Toestellen die kunnen koelen of automatisch werken, krijgen ook **Koelen** en **Auto**. |
+| Comfort / eco | Het comfort- of eco-doel van het circuit, zoals op de bediening van het toestel. Alleen op circuits die het hebben. |
+| Werking | Wat het circuit doet: verwarmen, doel bereikt, uit, enzovoort. |
+
+**Flow-kaarten**
+
+| Kaart | Soort |
+| --- | --- |
+| Comfort / eco veranderd (*comfort of eco*, *comfort*, *eco*) | Wanneer |
+| Comfort / eco is (niet) … | En |
+| Comfort / eco instellen | Dan |
+| Werking veranderd (token: Werking) | Wanneer |
+| Het circuit is (niet) aan het verwarmen of koelen | En |
+
+**Dashboard-widget: Verwarming.** Zet hem op een Homey-dashboard en kies een verwarmingszone. Hij toont de temperatuur, wat het circuit doet (een vlam als het verwarmt), een schuifregelaar voor het doel die van kleur verandert per bereik, knoppen − en +, de aan/uit-knop en, op circuits die het hebben, comfort / eco:
+
+| Kleur | Kamer (standaard) | Circuit geregeld op het water (standaard) |
+| --- | --- | --- |
+| Blauw | tot 19 °C: eco | tot 35 °C: laag, de warmtepomp is het efficiëntst |
+| Groen | 19–21 °C: comfort | 35–45 °C: middel |
+| Oranje | 21–23 °C: warm, elke graad kost ongeveer 7 % meer | 45–55 °C: hoog, het rendement daalt |
+| Rood | boven 23 °C: zeer warm | boven 55 °C: zeer hoog |
+
+Je past de grenzen aan in de instellingen van de widget; lege instellingen gebruiken de standaardwaarden voor het soort circuit. De aan/uit-knop schakelt tussen verwarmen en uit.
+
+Homey voegt zijn gewone thermostaatkaarten toe: ingestelde temperatuur, temperatuur, thermostaatmodus.
+
+## Warm water
+
+De warmwaterboiler voor sanitair water. Homey toont hem als een boiler.
+
+| Waarde | Wat het is |
+| --- | --- |
+| Ingestelde temperatuur | Het doel van de boiler, van 30 °C tot de hoogste doeltemperatuur (zie de instelling hieronder). |
+| Temperatuur | De temperatuur in de boiler. |
+| Aan / uit | De productie van warm water. |
+| Geforceerd opwarmen (boost) | Warmt de boiler nu op, los van het schema. Zet je dit aan, dan gaat warm water ook aan. |
+| Anti-legionellacyclus | Aan zolang het toestel zijn anti-legionellacyclus draait. |
+| Werking | Wat de boiler doet. |
+
+**Instelling: Hoogste doeltemperatuur.** De meeste toestellen vertellen CSNet niet hoe heet hun boiler mag worden. De app biedt dan tot **60 °C** aan. Stel hier in wat je boiler en warmtepomp toelaten, tot 80 °C. Een lagere grens die het toestel doorgeeft, geldt altijd.
+
+**Flow-kaarten**
+
+| Kaart | Soort |
+| --- | --- |
+| De anti-legionellacyclus is gestart | Wanneer; token: de instelling |
+| De anti-legionellacyclus is beëindigd | Wanneer; tokens: duur, temperatuur bereikt door het koudste deel van de boiler, instelling, of die bereikt werd |
+| Anti-legionellacyclus is (niet) bezig | En |
+| Werking veranderd (token: Werking) | Wanneer |
+| Het water wordt (niet) opgewarmd | En |
+
+Homey voegt zijn eigen kaarten toe voor de ingestelde temperatuur, aan/uit en boost.
+
+**Dashboard-widget: Warmwatertemperatuur.** Zet hem op een Homey-dashboard en kies je warmwaterapparaat. Hij toont de temperatuur van de boiler, een schuifregelaar voor het doel die van kleur verandert per bereik, knoppen − en +, de boost en een aan/uit-knop:
+
+| Kleur | Bereik (standaard) | Betekenis |
+| --- | --- | --- |
+| Blauw | tot 45 °C | Eco: lauw, het goedkoopst |
+| Groen | 45–55 °C | Comfort: douchen en afwassen |
+| Oranje | 55–60 °C | Heet: de warmtepomp moet harder werken |
+| Rood | boven 60 °C | Zeer heet: kans op verbranding, vaak het elektrische element (alleen als de hoogste doeltemperatuur het toelaat) |
+
+Je past de grenzen aan in de instellingen van de widget. Het doel wordt verstuurd als je de schuifregelaar loslaat, of even na de laatste tik op − of +.
+
+Zolang het toestel zijn anti-legionellacyclus draait, meldt de widget dat, met de instelling van de cyclus.
+
+### Anti-legionellacyclus
+
+De cyclus is die van het toestel zelf: je zet hem aan en kiest dag, tijd, temperatuur en duur op de bediening van het toestel (installateursmenu, *System configuration → DHW*, laatste pagina). CSNet Manager kan hem niet starten, dus Homey ook niet; de app meldt wanneer hij draait en, aan het eind, wat hij gedaan heeft. Duur en temperatuur worden gemeten bij elke uitlezing van het toestel, ongeveer eens per minuut.
+
+De temperatuur die je op de bediening kunt kiezen, is begrensd door het maximum voor warm water. Zonder het elektrische element in de boiler haalt de warmtepomp alleen ongeveer 55 °C. Dat houdt legionella tegen, maar desinfecteert niet: daarvoor is 60 °C gedurende een uur nodig, of 65 °C gedurende enkele minuten. Wil je hoger, dan moet een installateur het element in de boiler inschakelen.
+
+> Bijvoorbeeld: *Wanneer de anti-legionellacyclus is beëindigd, en de instelling niet bereikt is, stuur een melding met de bereikte temperatuur.*
+
+## Warmtepomp
+
+De binnenunit en wat hij meet. Het apparaat krijgt de naam van het model (Yutaki SC, Yutaki S80…) als CSNet die doorgeeft.
+
+| Waarde | Eenheid | Wat het is |
+| --- | --- | --- |
+| Buitentemperatuur | °C | Gemeten door de buitenvoeler van het toestel. |
+| Aanvoertemperatuur water | °C | Water dat de warmtepomp verlaat, richting de verwarming. |
+| Retourtemperatuur water | °C | Water dat terugkomt van de verwarming. |
+| Doeltemperatuur water | °C | De watertemperatuur die het toestel nastreeft (weersafhankelijke regeling inbegrepen). |
+| Waterdebiet | L/min | Debiet in het watercircuit. |
+| Waterdruk | bar | Druk in het watercircuit. |
+| Pompsnelheid | % | Snelheid van de circulatiepomp. |
+| Compressor draait | ja/nee | Of de compressor draait. |
+| Compressorfrequentie | Hz | Hoe snel hij draait. |
+| Ontdooien | ja/nee | De buitenunit is aan het ontdooien. |
+| Alarm, Alarmcode | | Aan als het toestel een alarm meldt, met de code zoals op de bediening van het toestel (`18`, `3E`…). |
+| Alarm (tekst) | | Wat het alarm betekent, in de taal van Homey, zoals CSNet Manager het uitlegt. De teksten worden bij CSNet Manager opgehaald als er een alarm is. |
+| Gezondheid | OK / In de gaten houden / Probleem | Het resultaat van de [bewaking](#bewaking) door de app. |
+| Details gezondheid | | Uitleg over het lopende probleem, of de lijst van problemen als het er meerdere zijn. |
+| Verbruikte elektriciteit (totaal), Geproduceerde warmte (totaal) | kWh | Sinds de installatie. Zie [Energie en COP](#energie-en-cop). |
+| Elektriciteit / Warmte vandaag, deze maand | kWh | |
+| COP deze maand, COP over 12 maanden | | Geproduceerde warmte per kWh elektriciteit. |
+
+Een waarde die het toestel niet heeft (een voeler die niet geplaatst is), blijft leeg.
+
+**Flow-kaarten**
+
+| Kaart | Soort |
+| --- | --- |
+| Er is een alarm (tokens: Alarmcode, Beschrijving, Oorsprong, Te controleren) | Wanneer |
+| Een meting is veranderd (token: Waarde) | Wanneer |
+| Een meting is (niet) hoger dan | En |
+| Een meting is gedaald onder / Een meting is gestegen boven (token: Waarde) | Wanneer |
+| De compressor is gestart / De compressor is gestopt | Wanneer |
+| Ontdooien is begonnen / Ontdooien is beëindigd | Wanneer |
+| De compressor draait (niet) | En |
+| Ontdooien is (niet) bezig | En |
+
+De meetkaarten bieden de buitentemperatuur, de watertemperaturen (aanvoer, retour, doel), het waterdebiet en de waterdruk, de pompsnelheid, de compressorfrequentie, de elektriciteit en warmte van vandaag, en de COP van de maand en over 12 maanden. De waarde is in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh). Bijvoorbeeld: *Wanneer* buitentemperatuur is veranderd, *en* buitentemperatuur is niet hoger dan 2, *dan* stuur een melding.
+
+De kaarten *is gedaald onder* en *is gestegen boven* gaan één keer af, op het moment dat de meting de waarde passeert. Bijvoorbeeld: *Wanneer* waterdruk is gedaald onder 1,1, *dan* stuur me een melding.
+
+Homey voegt ook zijn eigen kaarten toe voor het alarm en de elektriciteitsmeter.
+
+## Bewaking
+
+De app controleert de warmtepomp bij elke uitlezing (elke minuut) en laat je weten als hij niet werkt zoals het hoort, vaak al voordat het toestel zelf een alarm geeft. Dit vervangt het jaarlijkse onderhoud niet en kan geen mechanisch defect voorspellen: de app ziet metingen die afwijken van normaal.
+
+| Controle | Wanneer de app hem meldt | Ernst | Wat het kan betekenen |
+| --- | --- | --- | --- |
+| Toestel meldt zich niet | CSNet Manager heeft al 30 min niets van het toestel gehoord | Probleem | Stroomstoring, wifi, module ATW-IOT-01. De andere controles pauzeren: de waarden zijn niet meer actueel. |
+| Lage waterdruk | 5 min onder de laagste druk | Probleem | Druk bijvullen, lek |
+| Daling van de waterdruk | Een daling van 0,2 bar of meer binnen 3 u, bij een vergelijkbare watertemperatuur, gedurende 10 min | Probleem | Lek, druppelend overdrukventiel |
+| Hoge waterdruk | 10 min boven de hoogste druk | In de gaten houden | Expansievat zonder voordruk, te vol circuit |
+| Slechte watercirculatie | De pomp draait maar het debiet blijft 5 min onder het minimum | Probleem | Verstopt filter, lucht in het circuit, gesloten kraan |
+| Geen warmte geproduceerd | Compressor draait 45 min met minder dan 1 °C verschil tussen aanvoer- en retourwater | Probleem | De warmtepomp draait zonder te verwarmen |
+| Water haalt doel niet | Aanvoerwater na 2 u draaien meer dan 5 °C onder het doel | In de gaten houden | Te weinig vermogen, instellingen nakijken |
+| Korte cycli | Meer compressorstarts in een uur dan de grens (6) | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
+
+Hoe het werkt:
+
+- **Geen melding voor een kortstondige hapering.** Elke afwijking moet de aangegeven tijd duren voordat ze gemeld wordt, en een probleem wordt één keer gemeld, tot het voorbij is.
+- **Uitzetting is geen lek.** Warm water verhoogt de druk: de drukdaling vergelijkt alleen metingen bij een vergelijkbare watertemperatuur (hooguit 3 °C verschil). Na het starten van de app is er eerst een uur aan metingen nodig.
+- **Ontdooien en koelen** tellen niet als verwarmen.
+- **Wanneer een probleem voorbij is.** De druk moet iets boven het minimum uitkomen (0,05 bar); na een daling moet hij terug in de buurt van de waarde van vóór de daling. Bij verwarmen moet er weer minstens 2 °C verschil zijn tussen aanvoer- en retourwater.
+- Lopende problemen blijven bewaard als de app herstart: ze worden geen tweede keer gemeld.
+
+**Op de hoogte blijven**
+
+- De capability **Gezondheid** springt op *In de gaten houden* of *Probleem*, en **Details gezondheid** zegt wat je moet controleren.
+- Het alarm **Probleem gedetecteerd** springt op *Probleem* bij een *Probleem* (niet bij *In de gaten houden*): als de statusindicator van het apparaat op dit alarm staat, toont de tegel van de warmtepomp het. Homey kiest de kleur van de tegel.
+- Zolang er een probleem of een punt *In de gaten houden* loopt, toont het apparaat een Homey-**waarschuwing** met de details; die verdwijnt zodra alles weer normaal is.
+- **Dashboard-widget: Gezondheid van de warmtepomp.** Zet hem op een dashboard en kies je warmtepomp. Hij toont een groen (*Alles in orde*), oranje (*In de gaten houden*) of rood (*Probleem*) label, elk lopend probleem met het begintijdstip en wat je moet controleren, het eigen alarm van het toestel als het er een geeft, en de waterdruk en het debiet.
+
+  ![Widget Gezondheid van de warmtepomp](images/widget-heatpump-health.png)
+- Elk probleem, en het einde ervan, komt in de Homey-**tijdlijn** (uit te zetten in de instellingen van het apparaat).
+- Flow-kaarten, om een pushmelding of een bericht te sturen of een lamp aan te zetten:
+
+| Kaart | Type |
+| --- | --- |
+| Probleem gedetecteerd: *elk probleem* of een bepaald probleem (tokens: Probleem, Details, Ernst) | Wanneer |
+| Probleem voorbij: *elk probleem* of een bepaald probleem (dezelfde tokens) | Wanneer |
+| Een probleem is (niet) gaande | En |
+
+Bijvoorbeeld: *Wanneer* er een probleem is gedetecteerd (*elk probleem*), *dan* stuur een pushmelding met de tokens *Probleem* en *Details*.
+
+**Aanbevolen Flows voor meldingen**
+
+Niet elk probleem verdient dezelfde melding. Een lek, of een warmtepomp die midden in de winter stopt met verwarmen, mag je wakker maken; korte cycli kunnen tot de volgende dag wachten. Een paar Flows om mee te beginnen, pas ze aan naar wens:
+
+| Flow | Wanneer | En | Dan |
+| --- | --- | --- | --- |
+| **1. Dringend: lek of verwarming uitgevallen** | Probleem gedetecteerd: *daling van de waterdruk*, *lage waterdruk*, *slechte watercirculatie*, *geen warmte geproduceerd* (één Flow per probleem, of één Flow met meerdere *Wanneer*-kaarten) | | Pushmelding naar alle gebruikers: *Probleem* en *Details*; een lamp rood zetten |
+| **2. Vorstgevaar** | Probleem gedetecteerd: *toestel meldt zich niet* | Buitentemperatuur is niet hoger dan 3 | Dringende pushmelding: "De warmtepomp reageert niet meer en het vriest: controleer de stroomonderbreker en de wifi-module" |
+| **3. Alarm van het toestel** | Er is een alarm | | Pushmelding met *Alarmcode*, *Beschrijving* en *Te controleren* |
+| **4. Binnenkort druk bijvullen** | Waterdruk is gedaald onder 1,2 | | Gewone melding: "Vul binnenkort de druk van het verwarmingscircuit bij" (vóór de grens van 1 bar) |
+| **5. In de gaten houden** | Probleem gedetecteerd: *hoge waterdruk*, *water haalt doel niet*, *korte cycli* | | Gewone melding, of alleen een bericht in de tijdlijn |
+| **6. Weer normaal** | Probleem voorbij: *elk probleem* | | Gewone melding: *Probleem* "voorbij"; de rode lamp uitzetten |
+| **7. Dagelijkse herinnering** | Elke dag om 9:00 | Een probleem is gaande | Gewone melding met *Details gezondheid* van de warmtepomp |
+
+Tips:
+
+- **Wil je dat een dringende melding je wakker maakt**, laat dan de meldingen van de Homey-app door via Focus / Niet storen op je telefoon, of gebruik een meldingsapp die prioriteiten kent (Pushover, Telegram…), en houd de hoogste prioriteit voor Flows 1 en 2.
+- **Waarschuw iemand anders** als je weg bent: voeg de persoon die op het huis let toe als Homey-gebruiker, of stuur een sms of e-mail met een geschikte app.
+- **Een lamp of ledstrip** die van kleur verandert, is een goed signaal voor het hele huishouden: rood voor een probleem, oranje voor *In de gaten houden*.
+- **Geen automatische actie op de warmtepomp** in deze Flows: de verwarming uitzetten bij een lek lost het lek niet op, en een warmtepomp die in de winter stilstaat, kan bevriezen. Laat de beslissing aan een mens.
+
+**Instellingen** (apparaat Warmtepomp → Instellingen → Bewaking)
+
+| Instelling | Standaard | |
+| --- | --- | --- |
+| Melden in de tijdlijn | ja | |
+| Waterdruk bewaken | ja | Laag, hoog en daling |
+| Laagste druk | 1 bar | De waarde van je installateur is het beste: die staat vaak op de manometer of in het onderhoudsboekje. |
+| Hoogste druk | 2,5 bar | Het overdrukventiel opent meestal bij 3 bar. |
+| Drukdaling | 0,2 bar | Binnen 3 uur. |
+| Watercirculatie bewaken | ja | |
+| Laagste debiet | 5 L/min | Je toestel geeft het debiet in stappen van ongeveer 1,7 L/min. |
+| Warmteproductie bewaken | ja | Geen warmte geproduceerd, water haalt doel niet |
+| Korte cycli bewaken | ja | |
+| Maximaal aantal starts per uur | 6 | |
+| Verbinding van het toestel bewaken | ja | |
+
+De standaardgrenzen zijn gangbare waarden voor een lucht-waterwarmtepomp, geen waarden van Hitachi. Kijk na een week of twee naar de gewone waarden van je installatie (waterdruk, debiet) in de geschiedenis van Homey en pas de grenzen aan als dat nodig is. Met één meting per minuut zie je een compressorstart van minder dan een minuut niet.
+
+## Energie en COP
+
+De cijfers komen uit de energiegegevens die CSNet Manager voor je toestel bijhoudt, dezelfde als op de verbruikspagina van de webapp van CSNet: opgenomen elektriciteit en geproduceerde warmte, voor verwarming, koeling, warm water en zwembad, geteld in **hele kWh**.
+
+- **Verbruikte elektriciteit (totaal)** is een meter die alleen stijgt. Homey Energy gebruikt hem als verbruik van de warmtepomp.
+- **Vandaag** en **deze maand** volgen de tijdzone van je Homey. Omdat CSNet in hele kWh telt, gaan ze met sprongen omhoog.
+- **COP** is geproduceerde warmte gedeeld door verbruikte elektriciteit. Hij blijft leeg onder 1 kWh elektriciteit.
+- De gegevens worden elke 15 minuten opgehaald, en CSNet werkt ze ongeveer eens per uur bij.
+
+Hoe CSNet de elektriciteit meet, hangt af van je installatie (een elektriciteitsmeter die op het toestel is aangesloten, of een schatting van Hitachi zelf). Vergelijk met je eigen meter als je exacte cijfers nodig hebt.
+
+## Hoe actueel de waarden zijn
+
+- Metingen: elke minuut.
+- Nadat je iets verandert: opnieuw uitgelezen na 5 en 30 seconden. De waarde die je instelde, blijft intussen op het scherm staan, tot 3 minuten lang, omdat CSNet even nodig heeft om opdrachten uit te voeren.
+- Energie: elke 15 minuten.
+- Opdrachten worden één voor één verstuurd, met 1,5 seconde ertussen, zoals de webapp van CSNet dat doet.
+
+## Problemen oplossen
+
+| Je ziet | Wat je doet |
+| --- | --- |
+| *CSNet Manager weigerde de inloggegevens. Repareer het apparaat om ze opnieuw in te voeren.* | Je wachtwoord is veranderd, of CSNet heeft het meerdere keren geweigerd. De app probeert het dan nog maar elke 6 uur, zodat het account niet geblokkeerd raakt. Kies **Repareren** op een apparaat en log opnieuw in. |
+| *CSNet Manager antwoordt niet. De app blijft het proberen.* | CSNet Manager (of je internet) is al ongeveer 3 minuten onbereikbaar. De apparaten komen vanzelf terug. Controleer of de app CSNET Home werkt. |
+| *Deze zone hoort niet meer bij de CSNet Manager-installatie.* | Het circuit of de boiler is verwijderd of opnieuw aangemaakt in CSNet. Verwijder het apparaat en voeg het opnieuw toe. |
+| *CSNet Manager heeft de opdracht niet aanvaard. Probeer het later opnieuw.* | Probeer het iets later opnieuw. Blijft het gebeuren, controleer dan of dezelfde wijziging werkt in de app CSNET Home. |
+| Een waarde blijft hangen of klopt niet | Vergelijk met de app CSNET Home en [open een issue](https://github.com/Volfieldd/homey-csnet/issues) met het model van je warmtepomp. |
+
+Na meerdere mislukte inlogpogingen wacht de app steeds langer voordat hij het opnieuw probeert (van 1 minuut tot 30 minuten), zodat CSNet je account niet blokkeert. Weigert CSNet het wachtwoord drie keer op rij, dan probeert de app het nog maar elke 6 uur, tot je een apparaat repareert.
+
+## Privacy
+
+Je gebruikersnaam en wachtwoord van CSNet Manager worden bewaard in de instellingen van de app op je Homey en alleen naar CSNet Manager (www.csnetmanager.com) gestuurd. De app stuurt niets naar ergens anders. Verwijder je het laatste apparaat van de app, dan vergeet hij ze.
+
+## Je CSNet-account beschermen
+
+Wie op je CSNet Manager-account inlogt, kan de verwarming en het warme water van het huis veranderen. Hier lees je hoe de app met je inloggegevens omgaat, en wat je zelf kunt doen.
+
+**Wat de app doet**
+
+- Het wachtwoord wordt bij CSNet gecontroleerd voordat het bewaard wordt: een geweigerd wachtwoord wordt niet bewaard.
+- Het wordt **als platte tekst** bewaard in de instellingen van de app op de Homey. Homey biedt apps geen versleutelde kluis, en CSNet kent geen toegang met tokens: de app moet het wachtwoord bewaren om opnieuw in te loggen als de sessie verloopt.
+- Het wordt alleen naar de site van CSNet Manager gestuurd, via HTTPS. De app volgt geen doorverwijzing naar een andere site, schrijft het nooit in zijn logs en toont het nooit.
+- De sessie (cookies) staat alleen in het geheugen: herstart je de app, dan is ze weg.
+- Verwijder je het laatste apparaat van de app, dan worden gebruikersnaam en wachtwoord gewist.
+
+**Wat je zelf kunt doen**
+
+- **Een apart account alleen voor Homey (aangeraden).** Met CSNet Manager kun je een andere gebruiker uitnodigen voor je installatie:
+  1. neem een e-mailadres dat je nergens anders voor gebruikt;
+  2. nodig dat adres vanuit je CSNet Manager-account uit voor je installatie;
+  3. accepteer de uitnodiging op dat adres en kies een wachtwoord dat je nergens anders gebruikt;
+  4. log één keer in met dat account in de app CSNET Home en controleer of je er een doel mee kunt veranderen: de Homey-app heeft dezelfde rechten nodig;
+  5. gebruik dat account, niet het jouwe, om de apparaten in Homey toe te voegen (of kies **Repareren** op een bestaand apparaat om van account te wisselen).
+
+  Je kunt de toegang van Homey op elk moment afsluiten door die gebruiker uit de installatie te verwijderen, zonder aan je hoofdaccount of de app CSNET Home op je telefoon te komen.
+- **Anders: een wachtwoord dat je alleen voor CSNet gebruikt.** Gebruik niet opnieuw dat van je e-mail of van een andere dienst: lekt het uit de Homey, dan ligt alleen CSNet bloot.
+- **Bescherm de Homey zelf.** Op een Homey Self-Hosted Server staan de instellingen van de apps op de machine die de server draait: beperk wie erbij kan, en versleutel of bescherm de back-ups. HomeyScript-scripts en apps met volledige toegang tot Homey kunnen in principe de instellingen van andere apps lezen: installeer alleen wat je kent.
+- **Twijfel je**, verander dan het wachtwoord op csnetmanager.com en kies daarna **Repareren** op een apparaat van de app om het nieuwe in te voeren.
+
+## Dankwoord
+
+Deze app is een port van [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) door Marco Mornati (@mmornati) en zijn bijdragers. Zie [CREDITS.md](../CREDITS.md).
