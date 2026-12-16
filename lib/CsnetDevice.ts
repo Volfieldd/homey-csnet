@@ -17,13 +17,25 @@ export default abstract class CsnetDevice extends Homey.Device {
   /** Why the device is unavailable, as shown to the user; null while available. */
   protected unavailableMessage: string | null = null;
   private readonly pending = new Map<string, { value: unknown; until: number }>();
+  /** Snapshots and failures are handled one at a time, in the order they came. */
+  private queue: Promise<void> = Promise.resolve();
   private readonly onUpdate = (snapshot: CsnetSnapshot) => {
-    this.handleUpdate(snapshot).catch((err) => this.error('Update failed', err));
+    this.serially(() => this.handleUpdate(snapshot)).catch((err) => this.error('Update failed', err));
   };
 
   private readonly onFailure = (failure: CsnetFailure) => {
-    this.handleFailure(failure).catch((err) => this.error('Failure handling failed', err));
+    this.serially(() => this.handleFailure(failure)).catch((err) => this.error('Failure handling failed', err));
   };
+
+  /**
+   * Run a task after the ones before it. Without this, a reading could start while the
+   * previous one waits (alarm texts) and both would run the same Flow card.
+   */
+  private serially(task: () => Promise<void>): Promise<void> {
+    const run = this.queue.then(task);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
 
   protected get app(): CsnetApp {
     return this.homey.app as CsnetApp;
@@ -35,7 +47,7 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.app.events.on('failure', this.onFailure);
     const snapshot = this.app.hasCredentials ? this.app.getService().snapshot : null;
     if (snapshot) {
-      await this.handleUpdate(snapshot);
+      await this.serially(() => this.handleUpdate(snapshot));
     } else if (!this.app.hasCredentials) {
       await this.markUnavailable(this.homey.__('errors.no_account'));
     }

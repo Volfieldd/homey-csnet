@@ -4,7 +4,9 @@ import type { CsnetZone } from '../../lib/csnet/types.js';
 import { coldestTemperature, followCycle, type LegionellaCycle } from '../../lib/legionella.js';
 import {
   antiLegionellaRunning, antiLegionellaSetting, DHW_DEFAULT_MAX, dhwTankTemperatures, dhwTargetRange, operationStatusId,
+  type TargetRange,
 } from '../../lib/mapping.js';
+import { WATER_HEATER_MIN_TEMPERATURE } from '../../lib/csnet/constants.js';
 
 /** Device store key of the anti-legionella cycle in progress. */
 const CYCLE_STORE = 'legionella_cycle';
@@ -44,9 +46,10 @@ export default class DhwDevice extends CsnetZoneDevice {
 
     this.registerCapabilityListener('target_temperature', async (value: number) => {
       const zone = this.requireZone();
+      const target = this.boundedTarget(value);
       await this.order(
-        () => this.app.getService().client.setTemperature(zoneType, parentId, zone.mode, value),
-        { target_temperature: value },
+        () => this.app.getService().client.setTemperature(zoneType, parentId, zone.mode, target),
+        { target_temperature: target },
       );
     });
 
@@ -78,12 +81,16 @@ export default class DhwDevice extends CsnetZoneDevice {
       message: available ? null : this.unavailableMessage,
       current: this.currentValue<number>('measure_temperature'),
       target: this.currentValue<number>('target_temperature'),
-      ...this.targetRange({ min: 30, max: DHW_DEFAULT_MAX, step: 1 }),
+      ...this.targetRange(),
       on: this.currentValue<boolean>('onoff'),
       boost: this.currentValue<boolean>('power_boost'),
       legionella: this.currentValue<boolean>('csnet_antilegionella'),
       legionellaTarget: this.legionellaTarget,
     };
+  }
+
+  protected override defaultTargetRange(): TargetRange {
+    return { min: WATER_HEATER_MIN_TEMPERATURE, max: DHW_DEFAULT_MAX, step: 1 };
   }
 
   /** Turn hot water production on or off from the widget. */

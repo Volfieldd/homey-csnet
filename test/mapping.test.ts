@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { ZoneType, parseElements } from '../lib/csnet/index.js';
 import type { CsnetZone } from '../lib/csnet/types.js';
 import {
-  antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, dhwTankTemperatures, dhwTargetRange, hasPreset,
+  antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, boundTarget, dhwTankTemperatures, dhwTargetRange, hasPreset,
   heatingTargetRange, operationStatusId, preset, thermostatMode,
 } from '../lib/mapping.js';
 import { fixture } from './helpers/fakeCsnet.js';
@@ -75,5 +75,16 @@ describe('hot water mapping', () => {
     assert.equal(antiLegionellaSetting(devices({ antiLegionellaSettingDHW: 0 }), 1), null);
     assert.deepEqual(dhwTankTemperatures(devices({ topTempDHW: 50, bottomTempDHW: 49 }), 1), { top: 50, bottom: 49 });
     assert.deepEqual(dhwTankTemperatures(devices({}), 1), { top: null, bottom: null });
+  });
+});
+
+describe('target orders', () => {
+  it('rounds the target to the step and keeps it within the range', () => {
+    const tank = { min: 30, max: 55, step: 1 };
+    assert.equal(boundTarget(47.5, tank), 48);
+    assert.equal(boundTarget(90, tank), 55);
+    assert.equal(boundTarget(10, tank), 30);
+    assert.equal(boundTarget(19.3, { min: 5, max: 35, step: 0.5 }), 19.5);
+    assert.equal(boundTarget(Number.NaN, tank), null);
   });
 });
