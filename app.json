@@ -2097,7 +2097,7 @@
         "alarm_generic",
         "csnet_alarm_code",
         "csnet_alarm_text",
-        "alarm_generic.health",
+        "alarm_problem",
         "csnet_health",
         "csnet_health_text",
         "meter_power",
@@ -2159,24 +2159,12 @@
             "de": "Alarm"
           }
         },
-        "alarm_generic.health": {
+        "alarm_problem": {
           "title": {
             "en": "Problem detected",
             "fr": "Problème détecté",
             "nl": "Probleem gedetecteerd",
             "de": "Problem erkannt"
-          },
-          "titleTrue": {
-            "en": "Problem",
-            "fr": "Problème",
-            "nl": "Probleem",
-            "de": "Problem"
-          },
-          "titleFalse": {
-            "en": "OK",
-            "fr": "OK",
-            "nl": "OK",
-            "de": "OK"
           }
         },
         "meter_power": {

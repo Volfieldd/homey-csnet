@@ -187,7 +187,7 @@ So funktioniert es:
 **Benachrichtigt werden**
 
 - Die Funktion **Zustand** wechselt auf *Beobachten* oder *Problem*, und **Zustandsdetails** sagt, was zu prüfen ist.
-- Der Alarm **Problem erkannt** wechselt bei einem *Problem* auf *Problem* (nicht bei *Beobachten*). Wenn die Statusanzeige des Geräts auf diesen Alarm eingestellt ist, zeigt die Kachel der Wärmepumpe ihn an. Die Farbe der Kachel wählt Homey.
+- Der Alarm **Problem erkannt** (der *Problem*-Alarm von Homey) wird bei einem *Problem* (nicht bei *Beobachten*) eingeschaltet und wenn das Gerät selbst einen Alarm meldet. Stellen Sie die Statusanzeige des Geräts auf diesen Alarm ein: Die Kachel der Wärmepumpe zeigt dann „Problem“. Die Farbe der Kachel wählt Homey. Dieser Alarm bringt auch die Flow-Karten von Homey *Ein Problem wird erkannt*, *Das Problem ist gelöst* und *Es gibt ein Problem* mit.
 - Solange ein Problem oder ein Punkt *Beobachten* aktiv ist, zeigt das Gerät eine Homey-**Warnung** mit den Details. Sie verschwindet, sobald alles wieder normal ist.
 - **Dashboard-Widget: Zustand der Wärmepumpe.** Fügen Sie es einem Dashboard hinzu und wählen Sie Ihre Wärmepumpe. Es zeigt ein grünes (*Alles in Ordnung*), oranges (*Beobachten*) oder rotes (*Problem*) Abzeichen, jedes aktuelle Problem mit Beginn und dem, was zu prüfen ist, den eigenen Alarm des Geräts, wenn es einen meldet, sowie Wasserdruck und Durchfluss.
 

@@ -187,7 +187,7 @@ Hoe het werkt:
 **Op de hoogte blijven**
 
 - De capability **Gezondheid** springt op *In de gaten houden* of *Probleem*, en **Details gezondheid** zegt wat je moet controleren.
-- Het alarm **Probleem gedetecteerd** springt op *Probleem* bij een *Probleem* (niet bij *In de gaten houden*): als de statusindicator van het apparaat op dit alarm staat, toont de tegel van de warmtepomp het. Homey kiest de kleur van de tegel.
+- Het alarm **Probleem gedetecteerd** (het *Probleem*-alarm van Homey) gaat aan bij een *Probleem* (niet bij *In de gaten houden*) en als het toestel zelf een alarm geeft. Zet de statusindicator van het apparaat op dit alarm: de tegel van de warmtepomp toont dan "Probleem". Homey kiest de kleur van de tegel. Dit alarm brengt ook de Flow-kaarten van Homey mee: *Er is een probleem gedetecteerd*, *Het probleem is opgelost* en *Er is een probleem*.
 - Zolang er een probleem of een punt *In de gaten houden* loopt, toont het apparaat een Homey-**waarschuwing** met de details; die verdwijnt zodra alles weer normaal is.
 - **Dashboard-widget: Gezondheid van de warmtepomp.** Zet hem op een dashboard en kies je warmtepomp. Hij toont een groen (*Alles in orde*), oranje (*In de gaten houden*) of rood (*Probleem*) label, elk lopend probleem met het begintijdstip en wat je moet controleren, het eigen alarm van het toestel als het er een geeft, en de waterdruk en het debiet.
 
