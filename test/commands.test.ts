@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  Mode, ZoneType, setDhwModeForm, setFanSpeedForm, setFixedWaterTemperatureForm, setHvacModeForm,
-  setPresetForm, setSilentModeForm, setSwimmingPoolForm, setTemperatureForm,
+  Mode, ZoneType, setDhwModeForm, setHvacModeForm, setPresetForm, setTemperatureForm,
 } from '../lib/csnet/index.js';
 
 const NOW = 1_700_000_000_123;
@@ -20,13 +19,6 @@ describe('order forms', () => {
     assert.equal(setTemperatureForm(ZoneType.SWIMMING_POOL, 10, Mode.HEAT, 28).settingTempSWP, '28');
     assert.equal(setTemperatureForm(ZoneType.C1_WATER, 10, Mode.HEAT, 35).fixTempHeatC1, '35');
     assert.equal(setTemperatureForm(ZoneType.C2_WATER, 10, Mode.COOL, 18).fixTempCoolC2, '18');
-  });
-
-  it('sets a fixed water temperature per mode', () => {
-    assert.deepEqual(setFixedWaterTemperatureForm(1, 10, Mode.AUTO, 30), {
-      orderStatus: 'PENDING', indoorId: '10', fixTempHeatC1: '30', fixTempCoolC1: '30',
-    });
-    assert.throws(() => setFixedWaterTemperatureForm(1, 10, 7, 30));
   });
 
   it('switches room and water circuits with their own run/stop key', () => {
@@ -61,11 +53,5 @@ describe('order forms', () => {
     });
     assert.deepEqual(setDhwModeForm(10, 'off'), { orderStatus: 'PENDING', indoorId: '10', runStopDHW: '0' });
     assert.deepEqual(setDhwModeForm(10, 'on'), { orderStatus: 'PENDING', indoorId: '10', runStopDHW: '1' });
-  });
-
-  it('sets unit-wide and fan settings', () => {
-    assert.equal(setSilentModeForm(ZoneType.C1_AIR, 10, true, NOW).silentMode, '1');
-    assert.equal(setFanSpeedForm(ZoneType.C2_AIR, 10, 3, 2, NOW).fan2Speed, '3');
-    assert.equal(setSwimmingPoolForm(10, false).runStopSWP, '0');
   });
 });

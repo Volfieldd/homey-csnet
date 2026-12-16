@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { coldestTemperature, followCycle } from '../lib/legionella.js';
+import { coldestTemperature, followCycle, storedCycle } from '../lib/legionella.js';
 
 const MINUTE = 60_000;
 
@@ -34,5 +34,13 @@ describe('anti-legionella cycle', () => {
     assert.equal(low.report?.reached, false);
     const unknown = followCycle({ startedAt: 0, target: null, reached: 56 }, false, MINUTE, 56, null);
     assert.equal(unknown.report?.reached, null);
+  });
+
+  it('reads a cycle back from the store, or nothing', () => {
+    assert.deepEqual(storedCycle({ startedAt: 5, target: 55, reached: null }), { startedAt: 5, target: 55, reached: null });
+    assert.deepEqual(storedCycle({ startedAt: 5, target: '55' }), { startedAt: 5, target: null, reached: null });
+    assert.equal(storedCycle({ target: 55 }), null);
+    assert.equal(storedCycle(null), null);
+    assert.equal(storedCycle('cycle'), null);
   });
 });

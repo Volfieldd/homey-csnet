@@ -14,7 +14,7 @@ interface Timer {
   ms: number;
 }
 
-class FakeTimers implements Timers {
+class FakeTimers implements Timers<number> {
 
   readonly timeouts = new Map<number, Timer>();
   readonly intervals = new Map<number, Timer>();
@@ -26,8 +26,8 @@ class FakeTimers implements Timers {
     return id;
   }
 
-  clearTimeout(handle: unknown): void {
-    this.timeouts.delete(handle as number);
+  clearTimeout(handle: number): void {
+    this.timeouts.delete(handle);
   }
 
   setInterval(callback: () => void, ms: number): number {
@@ -36,8 +36,8 @@ class FakeTimers implements Timers {
     return id;
   }
 
-  clearInterval(handle: unknown): void {
-    this.intervals.delete(handle as number);
+  clearInterval(handle: number): void {
+    this.intervals.delete(handle);
   }
 
   /** Run the timeouts that are due, as if their time came. */
@@ -74,10 +74,10 @@ describe('CsnetService', () => {
     service.start();
     await service.refresh();
     assert.equal(updates.length, 1);
-    assert.equal(updates[0].elements.zones.length, 2);
-    assert.ok(updates[0].devices);
+    assert.equal(updates[0]?.elements.zones.length, 2);
+    assert.ok(updates[0]?.devices);
     const [interval] = [...timers.intervals.values()];
-    assert.equal(interval.ms, 60_000, 'the polling floor applies');
+    assert.equal(interval?.ms, 60_000, 'the polling floor applies');
   });
 
   it('shares one read between parallel callers', async () => {
@@ -102,8 +102,8 @@ describe('CsnetService', () => {
     await service.refresh();
     await service.refresh();
     assert.deepEqual(failures.map((failure) => failure.consecutiveFailures), [1, 2]);
-    assert.equal(failures[1].authFailed, false);
-    assert.ok(failures[1].problems.elements);
+    assert.equal(failures[1]?.authFailed, false);
+    assert.ok(failures[1]?.problems.elements);
     server.authed('GET /data/elements', () => json(fixture('ha-yutaki-s/elements.json')));
     await service.refresh();
     assert.equal(service.consecutiveFailures, 0);
