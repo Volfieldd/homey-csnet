@@ -61,6 +61,15 @@ export const LOGIN_BACKOFF_BASE_MS = 60_000;
 export const LOGIN_BACKOFF_MAX_MS = 1_800_000;
 /** Consecutive rejected logins before asking the user for new credentials. */
 export const MAX_AUTH_REJECTIONS = 3;
+/**
+ * Once the credentials were refused MAX_AUTH_REJECTIONS times: the delay before trying
+ * them again (a repair gives new ones at once). Rare enough not to get the account locked.
+ */
+export const AUTH_FAILED_RETRY_MS = 6 * 3_600_000;
+/** Orders waiting to be sent at most; more are refused (a Flow in a loop, a script). */
+export const MAX_WAITING_ORDERS = 10;
+/** Largest answer read from CSNet (the translation files are the largest, under 1 MB). */
+export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 
 /** Minimum time between two orders: CSNet ignores an order that follows another too closely. */
 export const WRITE_SPACING_MS = 1_500;
