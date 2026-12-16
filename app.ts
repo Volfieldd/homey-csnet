@@ -58,6 +58,22 @@ export default class CsnetApp extends Homey.App {
     this.startService(username, password);
   }
 
+  /**
+   * Forget the account once its last device is gone: the password should not stay on
+   * the Homey for nothing. Adding a device asks for it again.
+   */
+  async forgetAccountIfUnused(deleted: Homey.Device): Promise<void> {
+    const others = Object.values(this.homey.drivers.getDrivers())
+      .flatMap((driver) => driver.getDevices())
+      .filter((device) => device.getId() !== deleted.getId());
+    if (others.length > 0) return;
+    this.service?.stop();
+    this.service = null;
+    this.homey.settings.unset(SETTING_USERNAME);
+    this.homey.settings.unset(SETTING_PASSWORD);
+    this.log('Last device deleted: the CSNet account is forgotten');
+  }
+
   private startService(username: string, password: string): void {
     this.service?.stop();
     const client = new CsnetClient({

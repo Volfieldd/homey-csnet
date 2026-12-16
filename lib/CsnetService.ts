@@ -119,8 +119,13 @@ export class CsnetService extends EventEmitter {
     return loading;
   }
 
-  /** Read again a little after an order, to show what the unit made of it. */
+  /**
+   * Read again a little after an order, to show what the unit made of it. Orders in a
+   * row share one series of reads, after the last one.
+   */
   refreshSoon(delays: number[] = REFRESH_AFTER_ORDER_MS): void {
+    for (const handle of this.pending) this.timers.clearTimeout(handle);
+    this.pending.clear();
     for (const delay of delays) {
       const handle = this.timers.setTimeout(() => {
         this.pending.delete(handle);
