@@ -1,6 +1,7 @@
 import CsnetDevice from './CsnetDevice.js';
 import type { CsnetSnapshot } from './CsnetService.js';
 import type { CsnetZone } from './csnet/types.js';
+import { boundTarget, type TargetRange } from './mapping.js';
 
 export interface ZoneStore {
   parentId: number;
@@ -64,17 +65,29 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
     return this.hasCapability(capability) ? this.getCapabilityValue(capability) as T | null : null;
   }
 
+  /** The range of the target temperature before the unit reports one. */
+  protected abstract defaultTargetRange(): TargetRange;
+
   /** The range of the target temperature, as the device offers it. */
-  protected targetRange(fallback: { min: number; max: number; step: number }): { min: number; max: number; step: number } {
+  protected targetRange(): TargetRange {
+    const fallback = this.defaultTargetRange();
     const options = this.getCapabilityOptions('target_temperature') as { min?: number; max?: number; step?: number };
     return { min: options.min ?? fallback.min, max: options.max ?? fallback.max, step: options.step ?? fallback.step };
   }
 
-  /** Set the target from a widget, rounded to the step and kept within the range. */
+  /**
+   * A target as the unit can take it: rounded to the step and kept within the range.
+   * Applied to every order (widget, Flow, app), so the reading that follows matches it.
+   */
+  protected boundedTarget(value: number): number {
+    const target = boundTarget(value, this.targetRange());
+    if (target === null) throw new Error(this.homey.__('widget.bad_value'));
+    return target;
+  }
+
+  /** Set the target from a widget (the capability listener bounds it). */
   async setTargetFromWidget(value: number): Promise<void> {
-    const { min, max, step } = this.targetRange({ min: value, max: value, step: 0.5 });
-    const target = Math.min(max, Math.max(min, Math.round(value / step) * step));
-    await this.triggerCapabilityListener('target_temperature', target);
+    await this.triggerCapabilityListener('target_temperature', value);
   }
 
   /** Tell open widgets that what they show changed (the event carries the device id). */

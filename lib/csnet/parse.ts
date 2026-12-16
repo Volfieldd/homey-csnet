@@ -130,7 +130,8 @@ export function parseElements(answer: unknown): CsnetElements | null {
 
 /**
  * Return the indoor unit a zone belongs to in the answer of /data/installationdevices:
- * data[].indoors[id == indoorId], or the first indoor unit when indoorId is null or unknown.
+ * data[].indoors[id == indoorId], or the first indoor unit when indoorId is null. An unknown
+ * id gives null: another unit's readings would be wrong for this zone.
  */
 export function findIndoorUnit(installationDevices: unknown, indoorId: number | null = null): JsonObject | null {
   if (!isObject(installationDevices) || !Array.isArray(installationDevices.data)) return null;
@@ -142,6 +143,7 @@ export function findIndoorUnit(installationDevices: unknown, indoorId: number | 
       const found = indoors.find((indoor) => indoor.id !== undefined && indoor.id !== null && String(indoor.id) === String(indoorId));
       if (found) return found;
     }
+    return null;
   }
 
   const first = devices[0];
@@ -224,7 +226,7 @@ function limitValue(value: unknown, fallback: number): number {
   return parsed === null || parsed === 0 || parsed === -1 ? fallback : parsed;
 }
 
-/** Target temperature range of a zone in a mode (0 = cool, 1 = heat). */
+/** Target temperature range of a zone in a mode (0 = cool; heat, auto and unknown take the heating range). */
 export function temperatureLimits(
   zoneType: number,
   mode: number | null,
@@ -244,10 +246,11 @@ export function temperatureLimits(
   }
   const keys = LIMIT_KEYS[zoneType];
   if (!keys || !status) return { min: null, max: null };
-  if (mode === Mode.HEAT) {
-    return { min: limitValue(status[keys.heatMin], keys.defaultHeatMin), max: limitValue(status[keys.heatMax], keys.defaultHeatMax) };
+  // auto and an unknown mode take the heating limits, as the orders do (see setTemperatureForm)
+  if (mode === Mode.COOL) {
+    return { min: limitValue(status[keys.coolMin], keys.defaultCoolMin), max: limitValue(status[keys.coolMax], keys.defaultCoolMax) };
   }
-  return { min: limitValue(status[keys.coolMin], keys.defaultCoolMin), max: limitValue(status[keys.coolMax], keys.defaultCoolMax) };
+  return { min: limitValue(status[keys.heatMin], keys.defaultHeatMin), max: limitValue(status[keys.heatMax], keys.defaultHeatMax) };
 }
 
 const EMAIL = /[^\s@"]+@[^\s@"]+\.[^\s@"]+/;

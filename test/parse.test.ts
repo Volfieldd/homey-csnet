@@ -52,10 +52,10 @@ describe('parseElements', () => {
 });
 
 describe('installation devices', () => {
-  it('finds the indoor unit of a zone, or the first one', () => {
+  it('finds the indoor unit of a zone, or the first one when the zone does not say', () => {
     const indoor = findIndoorUnit(DEVICES, 6996);
     assert.equal(indoor?.id, 6996);
-    assert.equal(findIndoorUnit(DEVICES, 1)?.id, 6996, 'unknown id: the first unit');
+    assert.equal(findIndoorUnit(DEVICES, 1), null, 'unknown id: no other unit');
     assert.equal(findIndoorUnit(DEVICES)?.id, 6996);
     assert.equal(findIndoorUnit({}), null);
     const status = indoorSection(DEVICES, 'heatingStatus', 6996);
@@ -76,6 +76,23 @@ describe('installation devices', () => {
     const devices = { data: [{ indoors: [{ id: 1, heatingStatus: { heatMinC1: 0, heatMaxC1: -1, dhwMax: 55 } }] }] };
     assert.deepEqual(temperatureLimits(ZoneType.C1_WATER, Mode.HEAT, devices), { min: 20, max: 80 });
     assert.deepEqual(temperatureLimits(ZoneType.DHW, Mode.HEAT, devices), { min: 30, max: 55 });
+  });
+
+  it('takes the cooling limits in cool mode only', () => {
+    const devices = {
+      data: [{
+        indoors: [{
+          id: 1,
+          heatingStatus: {
+            heatMinC1: 25, heatMaxC1: 55, coolMinC1: 10, coolMaxC1: 22,
+          },
+        }],
+      }],
+    };
+    assert.deepEqual(temperatureLimits(ZoneType.C1_WATER, Mode.COOL, devices), { min: 10, max: 22 });
+    assert.deepEqual(temperatureLimits(ZoneType.C1_WATER, Mode.HEAT, devices), { min: 25, max: 55 });
+    assert.deepEqual(temperatureLimits(ZoneType.C1_WATER, Mode.AUTO, devices), { min: 25, max: 55 }, 'auto heats with the heating target');
+    assert.deepEqual(temperatureLimits(ZoneType.C1_WATER, null, devices), { min: 25, max: 55 });
   });
 });
 

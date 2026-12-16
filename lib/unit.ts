@@ -10,7 +10,7 @@
 /*
  * Readings of the indoor unit (heat pump) from /data/installationdevices.
  */
-import { isObject, num } from './csnet/parse.js';
+import { findIndoorUnit, isObject, num } from './csnet/parse.js';
 import type { AlarmUnit } from './alarm.js';
 import type { CsnetZone, JsonObject } from './csnet/types.js';
 
@@ -76,7 +76,8 @@ export function listIndoorUnits(installationDevices: unknown): JsonObject[] {
 
 /** The indoor unit with this id, or null (no fallback to another unit). */
 export function indoorUnitById(installationDevices: unknown, indoorId: number): JsonObject | null {
-  return listIndoorUnits(installationDevices).find((indoor) => num(indoor.id) === indoorId) ?? null;
+  const indoor = findIndoorUnit(installationDevices, indoorId);
+  return indoor && isObject(indoor.heatingStatus) ? indoor : null;
 }
 
 /** "Yutaki SC" and the like, or null when the model is unknown. */

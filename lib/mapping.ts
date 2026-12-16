@@ -101,6 +101,12 @@ export interface TargetRange {
   step: number;
 }
 
+/** A target rounded to the step and kept within the range; null when it is not a number. */
+export function boundTarget(value: number, range: TargetRange): number | null {
+  if (!Number.isFinite(value)) return null;
+  return Math.min(range.max, Math.max(range.min, Math.round(value / range.step) * range.step));
+}
+
 /** Range and step of the target temperature of a heating zone. */
 export function heatingTargetRange(zone: CsnetZone, devices: JsonObject | null): TargetRange {
   const zoneType = zone.zoneType ?? ZoneType.C1_AIR;
