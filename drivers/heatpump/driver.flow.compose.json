@@ -261,6 +261,678 @@
           "example": 4.5
         }
       ]
+    },
+    {
+      "id": "heatpump_health_problem",
+      "title": {
+        "en": "A problem was detected",
+        "fr": "Un problème a été détecté",
+        "nl": "Er is een probleem gedetecteerd",
+        "de": "Ein Problem wurde erkannt"
+      },
+      "titleFormatted": {
+        "en": "Problem detected: [[check]]",
+        "fr": "Problème détecté : [[check]]",
+        "nl": "Probleem gedetecteerd: [[check]]",
+        "de": "Problem erkannt: [[check]]"
+      },
+      "hint": {
+        "en": "Runs once when the monitoring finds a problem; not again until it is over.",
+        "fr": "Se déclenche une fois quand la surveillance trouve un problème, et pas de nouveau avant qu'il soit terminé.",
+        "nl": "Wordt één keer uitgevoerd als de bewaking een probleem vindt; niet opnieuw tot het voorbij is.",
+        "de": "Wird einmal ausgelöst, wenn die Überwachung ein Problem findet; nicht erneut, bis es vorbei ist."
+      },
+      "tokens": [
+        {
+          "name": "title",
+          "type": "string",
+          "title": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          },
+          "example": {
+            "en": "Low water pressure",
+            "fr": "Pression basse",
+            "nl": "Lage waterdruk",
+            "de": "Niedriger Wasserdruck"
+          }
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Details",
+            "fr": "Détails",
+            "nl": "Details",
+            "de": "Details"
+          },
+          "example": {
+            "en": "Water pressure is 0.8 bar, under 1 bar.",
+            "fr": "La pression d'eau est de 0,8 bar, sous 1 bar.",
+            "nl": "De waterdruk is 0,8 bar, onder 1 bar.",
+            "de": "Der Wasserdruck beträgt 0,8 bar, unter 1 bar."
+          }
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "title": {
+            "en": "Severity",
+            "fr": "Gravité",
+            "nl": "Ernst",
+            "de": "Schweregrad"
+          },
+          "example": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          }
+        }
+      ],
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "check",
+          "title": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          },
+          "values": [
+            {
+              "id": "any",
+              "title": {
+                "en": "any problem",
+                "fr": "n'importe lequel",
+                "nl": "elk probleem",
+                "de": "beliebiges Problem"
+              }
+            },
+            {
+              "id": "unit_silent",
+              "title": {
+                "en": "unit not reporting",
+                "fr": "unité muette",
+                "nl": "toestel meldt zich niet",
+                "de": "Gerät meldet sich nicht"
+              }
+            },
+            {
+              "id": "pressure_low",
+              "title": {
+                "en": "low water pressure",
+                "fr": "pression basse",
+                "nl": "lage waterdruk",
+                "de": "niedriger Wasserdruck"
+              }
+            },
+            {
+              "id": "pressure_drop",
+              "title": {
+                "en": "water pressure drop",
+                "fr": "chute de pression",
+                "nl": "daling van de waterdruk",
+                "de": "Abfall des Wasserdrucks"
+              }
+            },
+            {
+              "id": "pressure_high",
+              "title": {
+                "en": "high water pressure",
+                "fr": "pression haute",
+                "nl": "hoge waterdruk",
+                "de": "hoher Wasserdruck"
+              }
+            },
+            {
+              "id": "circulation",
+              "title": {
+                "en": "poor water circulation",
+                "fr": "mauvaise circulation d'eau",
+                "nl": "slechte watercirculatie",
+                "de": "schlechter Wasserumlauf"
+              }
+            },
+            {
+              "id": "no_heat",
+              "title": {
+                "en": "no heat produced",
+                "fr": "pas de chaleur produite",
+                "nl": "geen warmte geproduceerd",
+                "de": "keine Wärme erzeugt"
+              }
+            },
+            {
+              "id": "slow_heating",
+              "title": {
+                "en": "water not reaching its target",
+                "fr": "eau qui n'atteint pas sa consigne",
+                "nl": "water haalt doel niet",
+                "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "short_cycling",
+              "title": {
+                "en": "short cycles",
+                "fr": "cycles courts",
+                "nl": "korte cycli",
+                "de": "kurze Takte"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heatpump_health_resolved",
+      "title": {
+        "en": "A problem is over",
+        "fr": "Un problème est terminé",
+        "nl": "Een probleem is voorbij",
+        "de": "Ein Problem ist vorbei"
+      },
+      "titleFormatted": {
+        "en": "Problem over: [[check]]",
+        "fr": "Problème terminé : [[check]]",
+        "nl": "Probleem voorbij: [[check]]",
+        "de": "Problem vorbei: [[check]]"
+      },
+      "tokens": [
+        {
+          "name": "title",
+          "type": "string",
+          "title": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          },
+          "example": {
+            "en": "Low water pressure",
+            "fr": "Pression basse",
+            "nl": "Lage waterdruk",
+            "de": "Niedriger Wasserdruck"
+          }
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Details",
+            "fr": "Détails",
+            "nl": "Details",
+            "de": "Details"
+          },
+          "example": {
+            "en": "Water pressure is 0.8 bar, under 1 bar.",
+            "fr": "La pression d'eau est de 0,8 bar, sous 1 bar.",
+            "nl": "De waterdruk is 0,8 bar, onder 1 bar.",
+            "de": "Der Wasserdruck beträgt 0,8 bar, unter 1 bar."
+          }
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "title": {
+            "en": "Severity",
+            "fr": "Gravité",
+            "nl": "Ernst",
+            "de": "Schweregrad"
+          },
+          "example": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          }
+        }
+      ],
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "check",
+          "title": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          },
+          "values": [
+            {
+              "id": "any",
+              "title": {
+                "en": "any problem",
+                "fr": "n'importe lequel",
+                "nl": "elk probleem",
+                "de": "beliebiges Problem"
+              }
+            },
+            {
+              "id": "unit_silent",
+              "title": {
+                "en": "unit not reporting",
+                "fr": "unité muette",
+                "nl": "toestel meldt zich niet",
+                "de": "Gerät meldet sich nicht"
+              }
+            },
+            {
+              "id": "pressure_low",
+              "title": {
+                "en": "low water pressure",
+                "fr": "pression basse",
+                "nl": "lage waterdruk",
+                "de": "niedriger Wasserdruck"
+              }
+            },
+            {
+              "id": "pressure_drop",
+              "title": {
+                "en": "water pressure drop",
+                "fr": "chute de pression",
+                "nl": "daling van de waterdruk",
+                "de": "Abfall des Wasserdrucks"
+              }
+            },
+            {
+              "id": "pressure_high",
+              "title": {
+                "en": "high water pressure",
+                "fr": "pression haute",
+                "nl": "hoge waterdruk",
+                "de": "hoher Wasserdruck"
+              }
+            },
+            {
+              "id": "circulation",
+              "title": {
+                "en": "poor water circulation",
+                "fr": "mauvaise circulation d'eau",
+                "nl": "slechte watercirculatie",
+                "de": "schlechter Wasserumlauf"
+              }
+            },
+            {
+              "id": "no_heat",
+              "title": {
+                "en": "no heat produced",
+                "fr": "pas de chaleur produite",
+                "nl": "geen warmte geproduceerd",
+                "de": "keine Wärme erzeugt"
+              }
+            },
+            {
+              "id": "slow_heating",
+              "title": {
+                "en": "water not reaching its target",
+                "fr": "eau qui n'atteint pas sa consigne",
+                "nl": "water haalt doel niet",
+                "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "short_cycling",
+              "title": {
+                "en": "short cycles",
+                "fr": "cycles courts",
+                "nl": "korte cycli",
+                "de": "kurze Takte"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heatpump_reading_fell_below",
+      "title": {
+        "en": "A reading fell below",
+        "fr": "Une mesure est passée sous",
+        "nl": "Een meting is gedaald onder",
+        "de": "Ein Messwert ist gefallen unter"
+      },
+      "titleFormatted": {
+        "en": "[[reading]] fell below [[value]]",
+        "fr": "[[reading]] passe sous [[value]]",
+        "nl": "[[reading]] is gedaald onder [[value]]",
+        "de": "[[reading]] ist unter [[value]] gefallen"
+      },
+      "hint": {
+        "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
+        "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
+        "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
+        "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+      },
+      "tokens": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Value",
+            "fr": "Valeur",
+            "nl": "Waarde",
+            "de": "Wert"
+          },
+          "example": 0.9
+        }
+      ],
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "reading",
+          "title": {
+            "en": "Reading",
+            "fr": "Mesure",
+            "nl": "Meting",
+            "de": "Messwert"
+          },
+          "values": [
+            {
+              "id": "outdoor",
+              "title": {
+                "en": "outdoor temperature",
+                "fr": "la température extérieure",
+                "nl": "buitentemperatuur",
+                "de": "Außentemperatur"
+              }
+            },
+            {
+              "id": "water_out",
+              "title": {
+                "en": "water outlet temperature",
+                "fr": "la température de départ d'eau",
+                "nl": "aanvoertemperatuur water",
+                "de": "Vorlauftemperatur"
+              }
+            },
+            {
+              "id": "water_in",
+              "title": {
+                "en": "water inlet temperature",
+                "fr": "la température de retour d'eau",
+                "nl": "retourtemperatuur water",
+                "de": "Rücklauftemperatur"
+              }
+            },
+            {
+              "id": "water_target",
+              "title": {
+                "en": "water target temperature",
+                "fr": "la consigne d'eau",
+                "nl": "doeltemperatuur water",
+                "de": "Wasser-Solltemperatur"
+              }
+            },
+            {
+              "id": "water_flow",
+              "title": {
+                "en": "water flow",
+                "fr": "le débit d'eau",
+                "nl": "waterdebiet",
+                "de": "Durchfluss"
+              }
+            },
+            {
+              "id": "water_pressure",
+              "title": {
+                "en": "water pressure",
+                "fr": "la pression d'eau",
+                "nl": "waterdruk",
+                "de": "Wasserdruck"
+              }
+            },
+            {
+              "id": "pump_speed",
+              "title": {
+                "en": "pump speed",
+                "fr": "la vitesse de la pompe",
+                "nl": "pompsnelheid",
+                "de": "Pumpendrehzahl"
+              }
+            },
+            {
+              "id": "compressor_frequency",
+              "title": {
+                "en": "compressor frequency",
+                "fr": "la fréquence du compresseur",
+                "nl": "compressorfrequentie",
+                "de": "Verdichterfrequenz"
+              }
+            },
+            {
+              "id": "electricity_today",
+              "title": {
+                "en": "electricity used today",
+                "fr": "l'électricité consommée aujourd'hui",
+                "nl": "vandaag verbruikte elektriciteit",
+                "de": "heute verbrauchter Strom"
+              }
+            },
+            {
+              "id": "heat_today",
+              "title": {
+                "en": "heat produced today",
+                "fr": "la chaleur produite aujourd'hui",
+                "nl": "vandaag geproduceerde warmte",
+                "de": "heute erzeugte Wärme"
+              }
+            },
+            {
+              "id": "cop_month",
+              "title": {
+                "en": "COP of the month",
+                "fr": "le COP du mois",
+                "nl": "COP van de maand",
+                "de": "COP des Monats"
+              }
+            },
+            {
+              "id": "cop_year",
+              "title": {
+                "en": "COP over 12 months",
+                "fr": "le COP sur 12 mois",
+                "nl": "COP over 12 maanden",
+                "de": "COP über 12 Monate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "fr": "Valeur",
+            "nl": "Waarde",
+            "de": "Wert"
+          },
+          "placeholder": {
+            "en": "5",
+            "fr": "5",
+            "nl": "5",
+            "de": "5"
+          },
+          "step": 0.1
+        }
+      ]
+    },
+    {
+      "id": "heatpump_reading_rose_above",
+      "title": {
+        "en": "A reading rose above",
+        "fr": "Une mesure est passée au-dessus de",
+        "nl": "Een meting is gestegen boven",
+        "de": "Ein Messwert ist gestiegen über"
+      },
+      "titleFormatted": {
+        "en": "[[reading]] rose above [[value]]",
+        "fr": "[[reading]] passe au-dessus de [[value]]",
+        "nl": "[[reading]] is gestegen boven [[value]]",
+        "de": "[[reading]] ist über [[value]] gestiegen"
+      },
+      "hint": {
+        "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
+        "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
+        "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
+        "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+      },
+      "tokens": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Value",
+            "fr": "Valeur",
+            "nl": "Waarde",
+            "de": "Wert"
+          },
+          "example": 2.6
+        }
+      ],
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "reading",
+          "title": {
+            "en": "Reading",
+            "fr": "Mesure",
+            "nl": "Meting",
+            "de": "Messwert"
+          },
+          "values": [
+            {
+              "id": "outdoor",
+              "title": {
+                "en": "outdoor temperature",
+                "fr": "la température extérieure",
+                "nl": "buitentemperatuur",
+                "de": "Außentemperatur"
+              }
+            },
+            {
+              "id": "water_out",
+              "title": {
+                "en": "water outlet temperature",
+                "fr": "la température de départ d'eau",
+                "nl": "aanvoertemperatuur water",
+                "de": "Vorlauftemperatur"
+              }
+            },
+            {
+              "id": "water_in",
+              "title": {
+                "en": "water inlet temperature",
+                "fr": "la température de retour d'eau",
+                "nl": "retourtemperatuur water",
+                "de": "Rücklauftemperatur"
+              }
+            },
+            {
+              "id": "water_target",
+              "title": {
+                "en": "water target temperature",
+                "fr": "la consigne d'eau",
+                "nl": "doeltemperatuur water",
+                "de": "Wasser-Solltemperatur"
+              }
+            },
+            {
+              "id": "water_flow",
+              "title": {
+                "en": "water flow",
+                "fr": "le débit d'eau",
+                "nl": "waterdebiet",
+                "de": "Durchfluss"
+              }
+            },
+            {
+              "id": "water_pressure",
+              "title": {
+                "en": "water pressure",
+                "fr": "la pression d'eau",
+                "nl": "waterdruk",
+                "de": "Wasserdruck"
+              }
+            },
+            {
+              "id": "pump_speed",
+              "title": {
+                "en": "pump speed",
+                "fr": "la vitesse de la pompe",
+                "nl": "pompsnelheid",
+                "de": "Pumpendrehzahl"
+              }
+            },
+            {
+              "id": "compressor_frequency",
+              "title": {
+                "en": "compressor frequency",
+                "fr": "la fréquence du compresseur",
+                "nl": "compressorfrequentie",
+                "de": "Verdichterfrequenz"
+              }
+            },
+            {
+              "id": "electricity_today",
+              "title": {
+                "en": "electricity used today",
+                "fr": "l'électricité consommée aujourd'hui",
+                "nl": "vandaag verbruikte elektriciteit",
+                "de": "heute verbrauchter Strom"
+              }
+            },
+            {
+              "id": "heat_today",
+              "title": {
+                "en": "heat produced today",
+                "fr": "la chaleur produite aujourd'hui",
+                "nl": "vandaag geproduceerde warmte",
+                "de": "heute erzeugte Wärme"
+              }
+            },
+            {
+              "id": "cop_month",
+              "title": {
+                "en": "COP of the month",
+                "fr": "le COP du mois",
+                "nl": "COP van de maand",
+                "de": "COP des Monats"
+              }
+            },
+            {
+              "id": "cop_year",
+              "title": {
+                "en": "COP over 12 months",
+                "fr": "le COP sur 12 mois",
+                "nl": "COP over 12 maanden",
+                "de": "COP über 12 Monate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "fr": "Valeur",
+            "nl": "Waarde",
+            "de": "Wert"
+          },
+          "placeholder": {
+            "en": "5",
+            "fr": "5",
+            "nl": "5",
+            "de": "5"
+          },
+          "step": 0.1
+        }
+      ]
     }
   ],
   "conditions": [
@@ -439,6 +1111,116 @@
             "de": "5"
           },
           "step": 0.1
+        }
+      ]
+    },
+    {
+      "id": "heatpump_health_problem_active",
+      "title": {
+        "en": "A problem !{{is|is not}} in progress",
+        "fr": "Un problème !{{est|n'est pas}} en cours",
+        "nl": "Een probleem is !{{|niet}} gaande",
+        "de": "Ein Problem ist !{{|nicht}} aktiv"
+      },
+      "titleFormatted": {
+        "en": "[[check]] !{{is|is not}} in progress",
+        "fr": "Problème « [[check]] » !{{en cours|pas en cours}}",
+        "nl": "[[check]] is !{{|niet}} gaande",
+        "de": "[[check]] ist !{{|nicht}} aktiv"
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "check",
+          "title": {
+            "en": "Problem",
+            "fr": "Problème",
+            "nl": "Probleem",
+            "de": "Problem"
+          },
+          "values": [
+            {
+              "id": "any",
+              "title": {
+                "en": "any problem",
+                "fr": "n'importe lequel",
+                "nl": "elk probleem",
+                "de": "beliebiges Problem"
+              }
+            },
+            {
+              "id": "unit_silent",
+              "title": {
+                "en": "unit not reporting",
+                "fr": "unité muette",
+                "nl": "toestel meldt zich niet",
+                "de": "Gerät meldet sich nicht"
+              }
+            },
+            {
+              "id": "pressure_low",
+              "title": {
+                "en": "low water pressure",
+                "fr": "pression basse",
+                "nl": "lage waterdruk",
+                "de": "niedriger Wasserdruck"
+              }
+            },
+            {
+              "id": "pressure_drop",
+              "title": {
+                "en": "water pressure drop",
+                "fr": "chute de pression",
+                "nl": "daling van de waterdruk",
+                "de": "Abfall des Wasserdrucks"
+              }
+            },
+            {
+              "id": "pressure_high",
+              "title": {
+                "en": "high water pressure",
+                "fr": "pression haute",
+                "nl": "hoge waterdruk",
+                "de": "hoher Wasserdruck"
+              }
+            },
+            {
+              "id": "circulation",
+              "title": {
+                "en": "poor water circulation",
+                "fr": "mauvaise circulation d'eau",
+                "nl": "slechte watercirculatie",
+                "de": "schlechter Wasserumlauf"
+              }
+            },
+            {
+              "id": "no_heat",
+              "title": {
+                "en": "no heat produced",
+                "fr": "pas de chaleur produite",
+                "nl": "geen warmte geproduceerd",
+                "de": "keine Wärme erzeugt"
+              }
+            },
+            {
+              "id": "slow_heating",
+              "title": {
+                "en": "water not reaching its target",
+                "fr": "eau qui n'atteint pas sa consigne",
+                "nl": "water haalt doel niet",
+                "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "short_cycling",
+              "title": {
+                "en": "short cycles",
+                "fr": "cycles courts",
+                "nl": "korte cycli",
+                "de": "kurze Takte"
+              }
+            }
+          ]
         }
       ]
     }

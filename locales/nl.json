@@ -64,5 +64,48 @@
     "dhw_on": "Warm water aanzetten",
     "dhw_off": "Warm water uitzetten",
     "legionella": "Anti-legionellacyclus bezig"
+  },
+  "health": {
+    "severity": {
+      "problem": "Probleem",
+      "warning": "In de gaten houden"
+    },
+    "none": "Geen probleem gedetecteerd",
+    "notify": {
+      "raised": "**__device__**: __title__. __message__",
+      "resolved": "**__device__**: __title__, weer normaal."
+    },
+    "unit_silent": {
+      "title": "Toestel meldt zich niet",
+      "message": "CSNet Manager heeft al __minutes__ min niets van de warmtepomp gehoord. Controleer de voeding en de wifi van de ATW-IOT-01-module."
+    },
+    "pressure_low": {
+      "title": "Lage waterdruk",
+      "message": "De waterdruk is __pressure__ bar, onder __min__ bar. Vul het verwarmingscircuit bij; als hij weer daalt, zoek een lek."
+    },
+    "pressure_drop": {
+      "title": "Daling van de waterdruk",
+      "message": "De waterdruk is __drop__ bar gedaald (van __reference__ naar __pressure__ bar) bij dezelfde watertemperatuur. Zoek een lek of een druppelend overdrukventiel."
+    },
+    "pressure_high": {
+      "title": "Hoge waterdruk",
+      "message": "De waterdruk is __pressure__ bar, boven __max__ bar. Laat het expansievat controleren: het overdrukventiel opent rond 3 bar."
+    },
+    "circulation": {
+      "title": "Slechte watercirculatie",
+      "message": "De pomp draait maar er stroomt maar __flow__ L/min (minimaal __min__ L/min). Controleer het filter, lucht in het circuit en de kranen."
+    },
+    "no_heat": {
+      "title": "Geen warmte geproduceerd",
+      "message": "De compressor draait al __minutes__ min met maar __delta__ °C verschil tussen aanvoer en retour: de warmtepomp verwarmt niet. Bel je installateur als het aanhoudt."
+    },
+    "slow_heating": {
+      "title": "Water haalt doel niet",
+      "message": "Na __hours__ u draaien is het aanvoerwater __temperature__ °C bij een doel van __target__ °C."
+    },
+    "short_cycling": {
+      "title": "Korte cycli",
+      "message": "De compressor is __starts__ keer gestart in een uur (grens __limit__). Vaak starten verslijt hem: laat de instellingen controleren."
+    }
   }
 }

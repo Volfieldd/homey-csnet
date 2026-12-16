@@ -10,6 +10,7 @@
 /*
  * Readings of the indoor unit (heat pump) from /data/installationdevices.
  */
+import { Mode } from './csnet/constants.js';
 import { findIndoorUnit, isObject, num } from './csnet/parse.js';
 import type { AlarmUnit } from './alarm.js';
 import type { CsnetZone, JsonObject } from './csnet/types.js';
@@ -45,7 +46,11 @@ export interface UnitReadings {
   /** Hz */
   compressorFrequency: number | null;
   compressorRunning: boolean | null;
+  /** The water pump runs. */
+  pumpRunning: boolean | null;
   defrosting: boolean | null;
+  /** The unit is in cooling mode. */
+  cooling: boolean | null;
   /** 0 when there is no alarm. */
   alarmCode: number | null;
 }
@@ -80,6 +85,18 @@ export function indoorUnitById(installationDevices: unknown, indoorId: number): 
   return indoor && isObject(indoor.heatingStatus) ? indoor : null;
 }
 
+/**
+ * When CSNet Manager last heard from the gateway of this indoor unit (ms since 1970),
+ * or null when it does not say.
+ */
+export function unitLastContact(installationDevices: unknown, indoorId: number): number | null {
+  if (!isObject(installationDevices) || !Array.isArray(installationDevices.data)) return null;
+  const device = installationDevices.data.filter(isObject).find((item) => Array.isArray(item.indoors)
+    && item.indoors.some((indoor) => isObject(indoor) && num(indoor.id) === indoorId));
+  const time = device ? num(device.lastComm) : null;
+  return time !== null && time > 0 ? time : null;
+}
+
 /** "Yutaki SC" and the like, or null when the model is unknown. */
 export function unitModelName(indoor: JsonObject): string | null {
   const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
@@ -105,6 +122,7 @@ export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = [
   if (compressorRunning === null && frequency !== null) compressorRunning = frequency > 0;
 
   const defrost = num(status.defrosting);
+  const mode = num(status.mode);
   const indoorId = num(indoor.id);
   const alarmCodes = [
     num(indoor.alarmCode),
@@ -123,7 +141,9 @@ export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = [
     pumpSpeed: notNegative(status.pumpSpeed),
     compressorFrequency: frequency,
     compressorRunning,
+    pumpRunning: flag(flags, STATUS_FLAG_BITS.waterPump1),
     defrosting: defrost === null || defrost < 0 ? null : defrost >= 1,
+    cooling: mode === null || mode < 0 ? null : mode === Mode.COOL,
     alarmCode: alarmCodes.length === 0 ? null : alarmCodes.find((code) => code > 0) ?? 0,
   };
 }

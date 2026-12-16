@@ -4,6 +4,12 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- Heat pump **monitoring**: low, high and falling water pressure (a possible leak, compared at the same water temperature), poor water circulation, a compressor that runs without making heat, water staying far under its target, short cycles, and a unit CSNet no longer hears from. Each check waits for the anomaly to last, is raised once until it is over, and can be turned off; the thresholds are device settings.
+- Heat pump **Health** and **Health details** capabilities, Flow cards **Problem detected**, **Problem over** and **A problem is in progress**, and a Homey timeline notification for each problem and its end.
+- Heat pump Flow cards **A reading fell below** and **A reading rose above**, for every reading of *A reading changed*.
+
 ## [0.1.0] - not released yet
 
 First version.

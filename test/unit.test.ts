@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  indoorUnitById, listIndoorUnits, unitModelName, unitReadings,
+  indoorUnitById, listIndoorUnits, unitLastContact, unitModelName, unitReadings,
 } from '../lib/unit.js';
 import { first, fixture } from './helpers/fakeCsnet.js';
 
@@ -21,6 +21,13 @@ describe('indoor units', () => {
     assert.ok(indoorUnitById(DEVICES, 6996));
     assert.equal(indoorUnitById(DEVICES, 1), null, 'no fallback to another unit');
     assert.deepEqual(listIndoorUnits(null), []);
+  });
+
+  it('says when CSNet last heard from the unit', () => {
+    assert.equal(unitLastContact(DEVICES, 6996), 1795072136000);
+    assert.equal(unitLastContact(DEVICES, 1), null);
+    assert.equal(unitLastContact({ data: [{ lastComm: 0, indoors: [{ id: 2 }] }] }, 2), null);
+    assert.equal(unitLastContact(null, 6996), null);
   });
 
   it('names the model', () => {
@@ -47,7 +54,9 @@ describe('unitReadings', () => {
       pumpSpeed: 50,
       compressorFrequency: 31,
       compressorRunning: true,
+      pumpRunning: true,
       defrosting: false,
+      cooling: false,
       alarmCode: 0,
     });
   });
@@ -69,6 +78,14 @@ describe('unitReadings', () => {
     assert.equal(readings.waterFlow, 16.7);
     assert.equal(readings.waterPressure, 1.26);
     assert.equal(readings.compressorRunning, false);
+    assert.equal(readings.pumpRunning, true, 'the pump keeps the water moving');
+  });
+
+  it('tells cooling from heating, and when the unit does not say', () => {
+    assert.equal(unitReadings(unit({ mode: 0 })).cooling, true);
+    assert.equal(unitReadings(unit({ mode: 1 })).cooling, false);
+    assert.equal(unitReadings(unit({ mode: -1 })).cooling, null);
+    assert.equal(unitReadings(unit({})).pumpRunning, null);
   });
 
   it('leaves out probes the unit does not have', () => {

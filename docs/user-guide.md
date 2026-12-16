@@ -134,6 +134,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Defrosting | yes/no | The outdoor unit is defrosting. |
 | Alarm, alarm code | | On when the unit reports an alarm, with its code as on the unit's controller (`18`, `3E`…). |
 | Alarm (text) | | What the alarm means, in Homey's language, as CSNet Manager tells it. The texts are read from CSNet Manager when an alarm occurs. |
+| Health | OK / To watch / Problem | The result of the app's [monitoring](#monitoring). |
+| Health details | | The problem in progress explained, or the list of problems when there are several. |
 | Electricity used (total), heat produced (total) | kWh | Since installation. See [Energy and COP](#energy-and-cop). |
 | Electricity / heat today, this month | kWh | |
 | COP this month, COP over 12 months | | Heat produced per kWh of electricity. |
@@ -147,6 +149,7 @@ A value the unit does not have (a probe that is not fitted) stays empty.
 | An alarm was raised (tokens: code, description, origin, what to check) | When |
 | A reading changed (token: value) | When |
 | A reading is (or is not) above a value | And |
+| A reading fell below / rose above a value (token: value) | When |
 | The compressor started / stopped | When |
 | Defrosting started / ended | When |
 | The compressor is (or is not) running | And |
@@ -154,7 +157,64 @@ A value the unit does not have (a probe that is not fitted) stays empty.
 
 The two reading cards offer the outdoor temperature, the water temperatures (flow, return, target), the water flow and pressure, the pump speed, the compressor frequency, the electricity and heat of the day, and the COP of the month and over 12 months. The value is in the reading's unit (°C, L/min, bar, %, Hz, kWh). For example: *When* the outdoor temperature changed, *and* it is not above 2, *then* send a notification.
 
+The *fell below* and *rose above* cards run once, when the reading crosses the value. For example: *When* the water pressure fell below 1.1, *then* send me a notification.
+
 Homey also adds its own cards for the alarm and the electricity meter.
+
+## Monitoring
+
+The app watches the heat pump at every reading (every minute) and tells you when it does not work as it should, often before the unit raises an alarm itself. It does not replace the yearly service and cannot predict a mechanical failure: it spots readings that are out of the ordinary.
+
+| Check | When the app raises it | Severity | What it can mean |
+| --- | --- | --- | --- |
+| Unit not reporting | CSNet Manager has not heard from the unit for 30 min | Problem | Power cut, Wi-Fi, ATW-IOT-01 module. The other checks pause: the values are no longer current. |
+| Low water pressure | Under the lowest pressure for 5 min | Problem | Pressure to top up, leak |
+| Water pressure drop | A fall of 0.2 bar or more within 3 h, at a comparable water temperature, for 10 min | Problem | Leak, dripping safety valve |
+| High water pressure | Over the highest pressure for 10 min | To watch | Flat expansion vessel, overfilled circuit |
+| Poor water circulation | The pump runs but the flow stays under the minimum for 5 min | Problem | Clogged filter, air in the circuit, closed valve |
+| No heat produced | Compressor running for 45 min with less than 1 °C between outgoing and return water | Problem | The heat pump runs without heating |
+| Water not reaching its target | Outgoing water more than 5 °C under its target for 2 h of running | To watch | Not enough output, settings to review |
+| Short cycles | More compressor starts in an hour than the limit (6) | To watch | Compressor wear, settings to review |
+
+How it works:
+
+- **No alert for a moment's blip.** Each anomaly must last the time shown before it is raised, and a problem is raised once, until it is over.
+- **Expansion is not a leak.** Warm water raises the pressure: the pressure drop only compares readings at a close water temperature (3 °C apart at most). It needs an hour of readings after the app starts.
+- **Defrosting and cooling** do not count as heating.
+- **When a problem ends.** The pressure must climb a little above the minimum (0.05 bar); after a drop, it must come back near its value before the drop. Heating must make at least 2 °C between outgoing and return water again.
+- Problems in progress are kept when the app restarts: they are not raised a second time.
+
+**Being told**
+
+- The **Health** capability turns to *To watch* or *Problem*, and **Health details** says what to check.
+- Each problem, and its end, is written in the Homey **timeline** (can be turned off in the device settings).
+- Flow cards, to send a push notification, a message or turn on a light:
+
+| Card | Type |
+| --- | --- |
+| Problem detected: *any problem* or a given one (tokens: problem, details, severity) | When |
+| Problem over: *any problem* or a given one (same tokens) | When |
+| A problem is (or is not) in progress | And |
+
+For example: *When* a problem was detected (*any problem*), *then* send a push notification with the *Problem* and *Details* tokens.
+
+**Settings** (Heat pump device → Settings → Monitoring)
+
+| Setting | Default | |
+| --- | --- | --- |
+| Notify in the timeline | yes | |
+| Watch the water pressure | yes | Low, high and drop |
+| Lowest pressure | 1 bar | Your installer's value is best: it is often marked on the pressure gauge or in the service booklet. |
+| Highest pressure | 2.5 bar | The safety valve usually opens at 3 bar. |
+| Pressure drop | 0.2 bar | Within 3 hours. |
+| Watch the water circulation | yes | |
+| Lowest water flow | 5 L/min | Your unit reports the flow in steps of about 1.7 L/min. |
+| Watch the heat production | yes | No heat produced, water not reaching its target |
+| Watch for short cycles | yes | |
+| Most starts per hour | 6 | |
+| Watch the connection of the unit | yes | |
+
+The default thresholds are common values for an air-to-water heat pump, not Hitachi values. After a week or two, look at your installation's usual values (water pressure, flow) in Homey's history and adjust them if needed. A reading a minute does not see a compressor start that lasts less than a minute.
 
 ## Energy and COP
 

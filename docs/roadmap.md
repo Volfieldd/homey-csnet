@@ -183,6 +183,10 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 - Reste : lancer l'anti-légionelle (si la R&D aboutit) ; réglages (intervalle de polling, « toujours proposer le boost », user-agent).
 - Insights (historiques), capabilities masquées par défaut pour les données très techniques.
 
+### Phase 6 : surveillance et alertes
+- ~~Phase 1~~ : pression basse, haute et chute rapide (à température d'eau comparable), circulation, pas de chaleur produite, eau sous sa consigne, cycles courts, unité muette ; capacités Santé, cartes Flow, notification timeline, réglages des seuils.
+- Phase 2, après quelques jours de relevés : baisse lente de pression et débit en baisse par rapport à l'habitude (moyennes sur 7 jours gardées dans le Homey), dégivrages trop fréquents ou trop longs, ballon qui n'atteint pas sa consigne, indicateurs réfrigérant expérimentaux (refoulement, évaporation).
+
 ### Phase 5 : qualité et publication Store — **assets, README et doc faits**, publication à lancer (voir `docs/publishing.md`)
 - `homey app validate --level publish` sans erreur.
 - **Assets Store** : icône SVG de l'app, images de l'app et des drivers aux tailles imposées (small/large/xlarge), `brandColor`, `README.txt` FR/EN, URL de support (issues GitHub), `homepage`.

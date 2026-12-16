@@ -134,6 +134,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Dégivrage | oui/non | L'unité extérieure dégivre. |
 | Alarme, code d'alarme | | Actif quand l'unité signale une alarme, avec son code tel que l'affiche la télécommande de l'unité (`18`, `3E`…). |
 | Alarme (texte) | | Ce que signifie l'alarme, dans la langue de Homey, comme l'explique CSNet Manager. Les textes sont lus sur CSNet Manager quand une alarme survient. |
+| Santé | OK / À surveiller / Problème | Le résultat de la [surveillance](#surveillance) de l'app. |
+| Détail de la santé | | Le problème en cours expliqué, ou la liste des problèmes s'il y en a plusieurs. |
 | Électricité consommée (total), chaleur produite (total) | kWh | Depuis la mise en service. Voir [Énergie et COP](#énergie-et-cop). |
 | Électricité / chaleur aujourd'hui, ce mois-ci | kWh | |
 | COP du mois, COP sur 12 mois | | La chaleur produite par kWh d'électricité. |
@@ -147,6 +149,7 @@ Une valeur que l'unité n'a pas (sonde non installée) reste vide.
 | Une alarme s'est déclenchée (variables : code, description, origine, points à vérifier) | Quand |
 | Une mesure a changé (variable : valeur) | Quand |
 | Une mesure est (ou n'est pas) au-dessus d'une valeur | Et |
+| Une mesure passe sous / au-dessus d'une valeur (variable : valeur) | Quand |
 | Le compresseur a démarré / s'est arrêté | Quand |
 | Le dégivrage a commencé / est terminé | Quand |
 | Le compresseur est (ou n'est pas) en marche | Et |
@@ -154,7 +157,64 @@ Une valeur que l'unité n'a pas (sonde non installée) reste vide.
 
 Les deux cartes de mesure proposent la température extérieure, les températures d'eau (départ, retour, consigne), le débit et la pression d'eau, la vitesse de la pompe, la fréquence du compresseur, l'électricité et la chaleur du jour, le COP du mois et sur 12 mois. La valeur est dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Par exemple : *Quand* la température extérieure a changé, *et* qu'elle n'est pas au-dessus de 2, *alors* envoyer une notification.
 
+Les cartes *passe sous* et *passe au-dessus de* se déclenchent une seule fois, au moment où la mesure franchit la valeur. Par exemple : *Quand* la pression d'eau passe sous 1,1, *alors* m'envoyer une notification.
+
 Homey ajoute aussi ses propres cartes pour l'alarme et le compteur d'électricité.
+
+## Surveillance
+
+L'app surveille la pompe à chaleur à chaque relevé (toutes les minutes) et vous prévient d'un fonctionnement anormal, souvent avant que l'unité ne se mette elle-même en alarme. Elle ne remplace pas l'entretien annuel et ne prédit pas une casse mécanique : elle repère des mesures qui sortent de l'ordinaire.
+
+| Surveillance | Quand l'app la signale | Gravité | Ce que ça peut vouloir dire |
+| --- | --- | --- | --- |
+| Unité muette | CSNet Manager n'a plus de nouvelles de l'unité depuis 30 min | Problème | Coupure de courant, Wi-Fi, module ATW-IOT-01. Les autres surveillances sont suspendues : les valeurs ne sont plus à jour. |
+| Pression d'eau basse | Sous la pression minimale pendant 5 min | Problème | Pression à refaire, fuite |
+| Chute de pression | Baisse de 0,2 bar ou plus en 3 h, à température d'eau comparable, pendant 10 min | Problème | Fuite, soupape de sécurité qui goutte |
+| Pression d'eau haute | Au-dessus de la pression maximale pendant 10 min | À surveiller | Vase d'expansion dégonflé, circuit trop rempli |
+| Mauvaise circulation | La pompe tourne mais le débit reste sous le minimum pendant 5 min | Problème | Filtre encrassé, air dans le circuit, vanne fermée |
+| Pas de chaleur produite | Compresseur en marche 45 min avec moins de 1 °C entre départ et retour | Problème | La pompe à chaleur tourne sans chauffer |
+| Eau sous sa consigne | Départ d'eau à plus de 5 °C sous la consigne pendant 2 h de fonctionnement | À surveiller | Production insuffisante, réglage à revoir |
+| Cycles courts | Plus de démarrages du compresseur en une heure que la limite (6) | À surveiller | Usure du compresseur, réglages à revoir |
+
+Comment ça marche :
+
+- **Pas de fausse alerte pour un instant.** Chaque anomalie doit durer le temps indiqué avant d'être signalée, et un problème n'est signalé qu'une fois, jusqu'à sa fin.
+- **La dilatation n'est pas une fuite.** L'eau chaude fait monter la pression : la chute de pression ne compare que des relevés à température d'eau proche (3 °C d'écart au plus). Elle a besoin d'une heure de relevés après le démarrage de l'app.
+- **Le dégivrage et le rafraîchissement** ne comptent pas comme du chauffage.
+- **Fin d'un problème.** La pression doit remonter un peu au-dessus du minimum (0,05 bar) ; après une chute, elle doit revenir près de sa valeur d'avant la chute. Le chauffage doit produire de nouveau au moins 2 °C d'écart entre départ et retour.
+- Les problèmes en cours sont gardés quand l'app redémarre : ils ne sont pas signalés une deuxième fois.
+
+**Être prévenu**
+
+- La capacité **Santé** passe à *À surveiller* ou *Problème*, et **Détail de la santé** explique quoi vérifier.
+- Chaque problème, et sa fin, est écrit dans la **timeline** Homey (à désactiver dans les réglages de l'appareil).
+- Cartes Flow, pour envoyer une notification push, un message ou allumer une lampe :
+
+| Carte | Type |
+| --- | --- |
+| Problème détecté : *n'importe lequel* ou un problème précis (variables : problème, détails, gravité) | Quand |
+| Problème terminé : *n'importe lequel* ou un problème précis (mêmes variables) | Quand |
+| Un problème est (ou n'est pas) en cours | Et |
+
+Par exemple : *Quand* un problème est détecté (*n'importe lequel*), *alors* envoyer une notification push avec les variables *Problème* et *Détails*.
+
+**Réglages** (appareil Pompe à chaleur → Réglages → Surveillance)
+
+| Réglage | Par défaut | |
+| --- | --- | --- |
+| Notifier dans la timeline | oui | |
+| Surveiller la pression d'eau | oui | Pression basse, haute et chute |
+| Pression minimale | 1 bar | La valeur de votre installateur est la meilleure : elle est souvent notée sur le manomètre ou dans le carnet d'entretien. |
+| Pression maximale | 2,5 bar | La soupape de sécurité s'ouvre en général à 3 bar. |
+| Chute de pression | 0,2 bar | En 3 heures. |
+| Surveiller la circulation d'eau | oui | |
+| Débit minimal | 5 L/min | Votre unité donne le débit par pas d'environ 1,7 L/min. |
+| Surveiller la production de chaleur | oui | Pas de chaleur produite, eau sous sa consigne |
+| Surveiller les cycles courts | oui | |
+| Démarrages maximum par heure | 6 | |
+| Surveiller la connexion de l'unité | oui | |
+
+Les seuils par défaut sont des valeurs courantes pour une pompe à chaleur air-eau, pas des valeurs Hitachi. Après une ou deux semaines, regardez les valeurs habituelles de votre installation (pression d'eau, débit) dans l'historique de Homey et ajustez-les si besoin. Un relevé par minute ne voit pas un démarrage du compresseur qui dure moins d'une minute.
 
 ## Énergie et COP
 

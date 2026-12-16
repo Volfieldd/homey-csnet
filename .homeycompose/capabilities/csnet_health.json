@@ -1,0 +1,41 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Health",
+    "fr": "Santé",
+    "nl": "Gezondheid",
+    "de": "Zustand"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "values": [
+    {
+      "id": "ok",
+      "title": {
+        "en": "OK",
+        "fr": "OK",
+        "nl": "OK",
+        "de": "OK"
+      }
+    },
+    {
+      "id": "warning",
+      "title": {
+        "en": "To watch",
+        "fr": "À surveiller",
+        "nl": "In de gaten houden",
+        "de": "Beobachten"
+      }
+    },
+    {
+      "id": "problem",
+      "title": {
+        "en": "Problem",
+        "fr": "Problème",
+        "nl": "Probleem",
+        "de": "Problem"
+      }
+    }
+  ]
+}

@@ -65,8 +65,13 @@ The colour ranges can be changed in each widget's settings.
 - Electricity used and heat produced since installation, today and this month; COP of the month and over 12 months.
 - The electricity total feeds **Homey Energy**.
 
+**Monitoring**
+- Warns about low, high or falling water pressure (a possible leak), poor circulation, a compressor that runs without heating, short cycles and a unit that stops reporting.
+- A *Health* status, Flow cards and a timeline notification; every threshold is a device setting.
+
 **Flow cards**
-- *A reading changed* and *A reading is above* for every heat pump reading.
+- *A reading changed*, *fell below*, *rose above* and *is above* for every heat pump reading.
+- *Problem detected*, *Problem over* and *A problem is in progress* for the monitoring.
 - Alarm raised (code, text, origin, what to check), compressor, defrosting, operation changed, comfort / eco, anti-legionella cycle.
 - Homey adds its own cards for the thermostat, on / off, boost and alarm.
 
