@@ -187,6 +187,7 @@ Comment ça marche :
 **Être prévenu**
 
 - La capacité **Santé** passe à *À surveiller* ou *Problème*, et **Détail de la santé** explique quoi vérifier.
+- L'alarme **Problème détecté** s'allume pour un *Problème* (pas pour *À surveiller*) : avec l'indicateur d'état de l'appareil réglé sur une alarme quelconque, la tuile de la pompe à chaleur le montre.
 - Chaque problème, et sa fin, est écrit dans la **timeline** Homey (à désactiver dans les réglages de l'appareil).
 - Cartes Flow, pour envoyer une notification push, un message ou allumer une lampe :
 

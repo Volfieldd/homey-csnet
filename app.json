@@ -2097,6 +2097,7 @@
         "alarm_generic",
         "csnet_alarm_code",
         "csnet_alarm_text",
+        "alarm_generic.health",
         "csnet_health",
         "csnet_health_text",
         "meter_power",
@@ -2156,6 +2157,14 @@
             "fr": "Alarme",
             "nl": "Alarm",
             "de": "Alarm"
+          }
+        },
+        "alarm_generic.health": {
+          "title": {
+            "en": "Problem detected",
+            "fr": "Problème détecté",
+            "nl": "Probleem gedetecteerd",
+            "de": "Problem erkannt"
           }
         },
         "meter_power": {
@@ -2709,6 +2718,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_antilegionella.svg",
       "insightsTitleTrue": {
         "en": "Anti-legionella cycle started",
         "fr": "Cycle anti-légionelle démarré",
@@ -2978,6 +2988,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_operation_status.svg",
       "values": [
         {
           "id": "off",
@@ -3100,6 +3111,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "picker",
+      "icon": "/assets/capabilities/csnet_preset.svg",
       "values": [
         {
           "id": "comfort",

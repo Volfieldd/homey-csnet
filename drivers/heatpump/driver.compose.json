@@ -20,6 +20,7 @@
     "alarm_generic",
     "csnet_alarm_code",
     "csnet_alarm_text",
+    "alarm_generic.health",
     "csnet_health",
     "csnet_health_text",
     "meter_power",
@@ -79,6 +80,14 @@
         "fr": "Alarme",
         "nl": "Alarm",
         "de": "Alarm"
+      }
+    },
+    "alarm_generic.health": {
+      "title": {
+        "en": "Problem detected",
+        "fr": "Problème détecté",
+        "nl": "Probleem gedetecteerd",
+        "de": "Problem erkannt"
       }
     },
     "meter_power": {

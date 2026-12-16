@@ -9,6 +9,7 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_antilegionella.svg",
   "insightsTitleTrue": {
     "en": "Anti-legionella cycle started",
     "fr": "Cycle anti-légionelle démarré",
