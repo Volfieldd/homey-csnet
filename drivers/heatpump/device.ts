@@ -4,14 +4,16 @@ import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import {
   cop, dateParts, energySummary, type EnergyAmounts,
 } from '../../lib/energy.js';
+import { num } from '../../lib/csnet/parse.js';
 import { alarmUnit, indoorUnitById, unitReadings } from '../../lib/unit.js';
 import { HEATPUMP_READINGS } from './readings.js';
 
 /** The indoor unit: temperatures, water circuit, compressor, alarms and energy. */
 export default class HeatPumpDevice extends CsnetDevice {
 
-  private get indoorId(): number {
-    return (this.getStore() as { indoorId: number }).indoorId;
+  /** The indoor unit's id, from the store written at pairing; null if it is not there. */
+  private get indoorId(): number | null {
+    return num((this.getStore() as Record<string, unknown>).indoorId);
   }
 
   protected override async registerListeners(): Promise<void> {
@@ -22,8 +24,9 @@ export default class HeatPumpDevice extends CsnetDevice {
   protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<string | null> {
     // the service keeps an earlier units list for a while: none means none for too long
     if (!snapshot.devices) return this.homey.__('errors.cloud_unreachable');
-    const indoor = indoorUnitById(snapshot.devices, this.indoorId);
-    if (!indoor) return this.homey.__('errors.zone_not_found');
+    const { indoorId } = this;
+    const indoor = indoorId === null ? null : indoorUnitById(snapshot.devices, indoorId);
+    if (indoorId === null || !indoor) return this.homey.__('errors.zone_not_found');
 
     const before = this.readingValues();
     const readings = unitReadings(indoor, snapshot.elements.zones);
@@ -38,7 +41,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.change('csnet_compressor', readings.compressorRunning, 'heatpump_compressor_started', 'heatpump_compressor_stopped');
     await this.change('csnet_defrost', readings.defrosting, 'heatpump_defrost_started', 'heatpump_defrost_ended');
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
-    await this.showEnergy(snapshot.energy);
+    await this.showEnergy(snapshot.energy, indoorId);
     await this.triggerReadingChanges(before);
     return null;
   }
@@ -105,9 +108,9 @@ export default class HeatPumpDevice extends CsnetDevice {
       });
   }
 
-  private async showEnergy(energy: unknown[] | null): Promise<void> {
+  private async showEnergy(energy: unknown[] | null, indoorId: number): Promise<void> {
     const today = dateParts(new Date(), this.homey.clock.getTimezone());
-    const summary = energySummary(energy, this.indoorId, today);
+    const summary = energySummary(energy, indoorId, today);
     if (!summary) return;
 
     // Homey Energy reads meter_power as a counter: it must never go down

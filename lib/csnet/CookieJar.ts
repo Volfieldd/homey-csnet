@@ -10,7 +10,7 @@ export class CookieJar {
   /** Store the cookies of a response. A cookie set to an empty value or already expired is removed. */
   store(headers: Headers): void {
     for (const line of headers.getSetCookie()) {
-      const [pair, ...attributes] = line.split(';');
+      const [pair = '', ...attributes] = line.split(';');
       const separator = pair.indexOf('=');
       if (separator <= 0) continue;
       const name = pair.slice(0, separator).trim();

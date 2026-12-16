@@ -22,12 +22,12 @@ export interface CsnetFailure {
   problems: Record<string, CsnetProblemRecord>;
 }
 
-/** Timers of the app: Homey's managed timers in the app, fakes in tests. */
-export interface Timers {
-  setTimeout(callback: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-  setInterval(callback: () => void, ms: number): unknown;
-  clearInterval(handle: unknown): void;
+/** Timers of the app: Homey's managed timers in the app, fakes in tests. H: their handle. */
+export interface Timers<H> {
+  setTimeout(callback: () => void, ms: number): H;
+  clearTimeout(handle: H): void;
+  setInterval(callback: () => void, ms: number): H;
+  clearInterval(handle: H): void;
 }
 
 /** Delays of the reads that follow an order: CSNet applies orders after a while. */
@@ -53,13 +53,13 @@ export const TEXTS_RETRY_MS = 10 * 60_000;
  * One poller per account, shared by every device: reads the zones and the indoor units
  * every interval and emits `update` (CsnetSnapshot) or `failure` (CsnetFailure).
  */
-export class CsnetService extends EventEmitter {
+export class CsnetService<H = unknown> extends EventEmitter {
 
   snapshot: CsnetSnapshot | null = null;
   consecutiveFailures = 0;
   private readonly pollIntervalMs: number;
-  private interval: unknown = null;
-  private readonly pending = new Set<unknown>();
+  private interval: H | null = null;
+  private readonly pending = new Set<H>();
   private inFlight: Promise<CsnetSnapshot | null> | null = null;
   private stopped = false;
   private energyReadAt: number | null = null;
@@ -70,7 +70,7 @@ export class CsnetService extends EventEmitter {
 
   constructor(
     readonly client: CsnetClient,
-    private readonly timers: Timers,
+    private readonly timers: Timers<H>,
     private readonly now: () => number = Date.now,
     pollIntervalMs: number = DEFAULT_POLL_INTERVAL_MS,
   ) {

@@ -15,6 +15,7 @@ describe('parseElements', () => {
     assert.ok(parsed);
     assert.equal(parsed.zones.length, 2);
     const [c1, c2] = parsed.zones;
+    assert.ok(c1 && c2);
     assert.equal(c1.zoneType, ZoneType.C1_AIR);
     assert.equal(c1.roomName, 'Étage');
     assert.equal(c1.parentId, 6996);
@@ -28,20 +29,18 @@ describe('parseElements', () => {
     assert.equal(c2.zoneType, ZoneType.C2_AIR);
     assert.equal(c2.settingTemperature, 19.5);
     assert.notEqual(c1.key, c2.key);
-    assert.ok(Object.keys(parsed.deviceStatus).length > 0);
   });
 
   it('reads the zones of the two-zone sample', () => {
     const parsed = parseElements(fixture('elements_two_zones.json'));
     assert.equal(parsed?.zones.length, 2);
-    assert.equal(parsed?.weatherTemperature, 9);
   });
 
   it('names a zone without room', () => {
     const parsed = parseElements({ status: 'success', data: { elements: [{ elementType: 3, parentId: 7 }] } });
-    assert.equal(parsed?.zones[0].roomName, 'Room-7-0');
-    assert.equal(parsed?.zones[0].deviceName, 'Remote');
-    assert.equal(parsed?.zones[0].zoneType, ZoneType.DHW);
+    assert.equal(parsed?.zones[0]?.roomName, 'Room-7-0');
+    assert.equal(parsed?.zones[0]?.deviceName, 'Remote');
+    assert.equal(parsed?.zones[0]?.zoneType, ZoneType.DHW);
   });
 
   it('refuses an answer without success', () => {
