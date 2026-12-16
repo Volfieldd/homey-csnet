@@ -147,8 +147,12 @@ export function cleanText(text: unknown): string | null {
     .replace(BREAK, '\n')
     .replace(TAG, '')
     .replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, (entity: string, name: string) => {
-      if (name.startsWith('#x') || name.startsWith('#X')) return String.fromCodePoint(Number.parseInt(name.slice(2), 16));
-      if (name.startsWith('#')) return String.fromCodePoint(Number.parseInt(name.slice(1), 10));
+      if (name.startsWith('#')) {
+        const hex = name[1] === 'x' || name[1] === 'X';
+        const code = Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10);
+        // an invalid code point is kept as written (fromCodePoint would throw)
+        return code > 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : entity;
+      }
       return ENTITIES[name.toLowerCase()] ?? entity;
     });
   const lines = plain.split('\n').map((line) => line.split(/\s+/).filter(Boolean).join(' ')).filter(Boolean);
