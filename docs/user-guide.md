@@ -20,7 +20,7 @@ You need:
 
 - Homey Pro or Homey Self-Hosted Server, version 12.11.0 or later;
 - a Hitachi heat pump with the **ATW-IOT-01** module, working in the CSNET Home phone app;
-- the user name and password of your **CSNet Manager** account (csnetmanager.com).
+- the user name and password of your **CSNet Manager** account (csnetmanager.com). Read [Protecting your CSNet account](#protecting-your-csnet-account) first: a password used only for CSNet is recommended.
 
 Everything goes through Hitachi's cloud: if the CSNET Home app cannot reach your heat pump, Homey cannot either.
 
@@ -184,11 +184,30 @@ How CSNet measures the electricity depends on your installation (an electricity 
 | *CSNet Manager did not accept the order. Try again later.* | Try again a little later. If it keeps happening, check that the same change works in the CSNET Home app. |
 | A value is stuck or wrong | Compare with the CSNET Home app, then [open an issue](https://github.com/Volfieldd/homey-csnet/issues) with your heat pump model. |
 
-After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account.
+After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account. If CSNet refuses the password three times in a row, it only tries again every 6 hours, until you repair a device.
 
 ## Privacy
 
 Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, it forgets them.
+
+## Protecting your CSNet account
+
+Whoever signs in to your CSNet Manager account can change the heating and hot water of the house. Here is how the app handles your credentials, and what you can do on your side.
+
+**What the app does**
+
+- The password is checked with CSNet before it is saved: a refused password is not kept.
+- It is saved **in plain text** in the app's settings on the Homey. Homey offers apps no encrypted vault, and CSNet has no token access: the app must keep the password to sign in again when the session expires.
+- It is only sent to the CSNet Manager site, over HTTPS. The app does not follow a redirect to another site, never writes it in its logs and never shows it.
+- The session (cookies) lives in memory only: restarting the app forgets it.
+- Deleting the last device of the app erases the user name and password.
+
+**What you can do**
+
+- **A password used only for CSNet.** Do not reuse the one of your e-mail or another service: if it leaked from the Homey, only CSNet would be exposed.
+- **An account for Homey alone, if you can.** If CSNet Manager or your installer lets you add another user to your installation, create one for Homey, with its own e-mail address and password. You can then cut Homey's access (by deleting that user or changing its password) without touching your main account or the CSNET Home app.
+- **Protect the Homey itself.** On a Homey Self-Hosted Server, the apps' settings are stored on the machine that runs the server: limit who can reach it, and encrypt or protect its backups. HomeyScript scripts and apps with full access to Homey can in principle read other apps' settings: install only what you know.
+- **When in doubt**, change the password on csnetmanager.com, then use **Repair** on a device of the app to enter the new one.
 
 ## Credits
 
