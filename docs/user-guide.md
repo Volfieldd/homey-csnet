@@ -187,6 +187,7 @@ How it works:
 **Being told**
 
 - The **Health** capability turns to *To watch* or *Problem*, and **Health details** says what to check.
+- The **Problem detected** alarm turns on for a *Problem* (not for *To watch*): with the device's status indicator set to any alarm, the heat pump's tile shows it.
 - Each problem, and its end, is written in the Homey **timeline** (can be turned off in the device settings).
 - Flow cards, to send a push notification, a message or turn on a light:
 
