@@ -81,7 +81,8 @@ export type CsnetProblem =
   | 'error_answer'
   | 'login_failed'
   | 'login_rejected'
-  | 'login_waiting';
+  | 'login_waiting'
+  | 'too_many_orders';
 
 export interface CsnetProblemRecord {
   problem: CsnetProblem;
