@@ -105,8 +105,8 @@
         list.hidden = list.children.length === 0;
 
         const readings = [
-          number(state.pressure, 'bar') && `${Homey.__('widget.health.pressure')} ${number(state.pressure, 'bar')}`,
-          number(state.flow, 'L/min') && `${Homey.__('widget.health.flow')} ${number(state.flow, 'L/min')}`,
+          number(state.pressure, state.pressureUnit) && `${Homey.__('widget.health.pressure')} ${number(state.pressure, state.pressureUnit)}`,
+          number(state.flow, state.flowUnit) && `${Homey.__('widget.health.flow')} ${number(state.flow, state.flowUnit)}`,
         ].filter(Boolean);
         $('readings').textContent = usable ? readings.join(' · ') : '';
       }

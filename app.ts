@@ -3,6 +3,7 @@ import Homey from 'homey';
 import { CsnetClient } from './lib/csnet/CsnetClient.js';
 import { AUTH_FAILED_RETRY_MS } from './lib/csnet/constants.js';
 import { CsnetService, type CsnetFailure, type CsnetSnapshot } from './lib/CsnetService.js';
+import { UNIT_SETTINGS, resolveUnits, type Units } from './lib/units.js';
 
 const SETTING_USERNAME = 'username';
 const SETTING_PASSWORD = 'password';
@@ -18,7 +19,8 @@ const UNUSED_ACCOUNT_CHECK_MS = 2 * 60_000;
  * CSNet Home app.
  *
  * Owns the one CSNet Manager client and poller of the account. Devices listen to
- * `events`: `update` (CsnetSnapshot) and `failure` (CsnetFailure). The events object
+ * `events`: `update` (CsnetSnapshot), `failure` (CsnetFailure) and `units` (Units, when
+ * the user picks other units in the app's settings). The events object
  * outlives the service, which is replaced when the credentials change.
  */
 export default class CsnetApp extends Homey.App {
@@ -46,6 +48,9 @@ export default class CsnetApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
+    this.homey.settings.on('set', (key: string) => {
+      if ((Object.values(UNIT_SETTINGS) as string[]).includes(key)) this.events.emit('units', this.units);
+    });
     const username: unknown = this.homey.settings.get(SETTING_USERNAME);
     const password: unknown = this.homey.settings.get(SETTING_PASSWORD);
     if (typeof username === 'string' && typeof password === 'string' && username && password) {
@@ -59,6 +64,15 @@ export default class CsnetApp extends Homey.App {
     if (this.unusedCheck) this.homey.clearTimeout(this.unusedCheck);
     this.service?.stop();
     this.service = null;
+  }
+
+  /** The units to show values in: the user's choice, else the Homey's unit system. */
+  get units(): Units {
+    return resolveUnits({
+      temperature: this.homey.settings.get(UNIT_SETTINGS.temperature),
+      pressure: this.homey.settings.get(UNIT_SETTINGS.pressure),
+      flow: this.homey.settings.get(UNIT_SETTINGS.flow),
+    }, this.homey.i18n.getUnits());
   }
 
   get hasCredentials(): boolean {

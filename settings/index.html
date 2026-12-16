@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title" data-i18n="settings.title"></h1>
+    <p class="homey-subtitle" data-i18n="settings.intro"></p>
+  </header>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" data-i18n="settings.units"></legend>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="temperature" data-i18n="settings.temperature"></label>
+      <select class="homey-form-select" id="temperature" data-setting="unit_temperature">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="celsius" data-i18n="settings.celsius"></option>
+        <option value="fahrenheit" data-i18n="settings.fahrenheit"></option>
+      </select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="pressure" data-i18n="settings.pressure"></label>
+      <select class="homey-form-select" id="pressure" data-setting="unit_pressure">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="bar" data-i18n="settings.bar"></option>
+        <option value="psi" data-i18n="settings.psi"></option>
+        <option value="kpa" data-i18n="settings.kpa"></option>
+      </select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="flow" data-i18n="settings.flow"></label>
+      <select class="homey-form-select" id="flow" data-setting="unit_flow">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="lpm" data-i18n="settings.lpm"></option>
+        <option value="gpm" data-i18n="settings.gpm"></option>
+        <option value="m3h" data-i18n="settings.m3h"></option>
+      </select>
+    </div>
+  </fieldset>
+
+  <p class="homey-form-hint" data-i18n="settings.tiles"></p>
+  <p class="homey-form-hint" data-i18n="settings.thresholds"></p>
+  <p class="homey-form-hint" id="status" role="status"></p>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = Homey.__(element.dataset.i18n);
+      const status = document.getElementById('status');
+
+      for (const select of document.querySelectorAll('select[data-setting]')) {
+        const key = select.dataset.setting;
+        Homey.get(key, (err, value) => {
+          if (!err && typeof value === 'string' && [...select.options].some((option) => option.value === value)) select.value = value;
+        });
+        select.addEventListener('change', () => {
+          status.textContent = '';
+          Homey.set(key, select.value, (err) => {
+            status.textContent = err ? (err.message || String(err)) : Homey.__('settings.saved');
+          });
+        });
+      }
+      Homey.ready();
+    }
+  </script>
+</body>
+</html>

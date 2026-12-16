@@ -17,3 +17,10 @@ export const HEATPUMP_READINGS: Readonly<Record<string, string>> = {
   cop_month: 'csnet_cop_month',
   cop_year: 'csnet_cop_year',
 };
+
+/**
+ * Readings whose capability holds °C (Homey shows them in its own unit): the Flow cards
+ * give and compare them in the temperature unit the user chose. Pressure and flow are
+ * already in the chosen units in their capabilities.
+ */
+export const TEMPERATURE_READINGS: ReadonlySet<string> = new Set(['outdoor', 'water_out', 'water_in', 'water_target']);
