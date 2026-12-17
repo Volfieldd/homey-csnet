@@ -52,7 +52,7 @@ Athom reviews within about two weeks, faster when everything meets the guideline
 - **Images**: app image lively and not a flat icon; driver images on white showing the device; no Homey logo anywhere.
 - **Icons**: line drawings, transparent background, full 960 × 960 canvas, a different icon for each driver.
 - **Translations**: everything in English, French, Dutch and German, consistently (`test/translations.test.ts` fails on a gap).
-- **Credits**: code based on another project must say so in the manifest (`contributors`) and have its author's consent. This app ports the Apache-2.0 [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati: the licence allows it, the manifest and [CREDITS.md](../CREDITS.md) credit it, and the guidelines ask for the author's consent, so tell the author before submitting.
+- **Credits**: code based on another project must say so in the manifest (`contributors`) and have its author's consent. This app ports the Apache-2.0 [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati: the licence allows it, the manifest and [CREDITS.md](../CREDITS.md) credit it, and the guidelines ask for the author's consent: Marco gave it on 17 December 2026 in [issue #317](https://github.com/mmornati/home-assistant-csnet-home/issues/317#issuecomment-7811437541). Mention it when submitting.
 - **Duplicates**: one app per brand or concept. In December 2026 no CSNet or Yutaki app was in the App Store (only HomeyScript recipes on the community forum, and an app for Hitachi air conditioners on airCloud Go). Mention it when submitting.
 
 ## After release

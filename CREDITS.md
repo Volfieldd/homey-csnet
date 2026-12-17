@@ -21,6 +21,10 @@ The full list of contributors is on the project's [contributors page](https://gi
 
 CSNet Home for Home Assistant is licensed under the Apache License, Version 2.0, and so is this app (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The port was made from the project's `main` branch as of 13 December 2026 (commit `02d179e2c8eba7405d034272c6f83d22b6cc5e76`).
 
+### Consent
+
+Marco Mornati agreed to this port and to its publication on Homey on 17 December 2026, in [issue #317](https://github.com/mmornati/home-assistant-csnet-home/issues/317#issuecomment-7811437541) of his project.
+
 ### What comes from it
 
 Every file below starts with a header naming the upstream files it derives from and how it was changed.

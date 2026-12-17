@@ -10,7 +10,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 
 # page:height of the page in CSS pixels (every page is 1200 px wide)
-PAGES="banner:500 how-it-works:440 devices:580 heatpump-device:500 widgets:740 monitoring:700 flows:720"
+PAGES="banner:500 how-it-works:440 devices:580 heatpump-device:500 widgets:776 monitoring:700 flows:720"
 if [ "$#" -gt 0 ]; then
   PAGES="$(for p in $PAGES; do for want in "$@"; do if [ "${p%%:*}" = "$want" ]; then echo "$p"; fi; done; done)"
 fi
