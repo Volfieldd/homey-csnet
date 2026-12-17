@@ -18,7 +18,7 @@ Each heating circuit becomes a thermostat, the hot water tank a water heater you
 | --- | --- |
 | **Heating zone** (thermostat), one per circuit C1 / C2 | Target temperature within the unit's own limits, room or water temperature, heat / off (cool and auto on units that have them), comfort / eco, what the circuit is doing |
 | **Hot water** (water heater) | Target temperature with an adjustable maximum, tank temperature, on / off, **boost**, the unit's **anti-legionella cycle** (when it starts, how long it ran, how hot the tank got) |
-| **Heat pump** | Outdoor, outgoing, return and target water temperatures, water flow and pressure, pump speed, compressor and frequency, defrosting, alarm code **with its meaning in your language**, health, electricity, heat and COP |
+| **Heat pump** | Outdoor, outgoing, return and target water temperatures, water flow and pressure, pump speed, compressor and frequency, defrosting, alarm code **with its meaning in your language**, health (with its own dashboard widget), electricity, heat and COP |
 
 ## The heat pump, in one place
 
@@ -29,9 +29,15 @@ Each heating circuit becomes a thermostat, the hot water tank a water heater you
 
 ## Dashboard widgets
 
-![Heating and hot water widgets, light and dark|690x425](https://raw.githubusercontent.com/Volfieldd/homey-csnet/main/docs/forum/images/widgets.png)
+![Heating, hot water and heat pump health widgets, light and dark|690x446](https://raw.githubusercontent.com/Volfieldd/homey-csnet/main/docs/forum/images/widgets.png)
 
-Two widgets for your dashboards: **Heating** (temperature, what the circuit is doing, target slider, comfort / eco, on / off) and **Hot water** (tank temperature, target slider, boost, on / off, the anti-legionella cycle while it runs). The slider is coloured from eco to very hot, and you can change the ranges in each widget's settings.
+Three widgets for your dashboards:
+
+- **Heating**: temperature, what the circuit is doing, target slider, comfort / eco, on / off.
+- **Hot water**: tank temperature, target slider, boost, on / off, the anti-legionella cycle while it runs.
+- **Heat pump health**: a green, orange or red badge, each problem in progress with when it started and what to check, the unit's own alarm when it raises one, and the water pressure and flow. It updates live.
+
+The sliders are coloured from eco to very hot, and you can change the ranges in each widget's settings.
 
 ## Health monitoring
 
@@ -39,7 +45,7 @@ Two widgets for your dashboards: **Heating** (temperature, what the circuit is d
 
 The app checks every reading and warns you about a **low, high or falling water pressure** (a possible leak, compared at the same water temperature), **poor circulation**, a **compressor that runs without heating**, water that stays far under its target, **short cycles**, and a unit that **stops reporting**.
 
-An anomaly has to last before it is raised, and it is raised only once until it is over. You get a **Health** status (*OK*, *To watch*, *Problem*), a **Problem detected** alarm for the device tile, a timeline message, and Flow cards. Every threshold is a device setting.
+An anomaly has to last before it is raised, and it is raised only once until it is over. You get a **Health** status (*OK*, *To watch*, *Problem*), Homey's **Problem** alarm on the device tile, a warning on the device with the details, the **Heat pump health** widget, a timeline message, and Flow cards. Every threshold is a device setting.
 
 It does not replace the yearly service, but it can tell you about a slow leak before the unit stops.
 
@@ -103,7 +109,7 @@ Then: *Devices → + → CSNet Home*, choose **Heating zone**, **Hot water** or 
 
 ## Languages
 
-English, French, Dutch and German. The user guide is in [English](https://github.com/Volfieldd/homey-csnet/blob/main/docs/user-guide.md) and [French](https://github.com/Volfieldd/homey-csnet/blob/main/docs/guide-utilisateur.md).
+English, French, Dutch and German. The user guide too: [English](https://github.com/Volfieldd/homey-csnet/blob/main/docs/user-guide.md), [French](https://github.com/Volfieldd/homey-csnet/blob/main/docs/guide-utilisateur.md), [German](https://github.com/Volfieldd/homey-csnet/blob/main/docs/benutzerhandbuch.md) and [Dutch](https://github.com/Volfieldd/homey-csnet/blob/main/docs/gebruikershandleiding.md).
 
 ## Credits
 

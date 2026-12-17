@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Forum post: the two dashboard widgets, light and dark. The real widget pages, through design/widget-preview.html. 1200 × 760. -->
+<!-- Forum post: the three dashboard widgets, light and dark. The real widget pages, through design/widget-preview.html. 1200 × 776. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="forum.css">
 <style>
-  body { height: 760px; }
+  body { height: 776px; }
   .cols { display: flex; gap: 20px; margin-top: 24px; }
   .col { flex: 1; border-radius: 22px; padding: 16px 16px 6px; }
   .col.light { background: #E9EDF2; }
@@ -15,13 +15,14 @@
   iframe { display: block; width: 516px; border: 0; margin: 0 auto; background: transparent; }
   iframe.heating { height: 256px; }
   iframe.dhw { height: 246px; }
+  iframe.health { height: 292px; }
 </style>
 </head>
 <body>
 <div class="frame">
   <div class="eyebrow">Dashboard widgets</div>
-  <h1 class="title">Heating and hot water, one tap away</h1>
-  <p class="lead">A target slider coloured from eco to very hot, − and + buttons, comfort / eco, boost and on / off. The colour ranges are yours to change in each widget's settings.</p>
+  <h1 class="title">Heating, hot water and health, one tap away</h1>
+  <p class="lead">A target slider coloured from eco to very hot, − and + buttons, comfort / eco, boost and on / off. The health widget turns green, orange or red, with each problem and what to check.</p>
 
   <div class="cols">
     <div class="col light">
@@ -30,9 +31,9 @@
       <iframe class="dhw" src="../widget-preview.html?widget=dhw-temperature&amp;mode=light&amp;width=440"></iframe>
     </div>
     <div class="col dark">
-      <h3>Dark · anti-legionella cycle running</h3>
-      <iframe class="heating" src="../widget-preview.html?widget=heating&amp;mode=dark&amp;width=440"></iframe>
+      <h3>Dark · anti-legionella cycle · a problem in progress</h3>
       <iframe class="dhw" src="../widget-preview.html?widget=dhw-temperature&amp;mode=dark&amp;legionella&amp;width=440"></iframe>
+      <iframe class="health" src="../widget-preview.html?widget=heatpump-health&amp;mode=dark&amp;width=440"></iframe>
     </div>
   </div>
 </div>
