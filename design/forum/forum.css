@@ -1,0 +1,43 @@
+/* Shared look of the forum post images (docs/forum/images). Rendered by scripts/render-forum-images.sh. */
+:root {
+  --navy-900: #0B2140;
+  --navy-700: #163A61;
+  --navy-500: #1F4E79;
+  --navy-100: #E6EEF6;
+  --sand: #F0B67F;
+  --glow: #FFC86B;
+  --ink: #1F2029;
+  --ink-soft: #5E6270;
+  --line: #E2E6EC;
+  --paper: #F4F6F9;
+  --green: #27AE60;
+  --orange: #F39C12;
+  --red: #E74C3C;
+  --blue: #2B7DE9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  width: 1200px;
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+.frame { padding: 44px 52px 40px; }
+.eyebrow {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--navy-500);
+}
+h1.title { margin: 6px 0 4px; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; }
+p.lead { margin: 0; font-size: 17px; line-height: 1.45; color: var(--ink-soft); max-width: 860px; }
+.footnote { margin-top: 22px; font-size: 13px; color: var(--ink-soft); }
+.icon { width: 20px; height: 20px; flex: none; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.pill.ok { background: #E3F5EA; color: #1E8449; }
+.pill.warn { background: #FDF0DA; color: #B9770E; }
+.pill.problem { background: #FBE3E0; color: #C0392B; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }

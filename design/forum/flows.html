@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Forum post: three example Flows. 1200 × 720. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="forum.css">
+<style>
+  body { height: 720px; }
+  .flows { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .flow { display: flex; gap: 16px; align-items: stretch; background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 6px 24px rgba(15, 35, 60, 0.06); }
+  .what { width: 230px; flex: none; padding: 4px 6px; }
+  .what .n { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--navy-500); text-transform: uppercase; }
+  .what h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.25; }
+  .what p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .col .k { font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--ink-soft); }
+  .card { border-radius: 12px; padding: 10px 12px; background: var(--paper); border-left: 4px solid; }
+  .when .card { border-color: var(--blue); }
+  .and .card { border-color: var(--orange); }
+  .then .card { border-color: var(--green); }
+  .card .d { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-soft); }
+  .card .d img { width: 18px; height: 18px; border-radius: 4px; background: #fff; }
+  .card .d .g { width: 18px; height: 18px; border-radius: 4px; background: #DDE3EA; }
+  .card .c { margin-top: 3px; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+  .tok { display: inline-block; padding: 0 7px; border-radius: 6px; background: #DCE8F5; color: var(--navy-500); font-size: 13px; font-weight: 600; }
+  .arrow { display: flex; align-items: center; color: #B7C0CC; font-size: 22px; }
+  .ours { font-size: 11px; font-weight: 700; color: var(--navy-500); background: var(--navy-100); border-radius: 5px; padding: 1px 6px; margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="eyebrow">Flows</div>
+  <h1 class="title">A few ideas to start with</h1>
+  <p class="lead">Every reading, state and problem has its When and And cards; Homey adds its own for the thermostat, on / off and boost. Cards marked <span class="ours">app</span> come from CSNet Home.</p>
+
+  <div class="flows">
+    <div class="flow">
+      <div class="what"><div class="n">Save energy</div><h3>Eco when everyone leaves</h3><p>Back to comfort when the first person comes home.</p></div>
+      <div class="col when"><div class="k">WHEN</div>
+        <div class="card"><div class="d"><span class="g"></span>Presence</div><div class="c">The last person left home</div></div>
+      </div>
+      <div class="arrow">›</div>
+      <div class="col and"><div class="k">AND</div>
+        <div class="card"><div class="d"><img src="../../drivers/heating-zone/assets/images/small.png" alt="">Living room<span class="ours">app</span></div><div class="c">Is in Comfort</div></div>
+      </div>
+      <div class="arrow">›</div>
+      <div class="col then"><div class="k">THEN</div>
+        <div class="card"><div class="d"><img src="../../drivers/heating-zone/assets/images/small.png" alt="">Living room<span class="ours">app</span></div><div class="c">Switch to Eco</div></div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="what"><div class="n">Solar</div><h3>Hot water from the sun</h3><p>Use your own solar power to heat the tank instead of the grid.</p></div>
+      <div class="col when"><div class="k">WHEN</div>
+        <div class="card"><div class="d"><span class="g"></span>Your solar or meter app</div><div class="c">Power returned to the grid rose above 2&nbsp;000&nbsp;W</div></div>
+      </div>
+      <div class="arrow">›</div>
+      <div class="col and"><div class="k">AND</div>
+        <div class="card"><div class="d"><img src="../../drivers/dhw/assets/images/small.png" alt="">Hot water<span class="ours">app</span></div><div class="c">The water is not being heated</div></div>
+      </div>
+      <div class="arrow">›</div>
+      <div class="col then"><div class="k">THEN</div>
+        <div class="card"><div class="d"><img src="../../drivers/dhw/assets/images/small.png" alt="">Hot water</div><div class="c">Turn boost on</div></div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="what"><div class="n">Peace of mind</div><h3>Wake me up for a leak</h3><p>Push the problem and what to check; turn a light red.</p></div>
+      <div class="col when"><div class="k">WHEN</div>
+        <div class="card"><div class="d"><img src="../../drivers/heatpump/assets/images/small.png" alt="">Heat pump<span class="ours">app</span></div><div class="c">Problem detected: Water pressure drop</div></div>
+      </div>
+      <div class="arrow">›</div>
+      <div class="col and"><div class="k">AND</div>
+        <div class="card" style="border-style: dashed; border-left-style: solid; background: transparent; border-color: #E2E6EC; border-left-color: var(--orange);"><div class="c" style="color: var(--ink-soft); font-weight: 500;">No condition</div></div>
+      </div>
+      <div class="arrow">›</div>
+      <div class="col then"><div class="k">THEN</div>
+        <div class="card"><div class="d"><span class="g"></span>Notifications</div><div class="c">Push to everyone: <span class="tok">Problem</span> <span class="tok">Details</span></div></div>
+        <div class="card"><div class="d"><span class="g"></span>Hallway light</div><div class="c">Set colour to red</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
