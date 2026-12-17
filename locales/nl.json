@@ -63,7 +63,17 @@
     },
     "dhw_on": "Warm water aanzetten",
     "dhw_off": "Warm water uitzetten",
-    "legionella": "Anti-legionellacyclus bezig"
+    "legionella": "Anti-legionellacyclus bezig",
+    "no_heatpump": "Kies een warmtepomp in de instellingen van de widget.",
+    "health": {
+      "ok": "Alles in orde",
+      "warning": "In de gaten houden",
+      "problem": "Probleem",
+      "unit_alarm": "Alarm van het toestel",
+      "since": "sinds",
+      "pressure": "Druk",
+      "flow": "Debiet"
+    }
   },
   "health": {
     "severity": {

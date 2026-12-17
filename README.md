@@ -18,6 +18,8 @@
 <p align="center">
   <a href="docs/user-guide.md">User guide</a> ·
   <a href="docs/guide-utilisateur.md">Guide en français</a> ·
+  <a href="docs/benutzerhandbuch.md">Benutzerhandbuch</a> ·
+  <a href="docs/gebruikershandleiding.md">Gebruikershandleiding</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Volfieldd/homey-csnet/issues">Report a problem</a>
 </p>
@@ -46,6 +48,12 @@ The app talks to **CSNet Manager**, the Hitachi cloud behind the CSNET Home phon
 | Temperature, target slider coloured from eco to very hot, comfort / eco, on / off | Tank temperature, target slider coloured from eco to very hot, boost, on / off |
 
 The colour ranges can be changed in each widget's settings.
+
+<p align="center">
+  <img src="docs/images/widget-heatpump-health.png" width="400" alt="Heat pump health widget: a red Problem badge, a low water pressure and short cycles with what to check, the water pressure and flow">
+  <br>
+  <em>Heat pump health: green, orange or red, each problem with what to check</em>
+</p>
 
 ## Features
 
@@ -117,7 +125,7 @@ Tried it on another setup? [Tell us how it went](https://github.com/Volfieldd/ho
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
+| [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md) · [Gebruikershandleiding](docs/gebruikershandleiding.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
 | [Development](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
 | [Publishing](docs/publishing.md) | How the app gets to the Homey App Store |
 | [Roadmap](docs/roadmap.md) | What comes next (French) |

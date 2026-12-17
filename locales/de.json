@@ -63,7 +63,17 @@
     },
     "dhw_on": "Warmwasser einschalten",
     "dhw_off": "Warmwasser ausschalten",
-    "legionella": "Legionellenschutz läuft"
+    "legionella": "Legionellenschutz läuft",
+    "no_heatpump": "Wählen Sie eine Wärmepumpe in den Einstellungen des Widgets.",
+    "health": {
+      "ok": "Alles in Ordnung",
+      "warning": "Beobachten",
+      "problem": "Problem",
+      "unit_alarm": "Alarm des Geräts",
+      "since": "seit",
+      "pressure": "Druck",
+      "flow": "Durchfluss"
+    }
   },
   "health": {
     "severity": {

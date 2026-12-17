@@ -1,6 +1,6 @@
 # Guide utilisateur
 
-*[English version](user-guide.md)*
+*[English](user-guide.md) · [Deutsch](benutzerhandbuch.md) · [Nederlands](gebruikershandleiding.md)*
 
 CSNet Home relie Homey à une pompe à chaleur air-eau Hitachi par le cloud CSNet Manager. Ce guide présente l'ajout des objets, les trois types d'objets, leurs réglages et cartes Flow, les chiffres d'énergie, et que faire en cas de souci.
 
@@ -187,7 +187,11 @@ Comment ça marche :
 **Être prévenu**
 
 - La capacité **Santé** passe à *À surveiller* ou *Problème*, et **Détail de la santé** explique quoi vérifier.
-- L'alarme **Problème détecté** s'allume pour un *Problème* (pas pour *À surveiller*) : avec l'indicateur d'état de l'appareil réglé sur une alarme quelconque, la tuile de la pompe à chaleur le montre.
+- L'alarme **Problème détecté** (l'alarme *Problème* de Homey) s'allume pour un *Problème* (pas pour *À surveiller*) et quand l'unité signale sa propre alarme. Réglez l'indicateur d'état de l'appareil sur cette alarme : la tuile de la pompe à chaleur affiche alors « Problème ». La couleur de la tuile est choisie par Homey. Cette alarme apporte aussi les cartes Flow de Homey *Un problème est détecté*, *Le problème est résolu* et *Il y a un problème*.
+- Tant qu'un problème ou un point *À surveiller* est en cours, l'appareil affiche un **avertissement** Homey avec le détail ; il disparaît quand tout est rentré dans l'ordre.
+- **Widget de tableau de bord : Santé de la pompe à chaleur.** Ajoutez-le à un tableau de bord et choisissez votre pompe à chaleur. Il affiche une pastille verte (*Tout va bien*), orange (*À surveiller*) ou rouge (*Problème*), chaque problème en cours avec son heure de début et quoi vérifier, l'alarme de l'unité si elle en signale une, et la pression et le débit d'eau.
+
+  ![Widget Santé de la pompe à chaleur](images/widget-heatpump-health.png)
 - Chaque problème, et sa fin, est écrit dans la **timeline** Homey (à désactiver dans les réglages de l'appareil).
 - Cartes Flow, pour envoyer une notification push, un message ou allumer une lampe :
 

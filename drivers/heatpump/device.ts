@@ -14,11 +14,39 @@ import {
 } from '../../lib/unit.js';
 import { HEATPUMP_READINGS } from './readings.js';
 
+/** Realtime event of the health widget. */
+export const HEALTH_WIDGET_EVENT = 'heatpump_health';
+
+export interface HealthWidgetIssue {
+  check: string;
+  severity: 'problem' | 'warning';
+  title: string;
+  message: string;
+  /** When it was raised (ms). */
+  since: number;
+}
+
+/** What the health widget shows. */
+export interface HealthWidgetState {
+  name: string;
+  available: boolean;
+  message: string | null;
+  /** The worst of the monitoring and the unit's own alarm. */
+  status: 'ok' | 'warning' | 'problem';
+  issues: HealthWidgetIssue[];
+  /** The unit's own alarm, when it raises one. */
+  alarm: { code: string | null; text: string | null } | null;
+  pressure: number | null;
+  flow: number | null;
+}
+
 /** The indoor unit: temperatures, water circuit, compressor, alarms and energy. */
 export default class HeatPumpDevice extends CsnetDevice {
 
   /** What the monitoring remembers between polls; the raised problems are also in the store. */
   private health: HealthState = emptyHealthState();
+  /** The warning shown on the device; undefined until the first poll sets or clears it. */
+  private warning: string | null | undefined;
 
   /** The indoor unit's id, from the store written at pairing; null if it is not there. */
   private get indoorId(): number | null {
@@ -28,7 +56,9 @@ export default class HeatPumpDevice extends CsnetDevice {
   protected override async registerListeners(): Promise<void> {
     // sensors only; devices added before the alarm texts or the monitoring get them
     await this.ensureCapability('csnet_alarm_text', true);
-    await this.ensureCapability('alarm_generic.health', true);
+    // Homey's Problem alarm replaces the first one, an alarm_generic shown as "Generic"
+    await this.ensureCapability('alarm_generic.health', false);
+    await this.ensureCapability('alarm_problem', true);
     await this.ensureCapability('csnet_health', true);
     await this.ensureCapability('csnet_health_text', true);
     this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')) };
@@ -57,7 +87,30 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showEnergy(snapshot.energy, indoorId);
     await this.triggerReadingChanges(before);
     await this.watchHealth(readings, unitLastContact(snapshot.devices, indoorId));
+    await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
     return null;
+  }
+
+  /** The heat pump's health as the dashboard widget shows it. */
+  widgetState(): HealthWidgetState {
+    const available = this.getAvailable();
+    const issues = activeIssues(this.health.active).map((issue) => ({
+      check: issue.check, severity: issue.severity, since: issue.since, ...this.issueTexts(issue),
+    }));
+    const alarm = this.currentValue<boolean>('alarm_generic') === true
+      ? { code: this.currentValue<string>('csnet_alarm_code'), text: this.currentValue<string>('csnet_alarm_text') }
+      : null;
+    const status = healthStatus(this.health.active);
+    return {
+      name: this.getName(),
+      available,
+      message: available ? null : this.unavailableMessage,
+      status: alarm ? 'problem' : status,
+      issues,
+      alarm,
+      pressure: this.currentValue<number>('csnet_water_pressure'),
+      flow: this.currentValue<number>('measure_water'),
+    };
   }
 
   /** Whether a problem of this kind ('any' for any) is in progress. */
@@ -89,14 +142,25 @@ export default class HeatPumpDevice extends CsnetDevice {
       await this.setStoreValue('health', state.active).catch((err) => this.error('Could not keep the health state', err));
     }
     const status = healthStatus(state.active);
-    // an alarm capability, so that the device's "any alarm" indicator shows a problem
-    await this.show('alarm_generic.health', status === 'problem');
+    // Homey's Problem alarm, for the device's status indicator: a problem the monitoring
+    // found, or the unit's own alarm (shown just before)
+    await this.show('alarm_problem', status === 'problem' || this.getCapabilityValue('alarm_generic') === true);
     await this.show('csnet_health', status);
-    await this.show('csnet_health_text', this.healthText(state.active));
+    const text = this.healthText(state.active);
+    await this.show('csnet_health_text', text);
+    await this.showWarning(status === 'ok' ? null : text);
 
     const notify = settings.health_notify !== false;
     for (const issue of raised) await this.reportHealth(issue, 'heatpump_health_problem', notify ? 'raised' : null);
     for (const issue of resolved) await this.reportHealth(issue, 'heatpump_health_resolved', notify ? 'resolved' : null);
+  }
+
+  /** Show what the monitoring found as the device's warning, or clear it. */
+  private async showWarning(warning: string | null): Promise<void> {
+    if (warning === this.warning) return;
+    this.warning = warning;
+    await (warning === null ? this.unsetWarning() : this.setWarning(warning))
+      .catch((err) => this.error('Could not show the warning', err));
   }
 
   /** One problem: its whole text; several: their titles. */
