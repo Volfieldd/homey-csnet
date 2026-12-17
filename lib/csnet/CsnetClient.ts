@@ -160,6 +160,8 @@ export class CsnetClient {
   private loginFailures = 0;
   private nextLoginAttempt = 0;
   private lastLoginRejected = false;
+  /** Logins in a row that worked but gave a session CSNet then refused (see getJson). */
+  private unusableSessions = 0;
   private writeQueue: Promise<unknown> = Promise.resolve();
   private lastWriteAt: number | null = null;
   /** The last order queued of each kind, while it waits its turn. */
@@ -198,6 +200,15 @@ export class CsnetClient {
   }
 
   /** Milliseconds before another login attempt is allowed. */
+  /**
+   * Wait until `until` before the next login, as after repeated refusals: the app calls it
+   * at start when the credentials were refused before a restart.
+   */
+  pauseLogins(until: number): void {
+    this.authRejections = Math.max(this.authRejections, MAX_AUTH_REJECTIONS);
+    this.nextLoginAttempt = until;
+  }
+
   get loginBackoffRemainingMs(): number {
     return Math.max(0, this.nextLoginAttempt - this.now());
   }
@@ -415,6 +426,7 @@ export class CsnetClient {
           this.noteProblem(description, 'unreadable_answer', describeError(err));
           return null;
         }
+        this.unusableSessions = 0;
         this.onAnswer?.(description, parsed);
         return parsed;
       }
@@ -426,6 +438,10 @@ export class CsnetClient {
         this.noteProblem(description, 'login_failed', 'login page instead of data');
         if (this.loginGeneration === generation) {
           this.loggedIn = false;
+          // the login works but the session does not: back off longer each time, although
+          // each new login succeeds (and would start the backoff over)
+          this.unusableSessions++;
+          this.loginFailures = this.unusableSessions - 1;
           this.registerLoginFailure(false);
         }
         return null;
@@ -576,7 +592,8 @@ export class CsnetClient {
       }
       if (!CsnetClient.isSessionExpired(response)) {
         if (response.status !== 200) {
-          this.error(`CSNet refused the order "${description}" (HTTP ${response.status}):`, response.text.slice(0, 200));
+          // the status only: an error page may hold account details, and logs go into crash reports
+          this.error(`CSNet refused the order "${description}" (HTTP ${response.status})`);
           this.noteProblem(description, 'http_error', `HTTP ${response.status}`);
           return false;
         }
@@ -615,7 +632,10 @@ export class CsnetClient {
   }
 
   setDhwMode(parentId: number, mode: DhwMode): Promise<boolean> {
-    return this.send(setDhwModeForm(parentId, mode), `set hot water mode ${mode}`, `hot water mode ${parentId}`);
+    // boost on (performance) is a boost order: merged with boost off, never with on / off,
+    // which would drop it (a Flow switching the tank on and boosting it at once)
+    const kind = mode === 'performance' || mode === 'eco' ? `hot water boost ${parentId}` : `hot water mode ${parentId}`;
+    return this.send(setDhwModeForm(parentId, mode), `set hot water mode ${mode}`, kind);
   }
 
   setDhwBoost(parentId: number, on: boolean): Promise<boolean> {
