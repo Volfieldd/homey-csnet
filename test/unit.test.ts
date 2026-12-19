@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  indoorUnitById, listIndoorUnits, unitLastContact, unitModelName, unitReadings,
+  heatOutput, indoorUnitById, listIndoorUnits, unitLastContact, unitModelName, unitReadings,
 } from '../lib/unit.js';
 import { first, fixture } from './helpers/fakeCsnet.js';
 
@@ -58,7 +58,53 @@ describe('unitReadings', () => {
       defrosting: false,
       cooling: false,
       alarmCode: 0,
+      outdoorAverageTemperature: 3,
+      exchangerOutletTemperature: 43,
+      dischargeTemperature: 53,
+      evaporatorTemperature: 0,
+      gasTemperature: 44,
+      liquidTemperature: 40,
+      compressorCurrent: 2,
+      dischargePressure: 24,
+      suctionPressure: null, // 128: no sensor
+      mixingValve: 81,
+      backupHeater: false,
+      dhwHeater: false,
+      heatOutput: 11.64, // 41.7 L/min x 4 °C across the exchanger
     });
+  });
+
+  it('reads the outdoor unit temperatures as signed bytes', () => {
+    const readings = unitReadings(unit({
+      ouDischargeTemperature: 66, ouEvapTemperature: 250, gasTemp: -127, liquidTemp: -67,
+    }));
+    assert.equal(readings.dischargeTemperature, 66);
+    assert.equal(readings.evaporatorTemperature, -6);
+    assert.equal(readings.gasTemperature, null);
+    assert.equal(readings.liquidTemperature, null);
+  });
+
+  it('reads the backup heaters from the status flags', () => {
+    // bit 8: space heater, bit 6: boiler, bit 7: tank heater
+    assert.equal(unitReadings(unit({ systemStatus2Flags: 1 << 8 })).backupHeater, true);
+    assert.equal(unitReadings(unit({ systemStatus2Flags: 1 << 6 })).backupHeater, true);
+    assert.equal(unitReadings(unit({ systemStatus2Flags: 1 << 7 })).dhwHeater, true);
+    assert.equal(unitReadings(unit({ systemStatus2Flags: 1 << 7 })).backupHeater, false);
+    assert.equal(unitReadings(unit({})).backupHeater, null);
+  });
+
+  it('keeps the suction pressure only on units with the sensor', () => {
+    assert.equal(unitReadings(unit({ ouSuctionPress: 128 })).suctionPressure, null);
+    assert.equal(unitReadings(unit({ ouSuctionPress: 7 })).suctionPressure, 7);
+    assert.equal(unitReadings(unit({ ouDischargePress: 0 })).dischargePressure, null);
+  });
+
+  it('estimates the heat put in the water', () => {
+    assert.equal(heatOutput(18.3, 39, 32, true, false), 8.94);
+    assert.equal(heatOutput(18.3, 39, 32, false, false), 0);
+    assert.equal(heatOutput(18.3, 30, 32, true, false), 0); // defrost: no heat, not negative
+    assert.equal(heatOutput(18.3, 12, 15, true, true), 3.83); // cooling: heat taken out
+    assert.equal(heatOutput(null, 39, 32, true, false), null);
   });
 
   it('reads a unit at rest (real Yutaki SC, 15 December 2026)', () => {

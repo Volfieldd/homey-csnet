@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Mixing valve",
+    "fr": "Vanne mélangeuse",
+    "nl": "Mengklep",
+    "de": "Mischventil"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_mixing_valve.svg",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "%"
+  }
+}

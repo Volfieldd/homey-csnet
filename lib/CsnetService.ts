@@ -1,5 +1,7 @@
 import { EventEmitter } from 'node:events';
-import { DEFAULT_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS, TRANSLATION_FILES } from './csnet/constants.js';
+import {
+  DEFAULT_POLL_INTERVAL_MS, MAX_POLL_INTERVAL_MS, MIN_POLL_INTERVAL_MS, TRANSLATION_FILES,
+} from './csnet/constants.js';
 import type { Texts } from './alarm.js';
 import type { CsnetClient } from './csnet/CsnetClient.js';
 import type { CsnetElements, CsnetProblemRecord, JsonObject } from './csnet/types.js';
@@ -48,6 +50,13 @@ export const ENERGY_RETRY_MS = 2 * 60_000;
  */
 export const DEVICES_STALE_MS = 10 * 60_000;
 
+/** A poll interval within the allowed range; anything unreadable gives the default. */
+export function boundPollInterval(ms: unknown): number {
+  const value = Number(ms);
+  if (!Number.isFinite(value) || value <= 0) return DEFAULT_POLL_INTERVAL_MS;
+  return Math.min(Math.max(value, MIN_POLL_INTERVAL_MS), MAX_POLL_INTERVAL_MS);
+}
+
 /** Wait this long before trying to read CSNet's texts again after a failure. */
 export const TEXTS_RETRY_MS = 10 * 60_000;
 
@@ -59,7 +68,7 @@ export class CsnetService<H = unknown> extends EventEmitter {
 
   snapshot: CsnetSnapshot | null = null;
   consecutiveFailures = 0;
-  private readonly pollIntervalMs: number;
+  private pollIntervalMs: number;
   private interval: H | null = null;
   private readonly pending = new Set<H>();
   private inFlight: Promise<CsnetSnapshot | null> | null = null;
@@ -77,7 +86,29 @@ export class CsnetService<H = unknown> extends EventEmitter {
     pollIntervalMs: number = DEFAULT_POLL_INTERVAL_MS,
   ) {
     super();
-    this.pollIntervalMs = Math.max(pollIntervalMs, MIN_POLL_INTERVAL_MS);
+    this.pollIntervalMs = boundPollInterval(pollIntervalMs);
+  }
+
+  /** How often the service reads, in ms. */
+  get pollInterval(): number {
+    return this.pollIntervalMs;
+  }
+
+  /** Read at a new interval (bounded), from now on. */
+  setPollInterval(ms: number): void {
+    const next = boundPollInterval(ms);
+    if (next === this.pollIntervalMs) return;
+    this.pollIntervalMs = next;
+    if (this.interval === null || this.stopped) return;
+    this.timers.clearInterval(this.interval);
+    this.interval = this.timers.setInterval(() => {
+      this.refresh().catch(() => undefined);
+    }, this.pollIntervalMs);
+  }
+
+  /** How long an earlier units list may stand in: at least two polls. */
+  private get staleAfterMs(): number {
+    return Math.max(DEVICES_STALE_MS, this.pollIntervalMs * 2.5);
   }
 
   /** Read now, then every interval. */
@@ -178,7 +209,7 @@ export class CsnetService<H = unknown> extends EventEmitter {
     this.consecutiveFailures = 0;
     this.client.problems.clear();
     if (devices) this.devicesReadAt = this.now();
-    const fresh = this.now() - this.devicesReadAt < DEVICES_STALE_MS;
+    const fresh = this.now() - this.devicesReadAt < this.staleAfterMs;
     this.snapshot = {
       elements,
       devices: devices ?? (fresh ? this.snapshot?.devices ?? null : null),

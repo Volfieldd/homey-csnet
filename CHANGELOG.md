@@ -13,6 +13,12 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 - Heating zone **boost**: Flow cards **Start a boost** (raise the target by 0.5 to 5 °C, for example to store solar surplus as heat in the floor), **End the boost** (takes off exactly what was added, so the target never drifts) and **A boost is running**.
 - Heat pump Flow cards **A reading fell below** and **A reading rose above**, for every reading of *A reading changed*.
 - Icons for the heat pump's own values: water pressure, circulator, compressor and its frequency, defrosting, alarm code and text, heat and electricity totals of the day and month, COP, health; and for the anti-legionella cycle, the operation status and comfort / eco.
+- Heat pump: more of what CSNet reports, each added the first time the unit sends it: average outdoor temperature, water at the heat pump's outlet (before a backup heater), compressor discharge, evaporator and refrigerant pipe temperatures (negative values read as the outdoor unit sends them), compressor current, refrigerant high and low pressure, mixing valve, **backup heater** and tank electric heater, and an **estimated heat output** (kW) from the flow and the temperature rise. Flow cards **The backup heater started / stopped** and **The backup heater is running**; the new values are in the reading cards.
+- Hot water: the temperatures at the top and the bottom of the tank, on units that have both probes.
+- Heating zone and hot water: **Weekly schedule active**, with the condition **A weekly schedule is driving the circuit / the hot water** (a schedule may change a target set from Homey at its next step).
+- Monitoring of the compressor and the refrigerant circuit: discharge too hot, defrost too long or too frequent, backup heater running in mild weather, and (experimental, off by default) the signs of a refrigerant shortage.
+- **Trends over the days**, to warn before a fault: each day is summed up (lowest water pressure, flow at full pump speed, COP, outdoor temperature, running time, defrosts, backup heater) and kept for 45 days; the app warns when the water pressure falls a little every day (and tells in how many days it reaches the lowest pressure), when less water flows at the same pump speed than the week before, and when the COP drops against days at the same outdoor temperature.
+- App settings: read CSNet Manager every 1, 2, 5 or 10 minutes (every minute by default).
 
 ### Fixed
 

@@ -41,6 +41,8 @@ export default class HeatingZoneDriver extends CsnetDriver {
     this.homey.flow.getConditionCard('heating_zone_running')
       .registerRunListener(async ({ device }: { device: HeatingZoneDevice }) => ['heat_thermo_on', 'cool_thermo_on']
         .includes(device.getCapabilityValue('csnet_operation_status') as string));
+    this.homey.flow.getConditionCard('heating_zone_schedule_active')
+      .registerRunListener(async ({ device }: { device: HeatingZoneDevice }) => device.getCapabilityValue('csnet_schedule') === true);
     this.homey.flow.getActionCard('heating_zone_boost_start')
       .registerRunListener(async ({ device, offset }: { device: HeatingZoneDevice; offset: number }) => device.startBoost(offset));
     this.homey.flow.getActionCard('heating_zone_boost_stop')

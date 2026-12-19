@@ -1,0 +1,370 @@
+/*
+ * Slow trends of the heat pump, day by day: what a single poll cannot show. Each day is
+ * summed up (lowest water pressure, flow at full pump speed, COP, outdoor temperature,
+ * running time, defrosts, backup heater) and the last weeks are compared to tell a
+ * fault coming: a pressure that goes down a little every day (a slow leak), a flow that
+ * falls (a filter clogging up), a COP that drops at the same outdoor temperature.
+ *
+ * Everything here is pure: the device gives a sample and the state, and keeps the state
+ * in its store.
+ */
+
+/** Days of history kept. */
+export const TREND_DAYS = 45;
+/** A poll stands for this long at most (the app was stopped, or CSNet was unreachable). */
+export const MAX_SAMPLE_MS = 15 * 60_000;
+/** Samples of a day kept for its percentiles; enough for a poll a minute. */
+export const MAX_DAY_SAMPLES = 1_500;
+/** The pump must run at least this fast for the flow to say something about the circuit (%). */
+export const MIN_PUMP_SPEED = 20;
+/** A day counts for the COP when the heat pump used at least this much electricity (kWh). */
+export const MIN_COP_ELECTRICITY = 2;
+/** History older than this does not tell about now (days). */
+export const STALE_AFTER_DAYS = 3;
+
+/** Pressure trend: days looked at, days needed, and when it is raised. */
+export const PRESSURE_TREND = {
+  days: 14, minDays: 5, slope: -0.01, okSlope: -0.005, minFall: 0.1, horizonDays: 60,
+} as const;
+/** Flow trend: the last days against the week before. */
+export const FLOW_TREND = {
+  recentDays: 2, baselineDays: 7, minBaseline: 4, drop: 0.2, okDrop: 0.1,
+} as const;
+/** COP trend: the last days against earlier days at a comparable outdoor temperature. */
+export const COP_TREND = {
+  recentDays: 3, minRecent: 2, sameOutdoor: 3, minBaseline: 4, drop: 0.2, okDrop: 0.1,
+} as const;
+
+/** One day, summed up. null: nothing measured that day. */
+export interface DaySummary {
+  /** YYYY-MM-DD, Homey's time zone. */
+  day: string;
+  /** bar: the 10th percentile, near the coldest water (pressure follows temperature). */
+  pressureLow: number | null;
+  /** L/min the pump would move at full speed: median of flow x 100 / pump speed. */
+  flowAtFullSpeed: number | null;
+  /** °C, time-weighted. */
+  outdoor: number | null;
+  compressorMinutes: number;
+  starts: number;
+  defrosts: number;
+  defrostMinutes: number;
+  backupMinutes: number;
+  /** kWh of the day, as CSNet records them. */
+  heat: number | null;
+  electricity: number | null;
+}
+
+/** The day in progress. */
+export interface DayAccumulator {
+  day: string;
+  pressures: number[];
+  flows: number[];
+  outdoorSum: number;
+  outdoorMinutes: number;
+  compressorMinutes: number;
+  starts: number;
+  defrosts: number;
+  defrostMinutes: number;
+  backupMinutes: number;
+  heat: number | null;
+  electricity: number | null;
+  /** The previous sample, for the time it stands for. */
+  last: { time: number; compressor: boolean | null; defrosting: boolean | null; backup: boolean | null; outdoor: number | null } | null;
+}
+
+export interface TrendState {
+  current: DayAccumulator | null;
+  /** Oldest first. */
+  history: DaySummary[];
+}
+
+/** One poll, as the trends need it. null: the unit does not report it. */
+export interface TrendSample {
+  time: number;
+  /** YYYY-MM-DD of `time` in Homey's time zone. */
+  day: string;
+  pressure: number | null;
+  flow: number | null;
+  pumpSpeed: number | null;
+  pumpRunning: boolean | null;
+  outdoor: number | null;
+  compressorRunning: boolean | null;
+  defrosting: boolean | null;
+  backupHeater: boolean | null;
+  /** kWh of the day so far (CSNet's energy records). */
+  heatToday: number | null;
+  electricityToday: number | null;
+}
+
+/** What a trend says: as a health check's verdict. */
+export interface TrendVerdict {
+  hit: boolean | null;
+  ok: boolean | null;
+  values: Record<string, number>;
+}
+
+const NONE: TrendVerdict = { hit: null, ok: null, values: {} };
+
+export function emptyTrendState(): TrendState {
+  return { current: null, history: [] };
+}
+
+const round = (value: number, decimals = 2) => Math.round(value * 10 ** decimals) / 10 ** decimals;
+
+/** The p-th percentile (0 to 1) of numbers, or null. */
+export function percentile(values: readonly number[], p: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const index = (sorted.length - 1) * p;
+  const low = Math.floor(index);
+  const high = Math.ceil(index);
+  return sorted[low]! + (sorted[high]! - sorted[low]!) * (index - low);
+}
+
+export const median = (values: readonly number[]) => percentile(values, 0.5);
+
+function newDay(day: string): DayAccumulator {
+  return {
+    day,
+    pressures: [],
+    flows: [],
+    outdoorSum: 0,
+    outdoorMinutes: 0,
+    compressorMinutes: 0,
+    starts: 0,
+    defrosts: 0,
+    defrostMinutes: 0,
+    backupMinutes: 0,
+    heat: null,
+    electricity: null,
+    last: null,
+  };
+}
+
+/** Keep at most `max` samples, dropping every other one when full (the day stays covered). */
+function keep(values: number[], value: number, max = MAX_DAY_SAMPLES): number[] {
+  const next = [...values, value];
+  return next.length > max ? next.filter((_, index) => index % 2 === 0) : next;
+}
+
+/** The summary of a finished day. */
+export function summarize(day: DayAccumulator): DaySummary {
+  const pressureLow = percentile(day.pressures, 0.1);
+  const flow = median(day.flows);
+  return {
+    day: day.day,
+    pressureLow: pressureLow === null ? null : round(pressureLow),
+    flowAtFullSpeed: flow === null ? null : round(flow, 1),
+    outdoor: day.outdoorMinutes > 0 ? round(day.outdoorSum / day.outdoorMinutes, 1) : null,
+    compressorMinutes: Math.round(day.compressorMinutes),
+    starts: day.starts,
+    defrosts: day.defrosts,
+    defrostMinutes: Math.round(day.defrostMinutes),
+    backupMinutes: Math.round(day.backupMinutes),
+    heat: day.heat,
+    electricity: day.electricity,
+  };
+}
+
+/**
+ * Take one poll into account. A new day closes the previous one into the history. The
+ * time since the previous poll is counted with the previous poll's state.
+ */
+export function recordTrend(state: TrendState, sample: TrendSample): TrendState {
+  let { current } = state;
+  let { history } = state;
+  if (current && current.day !== sample.day) {
+    if (current.day < sample.day) {
+      history = [...history.filter((item) => item.day !== current!.day), summarize(current)].slice(-TREND_DAYS);
+    }
+    current = null;
+  }
+  const day = current ?? newDay(sample.day);
+  const next: DayAccumulator = { ...day };
+
+  const { last } = day;
+  if (last && sample.time > last.time) {
+    const minutes = Math.min(sample.time - last.time, MAX_SAMPLE_MS) / 60_000;
+    if (last.compressor) next.compressorMinutes += minutes;
+    if (last.defrosting) next.defrostMinutes += minutes;
+    if (last.backup) next.backupMinutes += minutes;
+    if (last.outdoor !== null) {
+      next.outdoorSum += last.outdoor * minutes;
+      next.outdoorMinutes += minutes;
+    }
+  }
+  if (last?.compressor === false && sample.compressorRunning === true) next.starts += 1;
+  if (last?.defrosting === false && sample.defrosting === true) next.defrosts += 1;
+
+  if (sample.pressure !== null) next.pressures = keep(day.pressures, sample.pressure);
+  if (sample.flow !== null && sample.pumpRunning !== false && sample.pumpSpeed !== null && sample.pumpSpeed >= MIN_PUMP_SPEED) {
+    next.flows = keep(day.flows, round((sample.flow * 100) / sample.pumpSpeed, 1));
+  }
+  // the last figures of the day are its totals
+  if (sample.heatToday !== null) next.heat = sample.heatToday;
+  if (sample.electricityToday !== null) next.electricity = sample.electricityToday;
+  next.last = {
+    time: sample.time,
+    compressor: sample.compressorRunning,
+    defrosting: sample.defrosting,
+    backup: sample.backupHeater,
+    outdoor: sample.outdoor,
+  };
+  return { current: next, history };
+}
+
+/** Whole days between two YYYY-MM-DD dates. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/** The history, when its last day is recent enough to tell about today. */
+function recent(history: readonly DaySummary[], today: string): readonly DaySummary[] {
+  const last = history[history.length - 1];
+  return last && daysBetween(last.day, today) <= STALE_AFTER_DAYS ? history : [];
+}
+
+/** Least-squares line through points: slope and value at the last x. */
+export function linearFit(points: readonly { x: number; y: number }[]): { slope: number; last: number } | null {
+  if (points.length < 2) return null;
+  const n = points.length;
+  const meanX = points.reduce((sum, point) => sum + point.x, 0) / n;
+  const meanY = points.reduce((sum, point) => sum + point.y, 0) / n;
+  const sxx = points.reduce((sum, point) => sum + (point.x - meanX) ** 2, 0);
+  if (sxx === 0) return null;
+  const slope = points.reduce((sum, point) => sum + (point.x - meanX) * (point.y - meanY), 0) / sxx;
+  const lastX = points[n - 1]!.x;
+  return { slope, last: meanY + slope * (lastX - meanX) };
+}
+
+/**
+ * The water pressure goes down a little every day: a slow leak, a dripping safety valve
+ * or an expansion vessel losing its charge. Raised when the lowest daily pressure falls
+ * steadily and would reach the minimum within the horizon. `days`: when it gets there.
+ */
+export function pressureTrend(history: readonly DaySummary[], today: string, pressureMin: number): TrendVerdict {
+  const days = recent(history, today)
+    .filter((item) => item.pressureLow !== null && daysBetween(item.day, today) <= PRESSURE_TREND.days);
+  if (days.length < PRESSURE_TREND.minDays) return NONE;
+  const first = days[0]!;
+  const span = daysBetween(first.day, days[days.length - 1]!.day);
+  if (span < PRESSURE_TREND.minDays - 1) return NONE;
+  const fit = linearFit(days.map((item) => ({ x: daysBetween(first.day, item.day), y: item.pressureLow! })));
+  if (!fit) return NONE;
+  const fall = -fit.slope * span;
+  const until = fit.slope < 0 ? Math.max(0, (fit.last - pressureMin) / -fit.slope) : Infinity;
+  const values = {
+    perWeek: round(-fit.slope * 7), pressure: round(fit.last), min: pressureMin, days: Number.isFinite(until) ? Math.round(until) : 999,
+  };
+  return {
+    hit: fit.slope <= PRESSURE_TREND.slope && fall >= PRESSURE_TREND.minFall && until <= PRESSURE_TREND.horizonDays,
+    ok: fit.slope > PRESSURE_TREND.okSlope,
+    values,
+  };
+}
+
+/**
+ * The circuit lets less water through at the same pump speed than the week before: a
+ * filter or a strainer clogging up, air, sludge.
+ */
+export function flowTrend(history: readonly DaySummary[], today: string): TrendVerdict {
+  const days = recent(history, today).filter((item) => item.flowAtFullSpeed !== null);
+  const last = days.slice(-FLOW_TREND.recentDays);
+  const before = days.slice(-FLOW_TREND.recentDays - FLOW_TREND.baselineDays, -FLOW_TREND.recentDays);
+  if (last.length < FLOW_TREND.recentDays || before.length < FLOW_TREND.minBaseline) return NONE;
+  if (daysBetween(last[last.length - 1]!.day, today) > STALE_AFTER_DAYS) return NONE;
+  const now = median(last.map((item) => item.flowAtFullSpeed!))!;
+  const reference = median(before.map((item) => item.flowAtFullSpeed!))!;
+  if (reference <= 0) return NONE;
+  const drop = 1 - now / reference;
+  return {
+    hit: drop >= FLOW_TREND.drop,
+    ok: drop < FLOW_TREND.okDrop,
+    values: { flow: round(now, 1), reference: round(reference, 1), drop: Math.round(drop * 100) },
+  };
+}
+
+/** COP of a day, or null when it used too little electricity to tell. */
+export function dayCop(day: DaySummary): number | null {
+  if (day.heat === null || day.electricity === null || day.electricity < MIN_COP_ELECTRICITY) return null;
+  return day.heat / day.electricity;
+}
+
+/**
+ * The heat pump makes less heat per kWh than on earlier days at a comparable outdoor
+ * temperature: dirty outdoor coil, refrigerant short, a fan or a valve failing, or new
+ * settings (a higher water temperature).
+ */
+export function copTrend(history: readonly DaySummary[], today: string): TrendVerdict {
+  const days = recent(history, today).filter((item) => dayCop(item) !== null && item.outdoor !== null);
+  const last = days.slice(-COP_TREND.recentDays)
+    .filter((item) => daysBetween(item.day, today) <= COP_TREND.recentDays + 1);
+  if (last.length < COP_TREND.minRecent) return NONE;
+  const outdoor = last.reduce((sum, item) => sum + item.outdoor!, 0) / last.length;
+  const cop = last.reduce((sum, item) => sum + dayCop(item)!, 0) / last.length;
+  const lastDays = new Set(last.map((item) => item.day));
+  const comparable = days.filter((item) => !lastDays.has(item.day) && Math.abs(item.outdoor! - outdoor) <= COP_TREND.sameOutdoor);
+  if (comparable.length < COP_TREND.minBaseline) return NONE;
+  const reference = median(comparable.map((item) => dayCop(item)!))!;
+  if (reference <= 0) return NONE;
+  const drop = 1 - cop / reference;
+  return {
+    hit: drop >= COP_TREND.drop,
+    ok: drop < COP_TREND.okDrop,
+    values: {
+      cop: round(cop, 1), reference: round(reference, 1), drop: Math.round(drop * 100), outdoor: round(outdoor, 0),
+    },
+  };
+}
+
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const numberOrNull = (value: unknown) => (finite(value) ? value : null);
+const count = (value: unknown) => (finite(value) && value >= 0 ? value : 0);
+
+/** The trends read back from the device store; anything malformed is left out. */
+export function storedTrends(value: unknown): TrendState {
+  if (typeof value !== 'object' || value === null) return emptyTrendState();
+  const { current, history } = value as Record<string, unknown>;
+  const isDay = (day: unknown): day is string => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
+  const days = Array.isArray(history) ? history.flatMap((item): DaySummary[] => {
+    if (typeof item !== 'object' || item === null || !isDay((item as Record<string, unknown>).day)) return [];
+    const record = item as Record<string, unknown>;
+    return [{
+      day: record.day as string,
+      pressureLow: numberOrNull(record.pressureLow),
+      flowAtFullSpeed: numberOrNull(record.flowAtFullSpeed),
+      outdoor: numberOrNull(record.outdoor),
+      compressorMinutes: count(record.compressorMinutes),
+      starts: count(record.starts),
+      defrosts: count(record.defrosts),
+      defrostMinutes: count(record.defrostMinutes),
+      backupMinutes: count(record.backupMinutes),
+      heat: numberOrNull(record.heat),
+      electricity: numberOrNull(record.electricity),
+    }];
+  }).sort((a, b) => a.day.localeCompare(b.day)).slice(-TREND_DAYS) : [];
+
+  let day: DayAccumulator | null = null;
+  if (typeof current === 'object' && current !== null && isDay((current as Record<string, unknown>).day)) {
+    const record = current as Record<string, unknown>;
+    const numbers = (list: unknown) => (Array.isArray(list) ? list.filter(finite).slice(-MAX_DAY_SAMPLES) : []);
+    day = {
+      ...newDay(record.day as string),
+      pressures: numbers(record.pressures),
+      flows: numbers(record.flows),
+      outdoorSum: numberOrNull(record.outdoorSum) ?? 0,
+      outdoorMinutes: count(record.outdoorMinutes),
+      compressorMinutes: count(record.compressorMinutes),
+      starts: count(record.starts),
+      defrosts: count(record.defrosts),
+      defrostMinutes: count(record.defrostMinutes),
+      backupMinutes: count(record.backupMinutes),
+      heat: numberOrNull(record.heat),
+      electricity: numberOrNull(record.electricity),
+      // the time between the save and the restart is not counted
+      last: null,
+    };
+  }
+  return { current: day, history: days };
+}

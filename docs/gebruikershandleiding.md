@@ -44,6 +44,7 @@ Een verwarmingscircuit (C1 of C2), geregeld op de kamertemperatuur (met een kame
 | Thermostaatmodus | **Verwarmen** of **Uit**. Toestellen die kunnen koelen of automatisch werken, krijgen ook **Koelen** en **Auto**. |
 | Comfort / eco | Het comfort- of eco-doel van het circuit, zoals op de bediening van het toestel. Alleen op circuits die het hebben. |
 | Werking | Wat het circuit doet: verwarmen, doel bereikt, uit, enzovoort. |
+| Weekprogramma actief | Aan zolang een weekprogramma (ingesteld in CSNet Manager of op de bediening van het toestel) het circuit stuurt: het kan het doel bij de volgende schakeltijd wijzigen, na een wijziging vanuit Homey. |
 
 **Flow-kaarten**
 
@@ -54,6 +55,7 @@ Een verwarmingscircuit (C1 of C2), geregeld op de kamertemperatuur (met een kame
 | Comfort / eco instellen | Dan |
 | Werking veranderd (token: Werking) | Wanneer |
 | Het circuit is (niet) aan het verwarmen of koelen | En |
+| Een weekprogramma stuurt het circuit (niet) | En |
 | Er loopt (geen) boost | En |
 | Boost starten: doeltemperatuur … °C verhogen | Dan |
 | Boost beëindigen | Dan |
@@ -85,6 +87,8 @@ De warmwaterboiler voor sanitair water. Homey toont hem als een boiler.
 | Geforceerd opwarmen (boost) | Warmt de boiler nu op, los van het schema. Zet je dit aan, dan gaat warm water ook aan. |
 | Anti-legionellacyclus | Aan zolang het toestel zijn anti-legionellacyclus draait. |
 | Werking | Wat de boiler doet. |
+| Weekprogramma actief | Aan zolang een weekprogramma het warm water stuurt. |
+| Bovenin / onderin de boiler | °C, de twee voelers van de boiler, bij toestellen die ze hebben. |
 
 **Instelling: Hoogste doeltemperatuur.** De meeste toestellen vertellen CSNet niet hoe heet hun boiler mag worden. De app biedt dan tot **60 °C** aan. Stel hier in wat je boiler en warmtepomp toelaten, tot 80 °C. Een lagere grens die het toestel doorgeeft, geldt altijd.
 
@@ -97,6 +101,7 @@ De warmwaterboiler voor sanitair water. Homey toont hem als een boiler.
 | Anti-legionellacyclus is (niet) bezig | En |
 | Werking veranderd (token: Werking) | Wanneer |
 | Het water wordt (niet) opgewarmd | En |
+| Een weekprogramma stuurt het warm water (niet) | En |
 
 Homey voegt zijn eigen kaarten toe voor de ingestelde temperatuur, aan/uit en boost.
 
@@ -144,8 +149,21 @@ De binnenunit en wat hij meet. Het apparaat krijgt de naam van het model (Yutaki
 | Verbruikte elektriciteit (totaal), Geproduceerde warmte (totaal) | kWh | Sinds de installatie. Zie [Energie en COP](#energie-en-cop). |
 | Elektriciteit / Warmte vandaag, deze maand | kWh | |
 | COP deze maand, COP over 12 maanden | | Geproduceerde warmte per kWh elektriciteit. |
+| Buitentemperatuur (gemiddeld) | °C | Het gemiddelde van de laatste uren, berekend door het toestel. |
+| Water uit de warmtepomp | °C | Water uit de warmtewisselaar van de warmtepomp, vóór een bijverwarming of ketel. Lager dan de aanvoertemperatuur: een bijverwarming voegt warmte toe. |
+| Warmtevermogen (geschat) | kW | De warmte die de warmtepomp nu aan het water geeft: debiet × temperatuurstijging over de wisselaar. 0 als de pomp stilstaat. |
+| Elektrische bijverwarming | ja/nee | De elektrische bijverwarming (of een ketel) draait. Die warmte kost 3 tot 4 keer die van de warmtepomp. |
+| Elektrisch element boiler | ja/nee | Het elektrische element van de warmwaterboiler draait (toestellen met boiler). |
+| Compressorstroom | A | Zoals het toestel hem meldt, in hele ampères. |
+| Persgas compressor | °C | Koudemiddelgas uit de compressor. Meestal 50 tot 90 °C tijdens het draaien. |
+| Verdamper (buitenunit) | °C | Koudemiddel in de buitenunit: enkele graden onder de buitenlucht tijdens het draaien. |
+| Koudemiddel gasleiding, vloeistofleiding | °C | Koudemiddel bij de binnenwisselaar. |
+| Hoge druk, lage druk koudemiddel | bar | Bij toestellen met de sensoren (de lage druk ontbreekt bij veel toestellen). |
+| Mengklep | % | Opening van de klep van een tweede, gemengd circuit. |
 
 Een waarde die het toestel niet heeft (een voeler die niet geplaatst is), blijft leeg.
+
+De waarden van het koudemiddelcircuit, de bijverwarmingen, het warmtevermogen en de boilervoelers verschijnen op het apparaat zodra het toestel ze voor het eerst meldt.
 
 **Flow-kaarten**
 
@@ -159,8 +177,12 @@ Een waarde die het toestel niet heeft (een voeler die niet geplaatst is), blijft
 | Ontdooien is begonnen / Ontdooien is beëindigd | Wanneer |
 | De compressor draait (niet) | En |
 | Ontdooien is (niet) bezig | En |
+| De bijverwarming is gestart / gestopt | Wanneer |
+| De bijverwarming is (niet) aan | En |
 
 De meetkaarten bieden de buitentemperatuur, de watertemperaturen (aanvoer, retour, doel), het waterdebiet en de waterdruk, de pompsnelheid, de compressorfrequentie, de elektriciteit en warmte van vandaag, en de COP van de maand en over 12 maanden. De waarde is in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh). Bijvoorbeeld: *Wanneer* buitentemperatuur is veranderd, *en* buitentemperatuur is niet hoger dan 2, *dan* stuur een melding.
+
+Ze bieden ook de gemiddelde buitentemperatuur, het water uit de warmtepomp, het persgas van de compressor, de verdamper en de koudemiddelleidingen, de compressorstroom, de koudemiddeldrukken en het geschatte warmtevermogen.
 
 De kaarten *is gedaald onder* en *is gestegen boven* gaan één keer af, op het moment dat de meting de waarde passeert. Bijvoorbeeld: *Wanneer* waterdruk is gedaald onder 1,1, *dan* stuur me een melding.
 
@@ -168,7 +190,7 @@ Homey voegt ook zijn eigen kaarten toe voor het alarm en de elektriciteitsmeter.
 
 ## Bewaking
 
-De app controleert de warmtepomp bij elke uitlezing (elke minuut) en laat je weten als hij niet werkt zoals het hoort, vaak al voordat het toestel zelf een alarm geeft. Dit vervangt het jaarlijkse onderhoud niet en kan geen mechanisch defect voorspellen: de app ziet metingen die afwijken van normaal.
+De app controleert de warmtepomp bij elke uitlezing en laat je weten als hij niet werkt zoals het hoort, vaak al voordat het toestel zelf een alarm geeft. Hij vat ook elke dag samen en vergelijkt de dagen, om te waarschuwen voor een storing die eraan komt: een klein lek, een filter dat dichtslibt, een rendement dat daalt. Dit vervangt het jaarlijkse onderhoud niet en kan niet elk mechanisch defect voorspellen: de app ziet metingen en trends die afwijken van normaal.
 
 | Controle | Wanneer de app hem meldt | Ernst | Wat het kan betekenen |
 | --- | --- | --- | --- |
@@ -180,6 +202,14 @@ De app controleert de warmtepomp bij elke uitlezing (elke minuut) en laat je wet
 | Geen warmte geproduceerd | Compressor draait 45 min met minder dan 1 °C verschil tussen aanvoer- en retourwater | Probleem | De warmtepomp draait zonder te verwarmen |
 | Water haalt doel niet | Aanvoerwater na 2 u draaien meer dan 5 °C onder het doel | In de gaten houden | Te weinig vermogen, instellingen nakijken |
 | Korte cycli | Meer compressorstarts in een uur dan de grens (6) | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
+| Persgas compressor te heet | Persgas boven de grens (100 °C) gedurende 10 min | In de gaten houden | Tekort aan koudemiddel, vuile buitenunit, te hoge watertemperatuur |
+| Tekenen van koudemiddeltekort (experimenteel, standaard uit) | Gedurende een uur stabiel draaien: persgas meer dan 50 °C boven het water **en** buitenunit meer dan 14 °C onder de lucht | In de gaten houden | Koudemiddellek: bel een koeltechnicus |
+| Ontdooibeurt te lang | Een ontdooibeurt van meer dan 15 min | In de gaten houden | Buitenunit bevroren of ondergesneeuwd, condenswater kan niet weg |
+| Te vaak ontdooien | Meer dan 4 ontdooibeurten in 2 uur | In de gaten houden | Vuile of bevroren buitenunit, ventilator, ontdooisensor |
+| Bijverwarming bij zacht weer | Bijverwarming een uur aan terwijl de buitentemperatuur boven een grens ligt (5 °C) | In de gaten houden | Warmtepomp redt het niet, bijverwarming staat te vroeg ingesteld |
+| Waterdruk daalt langzaam | De laagste druk van elke dag daalt gestaag (0,07 bar per week of meer) en zou binnen 60 dagen de laagste druk bereiken | In de gaten houden | Klein lek, druppelend overdrukventiel, expansievat dat opgepompt moet worden |
+| Waterdebiet daalt | 20 % minder water bij dezelfde pompsnelheid dan de week ervoor | In de gaten houden | Filter of vuilafscheider slibt dicht, lucht, slib |
+| Rendement daalt | Dag-COP van de laatste dagen 20 % lager dan op eerdere dagen bij vergelijkbare buitentemperatuur (±3 °C) | In de gaten houden | Vuile buitenunit, koudemiddel, ventilator of klep, nieuwe instellingen |
 
 Hoe het werkt:
 
@@ -188,6 +218,8 @@ Hoe het werkt:
 - **Ontdooien en koelen** tellen niet als verwarmen.
 - **Wanneer een probleem voorbij is.** De druk moet iets boven het minimum uitkomen (0,05 bar); na een daling moet hij terug in de buurt van de waarde van vóór de daling. Bij verwarmen moet er weer minstens 2 °C verschil zijn tussen aanvoer- en retourwater.
 - Lopende problemen blijven bewaard als de app herstart: ze worden geen tweede keer gemeld.
+- **Trends over meerdere dagen.** Om middernacht vat de app de dag samen: de laagste waterdruk (bij het koudste water, zodat uitzetting geen lek verbergt), het debiet dat de pomp op volle snelheid zou geven, de COP van de dag, de gemiddelde buitentemperatuur, de looptijd, de ontdooibeurten en de minuten bijverwarming. 45 dagen worden op de Homey bewaard. De druktrend heeft 5 dagen nodig, de debiettrend 6 dagen, de COP-trend 2 recente dagen en 4 eerdere dagen bij vergelijkbare buitentemperatuur: deze controles beginnen na de eerste dagen. De druktrend vertelt over hoeveel dagen de druk in het huidige tempo de laagste druk bereikt.
+- **De waarden van het koudemiddelcircuit zijn grof.** De controle op koudemiddeltekort gebruikt eenvoudige temperatuurverschillen die ook van het weer en de watertemperatuur afhangen: hij staat standaard uit; zet hem aan om het te proberen, en laat ons weten wat je ziet.
 
 **Op de hoogte blijven**
 
@@ -244,8 +276,16 @@ Tips:
 | Korte cycli bewaken | ja | |
 | Maximaal aantal starts per uur | 6 | |
 | Verbinding van het toestel bewaken | ja | |
+| Compressor en ontdooien bewaken | ja | Persgas te heet, ontdooibeurt te lang of te vaak |
+| Hoogste persgastemperatuur | 100 °C | |
+| Koudemiddeltekort bewaken (experimenteel) | nee | |
+| Bijverwarming bewaken | ja | |
+| Bijverwarming niet nodig boven | 5 °C | Je installateur heeft misschien een lager punt ingesteld (vaak -5 tot 0 °C). |
+| Trends over meerdere dagen bewaken | ja | Druk, debiet en COP die dalen |
 
 De standaardgrenzen zijn gangbare waarden voor een lucht-waterwarmtepomp, geen waarden van Hitachi. Kijk na een week of twee naar de gewone waarden van je installatie (waterdruk, debiet) in de geschiedenis van Homey en pas de grenzen aan als dat nodig is. Met één meting per minuut zie je een compressorstart van minder dan een minuut niet.
+
+**Minder vaak uitlezen.** In de instellingen van de app (Homey-app → Meer → Apps → CSNet Home → Instellingen) kan CSNet Manager elke 1, 2, 5 of 10 minuten worden uitgelezen. Elke minuut geeft de nauwkeurigste bewaking; bij 5 of 10 minuten kunnen korte cycli en korte ontdooibeurten onopgemerkt blijven, en worden problemen een uitlezing later gemeld. De trends hebben er geen last van.
 
 ## Energie en COP
 
@@ -260,7 +300,7 @@ Hoe CSNet de elektriciteit meet, hangt af van je installatie (een elektriciteits
 
 ## Hoe actueel de waarden zijn
 
-- Metingen: elke minuut.
+- Metingen: standaard elke minuut; elke 2, 5 of 10 minuten als je dat in de instellingen van de app kiest.
 - Nadat je iets verandert: opnieuw uitgelezen na 5 en 30 seconden. De waarde die je instelde, blijft intussen op het scherm staan, tot 3 minuten lang, omdat CSNet even nodig heeft om opdrachten uit te voeren.
 - Energie: elke 15 minuten.
 - Opdrachten worden één voor één verstuurd, met 1,5 seconde ertussen, zoals de webapp van CSNet dat doet.

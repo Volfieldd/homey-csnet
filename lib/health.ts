@@ -1,10 +1,17 @@
 /*
  * Watching the heat pump for signs of trouble, from one poll to the next: pressure,
- * circulation, heat production, short cycling and a unit that stops reporting.
+ * circulation, heat production, short cycling, a unit that stops reporting, the
+ * refrigerant circuit (discharge temperature, signs of a refrigerant shortage), defrosts,
+ * the backup heater; and over the days (see trends.ts), the slow drifts that announce a
+ * fault: pressure, flow and COP going down.
  *
  * Everything here is pure: the device gives a sample and the state, and gets back the
  * new state with the problems raised and resolved. The texts are the device's job.
  */
+
+import {
+  copTrend, flowTrend, pressureTrend, type DaySummary,
+} from './trends.js';
 
 /** The checks, in the order they are shown. */
 export const HEALTH_CHECKS = [
@@ -16,6 +23,14 @@ export const HEALTH_CHECKS = [
   'no_heat',
   'slow_heating',
   'short_cycling',
+  'discharge_high',
+  'refrigerant',
+  'defrost_long',
+  'defrost_frequent',
+  'backup_heater',
+  'pressure_trend',
+  'flow_trend',
+  'cop_trend',
 ] as const;
 
 export type HealthCheck = typeof HEALTH_CHECKS[number];
@@ -32,6 +47,14 @@ export const HEALTH_SEVERITY: Readonly<Record<HealthCheck, HealthSeverity>> = {
   no_heat: 'problem',
   slow_heating: 'warning',
   short_cycling: 'warning',
+  discharge_high: 'warning',
+  refrigerant: 'warning',
+  defrost_long: 'warning',
+  defrost_frequent: 'warning',
+  backup_heater: 'warning',
+  pressure_trend: 'warning',
+  flow_trend: 'warning',
+  cop_trend: 'warning',
 };
 
 /** How long an anomaly must last before it is raised (ms). */
@@ -44,6 +67,15 @@ export const HEALTH_DELAY_MS: Readonly<Record<HealthCheck, number>> = {
   no_heat: 45 * 60_000,
   slow_heating: 120 * 60_000,
   short_cycling: 0,
+  discharge_high: 10 * 60_000,
+  refrigerant: 60 * 60_000,
+  // the checks below measure the duration themselves, or work on whole days
+  defrost_long: 0,
+  defrost_frequent: 0,
+  backup_heater: 60 * 60_000,
+  pressure_trend: 0,
+  flow_trend: 0,
+  cop_trend: 0,
 };
 
 /** The unit is silent when CSNet has not heard from it for this long. */
@@ -60,6 +92,24 @@ export const STARTS_WINDOW_MS = 60 * 60_000;
 export const NO_HEAT_DELTA = 1;
 /** The outgoing water must reach this close to its target for slow heating to end (°C). */
 export const SLOW_HEATING_GAP = 5;
+/** The discharge temperature must fall this far under the limit for the warning to end (°C). */
+export const DISCHARGE_HYSTERESIS = 5;
+/**
+ * Signs of a refrigerant shortage, on a compressor that has run steadily for a while: the
+ * gas leaves the compressor much hotter than the water it heats (high superheat), and the
+ * outdoor coil runs much colder than the air (low suction pressure). Both at once.
+ */
+export const REFRIGERANT = {
+  steadyMs: 15 * 60_000, dischargeGap: 50, evaporatorGap: 14, okDischargeGap: 40, okEvaporatorGap: 10,
+} as const;
+/** A defrost longer than this is not normal (most last 3 to 10 minutes). */
+export const DEFROST_LONG_MS = 15 * 60_000;
+/** Defrosts are counted over this long. */
+export const DEFROST_WINDOW_MS = 2 * 3_600_000;
+/** More defrosts than this within the window is too many, whatever the weather. */
+export const DEFROSTS_PER_WINDOW = 4;
+/** A long defrost is over once none has been seen for this long. */
+export const DEFROST_CLEAR_MS = 3 * 3_600_000;
 
 export interface HealthSettings {
   /** bar */
@@ -71,6 +121,10 @@ export interface HealthSettings {
   /** L/min */
   flowMin: number;
   startsPerHour: number;
+  /** °C */
+  dischargeMax: number;
+  /** °C: above it, the backup heater should not be needed. */
+  backupOutdoorMin: number;
   /** Which checks run; a check turned off is dropped without a "resolved" event. */
   enabled: Readonly<Record<HealthCheck, boolean>>;
 }
@@ -81,7 +135,10 @@ export const DEFAULT_HEALTH_SETTINGS: HealthSettings = {
   pressureDrop: 0.2,
   flowMin: 5,
   startsPerHour: 6,
-  enabled: Object.fromEntries(HEALTH_CHECKS.map((check) => [check, true])) as Record<HealthCheck, boolean>,
+  dischargeMax: 100,
+  backupOutdoorMin: 5,
+  // the refrigerant signs are experimental: off unless asked for
+  enabled: Object.fromEntries(HEALTH_CHECKS.map((check) => [check, check !== 'refrigerant'])) as Record<HealthCheck, boolean>,
 };
 
 /** One poll of the unit, as the checks need it. null: the unit does not report it. */
@@ -102,6 +159,16 @@ export interface HealthSample {
   waterOut: number | null;
   waterIn: number | null;
   waterTarget: number | null;
+  /** °C */
+  outdoor?: number | null;
+  /** °C, refrigerant leaving the compressor. */
+  discharge?: number | null;
+  /** °C, outdoor coil. */
+  evaporator?: number | null;
+  backupHeater?: boolean | null;
+  /** Finished days, oldest first (trends.ts), and today's date (YYYY-MM-DD). */
+  history?: readonly DaySummary[];
+  today?: string;
 }
 
 /** A problem found, with the values its text shows. */
@@ -126,11 +193,17 @@ export interface HealthState {
   compressor: boolean | null;
   /** Since when compressor starts are counted (ms). */
   countingSince: number | null;
+  /** Since when the compressor runs without a stop or a defrost (ms), or null. */
+  runningSince?: number | null;
+  /** Recent defrosts: start and end (null while it runs), ms. */
+  defrosts?: { start: number; end: number | null }[];
+  /** Since when defrosts are counted (ms). */
+  defrostCountingSince?: number | null;
 }
 
 export function emptyHealthState(): HealthState {
   return {
-    active: {}, seen: {}, pressures: [], starts: [], compressor: null, countingSince: null,
+    active: {}, seen: {}, pressures: [], starts: [], compressor: null, countingSince: null, runningSince: null, defrosts: [], defrostCountingSince: null,
   };
 }
 
@@ -241,6 +314,77 @@ function shortCycling(state: HealthState, sample: HealthSample, settings: Health
   return { hit: counted ? false : null, ok: counted ? true : null, values };
 }
 
+function dischargeHigh({ discharge }: HealthSample, settings: HealthSettings): Verdict {
+  if (discharge === null || discharge === undefined) return { hit: null, ok: null, values: {} };
+  return {
+    hit: discharge > settings.dischargeMax,
+    ok: discharge <= settings.dischargeMax - DISCHARGE_HYSTERESIS,
+    values: { temperature: discharge, max: settings.dischargeMax },
+  };
+}
+
+function refrigerant(state: HealthState, sample: HealthSample): Verdict {
+  const {
+    discharge, evaporator, outdoor, waterOut,
+  } = sample;
+  const steady = heating(sample) === true && state.runningSince !== null && state.runningSince !== undefined
+    && sample.time - state.runningSince >= REFRIGERANT.steadyMs;
+  if (!steady || discharge == null || evaporator == null || outdoor == null || waterOut === null) {
+    return { hit: heating(sample) === false ? false : null, ok: null, values: {} };
+  }
+  const dischargeGap = round(discharge - waterOut, 0);
+  const evaporatorGap = round(outdoor - evaporator, 0);
+  return {
+    hit: dischargeGap >= REFRIGERANT.dischargeGap && evaporatorGap >= REFRIGERANT.evaporatorGap,
+    ok: dischargeGap < REFRIGERANT.okDischargeGap || evaporatorGap < REFRIGERANT.okEvaporatorGap,
+    values: {
+      discharge, water: waterOut, dischargeGap, evaporator, outdoor, evaporatorGap,
+    },
+  };
+}
+
+function defrostLong(state: HealthState, sample: HealthSample): Verdict {
+  const defrosts = state.defrosts ?? [];
+  const current = defrosts.find((item) => item.end === null);
+  if (sample.defrosting === null) return { hit: null, ok: null, values: {} };
+  const longest = defrosts
+    .filter((item) => sample.time - (item.end ?? sample.time) < DEFROST_CLEAR_MS)
+    .reduce((max, item) => Math.max(max, (item.end ?? sample.time) - item.start), 0);
+  const minutes = Math.round(longest / 60_000);
+  if (sample.defrosting && current) {
+    const running = sample.time - current.start;
+    return { hit: running > DEFROST_LONG_MS, ok: false, values: { minutes: Math.round(running / 60_000), limit: DEFROST_LONG_MS / 60_000 } };
+  }
+  return { hit: false, ok: longest <= DEFROST_LONG_MS, values: { minutes, limit: DEFROST_LONG_MS / 60_000 } };
+}
+
+function defrostFrequent(state: HealthState, sample: HealthSample): Verdict {
+  if (sample.defrosting === null) return { hit: null, ok: null, values: {} };
+  const count = (state.defrosts ?? []).filter((item) => sample.time - item.start < DEFROST_WINDOW_MS).length;
+  const counted = state.defrostCountingSince != null && sample.time - state.defrostCountingSince >= DEFROST_WINDOW_MS;
+  const values = { count, limit: DEFROSTS_PER_WINDOW, hours: DEFROST_WINDOW_MS / 3_600_000 };
+  if (count > DEFROSTS_PER_WINDOW) return { hit: true, ok: false, values };
+  return { hit: counted ? false : null, ok: counted ? count <= DEFROSTS_PER_WINDOW / 2 : null, values };
+}
+
+function backupHeater(sample: HealthSample, settings: HealthSettings): Verdict {
+  const { backupHeater: running, outdoor } = sample;
+  if (running === null || running === undefined) return { hit: null, ok: null, values: {} };
+  if (!running) return { hit: false, ok: true, values: {} };
+  if (outdoor === null || outdoor === undefined) return { hit: null, ok: null, values: {} };
+  return {
+    hit: outdoor >= settings.backupOutdoorMin,
+    ok: outdoor < settings.backupOutdoorMin - 2,
+    values: { outdoor, min: settings.backupOutdoorMin, minutes: HEALTH_DELAY_MS.backup_heater / 60_000 },
+  };
+}
+
+/** A trend's verdict, or nothing when the sample carries no history. */
+function trend(sample: HealthSample, judge: (history: readonly DaySummary[], today: string) => Verdict): Verdict {
+  if (!sample.history || !sample.today) return { hit: null, ok: null, values: {} };
+  return judge(sample.history, sample.today);
+}
+
 /** Remember this poll's pressure and compressor start; forget what is too old. */
 function remember(state: HealthState, sample: HealthSample): HealthState {
   const pressures = state.pressures.filter((item) => sample.time - item.time <= PRESSURE_WINDOW_MS && item.time < sample.time);
@@ -249,12 +393,32 @@ function remember(state: HealthState, sample: HealthSample): HealthState {
   const starts = state.starts.filter((time) => sample.time - time < STARTS_WINDOW_MS);
   if (state.compressor === false && sample.compressorRunning === true) starts.push(sample.time);
   const known = sample.compressorRunning !== null;
+
+  // a run without a stop or a defrost, for the refrigerant signs
+  const making = heating(sample);
+  let runningSince: number | null = null;
+  if (making === true) runningSince = state.runningSince ?? sample.time;
+  else if (making === null && sample.defrosting !== true) runningSince = state.runningSince ?? null;
+
+  const previous = state.defrosts ?? [];
+  let defrosts = previous.filter((item) => item.end === null
+    || sample.time - item.end < Math.max(DEFROST_WINDOW_MS, DEFROST_CLEAR_MS));
+  if (sample.defrosting === true && !defrosts.some((item) => item.end === null)) {
+    // a defrost seen at the first poll may have started earlier: counted, not timed from here
+    defrosts = [...defrosts, { start: sample.time, end: null }];
+  } else if (sample.defrosting === false) {
+    defrosts = defrosts.map((item) => (item.end === null ? { ...item, end: sample.time } : item));
+  }
+  const defrostKnown = sample.defrosting !== null;
   return {
     ...state,
     pressures,
     starts,
     compressor: sample.compressorRunning,
     countingSince: known ? state.countingSince ?? sample.time : null,
+    runningSince,
+    defrosts,
+    defrostCountingSince: defrostKnown ? state.defrostCountingSince ?? sample.time : null,
   };
 }
 
@@ -275,6 +439,14 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
   verdicts.no_heat = noHeat(sample);
   verdicts.slow_heating = slowHeating(sample);
   verdicts.short_cycling = shortCycling(state, sample, settings);
+  verdicts.discharge_high = dischargeHigh(sample, settings);
+  verdicts.refrigerant = refrigerant(previous, sample);
+  verdicts.defrost_long = defrostLong(state, sample);
+  verdicts.defrost_frequent = defrostFrequent(state, sample);
+  verdicts.backup_heater = backupHeater(sample, settings);
+  verdicts.pressure_trend = trend(sample, (history, today) => pressureTrend(history, today, settings.pressureMin));
+  verdicts.flow_trend = trend(sample, flowTrend);
+  verdicts.cop_trend = trend(sample, copTrend);
 
   for (const check of HEALTH_CHECKS) {
     if (!settings.enabled[check]) {
@@ -356,12 +528,16 @@ export function healthSettings(settings: Record<string, unknown>): HealthSetting
   const flag = (key: string) => settings[key] !== false;
   const pressure = flag('health_pressure');
   const heat = flag('health_heating');
+  const compressor = flag('health_compressor');
+  const trends = flag('health_trends');
   return {
     pressureMin: number('health_pressure_min', DEFAULT_HEALTH_SETTINGS.pressureMin, 0.1, 3),
     pressureMax: number('health_pressure_max', DEFAULT_HEALTH_SETTINGS.pressureMax, 1, 4),
     pressureDrop: number('health_pressure_drop', DEFAULT_HEALTH_SETTINGS.pressureDrop, 0.05, 2),
     flowMin: number('health_flow_min', DEFAULT_HEALTH_SETTINGS.flowMin, 0, 100),
     startsPerHour: number('health_starts_per_hour', DEFAULT_HEALTH_SETTINGS.startsPerHour, 1, 60),
+    dischargeMax: number('health_discharge_max', DEFAULT_HEALTH_SETTINGS.dischargeMax, 60, 130),
+    backupOutdoorMin: number('health_backup_outdoor', DEFAULT_HEALTH_SETTINGS.backupOutdoorMin, -20, 20),
     enabled: {
       unit_silent: flag('health_unit_silent'),
       pressure_low: pressure,
@@ -371,6 +547,15 @@ export function healthSettings(settings: Record<string, unknown>): HealthSetting
       no_heat: heat,
       slow_heating: heat,
       short_cycling: flag('health_short_cycling'),
+      discharge_high: compressor,
+      defrost_long: compressor,
+      defrost_frequent: compressor,
+      // experimental: off unless asked for
+      refrigerant: settings.health_refrigerant === true,
+      backup_heater: flag('health_backup_heater'),
+      pressure_trend: trends && pressure,
+      flow_trend: trends && flag('health_circulation'),
+      cop_trend: trends,
     },
   };
 }

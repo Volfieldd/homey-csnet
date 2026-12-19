@@ -1,0 +1,26 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Weekly schedule active",
+    "fr": "Programme horaire actif",
+    "nl": "Weekprogramma actief",
+    "de": "Wochenprogramm aktiv"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_schedule.svg",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Schedule took over",
+    "fr": "Programme horaire actif",
+    "nl": "Weekprogramma actief",
+    "de": "Wochenprogramm aktiv"
+  },
+  "insightsTitleFalse": {
+    "en": "Schedule stopped",
+    "fr": "Programme horaire inactif",
+    "nl": "Weekprogramma uit",
+    "de": "Wochenprogramm aus"
+  }
+}

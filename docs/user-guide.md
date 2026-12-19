@@ -44,6 +44,7 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Thermostat mode | **Heat** or **Off**. Units that can cool or run on auto also get **Cool** and **Auto**. |
 | Comfort / eco | The circuit's comfort or eco setpoint, as on the unit's controller. Only on circuits that have it. |
 | Operation status | What the circuit is doing: heating, setpoint reached, off, and so on. |
+| Weekly schedule active | On while a weekly schedule (set in CSNet Manager or on the unit's controller) drives the circuit: it may change the target at its next step, after a change made from Homey. |
 
 **Flow cards**
 
@@ -54,6 +55,7 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Set comfort / eco | Then |
 | Operation changed (token: operation) | When |
 | The circuit is (or is not) heating or cooling | And |
+| A weekly schedule is (or is not) driving the circuit | And |
 | A boost is (or is not) running | And |
 | Start a boost: raise the target by … °C | Then |
 | End the boost | Then |
@@ -85,6 +87,8 @@ The domestic hot water tank. Homey shows it as a water heater.
 | Forced heating (boost) | Heats the tank now, whatever the schedule. Turning it on also turns hot water on. |
 | Anti-legionella cycle | On while the unit runs its anti-legionella cycle. |
 | Operation status | What the tank is doing. |
+| Weekly schedule active | On while a weekly schedule drives the hot water. |
+| Top / bottom of the tank | °C, the tank's two probes, on units that have them. |
 
 **Setting: Highest target temperature.** Most units do not tell CSNet how hot their tank may go. The app then offers up to **60 °C**. Set this to what your tank and heat pump allow, up to 80 °C. A lower limit reported by the unit always applies.
 
@@ -97,6 +101,7 @@ The domestic hot water tank. Homey shows it as a water heater.
 | Anti-legionella cycle is (or is not) running | And |
 | Operation changed (token: operation) | When |
 | The water is (or is not) being heated | And |
+| A weekly schedule is (or is not) driving the hot water | And |
 
 Homey adds its own cards for the target temperature, on/off and boost.
 
@@ -144,8 +149,21 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Electricity used (total), heat produced (total) | kWh | Since installation. See [Energy and COP](#energy-and-cop). |
 | Electricity / heat today, this month | kWh | |
 | COP this month, COP over 12 months | | Heat produced per kWh of electricity. |
+| Outdoor temperature (average) | °C | The average of the last hours, as the unit computes it. |
+| Heat pump outlet water | °C | Water leaving the heat pump's exchanger, before a backup heater or boiler. Lower than the water flow temperature: a backup heater is adding heat. |
+| Heat output (estimated) | kW | Heat the heat pump puts in the water now: water flow × temperature rise across its exchanger. 0 while the pump stands still. |
+| Backup heater | yes/no | The electric backup heater of the heating (or a boiler) runs. Its heat costs 3 to 4 times the heat pump's. |
+| Tank electric heater | yes/no | The electric heater of the hot water tank runs (units with a tank). |
+| Compressor current | A | As the unit reports it, in whole amps. |
+| Compressor discharge | °C | Refrigerant gas leaving the compressor. Usually 50 to 90 °C while it runs. |
+| Evaporator (outdoor coil) | °C | Refrigerant in the outdoor coil: a few degrees under the outdoor air while it runs. |
+| Refrigerant gas pipe, liquid pipe | °C | Refrigerant at the indoor exchanger. |
+| Refrigerant high pressure, low pressure | bar | On units with the sensors (the low pressure is missing on many). |
+| Mixing valve | % | Opening of a second, mixed circuit's valve. |
 
 A value the unit does not have (a probe that is not fitted) stays empty.
+
+The refrigerant values, the heaters, the heat output and the tank probes appear on the device the first time the unit reports them.
 
 **Flow cards**
 
@@ -159,8 +177,12 @@ A value the unit does not have (a probe that is not fitted) stays empty.
 | Defrosting started / ended | When |
 | The compressor is (or is not) running | And |
 | Defrosting is (or is not) in progress | And |
+| The backup heater started / stopped | When |
+| The backup heater is (or is not) running | And |
 
 The two reading cards offer the outdoor temperature, the water temperatures (flow, return, target), the water flow and pressure, the pump speed, the compressor frequency, the electricity and heat of the day, and the COP of the month and over 12 months. The value is in the reading's unit (°C, L/min, bar, %, Hz, kWh). For example: *When* the outdoor temperature changed, *and* it is not above 2, *then* send a notification.
+
+They also offer the average outdoor temperature, the heat pump outlet water, the compressor discharge, the evaporator and the refrigerant pipes, the compressor current, the refrigerant pressures and the estimated heat output.
 
 The *fell below* and *rose above* cards run once, when the reading crosses the value. For example: *When* the water pressure fell below 1.1, *then* send me a notification.
 
@@ -168,7 +190,7 @@ Homey also adds its own cards for the alarm and the electricity meter.
 
 ## Monitoring
 
-The app watches the heat pump at every reading (every minute) and tells you when it does not work as it should, often before the unit raises an alarm itself. It does not replace the yearly service and cannot predict a mechanical failure: it spots readings that are out of the ordinary.
+The app watches the heat pump at every reading and tells you when it does not work as it should, often before the unit raises an alarm itself. It also sums up each day and compares the days, to warn of a fault coming: a slow leak, a filter clogging up, an efficiency going down. It does not replace the yearly service and cannot predict every mechanical failure: it spots readings and trends that are out of the ordinary.
 
 | Check | When the app raises it | Severity | What it can mean |
 | --- | --- | --- | --- |
@@ -180,6 +202,14 @@ The app watches the heat pump at every reading (every minute) and tells you when
 | No heat produced | Compressor running for 45 min with less than 1 °C between outgoing and return water | Problem | The heat pump runs without heating |
 | Water not reaching its target | Outgoing water more than 5 °C under its target for 2 h of running | To watch | Not enough output, settings to review |
 | Short cycles | More compressor starts in an hour than the limit (6) | To watch | Compressor wear, settings to review |
+| Compressor discharge too hot | Discharge over its limit (100 °C) for 10 min | To watch | Lack of refrigerant, dirty outdoor coil, water temperature too high |
+| Signs of refrigerant shortage (experimental, off by default) | For an hour of steady running: discharge over 50 °C above the water **and** outdoor coil over 14 °C under the air | To watch | Refrigerant leak: call a refrigeration technician |
+| Defrost too long | A defrost lasting over 15 min | To watch | Outdoor unit iced or snowed in, condensate not draining |
+| Defrosts too frequent | More than 4 defrosts in 2 h | To watch | Dirty or iced outdoor coil, fan, defrost sensor |
+| Backup heater in mild weather | Backup heater on for an hour while the outdoor temperature is above a limit (5 °C) | To watch | Heat pump not coping, backup heater set to start too early |
+| Water pressure slowly falling | The lowest daily pressure falls steadily (0.07 bar a week or more) and would reach the lowest pressure within 60 days | To watch | Small leak, dripping safety valve, expansion vessel to recharge |
+| Water flow falling | 20 % less water at the same pump speed than the week before | To watch | Filter or strainer clogging up, air, sludge |
+| Efficiency falling | Daily COP of the last days 20 % under earlier days at the same outdoor temperature (±3 °C) | To watch | Dirty outdoor coil, refrigerant, fan or valve, new settings |
 
 How it works:
 
@@ -188,6 +218,8 @@ How it works:
 - **Defrosting and cooling** do not count as heating.
 - **When a problem ends.** The pressure must climb a little above the minimum (0.05 bar); after a drop, it must come back near its value before the drop. Heating must make at least 2 °C between outgoing and return water again.
 - Problems in progress are kept when the app restarts: they are not raised a second time.
+- **Trends over the days.** At midnight the app sums up the day: the lowest water pressure (near the coldest water, so expansion does not hide a leak), the flow the pump would move at full speed, the COP of the day, the average outdoor temperature, the running time, the defrosts and the backup heater's minutes. 45 days are kept on the Homey. The pressure trend needs 5 days, the flow trend 6 days, the COP trend 2 recent days and 4 earlier days at the same outdoor temperature: these checks start after the first days. The pressure trend tells in how many days the pressure will reach the lowest pressure at the present pace.
+- **Refrigerant values are rough.** The refrigerant shortage check uses simple gaps between temperatures that also depend on the weather and the water temperature: it is off by default; turn it on to try it, and tell us what you see.
 
 **Being told**
 
@@ -244,8 +276,16 @@ Tips:
 | Watch for short cycles | yes | |
 | Most starts per hour | 6 | |
 | Watch the connection of the unit | yes | |
+| Watch the compressor and defrosts | yes | Compressor discharge too hot, defrost too long or too frequent |
+| Highest discharge temperature | 100 °C | |
+| Watch for refrigerant shortage (experimental) | no | |
+| Watch the backup heater | yes | |
+| Backup heater not needed above | 5 °C | Your installer may have set a lower point (often -5 to 0 °C). |
+| Watch the trends over the days | yes | Pressure, flow and COP falling |
 
 The default thresholds are common values for an air-to-water heat pump, not Hitachi values. After a week or two, look at your installation's usual values (water pressure, flow) in Homey's history and adjust them if needed. A reading a minute does not see a compressor start that lasts less than a minute.
+
+**Reading less often.** In the app's settings (Homey app → More → Apps → CSNet Home → Settings), CSNet Manager can be read every 1, 2, 5 or 10 minutes. Every minute gives the most precise monitoring; at 5 or 10 minutes short cycles and short defrosts can go unseen, and the problems take one reading longer to be raised. The trends are not affected.
 
 ## Energy and COP
 
@@ -260,7 +300,7 @@ How CSNet measures the electricity depends on your installation (an electricity 
 
 ## How fresh the values are
 
-- Readings: every minute.
+- Readings: every minute by default; every 2, 5 or 10 minutes if you choose it in the app's settings.
 - After you change something: read again after 5 and 30 seconds. The value you set stays on screen meanwhile, for up to 3 minutes, because CSNet takes a moment to apply orders.
 - Energy: every 15 minutes.
 - Orders are sent one at a time, 1.5 seconds apart, as the CSNet web app does.

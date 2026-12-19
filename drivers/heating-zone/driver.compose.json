@@ -11,7 +11,8 @@
     "measure_temperature",
     "thermostat_mode",
     "csnet_preset",
-    "csnet_operation_status"
+    "csnet_operation_status",
+    "csnet_schedule"
   ],
   "capabilitiesOptions": {
     "target_temperature": {

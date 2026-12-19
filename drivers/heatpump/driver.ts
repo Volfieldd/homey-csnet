@@ -18,6 +18,9 @@ export default class HeatPumpDriver extends CsnetDriver {
       .registerRunListener(async ({ device }: Args) => device.getCapabilityValue('csnet_compressor') === true);
     this.homey.flow.getConditionCard('heatpump_defrosting')
       .registerRunListener(async ({ device }: Args) => device.getCapabilityValue('csnet_defrost') === true);
+    this.homey.flow.getConditionCard('heatpump_backup_heater_running')
+      .registerRunListener(async ({ device }: Args) => device.hasCapability('csnet_backup_heater')
+        && device.getCapabilityValue('csnet_backup_heater') === true);
     this.homey.flow.getDeviceTriggerCard('heatpump_reading_changed')
       .registerRunListener(async ({ reading }: ReadingArgs, state: { reading: string }) => reading === state.reading);
     this.homey.flow.getDeviceTriggerCard('heatpump_reading_fell_below')
@@ -35,7 +38,8 @@ export default class HeatPumpDriver extends CsnetDriver {
     this.homey.flow.getConditionCard('heatpump_reading_above')
       .registerRunListener(async ({ device, reading, value }: ReadingArgs) => {
         const capability = HEATPUMP_READINGS[reading];
-        const current = capability ? device.getCapabilityValue(capability) as number | null : null;
+        // the optional readings exist only on units that report them
+        const current = capability && device.hasCapability(capability) ? device.getCapabilityValue(capability) as number | null : null;
         return typeof current === 'number' && typeof value === 'number' && current > value;
       });
   }

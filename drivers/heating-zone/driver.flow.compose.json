@@ -173,6 +173,21 @@
         "nl": "Waar tussen \"Boost starten\" en \"Boost beëindigen\".",
         "de": "Wahr zwischen „Boost starten“ und „Boost beenden“."
       }
+    },
+    {
+      "id": "heating_zone_schedule_active",
+      "title": {
+        "en": "A weekly schedule !{{is|is not}} driving the circuit",
+        "fr": "Un programme horaire !{{pilote|ne pilote pas}} le circuit",
+        "nl": "Een weekprogramma stuurt het circuit !{{|niet}}",
+        "de": "Ein Wochenprogramm steuert den Heizkreis !{{|nicht}}"
+      },
+      "hint": {
+        "en": "True while a weekly schedule set in CSNet Manager or on the unit drives it: the schedule may change the target at its next step.",
+        "fr": "Vrai tant qu'un programme horaire réglé dans CSNet Manager ou sur l'unité le pilote : le programme peut changer la consigne à son prochain créneau.",
+        "nl": "Waar zolang een weekprogramma uit CSNet Manager of van het toestel het stuurt: het programma kan het doel bij de volgende schakeltijd wijzigen.",
+        "de": "Wahr, solange ein in CSNet Manager oder am Gerät eingestelltes Wochenprogramm es steuert: das Programm kann den Sollwert beim nächsten Schaltpunkt ändern."
+      }
     }
   ],
   "actions": [

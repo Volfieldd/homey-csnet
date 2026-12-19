@@ -37,7 +37,18 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
     this.zone = snapshot.elements.zones.find((item) => item.key === this.zoneKey) ?? null;
     if (!this.zone) return this.homey.__('errors.zone_not_found');
     await this.applyZone(this.zone, snapshot);
+    await this.showSchedule(this.zone);
     return null;
+  }
+
+  /**
+   * Whether a weekly schedule (set in CSNet Manager or on the unit) drives the zone: it
+   * may change the target at its next step. Devices paired before get the capability.
+   */
+  private async showSchedule(zone: CsnetZone): Promise<void> {
+    if (zone.timerRunning === null) return;
+    await this.ensureCapability('csnet_schedule', true);
+    await this.show('csnet_schedule', zone.timerRunning);
   }
 
   /**

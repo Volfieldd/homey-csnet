@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Compressor current",
+    "fr": "Courant du compresseur",
+    "nl": "Compressorstroom",
+    "de": "Verdichterstrom"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_compressor_current.svg",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "A"
+  }
+}

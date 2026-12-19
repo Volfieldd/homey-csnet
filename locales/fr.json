@@ -116,6 +116,50 @@
     "short_cycling": {
       "title": "Cycles courts",
       "message": "Le compresseur a démarré __starts__ fois en une heure (limite __limit__). Des démarrages fréquents l'usent : faites vérifier les réglages."
+    },
+    "discharge_high": {
+      "title": "Refoulement du compresseur trop chaud",
+      "message": "Le gaz sort du compresseur à __temperature__ °C (limite __max__ °C). Souvent un manque de fluide, une batterie extérieure encrassée ou une eau trop chaude : faites vérifier avant que le compresseur ne se mette en sécurité."
+    },
+    "refrigerant": {
+      "title": "Signes de manque de fluide",
+      "message": "Pendant une heure de marche stable, le gaz est sorti du compresseur à __discharge__ °C pour une eau à __water__ °C (+__dischargeGap__ °C) et la batterie extérieure était à __evaporator__ °C pour un air à __outdoor__ °C (-__evaporatorGap__ °C). Ce sont les signes habituels d'une fuite de fluide : faites contrôler le circuit par un frigoriste."
+    },
+    "defrost_long": {
+      "title": "Dégivrage trop long",
+      "message": "Un dégivrage dure depuis __minutes__ min (limite __limit__ min). Vérifiez que l'unité extérieure n'est pas prise dans la glace ou la neige et que ses condensats s'évacuent."
+    },
+    "defrost_frequent": {
+      "title": "Dégivrages trop fréquents",
+      "message": "L'unité a dégivré __count__ fois en __hours__ h (limite __limit__). Vérifiez la batterie extérieure (saleté, feuilles, glace) et son ventilateur ; si le temps n'est pas très humide autour de 0 °C, faites contrôler la sonde de dégivrage."
+    },
+    "backup_heater": {
+      "title": "Appoint électrique par temps doux",
+      "message": "L'appoint électrique tourne depuis plus de __minutes__ min par __outdoor__ °C dehors (au-dessus de __min__ °C). La pompe à chaleur peine peut-être, ou l'appoint démarre trop tôt : faites vérifier les réglages, sa chaleur coûte 3 à 4 fois plus cher."
+    },
+    "pressure_trend": {
+      "title": "Pression d'eau en baisse lente",
+      "message": "La pression d'eau perd environ __perWeek__ bar par semaine (__pressure__ bar aujourd'hui). À ce rythme, elle atteint __min__ bar dans __days__ jours environ. Cherchez une petite fuite, une soupape qui goutte ou un vase d'expansion à regonfler."
+    },
+    "flow_trend": {
+      "title": "Débit d'eau en baisse",
+      "message": "À vitesse de pompe égale, le circuit laisse passer __drop__ % d'eau de moins que la semaine d'avant (__flow__ L/min à pleine vitesse, contre __reference__). Nettoyez le filtre ou le pot à boues du circuit de chauffage et purgez l'air."
+    },
+    "cop_trend": {
+      "title": "Rendement en baisse",
+      "message": "Ces derniers jours le COP était de __cop__, contre __reference__ les jours précédents par environ __outdoor__ °C dehors (-__drop__ %). Nettoyez la batterie extérieure ; si les réglages de température d'eau n'ont pas changé, faites contrôler l'unité."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "subtitle": "Comment l'app lit votre pompe à chaleur sur CSNet Manager.",
+    "poll_interval": "Lire CSNet Manager toutes les",
+    "poll_interval_hint": "CSNet Manager est une API web non officielle : lire moins souvent limite la charge. Toutes les minutes donne la surveillance la plus précise ; toutes les 5 ou 10 minutes suffit pour les Flows, mais des cycles courts et des dégivrages brefs peuvent alors passer inaperçus.",
+    "minutes_1": "1 minute",
+    "minutes_2": "2 minutes",
+    "minutes_5": "5 minutes",
+    "minutes_10": "10 minutes",
+    "save": "Enregistrer",
+    "saved": "Enregistré"
   }
 }

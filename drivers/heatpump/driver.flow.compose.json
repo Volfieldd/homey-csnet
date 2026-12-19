@@ -107,6 +107,30 @@
       }
     },
     {
+      "id": "heatpump_backup_heater_started",
+      "title": {
+        "en": "The backup heater started",
+        "fr": "L'appoint électrique a démarré",
+        "nl": "De bijverwarming is gestart",
+        "de": "Der Zuheizer hat eingeschaltet"
+      },
+      "hint": {
+        "en": "The electric backup heater of the heating (or a boiler) took over or helps the heat pump: it costs far more than the heat pump's heat.",
+        "fr": "L'appoint électrique du chauffage (ou une chaudière) prend le relais ou aide la pompe à chaleur : sa chaleur coûte bien plus cher que celle de la pompe.",
+        "nl": "De elektrische bijverwarming (of een ketel) neemt het over of helpt de warmtepomp: die warmte kost veel meer dan die van de warmtepomp.",
+        "de": "Der elektrische Zuheizer (oder ein Kessel) übernimmt oder hilft der Wärmepumpe: seine Wärme kostet viel mehr als die der Wärmepumpe."
+      }
+    },
+    {
+      "id": "heatpump_backup_heater_stopped",
+      "title": {
+        "en": "The backup heater stopped",
+        "fr": "L'appoint électrique s'est arrêté",
+        "nl": "De bijverwarming is gestopt",
+        "de": "Der Zuheizer hat ausgeschaltet"
+      }
+    },
+    {
       "id": "heatpump_reading_changed",
       "title": {
         "en": "A reading changed",
@@ -243,6 +267,96 @@
                 "fr": "le COP sur 12 mois",
                 "nl": "COP over 12 maanden",
                 "de": "COP über 12 Monate"
+              }
+            },
+            {
+              "id": "outdoor_average",
+              "title": {
+                "en": "average outdoor temperature",
+                "fr": "la température extérieure moyenne",
+                "nl": "gemiddelde buitentemperatuur",
+                "de": "mittlere Außentemperatur"
+              }
+            },
+            {
+              "id": "exchanger_out",
+              "title": {
+                "en": "heat pump outlet water temperature",
+                "fr": "la température d'eau en sortie de pompe à chaleur",
+                "nl": "watertemperatuur uit de warmtepomp",
+                "de": "Wassertemperatur am Wärmepumpenaustritt"
+              }
+            },
+            {
+              "id": "discharge",
+              "title": {
+                "en": "compressor discharge temperature",
+                "fr": "la température de refoulement du compresseur",
+                "nl": "persgastemperatuur compressor",
+                "de": "Heißgastemperatur des Verdichters"
+              }
+            },
+            {
+              "id": "evaporator",
+              "title": {
+                "en": "evaporator temperature",
+                "fr": "la température de l'évaporateur",
+                "nl": "verdampertemperatuur",
+                "de": "Verdampfertemperatur"
+              }
+            },
+            {
+              "id": "gas",
+              "title": {
+                "en": "refrigerant gas pipe temperature",
+                "fr": "la température de la ligne gaz",
+                "nl": "temperatuur gasleiding",
+                "de": "Temperatur der Gasleitung"
+              }
+            },
+            {
+              "id": "liquid",
+              "title": {
+                "en": "refrigerant liquid pipe temperature",
+                "fr": "la température de la ligne liquide",
+                "nl": "temperatuur vloeistofleiding",
+                "de": "Temperatur der Flüssigkeitsleitung"
+              }
+            },
+            {
+              "id": "compressor_current",
+              "title": {
+                "en": "compressor current",
+                "fr": "le courant du compresseur",
+                "nl": "compressorstroom",
+                "de": "Verdichterstrom"
+              }
+            },
+            {
+              "id": "discharge_pressure",
+              "title": {
+                "en": "refrigerant high pressure",
+                "fr": "la haute pression du fluide",
+                "nl": "hoge druk koudemiddel",
+                "de": "Hochdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "suction_pressure",
+              "title": {
+                "en": "refrigerant low pressure",
+                "fr": "la basse pression du fluide",
+                "nl": "lage druk koudemiddel",
+                "de": "Niederdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "heat_power",
+              "title": {
+                "en": "heat output (estimated)",
+                "fr": "la puissance thermique (estimée)",
+                "nl": "warmtevermogen (geschat)",
+                "de": "Heizleistung (geschätzt)"
               }
             }
           ]
@@ -423,6 +537,78 @@
                 "nl": "korte cycli",
                 "de": "kurze Takte"
               }
+            },
+            {
+              "id": "discharge_high",
+              "title": {
+                "en": "high discharge temperature",
+                "fr": "refoulement trop chaud",
+                "nl": "hoge persgastemperatuur",
+                "de": "hohe Heißgastemperatur"
+              }
+            },
+            {
+              "id": "refrigerant",
+              "title": {
+                "en": "signs of refrigerant shortage",
+                "fr": "signes de manque de fluide",
+                "nl": "tekenen van koudemiddeltekort",
+                "de": "Anzeichen von Kältemittelmangel"
+              }
+            },
+            {
+              "id": "defrost_long",
+              "title": {
+                "en": "defrost too long",
+                "fr": "dégivrage trop long",
+                "nl": "te lange ontdooibeurt",
+                "de": "zu lange Abtauung"
+              }
+            },
+            {
+              "id": "defrost_frequent",
+              "title": {
+                "en": "defrosts too frequent",
+                "fr": "dégivrages trop fréquents",
+                "nl": "te vaak ontdooien",
+                "de": "zu häufiges Abtauen"
+              }
+            },
+            {
+              "id": "backup_heater",
+              "title": {
+                "en": "backup heater in mild weather",
+                "fr": "appoint électrique par temps doux",
+                "nl": "bijverwarming bij zacht weer",
+                "de": "Zuheizer bei mildem Wetter"
+              }
+            },
+            {
+              "id": "pressure_trend",
+              "title": {
+                "en": "pressure slowly falling",
+                "fr": "pression en baisse lente",
+                "nl": "druk daalt langzaam",
+                "de": "Druck sinkt langsam"
+              }
+            },
+            {
+              "id": "flow_trend",
+              "title": {
+                "en": "water flow falling",
+                "fr": "débit en baisse",
+                "nl": "debiet daalt",
+                "de": "Durchfluss sinkt"
+              }
+            },
+            {
+              "id": "cop_trend",
+              "title": {
+                "en": "efficiency (COP) falling",
+                "fr": "rendement (COP) en baisse",
+                "nl": "rendement (COP) daalt",
+                "de": "Effizienz (COP) sinkt"
+              }
             }
           ]
         }
@@ -583,6 +769,78 @@
                 "nl": "korte cycli",
                 "de": "kurze Takte"
               }
+            },
+            {
+              "id": "discharge_high",
+              "title": {
+                "en": "high discharge temperature",
+                "fr": "refoulement trop chaud",
+                "nl": "hoge persgastemperatuur",
+                "de": "hohe Heißgastemperatur"
+              }
+            },
+            {
+              "id": "refrigerant",
+              "title": {
+                "en": "signs of refrigerant shortage",
+                "fr": "signes de manque de fluide",
+                "nl": "tekenen van koudemiddeltekort",
+                "de": "Anzeichen von Kältemittelmangel"
+              }
+            },
+            {
+              "id": "defrost_long",
+              "title": {
+                "en": "defrost too long",
+                "fr": "dégivrage trop long",
+                "nl": "te lange ontdooibeurt",
+                "de": "zu lange Abtauung"
+              }
+            },
+            {
+              "id": "defrost_frequent",
+              "title": {
+                "en": "defrosts too frequent",
+                "fr": "dégivrages trop fréquents",
+                "nl": "te vaak ontdooien",
+                "de": "zu häufiges Abtauen"
+              }
+            },
+            {
+              "id": "backup_heater",
+              "title": {
+                "en": "backup heater in mild weather",
+                "fr": "appoint électrique par temps doux",
+                "nl": "bijverwarming bij zacht weer",
+                "de": "Zuheizer bei mildem Wetter"
+              }
+            },
+            {
+              "id": "pressure_trend",
+              "title": {
+                "en": "pressure slowly falling",
+                "fr": "pression en baisse lente",
+                "nl": "druk daalt langzaam",
+                "de": "Druck sinkt langsam"
+              }
+            },
+            {
+              "id": "flow_trend",
+              "title": {
+                "en": "water flow falling",
+                "fr": "débit en baisse",
+                "nl": "debiet daalt",
+                "de": "Durchfluss sinkt"
+              }
+            },
+            {
+              "id": "cop_trend",
+              "title": {
+                "en": "efficiency (COP) falling",
+                "fr": "rendement (COP) en baisse",
+                "nl": "rendement (COP) daalt",
+                "de": "Effizienz (COP) sinkt"
+              }
             }
           ]
         }
@@ -738,6 +996,96 @@
                 "fr": "le COP sur 12 mois",
                 "nl": "COP over 12 maanden",
                 "de": "COP über 12 Monate"
+              }
+            },
+            {
+              "id": "outdoor_average",
+              "title": {
+                "en": "average outdoor temperature",
+                "fr": "la température extérieure moyenne",
+                "nl": "gemiddelde buitentemperatuur",
+                "de": "mittlere Außentemperatur"
+              }
+            },
+            {
+              "id": "exchanger_out",
+              "title": {
+                "en": "heat pump outlet water temperature",
+                "fr": "la température d'eau en sortie de pompe à chaleur",
+                "nl": "watertemperatuur uit de warmtepomp",
+                "de": "Wassertemperatur am Wärmepumpenaustritt"
+              }
+            },
+            {
+              "id": "discharge",
+              "title": {
+                "en": "compressor discharge temperature",
+                "fr": "la température de refoulement du compresseur",
+                "nl": "persgastemperatuur compressor",
+                "de": "Heißgastemperatur des Verdichters"
+              }
+            },
+            {
+              "id": "evaporator",
+              "title": {
+                "en": "evaporator temperature",
+                "fr": "la température de l'évaporateur",
+                "nl": "verdampertemperatuur",
+                "de": "Verdampfertemperatur"
+              }
+            },
+            {
+              "id": "gas",
+              "title": {
+                "en": "refrigerant gas pipe temperature",
+                "fr": "la température de la ligne gaz",
+                "nl": "temperatuur gasleiding",
+                "de": "Temperatur der Gasleitung"
+              }
+            },
+            {
+              "id": "liquid",
+              "title": {
+                "en": "refrigerant liquid pipe temperature",
+                "fr": "la température de la ligne liquide",
+                "nl": "temperatuur vloeistofleiding",
+                "de": "Temperatur der Flüssigkeitsleitung"
+              }
+            },
+            {
+              "id": "compressor_current",
+              "title": {
+                "en": "compressor current",
+                "fr": "le courant du compresseur",
+                "nl": "compressorstroom",
+                "de": "Verdichterstrom"
+              }
+            },
+            {
+              "id": "discharge_pressure",
+              "title": {
+                "en": "refrigerant high pressure",
+                "fr": "la haute pression du fluide",
+                "nl": "hoge druk koudemiddel",
+                "de": "Hochdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "suction_pressure",
+              "title": {
+                "en": "refrigerant low pressure",
+                "fr": "la basse pression du fluide",
+                "nl": "lage druk koudemiddel",
+                "de": "Niederdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "heat_power",
+              "title": {
+                "en": "heat output (estimated)",
+                "fr": "la puissance thermique (estimée)",
+                "nl": "warmtevermogen (geschat)",
+                "de": "Heizleistung (geschätzt)"
               }
             }
           ]
@@ -912,6 +1260,96 @@
                 "nl": "COP over 12 maanden",
                 "de": "COP über 12 Monate"
               }
+            },
+            {
+              "id": "outdoor_average",
+              "title": {
+                "en": "average outdoor temperature",
+                "fr": "la température extérieure moyenne",
+                "nl": "gemiddelde buitentemperatuur",
+                "de": "mittlere Außentemperatur"
+              }
+            },
+            {
+              "id": "exchanger_out",
+              "title": {
+                "en": "heat pump outlet water temperature",
+                "fr": "la température d'eau en sortie de pompe à chaleur",
+                "nl": "watertemperatuur uit de warmtepomp",
+                "de": "Wassertemperatur am Wärmepumpenaustritt"
+              }
+            },
+            {
+              "id": "discharge",
+              "title": {
+                "en": "compressor discharge temperature",
+                "fr": "la température de refoulement du compresseur",
+                "nl": "persgastemperatuur compressor",
+                "de": "Heißgastemperatur des Verdichters"
+              }
+            },
+            {
+              "id": "evaporator",
+              "title": {
+                "en": "evaporator temperature",
+                "fr": "la température de l'évaporateur",
+                "nl": "verdampertemperatuur",
+                "de": "Verdampfertemperatur"
+              }
+            },
+            {
+              "id": "gas",
+              "title": {
+                "en": "refrigerant gas pipe temperature",
+                "fr": "la température de la ligne gaz",
+                "nl": "temperatuur gasleiding",
+                "de": "Temperatur der Gasleitung"
+              }
+            },
+            {
+              "id": "liquid",
+              "title": {
+                "en": "refrigerant liquid pipe temperature",
+                "fr": "la température de la ligne liquide",
+                "nl": "temperatuur vloeistofleiding",
+                "de": "Temperatur der Flüssigkeitsleitung"
+              }
+            },
+            {
+              "id": "compressor_current",
+              "title": {
+                "en": "compressor current",
+                "fr": "le courant du compresseur",
+                "nl": "compressorstroom",
+                "de": "Verdichterstrom"
+              }
+            },
+            {
+              "id": "discharge_pressure",
+              "title": {
+                "en": "refrigerant high pressure",
+                "fr": "la haute pression du fluide",
+                "nl": "hoge druk koudemiddel",
+                "de": "Hochdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "suction_pressure",
+              "title": {
+                "en": "refrigerant low pressure",
+                "fr": "la basse pression du fluide",
+                "nl": "lage druk koudemiddel",
+                "de": "Niederdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "heat_power",
+              "title": {
+                "en": "heat output (estimated)",
+                "fr": "la puissance thermique (estimée)",
+                "nl": "warmtevermogen (geschat)",
+                "de": "Heizleistung (geschätzt)"
+              }
             }
           ]
         },
@@ -952,6 +1390,15 @@
         "fr": "Le dégivrage !{{est|n'est pas}} en cours",
         "nl": "Ontdooien is !{{|niet}} bezig",
         "de": "Abtauen läuft !{{|nicht}}"
+      }
+    },
+    {
+      "id": "heatpump_backup_heater_running",
+      "title": {
+        "en": "The backup heater !{{is|is not}} running",
+        "fr": "L'appoint électrique !{{est|n'est pas}} en marche",
+        "nl": "De bijverwarming is !{{|niet}} aan",
+        "de": "Der Zuheizer ist !{{|nicht}} eingeschaltet"
       }
     },
     {
@@ -1092,6 +1539,96 @@
                 "nl": "COP over 12 maanden",
                 "de": "COP über 12 Monate"
               }
+            },
+            {
+              "id": "outdoor_average",
+              "title": {
+                "en": "average outdoor temperature",
+                "fr": "la température extérieure moyenne",
+                "nl": "gemiddelde buitentemperatuur",
+                "de": "mittlere Außentemperatur"
+              }
+            },
+            {
+              "id": "exchanger_out",
+              "title": {
+                "en": "heat pump outlet water temperature",
+                "fr": "la température d'eau en sortie de pompe à chaleur",
+                "nl": "watertemperatuur uit de warmtepomp",
+                "de": "Wassertemperatur am Wärmepumpenaustritt"
+              }
+            },
+            {
+              "id": "discharge",
+              "title": {
+                "en": "compressor discharge temperature",
+                "fr": "la température de refoulement du compresseur",
+                "nl": "persgastemperatuur compressor",
+                "de": "Heißgastemperatur des Verdichters"
+              }
+            },
+            {
+              "id": "evaporator",
+              "title": {
+                "en": "evaporator temperature",
+                "fr": "la température de l'évaporateur",
+                "nl": "verdampertemperatuur",
+                "de": "Verdampfertemperatur"
+              }
+            },
+            {
+              "id": "gas",
+              "title": {
+                "en": "refrigerant gas pipe temperature",
+                "fr": "la température de la ligne gaz",
+                "nl": "temperatuur gasleiding",
+                "de": "Temperatur der Gasleitung"
+              }
+            },
+            {
+              "id": "liquid",
+              "title": {
+                "en": "refrigerant liquid pipe temperature",
+                "fr": "la température de la ligne liquide",
+                "nl": "temperatuur vloeistofleiding",
+                "de": "Temperatur der Flüssigkeitsleitung"
+              }
+            },
+            {
+              "id": "compressor_current",
+              "title": {
+                "en": "compressor current",
+                "fr": "le courant du compresseur",
+                "nl": "compressorstroom",
+                "de": "Verdichterstrom"
+              }
+            },
+            {
+              "id": "discharge_pressure",
+              "title": {
+                "en": "refrigerant high pressure",
+                "fr": "la haute pression du fluide",
+                "nl": "hoge druk koudemiddel",
+                "de": "Hochdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "suction_pressure",
+              "title": {
+                "en": "refrigerant low pressure",
+                "fr": "la basse pression du fluide",
+                "nl": "lage druk koudemiddel",
+                "de": "Niederdruck des Kältemittels"
+              }
+            },
+            {
+              "id": "heat_power",
+              "title": {
+                "en": "heat output (estimated)",
+                "fr": "la puissance thermique (estimée)",
+                "nl": "warmtevermogen (geschat)",
+                "de": "Heizleistung (geschätzt)"
+              }
             }
           ]
         },
@@ -1218,6 +1755,78 @@
                 "fr": "cycles courts",
                 "nl": "korte cycli",
                 "de": "kurze Takte"
+              }
+            },
+            {
+              "id": "discharge_high",
+              "title": {
+                "en": "high discharge temperature",
+                "fr": "refoulement trop chaud",
+                "nl": "hoge persgastemperatuur",
+                "de": "hohe Heißgastemperatur"
+              }
+            },
+            {
+              "id": "refrigerant",
+              "title": {
+                "en": "signs of refrigerant shortage",
+                "fr": "signes de manque de fluide",
+                "nl": "tekenen van koudemiddeltekort",
+                "de": "Anzeichen von Kältemittelmangel"
+              }
+            },
+            {
+              "id": "defrost_long",
+              "title": {
+                "en": "defrost too long",
+                "fr": "dégivrage trop long",
+                "nl": "te lange ontdooibeurt",
+                "de": "zu lange Abtauung"
+              }
+            },
+            {
+              "id": "defrost_frequent",
+              "title": {
+                "en": "defrosts too frequent",
+                "fr": "dégivrages trop fréquents",
+                "nl": "te vaak ontdooien",
+                "de": "zu häufiges Abtauen"
+              }
+            },
+            {
+              "id": "backup_heater",
+              "title": {
+                "en": "backup heater in mild weather",
+                "fr": "appoint électrique par temps doux",
+                "nl": "bijverwarming bij zacht weer",
+                "de": "Zuheizer bei mildem Wetter"
+              }
+            },
+            {
+              "id": "pressure_trend",
+              "title": {
+                "en": "pressure slowly falling",
+                "fr": "pression en baisse lente",
+                "nl": "druk daalt langzaam",
+                "de": "Druck sinkt langsam"
+              }
+            },
+            {
+              "id": "flow_trend",
+              "title": {
+                "en": "water flow falling",
+                "fr": "débit en baisse",
+                "nl": "debiet daalt",
+                "de": "Durchfluss sinkt"
+              }
+            },
+            {
+              "id": "cop_trend",
+              "title": {
+                "en": "efficiency (COP) falling",
+                "fr": "rendement (COP) en baisse",
+                "nl": "rendement (COP) daalt",
+                "de": "Effizienz (COP) sinkt"
               }
             }
           ]

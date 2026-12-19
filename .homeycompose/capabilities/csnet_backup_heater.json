@@ -1,0 +1,26 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Backup heater",
+    "fr": "Appoint électrique",
+    "nl": "Elektrische bijverwarming",
+    "de": "Elektrischer Zuheizer"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_backup_heater.svg",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Backup heater on",
+    "fr": "Appoint en marche",
+    "nl": "Bijverwarming aan",
+    "de": "Zuheizer ein"
+  },
+  "insightsTitleFalse": {
+    "en": "Backup heater off",
+    "fr": "Appoint arrêté",
+    "nl": "Bijverwarming uit",
+    "de": "Zuheizer aus"
+  }
+}

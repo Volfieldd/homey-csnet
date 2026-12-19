@@ -409,6 +409,120 @@
             "nl": "Meldt een probleem als CSNet Manager 30 minuten niets van het toestel heeft gehoord (stroomstoring, wifi, ATW-IOT-01-module).",
             "de": "Meldet ein Problem, wenn CSNet Manager seit 30 Minuten nichts vom Gerät gehört hat (Stromausfall, WLAN, Modul ATW-IOT-01)."
           }
+        },
+        {
+          "id": "health_compressor",
+          "type": "checkbox",
+          "value": true,
+          "label": {
+            "en": "Watch the compressor and defrosts",
+            "fr": "Surveiller le compresseur et les dégivrages",
+            "nl": "Compressor en ontdooien bewaken",
+            "de": "Verdichter und Abtauen überwachen"
+          },
+          "hint": {
+            "en": "A warning when the gas leaving the compressor stays too hot, when a defrost lasts over 15 minutes, or when the unit defrosts more than 4 times in 2 hours (outdoor coil dirty or iced, fan, sensor).",
+            "fr": "Un avertissement quand le gaz en sortie de compresseur reste trop chaud, quand un dégivrage dure plus de 15 minutes, ou quand l'unité dégivre plus de 4 fois en 2 heures (batterie extérieure encrassée ou prise en glace, ventilateur, sonde).",
+            "nl": "Een waarschuwing als het gas uit de compressor te heet blijft, als een ontdooibeurt langer dan 15 minuten duurt, of als het toestel meer dan 4 keer in 2 uur ontdooit (buitenunit vuil of bevroren, ventilator, sensor).",
+            "de": "Eine Warnung, wenn das Gas am Verdichteraustritt zu heiß bleibt, wenn eine Abtauung über 15 Minuten dauert oder wenn das Gerät mehr als 4-mal in 2 Stunden abtaut (Außenregister verschmutzt oder vereist, Lüfter, Fühler)."
+          }
+        },
+        {
+          "id": "health_discharge_max",
+          "type": "number",
+          "value": 100,
+          "min": 60,
+          "max": 130,
+          "step": 1,
+          "units": {
+            "en": "°C"
+          },
+          "label": {
+            "en": "Highest discharge temperature",
+            "fr": "Température de refoulement maximale",
+            "nl": "Hoogste persgastemperatuur",
+            "de": "Höchste Heißgastemperatur"
+          },
+          "hint": {
+            "en": "A warning over this temperature for 10 minutes. Usually 60 to 90 °C; the compressor protects itself around 110 to 120 °C.",
+            "fr": "Un avertissement au-dessus de cette température pendant 10 minutes. En général 60 à 90 °C ; le compresseur se protège vers 110 à 120 °C.",
+            "nl": "Een waarschuwing boven deze temperatuur gedurende 10 minuten. Meestal 60 tot 90 °C; de compressor beveiligt zich rond 110 tot 120 °C.",
+            "de": "Eine Warnung über dieser Temperatur nach 10 Minuten. Meist 60 bis 90 °C; der Verdichter schützt sich bei etwa 110 bis 120 °C."
+          }
+        },
+        {
+          "id": "health_refrigerant",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Watch for refrigerant shortage (experimental)",
+            "fr": "Surveiller un manque de fluide (expérimental)",
+            "nl": "Koudemiddeltekort bewaken (experimenteel)",
+            "de": "Kältemittelmangel überwachen (experimentell)"
+          },
+          "hint": {
+            "en": "A warning when, for an hour of steady running, the gas leaves the compressor over 50 °C hotter than the water and the outdoor coil runs over 14 °C colder than the air: the usual signs of a leak. Rough thresholds: off by default.",
+            "fr": "Un avertissement quand, pendant une heure de marche stable, le gaz sort du compresseur plus de 50 °C au-dessus de l'eau et que la batterie extérieure est plus de 14 °C sous l'air : les signes habituels d'une fuite. Seuils approximatifs : désactivé par défaut.",
+            "nl": "Een waarschuwing als, gedurende een uur stabiel draaien, het gas de compressor meer dan 50 °C warmer dan het water verlaat en de buitenunit meer dan 14 °C kouder dan de lucht is: de gebruikelijke tekenen van een lek. Ruwe drempels: standaard uit.",
+            "de": "Eine Warnung, wenn bei einer Stunde stabilem Lauf das Gas den Verdichter über 50 °C heißer als das Wasser verlässt und das Außenregister über 14 °C kälter als die Luft ist: die üblichen Zeichen eines Lecks. Grobe Schwellen: standardmäßig aus."
+          }
+        },
+        {
+          "id": "health_backup_heater",
+          "type": "checkbox",
+          "value": true,
+          "label": {
+            "en": "Watch the backup heater",
+            "fr": "Surveiller l'appoint électrique",
+            "nl": "Bijverwarming bewaken",
+            "de": "Zuheizer überwachen"
+          },
+          "hint": {
+            "en": "A warning when the electric backup heater (or a boiler) runs over an hour while it is mild outside: the heat pump may not cope, or the backup heater is set to start too early.",
+            "fr": "Un avertissement quand l'appoint électrique (ou une chaudière) tourne plus d'une heure alors qu'il fait doux dehors : la pompe à chaleur peine peut-être, ou l'appoint est réglé pour démarrer trop tôt.",
+            "nl": "Een waarschuwing als de elektrische bijverwarming (of een ketel) meer dan een uur draait terwijl het buiten zacht is: de warmtepomp redt het misschien niet, of de bijverwarming staat te vroeg ingesteld.",
+            "de": "Eine Warnung, wenn der elektrische Zuheizer (oder ein Kessel) über eine Stunde läuft, obwohl es draußen mild ist: die Wärmepumpe schafft es vielleicht nicht, oder der Zuheizer ist zu früh eingestellt."
+          }
+        },
+        {
+          "id": "health_backup_outdoor",
+          "type": "number",
+          "value": 5,
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "units": {
+            "en": "°C"
+          },
+          "label": {
+            "en": "Backup heater not needed above",
+            "fr": "Appoint inutile au-dessus de",
+            "nl": "Bijverwarming niet nodig boven",
+            "de": "Zuheizer unnötig über"
+          },
+          "hint": {
+            "en": "Outdoor temperature above which the backup heater should not run. Your installer may have set a lower point (often -5 to 0 °C).",
+            "fr": "Température extérieure au-dessus de laquelle l'appoint ne devrait pas tourner. Votre installateur a peut-être réglé un point plus bas (souvent -5 à 0 °C).",
+            "nl": "Buitentemperatuur waarboven de bijverwarming niet zou moeten draaien. Je installateur heeft misschien een lager punt ingesteld (vaak -5 tot 0 °C).",
+            "de": "Außentemperatur, über der der Zuheizer nicht laufen sollte. Ihr Installateur hat vielleicht einen tieferen Punkt eingestellt (oft -5 bis 0 °C)."
+          }
+        },
+        {
+          "id": "health_trends",
+          "type": "checkbox",
+          "value": true,
+          "label": {
+            "en": "Watch the trends over the days",
+            "fr": "Surveiller les tendances sur plusieurs jours",
+            "nl": "Trends over meerdere dagen bewaken",
+            "de": "Trends über mehrere Tage überwachen"
+          },
+          "hint": {
+            "en": "Each day is summed up and compared with the days before, to warn before a fault: the water pressure going down a little every day (it tells when it will reach the lowest pressure), less water flowing at the same pump speed than the week before, a lower COP than on days of the same outdoor temperature. Needs 5 days of readings at least.",
+            "fr": "Chaque journée est résumée et comparée aux précédentes, pour prévenir avant la panne : une pression qui baisse un peu chaque jour (avec le nombre de jours avant la pression minimale), moins d'eau à vitesse de pompe égale que la semaine d'avant, un COP plus bas que les jours de même température extérieure. Il faut au moins 5 jours de relevés.",
+            "nl": "Elke dag wordt samengevat en met de vorige dagen vergeleken, om vóór een storing te waarschuwen: een druk die elke dag iets daalt (met het aantal dagen tot de laagste druk), minder water bij dezelfde pompsnelheid dan de week ervoor, een lagere COP dan op dagen met dezelfde buitentemperatuur. Er zijn minstens 5 dagen metingen nodig.",
+            "de": "Jeder Tag wird zusammengefasst und mit den Vortagen verglichen, um vor einer Störung zu warnen: ein Druck, der jeden Tag etwas sinkt (mit der Zahl der Tage bis zum niedrigsten Druck), weniger Wasser bei gleicher Pumpendrehzahl als in der Vorwoche, ein niedrigerer COP als an Tagen mit gleicher Außentemperatur. Mindestens 5 Tage Messwerte nötig."
+          }
         }
       ]
     }

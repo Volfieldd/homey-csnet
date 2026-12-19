@@ -140,7 +140,8 @@ describe('checkHealth', () => {
 
   it('does not count defrosting or cooling as heating', () => {
     let result = run(emptyHealthState(), 0, 120, { waterOut: 30, waterIn: 32, defrosting: true });
-    assert.deepEqual(result.raised, []);
+    // two hours of defrost is a fault of its own, but not "no heat"
+    assert.deepEqual(checks(result.raised), ['defrost_long']);
     result = run(emptyHealthState(), 0, 200, {
       cooling: true, waterOut: 12, waterIn: 15, waterTarget: 18,
     });
@@ -257,5 +258,117 @@ describe('health summary', () => {
     assert.equal(settings.enabled.pressure_drop, false);
     assert.equal(settings.enabled.short_cycling, false);
     assert.equal(settings.enabled.no_heat, true);
+  });
+});
+
+describe('checkHealth: compressor, defrosts, backup heater', () => {
+  it('warns when the discharge stays over its limit for 10 minutes, and ends 5 °C under it', () => {
+    let result = run(emptyHealthState(), 0, 9, { discharge: 104 });
+    assert.deepEqual(result.raised, []);
+    result = run(result.state, 10, 10, { discharge: 104 });
+    assert.deepEqual(checks(result.raised), ['discharge_high']);
+    assert.deepEqual(result.raised[0]?.values, { temperature: 104, max: 100 });
+    result = run(result.state, 11, 20, { discharge: 97 });
+    assert.deepEqual(result.resolved, []);
+    result = run(result.state, 21, 21, { discharge: 94 });
+    assert.deepEqual(checks(result.resolved), ['discharge_high']);
+  });
+
+  it('warns about a defrost longer than 15 minutes, once', () => {
+    let result = run(emptyHealthState(), 0, 30);
+    result = run(result.state, 31, 46, { defrosting: true });
+    assert.deepEqual(result.raised, [], '15 minutes is still fine');
+    result = run(result.state, 47, 47, { defrosting: true });
+    assert.deepEqual(checks(result.raised), ['defrost_long']);
+    result = run(result.state, 48, 60, { defrosting: true });
+    assert.deepEqual(result.raised, []);
+    // over once no long defrost has been seen for 3 hours
+    result = run(result.state, 61, 200);
+    assert.deepEqual(result.resolved, []);
+    result = run(result.state, 201, 250);
+    assert.deepEqual(checks(result.resolved), ['defrost_long']);
+  });
+
+  it('accepts normal defrosts, warns when they come too often', () => {
+    // a 5-minute defrost every 40 minutes: 3 in 2 hours
+    let result = run(emptyHealthState(), 0, 240, (minute) => ({ defrosting: minute % 40 >= 35 }));
+    assert.deepEqual(result.raised, []);
+    // one every 20 minutes: 6 in 2 hours
+    result = run(result.state, 241, 400, (minute) => ({ defrosting: minute % 20 >= 17 }));
+    assert.deepEqual(checks(result.raised), ['defrost_frequent']);
+    assert.equal(result.raised[0]?.values.limit, 4);
+    result = run(result.state, 401, 600);
+    assert.deepEqual(checks(result.resolved), ['defrost_frequent']);
+  });
+
+  it('warns when the backup heater runs an hour in mild weather only', () => {
+    let result = run(emptyHealthState(), 0, 120, { backupHeater: true, outdoor: -8 });
+    assert.deepEqual(result.raised, []);
+    result = run(emptyHealthState(), 0, 60, { backupHeater: true, outdoor: 9 });
+    assert.deepEqual(checks(result.raised), ['backup_heater']);
+    assert.deepEqual(result.raised[0]?.values, { outdoor: 9, min: 5, minutes: 60 });
+    result = run(result.state, 61, 61, { backupHeater: false, outdoor: 9 });
+    assert.deepEqual(checks(result.resolved), ['backup_heater']);
+  });
+
+  it('looks for a refrigerant shortage only when asked, on a steady run', () => {
+    const short = {
+      discharge: 92, waterOut: 38, outdoor: 5, evaporator: -12,
+    };
+    const asked: HealthSettings = { ...DEFAULT_HEALTH_SETTINGS, enabled: { ...DEFAULT_HEALTH_SETTINGS.enabled, refrigerant: true } };
+    let result = run(emptyHealthState(), 0, 120, short);
+    assert.deepEqual(result.raised, [], 'off by default');
+    // 15 minutes to settle, then an hour
+    result = run(emptyHealthState(), 0, 74, short, asked);
+    assert.deepEqual(result.raised, []);
+    result = run(result.state, 75, 75, short, asked);
+    assert.deepEqual(checks(result.raised), ['refrigerant']);
+    assert.deepEqual(result.raised[0]?.values, {
+      discharge: 92, water: 38, dischargeGap: 54, evaporator: -12, outdoor: 5, evaporatorGap: 17,
+    });
+    result = run(result.state, 76, 76, {
+      discharge: 70, waterOut: 38, outdoor: 5, evaporator: -1,
+    }, asked);
+    assert.deepEqual(checks(result.resolved), ['refrigerant']);
+  });
+
+  it('does not take a healthy run for a refrigerant shortage', () => {
+    const asked: HealthSettings = { ...DEFAULT_HEALTH_SETTINGS, enabled: { ...DEFAULT_HEALTH_SETTINGS.enabled, refrigerant: true } };
+    // real readings, 16 December 2026: discharge 66 °C, water 39 °C, coil 4 °C at 7 °C
+    const result = run(emptyHealthState(), 0, 300, { discharge: 66, outdoor: 7, evaporator: 4 }, asked);
+    assert.deepEqual(result.raised, []);
+  });
+
+  it('reads the new settings, with the refrigerant check off unless ticked', () => {
+    const settings = healthSettings({ health_compressor: false, health_discharge_max: 90, health_backup_outdoor: -2 });
+    assert.equal(settings.enabled.discharge_high, false);
+    assert.equal(settings.enabled.defrost_frequent, false);
+    assert.equal(settings.enabled.refrigerant, false);
+    assert.equal(settings.dischargeMax, 90);
+    assert.equal(settings.backupOutdoorMin, -2);
+    assert.equal(healthSettings({ health_refrigerant: true }).enabled.refrigerant, true);
+    assert.equal(healthSettings({ health_trends: false }).enabled.cop_trend, false);
+    assert.equal(healthSettings({ health_discharge_max: 500 }).dischargeMax, 100);
+  });
+
+  it('raises a trend from the days given with the sample', () => {
+    const history = Array.from({ length: 10 }, (_, index) => ({
+      day: `2026-12-${String(6 + index).padStart(2, '0')}`,
+      pressureLow: 1.6 - index * 0.03,
+      flowAtFullSpeed: null,
+      outdoor: null,
+      compressorMinutes: 0,
+      starts: 0,
+      defrosts: 0,
+      defrostMinutes: 0,
+      backupMinutes: 0,
+      heat: null,
+      electricity: null,
+    }));
+    const result = run(emptyHealthState(), 0, 0, { history, today: '2026-12-16' });
+    assert.deepEqual(checks(result.raised), ['pressure_trend']);
+    assert.equal(result.raised[0]?.values.perWeek, 0.21);
+    // 1.33 bar now, 0.03 bar a day: 1 bar in 11 days
+    assert.equal(result.raised[0]?.values.days, 11);
   });
 });
