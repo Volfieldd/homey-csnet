@@ -10,6 +10,7 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 - User guide in German and Dutch.
 - **Dashboard widget** for the heat pump's health: a green, orange or red badge, each problem in progress with when it started and what to check, the unit's own alarm, the water pressure and flow.
 - Heat pump **Health** and **Health details** capabilities, a **Problem detected** alarm for the device's status indicator (Homey's *Problem* alarm: the tile reads "Problem"; also on when the unit raises its own alarm), a Homey warning on the device while a problem is in progress, Flow cards **Problem detected**, **Problem over** and **A problem is in progress**, and a Homey timeline notification for each problem and its end.
+- Heating zone **boost**: Flow cards **Start a boost** (raise the target by 0.5 to 5 °C, for example to store solar surplus as heat in the floor), **End the boost** (takes off exactly what was added, so the target never drifts) and **A boost is running**.
 - Heat pump Flow cards **A reading fell below** and **A reading rose above**, for every reading of *A reading changed*.
 - Icons for the heat pump's own values: water pressure, circulator, compressor and its frequency, defrosting, alarm code and text, heat and electricity totals of the day and month, COP, health; and for the anti-legionella cycle, the operation status and comfort / eco.
 
