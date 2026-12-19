@@ -4,6 +4,8 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Added
 
 - Heat pump **monitoring**: low, high and falling water pressure (a possible leak, compared at the same water temperature), poor water circulation, a compressor that runs without making heat, water staying far under its target, short cycles, and a unit CSNet no longer hears from. Each check waits for the anomaly to last, is raised once until it is over, and can be turned off; the thresholds are device settings.

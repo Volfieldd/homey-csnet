@@ -1,6 +1,6 @@
 {
   "name": "io.github.volfieldd.csnet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Homey app for Hitachi air-to-water heat pumps connected to CSNet Manager (ATW-IOT-01). Unofficial.",
   "keywords": [
