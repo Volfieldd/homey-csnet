@@ -6,15 +6,20 @@
 <link rel="stylesheet" href="forum.css">
 <style>
   body { height: 700px; background: #fff; }
-  .wrap { display: flex; gap: 34px; margin-top: 22px; }
+  .wrap { display: flex; gap: 34px; margin-top: 18px; }
   .left { flex: 1; }
   .right { width: 400px; flex: none; }
   .states { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; font-size: 14px; color: var(--ink-soft); }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  th { text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 0 10px 8px 0; border-bottom: 1px solid var(--line); }
-  td { padding: 8.5px 10px 8.5px 0; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.3; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 8px 10px 3px 0; border-bottom: 1px solid var(--line); }
+  tr:first-child th { padding-top: 0; }
+  td { padding: 3.5px 10px 3.5px 0; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.25; }
+  td:last-child { padding-right: 0; text-align: right; }
   td.check { font-weight: 600; white-space: nowrap; }
-  td.when { color: var(--ink-soft); font-size: 13.5px; }
+  td.when { color: var(--ink-soft); font-size: 12.5px; }
+  td .pill { font-size: 11.5px; padding: 2px 8px; }
+  .new { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #E4EEF8; color: #1F4E79; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 1px; }
+  .lab { color: var(--ink-soft); font-weight: 400; font-size: 12px; }
   .phone {
     background: linear-gradient(160deg, #1F4E79, #0B2140 70%); border-radius: 30px; padding: 22px 16px 18px; height: 486px;
     box-shadow: 0 10px 30px rgba(11, 33, 64, 0.25); position: relative;
@@ -35,45 +40,50 @@
 <body>
 <div class="frame">
   <div class="eyebrow">Health monitoring</div>
-  <h1 class="title">Told about a leak before the unit raises an alarm</h1>
-  <p class="lead">The app checks every reading and waits for an anomaly to last before it tells you, once, until it is over. Every threshold is a device setting.</p>
+  <h1 class="title">Warned before the unit raises an alarm</h1>
+  <p class="lead">Sixteen checks on every reading, and trends over the days for slow faults: a small leak, a clogging filter.</p>
 
   <div class="wrap">
     <div class="left">
-      <div class="states">Health:
-        <span class="pill ok"><span class="dot"></span>OK</span>
-        <span class="pill warn"><span class="dot"></span>To watch</span>
-        <span class="pill problem"><span class="dot"></span>Problem</span>
-      </div>
       <table>
-        <tr><th>Check</th><th>Raised when</th><th></th></tr>
-        <tr><td class="check">Unit not reporting</td><td class="when">CSNet has not heard from the unit for 30 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><th colspan="3">Water circuit</th></tr>
         <tr><td class="check">Low water pressure</td><td class="when">Under the lowest pressure (1 bar) for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Water pressure drop</td><td class="when">−0.2 bar within 3 h, at a comparable water temperature</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Poor water circulation</td><td class="when">Pump running, flow under 5 L/min for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
-        <tr><td class="check">No heat produced</td><td class="when">Compressor on for 45 min, under 1 °C between out and return</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">High water pressure</td><td class="when">Over the highest pressure (2.5 bar) for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
         <tr><td class="check">Water not reaching its target</td><td class="when">More than 5 °C under its target for 2 h of running</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><th colspan="3">Compressor and outdoor unit</th></tr>
+        <tr><td class="check">Unit not reporting</td><td class="when">CSNet has not heard from the unit for 30 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">No heat produced</td><td class="when">Compressor on 45 min, water warmed by under 1 °C</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Short cycles</td><td class="when">More than 6 compressor starts in an hour</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Compressor discharge too hot<span class="new">New</span></td><td class="when">Over 100 °C for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Defrost too long<span class="new">New</span></td><td class="when">A defrost lasting over 15 min</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Defrosts too frequent<span class="new">New</span></td><td class="when">More than 4 defrosts in 2 h</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Backup heater in mild weather<span class="new">New</span></td><td class="when">Running for an hour above 5 °C outside</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Refrigerant shortage<span class="new">New</span></td><td class="when">Hot discharge, cold outdoor coil for 1 h <span class="lab">· off by default</span></td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><th colspan="3">Trends over the days</th></tr>
+        <tr><td class="check">Water pressure slowly falling<span class="new">New</span></td><td class="when">The lowest daily pressure falls, minimum within 60 days</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Water flow falling<span class="new">New</span></td><td class="when">20 % less water at the same pump speed than last week</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Efficiency falling<span class="new">New</span></td><td class="when">COP 20 % under days at the same outdoor temperature</td><td><span class="pill warn">To watch</span></td></tr>
       </table>
     </div>
 
     <div class="right">
       <div class="phone">
         <div class="clock">07:42</div>
-        <div class="date">Tuesday 16 December</div>
+        <div class="date">Saturday 19 December</div>
         <div class="notif">
           <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Flow</span><span>now</span></div>
-          <div class="t">Heat pump: water pressure drop</div>
-          <div class="b">Water pressure fell by 0.24 bar (from 1.45 to 1.21 bar) at the same water temperature. Look for a leak or a dripping safety valve.</div>
+          <div class="t">Heat pump: water pressure slowly falling</div>
+          <div class="b">The water pressure loses about 0.07 bar a week (now 1.32 bar). At this pace it reaches 1 bar in about 32 days. Look for a small leak, a dripping safety valve or an expansion vessel to recharge.</div>
         </div>
         <div class="notif">
           <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Timeline</span><span>now</span></div>
-          <div class="b"><b>Heat pump</b>: Water pressure drop. Water pressure fell by 0.24 bar (from 1.45 to 1.21 bar)…</div>
+          <div class="b"><b>Heat pump</b>: Water pressure slowly falling. The water pressure loses about 0.07 bar a week…</div>
         </div>
         <div class="notif faded">
           <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Timeline</span><span>yesterday</span></div>
-          <div class="b"><b>Heat pump</b>: Short cycles, back to normal.</div>
+          <div class="b"><b>Heat pump</b>: Defrosts too frequent, back to normal.</div>
         </div>
       </div>
       <div class="cap">Illustration: a Flow push notification and the timeline.</div>
