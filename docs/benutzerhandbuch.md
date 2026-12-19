@@ -54,6 +54,11 @@ Ein Heizkreis (C1 oder C2), geregelt über die Raumtemperatur (mit Raumthermosta
 | Komfort / Eco einstellen | Dann |
 | Betrieb hat sich geändert (Token: Betrieb) | Wenn |
 | Der Heizkreis heizt oder kühlt (nicht) | Und |
+| Ein Boost läuft (nicht) | Und |
+| Boost starten: Sollwert um … °C anheben | Dann |
+| Boost beenden | Dann |
+
+**Boost.** *Boost starten* hebt den Sollwert für eine Weile an, zum Beispiel um Solarüberschuss als Wärme im Betonestrich zu speichern; *Boost beenden* nimmt genau das zurück, was er hinzugefügt hat. Ein neuer Boost ersetzt den laufenden (zweimal +0,5 °C ergibt +0,5 °C, nicht +1), ein zwischenzeitlich geänderter Sollwert bleibt erhalten, und der Sollwert driftet nicht, wenn die beiden Karten nicht paarweise laufen. Die Anhebung wird auf die Schrittweite des Heizkreises gerundet (ganze Grad bei wassergeführten Heizkreisen) und in seinen Grenzen gehalten.
 
 **Dashboard-Widget: Heizung.** Fügen Sie es einem Homey-Dashboard hinzu und wählen Sie eine Heizzone. Es zeigt die Temperatur, was der Heizkreis tut (eine Flamme, solange er heizt), einen Sollwert-Schieberegler mit farbigen Bereichen, die Tasten − und +, die Ein/Aus-Taste und, bei Heizkreisen, die es haben, Komfort / Eco:
 

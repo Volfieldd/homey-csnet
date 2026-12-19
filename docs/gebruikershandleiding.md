@@ -54,6 +54,11 @@ Een verwarmingscircuit (C1 of C2), geregeld op de kamertemperatuur (met een kame
 | Comfort / eco instellen | Dan |
 | Werking veranderd (token: Werking) | Wanneer |
 | Het circuit is (niet) aan het verwarmen of koelen | En |
+| Er loopt (geen) boost | En |
+| Boost starten: doeltemperatuur … °C verhogen | Dan |
+| Boost beëindigen | Dan |
+
+**Boost.** *Boost starten* verhoogt de doeltemperatuur een tijdje, bijvoorbeeld om zonne-overschot als warmte in een betonvloer op te slaan; *Boost beëindigen* haalt er precies af wat hij toevoegde. Een nieuwe boost vervangt de lopende (twee keer +0,5 °C geeft +0,5 °C, niet +1), een tussentijds gewijzigde doeltemperatuur blijft behouden, en het doel verloopt niet als de twee kaarten niet in paren draaien. De verhoging wordt afgerond op de stap van het circuit (hele graden bij een watergestuurd circuit) en binnen de grenzen gehouden.
 
 **Dashboard-widget: Verwarming.** Zet hem op een Homey-dashboard en kies een verwarmingszone. Hij toont de temperatuur, wat het circuit doet (een vlam als het verwarmt), een schuifregelaar voor het doel die van kleur verandert per bereik, knoppen − en +, de aan/uit-knop en, op circuits die het hebben, comfort / eco:
 

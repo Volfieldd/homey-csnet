@@ -1,4 +1,5 @@
 import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
+import { endBoost, startBoost } from '../../lib/boost.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { Preset } from '../../lib/csnet/commands.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
@@ -27,6 +28,9 @@ export interface HeatingWidgetState {
   /** The heat pump works for this circuit now. */
   running: boolean;
 }
+
+/** Store key of the boost running: what it added to the target (°C). */
+const BOOST_STORE_KEY = 'boost';
 
 /** The event the widget listens to; its data is the device id and a HeatingWidgetState. */
 export const HEATING_WIDGET_EVENT = 'heating_state';
@@ -74,6 +78,36 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
       await this.setCapabilityValue('csnet_preset', value);
       await this.triggerPresetChanged(value);
     }
+  }
+
+  /** What the boost running adds to the target (°C), or null when none runs. */
+  boostRunning(): number | null {
+    const value: unknown = this.getStoreValue(BOOST_STORE_KEY);
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  }
+
+  /**
+   * Raise the target by `offset` °C until `stopBoost`, from a Flow card. A boost already
+   * running is replaced rather than added to.
+   */
+  async startBoost(offset: number): Promise<void> {
+    this.requireZone();
+    const plan = startBoost(this.currentValue<number>('target_temperature'), this.boostRunning(), offset, this.targetRange());
+    if (!plan) throw new Error(this.homey.__('errors.no_reading_yet'));
+    await this.triggerCapabilityListener('target_temperature', plan.target);
+    await this.setStoreValue(BOOST_STORE_KEY, plan.applied);
+  }
+
+  /** Take off what the boost added. Nothing happens when no boost runs. */
+  async stopBoost(): Promise<void> {
+    const running = this.boostRunning();
+    if (running === null) return;
+    const target = endBoost(this.currentValue<number>('target_temperature'), running, this.targetRange());
+    if (target !== null) {
+      this.requireZone();
+      await this.triggerCapabilityListener('target_temperature', target);
+    }
+    await this.unsetStoreValue(BOOST_STORE_KEY);
   }
 
   /** The circuit as the dashboard widget shows it. */
