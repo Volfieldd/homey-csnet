@@ -4,6 +4,8 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Added
 
 - Heat pump **monitoring**: low, high and falling water pressure (a possible leak, compared at the same water temperature), poor water circulation, a compressor that runs without making heat, water staying far under its target, short cycles, and a unit CSNet no longer hears from. Each check waits for the anomaly to last, is raised once until it is over, and can be turned off; the thresholds are device settings.
@@ -23,6 +25,7 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 ### Fixed
 
 - On circuits that can cool or run on auto, the thermostat modes showed in English in German and Dutch.
+- Short cycles: the message kept counting the starts after the problem was raised, and read "started 1 times in an hour (limit 6)" after a restart; it now keeps the count that raised it.
 
 ## [0.1.0] - not released yet
 

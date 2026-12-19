@@ -308,10 +308,11 @@ function slowHeating(sample: HealthSample): Verdict {
 
 function shortCycling(state: HealthState, sample: HealthSample, settings: HealthSettings): Verdict {
   const starts = state.starts.length;
-  const values = { starts, limit: settings.startsPerHour };
   const counted = state.countingSince !== null && sample.time - state.countingSince >= STARTS_WINDOW_MS;
-  if (starts > settings.startsPerHour) return { hit: true, ok: false, values };
-  return { hit: counted ? false : null, ok: counted ? true : null, values };
+  if (starts > settings.startsPerHour) return { hit: true, ok: false, values: { starts, limit: settings.startsPerHour } };
+  // under the limit, the problem keeps the count that raised it: a lower count (after a
+  // restart, the starts are counted again from 0) would read "1 start, limit 6"
+  return { hit: counted ? false : null, ok: counted ? true : null, values: {} };
 }
 
 function dischargeHigh({ discharge }: HealthSample, settings: HealthSettings): Verdict {
