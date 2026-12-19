@@ -56,6 +56,11 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Le fonctionnement a changé (variable : fonctionnement) | Quand |
 | Le circuit est (ou n'est pas) en chauffe ou en rafraîchissement | Et |
 | Un programme horaire pilote (ou ne pilote pas) le circuit | Et |
+| Un boost est (ou n'est pas) en cours | Et |
+| Lancer un boost : monter la consigne de … °C | Alors |
+| Arrêter le boost | Alors |
+
+**Boost.** *Lancer un boost* monte la consigne pour un temps, par exemple pour stocker un surplus solaire en chaleur dans une dalle béton ; *Arrêter le boost* retire exactement ce qu'il a ajouté. Un nouveau boost remplace celui en cours (deux lancements de +0,5 °C donnent +0,5 °C, pas +1), une consigne modifiée entre-temps est conservée, et la consigne ne dérive pas si les deux cartes ne tournent pas par paires. La hausse est arrondie au pas du circuit (degré entier sur un circuit piloté sur l'eau) et bornée à ses limites.
 
 **Widget de tableau de bord : Chauffage.** Ajoutez-le à un tableau de bord Homey et choisissez une zone de chauffage. Il affiche la température, ce que fait le circuit (une flamme pendant la chauffe), un curseur de consigne coloré par plages, des boutons − et +, le bouton marche/arrêt et, sur les circuits qui l'ont, confort / éco :
 

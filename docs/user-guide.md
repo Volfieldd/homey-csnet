@@ -56,6 +56,11 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Operation changed (token: operation) | When |
 | The circuit is (or is not) heating or cooling | And |
 | A weekly schedule is (or is not) driving the circuit | And |
+| A boost is (or is not) running | And |
+| Start a boost: raise the target by … °C | Then |
+| End the boost | Then |
+
+**Boost.** *Start a boost* raises the target for a while, for example to store solar surplus as heat in a concrete floor; *End the boost* takes off exactly what it added. A new boost replaces the one running (two starts of +0.5 °C give +0.5 °C, not +1), a target changed in the meantime is kept, and the target never drifts if the two cards do not run in pairs. The rise is rounded to the circuit's step (whole degrees on a water-controlled circuit) and kept within its limits.
 
 **Dashboard widget: Heating.** Add it to a Homey dashboard and choose a heating zone. It shows the temperature, what the circuit is doing (a flame while it heats), a target slider coloured by range, − and + buttons, the on/off button and, on circuits that have it, comfort / eco:
 

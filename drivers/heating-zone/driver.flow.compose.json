@@ -160,6 +160,21 @@
       }
     },
     {
+      "id": "heating_zone_boost_active",
+      "title": {
+        "en": "A boost !{{is|is not}} running",
+        "fr": "Un boost !{{est|n'est pas}} en cours",
+        "nl": "Er loopt !{{een|geen}} boost",
+        "de": "Ein Boost läuft !{{|nicht}}"
+      },
+      "hint": {
+        "en": "True between \"Start a boost\" and \"End the boost\".",
+        "fr": "Vrai entre « Lancer un boost » et « Arrêter le boost ».",
+        "nl": "Waar tussen \"Boost starten\" en \"Boost beëindigen\".",
+        "de": "Wahr zwischen „Boost starten“ und „Boost beenden“."
+      }
+    },
+    {
       "id": "heating_zone_schedule_active",
       "title": {
         "en": "A weekly schedule !{{is|is not}} driving the circuit",
@@ -216,6 +231,57 @@
           ]
         }
       ]
+    },
+    {
+      "id": "heating_zone_boost_start",
+      "title": {
+        "en": "Start a boost",
+        "fr": "Lancer un boost",
+        "nl": "Boost starten",
+        "de": "Boost starten"
+      },
+      "titleFormatted": {
+        "en": "Raise the target by [[offset]] °C",
+        "fr": "Monter la consigne de [[offset]] °C",
+        "nl": "Doeltemperatuur [[offset]] °C verhogen",
+        "de": "Sollwert um [[offset]] °C anheben"
+      },
+      "hint": {
+        "en": "Raises the target until \"End the boost\", for example to store solar surplus as heat in the floor. A new boost replaces the one running. Rounded to the circuit's step (whole degrees on a water-controlled circuit) and kept within its limits.",
+        "fr": "Monte la consigne jusqu'à « Arrêter le boost », par exemple pour stocker un surplus solaire en chaleur dans la dalle. Un nouveau boost remplace celui en cours. Arrondi au pas du circuit (degré entier sur un circuit piloté sur l'eau) et borné à ses limites.",
+        "nl": "Verhoogt de doeltemperatuur tot \"Boost beëindigen\", bijvoorbeeld om zonne-overschot als warmte in de vloer op te slaan. Een nieuwe boost vervangt de lopende. Afgerond op de stap van het circuit (hele graden bij een watergestuurd circuit) en binnen de grenzen gehouden.",
+        "de": "Hebt den Sollwert bis „Boost beenden“ an, zum Beispiel um Solarüberschuss als Wärme im Estrich zu speichern. Ein neuer Boost ersetzt den laufenden. Auf die Schrittweite des Heizkreises gerundet (ganze Grad bei wassergeführten Heizkreisen) und in seinen Grenzen gehalten."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "offset",
+          "min": 0.5,
+          "max": 5,
+          "step": 0.5,
+          "placeholder": {
+            "en": "0.5",
+            "fr": "0,5",
+            "nl": "0,5",
+            "de": "0,5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heating_zone_boost_stop",
+      "title": {
+        "en": "End the boost",
+        "fr": "Arrêter le boost",
+        "nl": "Boost beëindigen",
+        "de": "Boost beenden"
+      },
+      "hint": {
+        "en": "Takes off what the boost added; a change of target made in the meantime is kept. Does nothing when no boost is running.",
+        "fr": "Retire ce que le boost a ajouté ; un changement de consigne fait entre-temps est conservé. Sans effet si aucun boost n'est en cours.",
+        "nl": "Haalt eraf wat de boost toevoegde; een tussentijds gewijzigde doeltemperatuur blijft behouden. Doet niets als er geen boost loopt.",
+        "de": "Nimmt zurück, was der Boost hinzugefügt hat; eine zwischenzeitliche Sollwertänderung bleibt erhalten. Ohne Wirkung, wenn kein Boost läuft."
+      }
     }
   ]
 }
