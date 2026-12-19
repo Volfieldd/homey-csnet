@@ -116,6 +116,50 @@
     "short_cycling": {
       "title": "Korte cycli",
       "message": "De compressor is __starts__ keer gestart in een uur (grens __limit__). Vaak starten verslijt hem: laat de instellingen controleren."
+    },
+    "discharge_high": {
+      "title": "Persgas compressor te heet",
+      "message": "Het gas verlaat de compressor met __temperature__ °C (grens __max__ °C). Vaak een tekort aan koudemiddel, een vuile buitenunit of een te hoge watertemperatuur: laat het nakijken voordat de compressor in beveiliging gaat."
+    },
+    "refrigerant": {
+      "title": "Tekenen van koudemiddeltekort",
+      "message": "Gedurende een uur stabiel draaien verliet het gas de compressor met __discharge__ °C bij water van __water__ °C (+__dischargeGap__ °C) en was de buitenunit __evaporator__ °C bij lucht van __outdoor__ °C (-__evaporatorGap__ °C). Dit zijn de gebruikelijke tekenen van een koudemiddellek: laat het circuit door een koeltechnicus controleren."
+    },
+    "defrost_long": {
+      "title": "Ontdooibeurt te lang",
+      "message": "Een ontdooibeurt duurt al __minutes__ min (grens __limit__ min). Controleer of de buitenunit vrij is van ijs en sneeuw en of het condenswater weg kan."
+    },
+    "defrost_frequent": {
+      "title": "Te vaak ontdooien",
+      "message": "Het toestel ontdooide __count__ keer in __hours__ uur (grens __limit__). Controleer de buitenunit (vuil, bladeren, ijs) en de ventilator; is het rond 0 °C niet erg vochtig, laat dan de ontdooisensor controleren."
+    },
+    "backup_heater": {
+      "title": "Bijverwarming bij zacht weer",
+      "message": "De elektrische bijverwarming draait al meer dan __minutes__ min bij __outdoor__ °C buiten (boven __min__ °C). De warmtepomp redt het misschien niet, of de bijverwarming start te vroeg: laat de instellingen nakijken, die warmte kost 3 tot 4 keer meer."
+    },
+    "pressure_trend": {
+      "title": "Waterdruk daalt langzaam",
+      "message": "De waterdruk verliest ongeveer __perWeek__ bar per week (nu __pressure__ bar). In dit tempo bereikt hij __min__ bar over ongeveer __days__ dagen. Zoek een klein lek, een druppelend overdrukventiel of een expansievat dat opgepompt moet worden."
+    },
+    "flow_trend": {
+      "title": "Waterdebiet daalt",
+      "message": "Bij dezelfde pompsnelheid laat het circuit __drop__ % minder water door dan de week ervoor (__flow__ L/min op volle snelheid, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
+    },
+    "cop_trend": {
+      "title": "Rendement daalt",
+      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ °C buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "subtitle": "Hoe de app je warmtepomp uit CSNet Manager leest.",
+    "poll_interval": "CSNet Manager uitlezen elke",
+    "poll_interval_hint": "CSNet Manager is een niet-officiële web-API: minder vaak uitlezen houdt de belasting laag. Elke minuut geeft de nauwkeurigste bewaking; elke 5 of 10 minuten is genoeg voor Flows, maar korte cycli en korte ontdooibeurten kunnen dan onopgemerkt blijven.",
+    "minutes_1": "1 minuut",
+    "minutes_2": "2 minuten",
+    "minutes_5": "5 minuten",
+    "minutes_10": "10 minuten",
+    "save": "Opslaan",
+    "saved": "Opgeslagen"
   }
 }

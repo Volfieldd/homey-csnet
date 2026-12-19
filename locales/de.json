@@ -116,6 +116,50 @@
     "short_cycling": {
       "title": "Kurze Takte",
       "message": "Der Verdichter ist in einer Stunde __starts__-mal gestartet (Grenze __limit__). Häufige Starts verschleißen ihn: Lassen Sie die Einstellungen prüfen."
+    },
+    "discharge_high": {
+      "title": "Heißgas des Verdichters zu heiß",
+      "message": "Das Gas verlässt den Verdichter mit __temperature__ °C (Grenze __max__ °C). Oft Kältemittelmangel, ein verschmutztes Außenregister oder zu hohe Wassertemperatur: prüfen lassen, bevor der Verdichter in die Schutzabschaltung geht."
+    },
+    "refrigerant": {
+      "title": "Anzeichen von Kältemittelmangel",
+      "message": "Bei einer Stunde stabilem Lauf verließ das Gas den Verdichter mit __discharge__ °C bei Wasser von __water__ °C (+__dischargeGap__ °C), und das Außenregister hatte __evaporator__ °C bei Luft von __outdoor__ °C (-__evaporatorGap__ °C). Das sind die üblichen Zeichen eines Kältemittellecks: den Kreislauf von einem Kältetechniker prüfen lassen."
+    },
+    "defrost_long": {
+      "title": "Abtauung zu lang",
+      "message": "Eine Abtauung dauert schon __minutes__ min (Grenze __limit__ min). Prüfen Sie, ob das Außengerät frei von Eis und Schnee ist und das Kondensat abfließen kann."
+    },
+    "defrost_frequent": {
+      "title": "Zu häufiges Abtauen",
+      "message": "Das Gerät hat __count__-mal in __hours__ h abgetaut (Grenze __limit__). Prüfen Sie das Außenregister (Schmutz, Laub, Eis) und den Lüfter; ist es um 0 °C nicht sehr feucht, den Abtaufühler prüfen lassen."
+    },
+    "backup_heater": {
+      "title": "Zuheizer bei mildem Wetter",
+      "message": "Der elektrische Zuheizer läuft seit über __minutes__ min bei __outdoor__ °C draußen (über __min__ °C). Die Wärmepumpe schafft es vielleicht nicht, oder der Zuheizer startet zu früh: Einstellungen prüfen lassen, seine Wärme kostet 3- bis 4-mal mehr."
+    },
+    "pressure_trend": {
+      "title": "Wasserdruck sinkt langsam",
+      "message": "Der Wasserdruck verliert etwa __perWeek__ bar pro Woche (jetzt __pressure__ bar). In diesem Tempo erreicht er __min__ bar in etwa __days__ Tagen. Suchen Sie ein kleines Leck, ein tropfendes Sicherheitsventil oder ein Ausdehnungsgefäß, das nachgefüllt werden muss."
+    },
+    "flow_trend": {
+      "title": "Durchfluss sinkt",
+      "message": "Bei gleicher Pumpendrehzahl lässt der Kreis __drop__ % weniger Wasser durch als in der Vorwoche (__flow__ L/min bei voller Drehzahl, vorher __reference__). Filter oder Schlammabscheider des Heizkreises reinigen und entlüften."
+    },
+    "cop_trend": {
+      "title": "Effizienz sinkt",
+      "message": "In den letzten Tagen lag der COP bei __cop__, gegenüber __reference__ an früheren Tagen bei etwa __outdoor__ °C draußen (-__drop__ %). Außenregister reinigen; wurden die Wassertemperaturen nicht geändert, das Gerät prüfen lassen."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "subtitle": "Wie die App Ihre Wärmepumpe aus CSNet Manager liest.",
+    "poll_interval": "CSNet Manager lesen alle",
+    "poll_interval_hint": "CSNet Manager ist eine inoffizielle Web-API: seltener lesen hält die Last gering. Jede Minute ergibt die genaueste Überwachung; alle 5 oder 10 Minuten reichen für Flows, kurze Takte und kurze Abtauungen können dann aber unbemerkt bleiben.",
+    "minutes_1": "1 Minute",
+    "minutes_2": "2 Minuten",
+    "minutes_5": "5 Minuten",
+    "minutes_10": "10 Minuten",
+    "save": "Speichern",
+    "saved": "Gespeichert"
   }
 }

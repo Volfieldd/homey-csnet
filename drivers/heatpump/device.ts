@@ -10,9 +10,19 @@ import {
   type HealthIssue, type HealthState,
 } from '../../lib/health.js';
 import {
+  emptyTrendState, recordTrend, storedTrends, type TrendState,
+} from '../../lib/trends.js';
+import {
   alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings,
 } from '../../lib/unit.js';
-import { HEATPUMP_READINGS } from './readings.js';
+import { ZoneType } from '../../lib/csnet/constants.js';
+import type { CsnetZone } from '../../lib/csnet/types.js';
+import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES } from './readings.js';
+
+/** Device store key of the daily trends. */
+const TRENDS_STORE = 'trends';
+/** The day in progress is saved this often (a restart loses at most this much of it). */
+const TRENDS_SAVE_MS = 30 * 60_000;
 
 /** Realtime event of the health widget. */
 export const HEALTH_WIDGET_EVENT = 'heatpump_health';
@@ -47,6 +57,9 @@ export default class HeatPumpDevice extends CsnetDevice {
   private health: HealthState = emptyHealthState();
   /** The warning shown on the device; undefined until the first poll sets or clears it. */
   private warning: string | null | undefined;
+  /** The days summed up for the trends; kept in the store. */
+  private trends: TrendState = emptyTrendState();
+  private trendsSavedAt = 0;
 
   /** The indoor unit's id, from the store written at pairing; null if it is not there. */
   private get indoorId(): number | null {
@@ -62,6 +75,30 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.ensureCapability('csnet_health', true);
     await this.ensureCapability('csnet_health_text', true);
     this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')) };
+    this.trends = storedTrends(this.getStoreValue(TRENDS_STORE));
+  }
+
+  /** Count this poll in today's summary; save it at a new day and every TRENDS_SAVE_MS. */
+  private async recordTrends(readings: UnitReadings, time: number, today: string): Promise<void> {
+    const days = this.trends.history.length;
+    this.trends = recordTrend(this.trends, {
+      time,
+      day: today,
+      pressure: readings.waterPressure,
+      flow: readings.waterFlow,
+      pumpSpeed: readings.pumpSpeed,
+      pumpRunning: readings.pumpRunning,
+      outdoor: readings.outdoorTemperature,
+      compressorRunning: readings.compressorRunning,
+      defrosting: readings.defrosting,
+      backupHeater: readings.backupHeater,
+      heatToday: this.currentValue<number>('csnet_heat_today'),
+      electricityToday: this.currentValue<number>('csnet_electricity_today'),
+    });
+    if (this.trends.history.length !== days || time - this.trendsSavedAt >= TRENDS_SAVE_MS) {
+      this.trendsSavedAt = time;
+      await this.setStoreValue(TRENDS_STORE, this.trends).catch((err) => this.error('Could not keep the trends', err));
+    }
   }
 
   protected override async applySnapshot(snapshot: CsnetSnapshot): Promise<string | null> {
@@ -83,6 +120,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.show('csnet_compressor_frequency', readings.compressorFrequency);
     await this.change('csnet_compressor', readings.compressorRunning, 'heatpump_compressor_started', 'heatpump_compressor_stopped');
     await this.change('csnet_defrost', readings.defrosting, 'heatpump_defrost_started', 'heatpump_defrost_ended');
+    await this.showOptionalReadings(readings, snapshot.elements.zones.filter((zone) => zone.parentId === indoorId));
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy, indoorId);
     await this.triggerReadingChanges(before);
@@ -122,8 +160,13 @@ export default class HeatPumpDevice extends CsnetDevice {
   private async watchHealth(readings: UnitReadings, lastContact: number | null): Promise<void> {
     const settings = this.getSettings() as Record<string, unknown>;
     const before = this.health.active;
+    const time = Date.now();
+    const { year, month, day } = dateParts(new Date(time), this.homey.clock.getTimezone());
+    const today = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    // a silent unit sends old values: they would skew the days
+    if (!this.health.active.unit_silent) await this.recordTrends(readings, time, today);
     const { state, raised, resolved } = checkHealth(this.health, {
-      time: Date.now(),
+      time,
       lastContact,
       pressure: readings.waterPressure,
       flow: readings.waterFlow,
@@ -134,6 +177,12 @@ export default class HeatPumpDevice extends CsnetDevice {
       waterOut: readings.waterOutletTemperature,
       waterIn: readings.waterInletTemperature,
       waterTarget: readings.waterTargetTemperature,
+      outdoor: readings.outdoorTemperature,
+      discharge: readings.dischargeTemperature,
+      evaporator: readings.evaporatorTemperature,
+      backupHeater: readings.backupHeater,
+      history: this.trends.history,
+      today,
     }, healthSettings(settings));
     this.health = state;
 
@@ -215,6 +264,36 @@ export default class HeatPumpDevice extends CsnetDevice {
           .catch((err) => this.error(`Could not run ${card}`, err));
       }
     }
+  }
+
+  /**
+   * The readings not every unit has: refrigerant circuit, backup heaters, mixing valve,
+   * estimated heat output. Each capability is added the first time the unit reports it.
+   */
+  private async showOptionalReadings(readings: UnitReadings, zones: CsnetZone[]): Promise<void> {
+    const hasZone = (...types: number[]) => zones.some((zone) => zone.zoneType !== null && types.includes(zone.zoneType));
+    await this.showReading('measure_temperature.outdoor_average', readings.outdoorAverageTemperature);
+    await this.showReading('measure_temperature.exchanger_out', readings.exchangerOutletTemperature);
+    await this.showReading('measure_temperature.discharge', readings.dischargeTemperature);
+    await this.showReading('measure_temperature.evaporator', readings.evaporatorTemperature);
+    await this.showReading('measure_temperature.gas', readings.gasTemperature);
+    await this.showReading('measure_temperature.liquid', readings.liquidTemperature);
+    await this.showReading('csnet_compressor_current', readings.compressorCurrent);
+    await this.showReading('csnet_discharge_pressure', readings.dischargePressure);
+    await this.showReading('csnet_suction_pressure', readings.suctionPressure);
+    await this.showReading('csnet_heat_power', readings.heatOutput);
+    // the valve of a second, mixed circuit: units without one report 0
+    await this.showReading('csnet_mixing_valve', readings.mixingValve, readings.mixingValve !== null
+      && (readings.mixingValve > 0 || hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER)));
+    await this.showReading('csnet_dhw_heater', readings.dhwHeater, readings.dhwHeater !== null && hasZone(ZoneType.DHW));
+    if (await this.showReading('csnet_backup_heater', null, readings.backupHeater !== null)) {
+      await this.change('csnet_backup_heater', readings.backupHeater, 'heatpump_backup_heater_started', 'heatpump_backup_heater_stopped');
+    }
+  }
+
+  /** showOptional with the title of the capability, for the sub-capabilities. */
+  private async showReading(capability: string, value: number | boolean | null, offered = value !== null): Promise<boolean> {
+    return this.showOptional(capability, value, offered, OPTIONAL_CAPABILITIES[capability] ?? null);
   }
 
   /** Set a boolean and run the Flow card of the change (not on the first reading). */

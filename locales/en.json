@@ -116,6 +116,50 @@
     "short_cycling": {
       "title": "Short cycles",
       "message": "The compressor started __starts__ times in an hour (limit __limit__). Frequent starts wear it: have the settings checked."
+    },
+    "discharge_high": {
+      "title": "Compressor discharge too hot",
+      "message": "The gas leaves the compressor at __temperature__ °C (limit __max__ °C). Often a lack of refrigerant, a dirty outdoor coil or too high a water temperature: have it checked before the compressor stops on its protection."
+    },
+    "refrigerant": {
+      "title": "Signs of refrigerant shortage",
+      "message": "For an hour of steady running, the gas left the compressor at __discharge__ °C for water at __water__ °C (+__dischargeGap__ °C) and the outdoor coil was at __evaporator__ °C in air at __outdoor__ °C (-__evaporatorGap__ °C). These are the usual signs of a refrigerant leak: have the circuit checked by a refrigeration technician."
+    },
+    "defrost_long": {
+      "title": "Defrost too long",
+      "message": "A defrost has lasted __minutes__ min (limit __limit__ min). Check that the outdoor unit is free of ice and snow and that its condensate can drain away."
+    },
+    "defrost_frequent": {
+      "title": "Defrosts too frequent",
+      "message": "The unit defrosted __count__ times in __hours__ h (limit __limit__). Check the outdoor coil (dirt, leaves, ice) and its fan; if the weather is not very humid near 0 °C, have the defrost sensor checked."
+    },
+    "backup_heater": {
+      "title": "Backup heater in mild weather",
+      "message": "The electric backup heater has run for over __minutes__ min at __outdoor__ °C outside (above __min__ °C). The heat pump may not cope, or the backup heater starts too early: have the settings checked, its heat costs 3 to 4 times more."
+    },
+    "pressure_trend": {
+      "title": "Water pressure slowly falling",
+      "message": "The water pressure loses about __perWeek__ bar a week (now __pressure__ bar). At this pace it reaches __min__ bar in about __days__ days. Look for a small leak, a dripping safety valve or an expansion vessel to recharge."
+    },
+    "flow_trend": {
+      "title": "Water flow falling",
+      "message": "At the same pump speed, the circuit lets __drop__ % less water through than the week before (__flow__ L/min at full speed, was __reference__). Clean the filter or the strainer of the heating circuit and bleed the air."
+    },
+    "cop_trend": {
+      "title": "Efficiency falling",
+      "message": "Over the last days the COP was __cop__, against __reference__ on earlier days at about __outdoor__ °C outside (-__drop__ %). Clean the outdoor coil; if the water temperature settings did not change, have the unit checked."
     }
+  },
+  "settings": {
+    "title": "CSNet Home",
+    "subtitle": "How the app reads your heat pump from CSNet Manager.",
+    "poll_interval": "Read CSNet Manager every",
+    "poll_interval_hint": "CSNet Manager is an unofficial web API: reading less often keeps the load low. Every minute gives the most precise monitoring; every 5 or 10 minutes is enough for Flows, but short cycles and short defrosts can then go unseen.",
+    "minutes_1": "1 minute",
+    "minutes_2": "2 minutes",
+    "minutes_5": "5 minutes",
+    "minutes_10": "10 minutes",
+    "save": "Save",
+    "saved": "Saved"
   }
 }

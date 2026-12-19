@@ -12,7 +12,8 @@
     "onoff",
     "power_boost",
     "csnet_antilegionella",
-    "csnet_operation_status"
+    "csnet_operation_status",
+    "csnet_schedule"
   ],
   "capabilitiesOptions": {
     "target_temperature": {

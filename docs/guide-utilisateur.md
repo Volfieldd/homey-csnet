@@ -44,6 +44,7 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Mode du thermostat | **Chauffage** ou **Arrêt**. Les unités qui rafraîchissent ou ont un mode auto proposent aussi **Rafraîchissement** et **Auto**. |
 | Confort / éco | La consigne confort ou éco du circuit, comme sur la télécommande de l'unité. Seulement sur les circuits qui l'ont. |
 | État de fonctionnement | Ce que fait le circuit : chauffe, consigne atteinte, arrêt, etc. |
+| Programme horaire actif | Allumé tant qu'un programme horaire (réglé dans CSNet Manager ou sur le contrôleur de l'unité) pilote le circuit : il peut changer la consigne à son prochain créneau, après un changement fait depuis Homey. |
 
 **Cartes Flow**
 
@@ -54,6 +55,7 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Régler le mode confort / éco | Alors |
 | Le fonctionnement a changé (variable : fonctionnement) | Quand |
 | Le circuit est (ou n'est pas) en chauffe ou en rafraîchissement | Et |
+| Un programme horaire pilote (ou ne pilote pas) le circuit | Et |
 
 **Widget de tableau de bord : Chauffage.** Ajoutez-le à un tableau de bord Homey et choisissez une zone de chauffage. Il affiche la température, ce que fait le circuit (une flamme pendant la chauffe), un curseur de consigne coloré par plages, des boutons − et +, le bouton marche/arrêt et, sur les circuits qui l'ont, confort / éco :
 
@@ -80,6 +82,8 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 | Chauffe forcée (boost) | Chauffe le ballon tout de suite, quelle que soit la programmation. L'activer met aussi l'eau chaude en marche. |
 | Cycle anti-légionelle | Actif pendant que l'unité fait son cycle anti-légionelle. |
 | État de fonctionnement | Ce que fait le ballon. |
+| Programme horaire actif | Allumé tant qu'un programme horaire pilote l'eau chaude. |
+| Haut / bas du ballon | °C, les deux sondes du ballon, sur les unités qui les ont. |
 
 **Réglage : Consigne maximale.** La plupart des unités n'indiquent pas à CSNet la température maximale de leur ballon. L'app propose alors jusqu'à **60 °C**. Réglez ce maximum selon ce que permettent votre ballon et votre pompe à chaleur, jusqu'à 80 °C. Une limite plus basse indiquée par l'unité s'applique toujours.
 
@@ -92,6 +96,7 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 | Le cycle anti-légionelle est (ou n'est pas) en cours | Et |
 | Le fonctionnement a changé (variable : fonctionnement) | Quand |
 | L'eau est (ou n'est pas) en chauffe | Et |
+| Un programme horaire pilote (ou ne pilote pas) l'eau chaude | Et |
 
 Homey ajoute ses propres cartes pour la consigne, la marche/arrêt et le boost.
 
@@ -139,8 +144,21 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Électricité consommée (total), chaleur produite (total) | kWh | Depuis la mise en service. Voir [Énergie et COP](#énergie-et-cop). |
 | Électricité / chaleur aujourd'hui, ce mois-ci | kWh | |
 | COP du mois, COP sur 12 mois | | La chaleur produite par kWh d'électricité. |
+| Température extérieure (moyenne) | °C | La moyenne des dernières heures, calculée par l'unité. |
+| Eau en sortie de pompe à chaleur | °C | L'eau en sortie de l'échangeur de la pompe à chaleur, avant un appoint ou une chaudière. Plus basse que la température de départ : un appoint ajoute de la chaleur. |
+| Puissance thermique (estimée) | kW | La chaleur que la pompe à chaleur met dans l'eau en ce moment : débit × écart de température dans son échangeur. 0 quand la pompe est à l'arrêt. |
+| Appoint électrique | oui/non | L'appoint électrique du chauffage (ou une chaudière) tourne. Sa chaleur coûte 3 à 4 fois celle de la pompe à chaleur. |
+| Résistance du ballon | oui/non | La résistance électrique du ballon d'eau chaude chauffe (unités avec ballon). |
+| Courant du compresseur | A | Tel que l'unité le donne, en ampères entiers. |
+| Refoulement du compresseur | °C | Le gaz frigorigène en sortie de compresseur. En général 50 à 90 °C en marche. |
+| Évaporateur (batterie extérieure) | °C | Le fluide dans la batterie extérieure : quelques degrés sous l'air extérieur en marche. |
+| Fluide, ligne gaz et ligne liquide | °C | Le fluide frigorigène à l'échangeur intérieur. |
+| Haute pression, basse pression du fluide | bar | Sur les unités qui ont les capteurs (la basse pression manque sur beaucoup). |
+| Vanne mélangeuse | % | Ouverture de la vanne d'un second circuit mélangé. |
 
 Une valeur que l'unité n'a pas (sonde non installée) reste vide.
+
+Les valeurs du circuit frigorifique, les appoints, la puissance thermique et les sondes du ballon apparaissent sur l'objet la première fois que l'unité les donne.
 
 **Cartes Flow**
 
@@ -154,8 +172,12 @@ Une valeur que l'unité n'a pas (sonde non installée) reste vide.
 | Le dégivrage a commencé / est terminé | Quand |
 | Le compresseur est (ou n'est pas) en marche | Et |
 | Le dégivrage est (ou n'est pas) en cours | Et |
+| L'appoint électrique a démarré / s'est arrêté | Quand |
+| L'appoint électrique est (ou n'est pas) en marche | Et |
 
 Les deux cartes de mesure proposent la température extérieure, les températures d'eau (départ, retour, consigne), le débit et la pression d'eau, la vitesse de la pompe, la fréquence du compresseur, l'électricité et la chaleur du jour, le COP du mois et sur 12 mois. La valeur est dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Par exemple : *Quand* la température extérieure a changé, *et* qu'elle n'est pas au-dessus de 2, *alors* envoyer une notification.
+
+Elles proposent aussi la température extérieure moyenne, l'eau en sortie de pompe à chaleur, le refoulement du compresseur, l'évaporateur et les lignes de fluide, le courant du compresseur, les pressions du fluide et la puissance thermique estimée.
 
 Les cartes *passe sous* et *passe au-dessus de* se déclenchent une seule fois, au moment où la mesure franchit la valeur. Par exemple : *Quand* la pression d'eau passe sous 1,1, *alors* m'envoyer une notification.
 
@@ -163,7 +185,7 @@ Homey ajoute aussi ses propres cartes pour l'alarme et le compteur d'électricit
 
 ## Surveillance
 
-L'app surveille la pompe à chaleur à chaque relevé (toutes les minutes) et vous prévient d'un fonctionnement anormal, souvent avant que l'unité ne se mette elle-même en alarme. Elle ne remplace pas l'entretien annuel et ne prédit pas une casse mécanique : elle repère des mesures qui sortent de l'ordinaire.
+L'app surveille la pompe à chaleur à chaque relevé et vous prévient d'un fonctionnement anormal, souvent avant que l'unité ne se mette elle-même en alarme. Elle résume aussi chaque journée et compare les jours entre eux, pour prévenir d'une panne qui arrive : une petite fuite, un filtre qui s'encrasse, un rendement qui baisse. Elle ne remplace pas l'entretien annuel et ne prédit pas toutes les casses mécaniques : elle repère des mesures et des tendances qui sortent de l'ordinaire.
 
 | Surveillance | Quand l'app la signale | Gravité | Ce que ça peut vouloir dire |
 | --- | --- | --- | --- |
@@ -175,6 +197,14 @@ L'app surveille la pompe à chaleur à chaque relevé (toutes les minutes) et vo
 | Pas de chaleur produite | Compresseur en marche 45 min avec moins de 1 °C entre départ et retour | Problème | La pompe à chaleur tourne sans chauffer |
 | Eau sous sa consigne | Départ d'eau à plus de 5 °C sous la consigne pendant 2 h de fonctionnement | À surveiller | Production insuffisante, réglage à revoir |
 | Cycles courts | Plus de démarrages du compresseur en une heure que la limite (6) | À surveiller | Usure du compresseur, réglages à revoir |
+| Refoulement du compresseur trop chaud | Refoulement au-dessus de sa limite (100 °C) pendant 10 min | À surveiller | Manque de fluide, batterie extérieure encrassée, eau trop chaude |
+| Signes de manque de fluide (expérimental, désactivé par défaut) | Pendant une heure de marche stable : refoulement plus de 50 °C au-dessus de l'eau **et** batterie extérieure plus de 14 °C sous l'air | À surveiller | Fuite de fluide : appelez un frigoriste |
+| Dégivrage trop long | Un dégivrage de plus de 15 min | À surveiller | Unité extérieure prise dans la glace ou la neige, condensats qui ne s'évacuent pas |
+| Dégivrages trop fréquents | Plus de 4 dégivrages en 2 h | À surveiller | Batterie extérieure encrassée ou givrée, ventilateur, sonde de dégivrage |
+| Appoint électrique par temps doux | Appoint en marche pendant une heure alors que la température extérieure dépasse une limite (5 °C) | À surveiller | Pompe à chaleur qui peine, appoint réglé pour démarrer trop tôt |
+| Pression d'eau en baisse lente | La pression la plus basse de chaque jour baisse régulièrement (0,07 bar par semaine ou plus) et atteindrait la pression minimale en moins de 60 jours | À surveiller | Petite fuite, soupape qui goutte, vase d'expansion à regonfler |
+| Débit d'eau en baisse | 20 % d'eau en moins à vitesse de pompe égale que la semaine d'avant | À surveiller | Filtre ou pot à boues qui s'encrasse, air, boues |
+| Rendement en baisse | COP journalier des derniers jours 20 % sous celui des jours précédents à température extérieure comparable (±3 °C) | À surveiller | Batterie extérieure encrassée, fluide, ventilateur ou vanne, nouveaux réglages |
 
 Comment ça marche :
 
@@ -183,6 +213,8 @@ Comment ça marche :
 - **Le dégivrage et le rafraîchissement** ne comptent pas comme du chauffage.
 - **Fin d'un problème.** La pression doit remonter un peu au-dessus du minimum (0,05 bar) ; après une chute, elle doit revenir près de sa valeur d'avant la chute. Le chauffage doit produire de nouveau au moins 2 °C d'écart entre départ et retour.
 - Les problèmes en cours sont gardés quand l'app redémarre : ils ne sont pas signalés une deuxième fois.
+- **Les tendances sur plusieurs jours.** À minuit, l'app résume la journée : la pression d'eau la plus basse (vers l'eau la plus froide, pour que la dilatation ne masque pas une fuite), le débit que la pompe donnerait à pleine vitesse, le COP du jour, la température extérieure moyenne, le temps de marche, les dégivrages et les minutes d'appoint. 45 jours sont gardés sur la Homey. La tendance de pression demande 5 jours, celle du débit 6 jours, celle du COP 2 jours récents et 4 jours plus anciens à température extérieure comparable : ces contrôles démarrent après les premiers jours. La tendance de pression indique dans combien de jours la pression atteindra la pression minimale au rythme actuel.
+- **Les valeurs du circuit frigorifique sont approximatives.** Le contrôle du manque de fluide se fonde sur de simples écarts de température qui dépendent aussi de la météo et de la température d'eau : il est désactivé par défaut ; activez-le pour l'essayer, et dites-nous ce que vous observez.
 
 **Être prévenu**
 
@@ -239,8 +271,16 @@ Conseils :
 | Surveiller les cycles courts | oui | |
 | Démarrages maximum par heure | 6 | |
 | Surveiller la connexion de l'unité | oui | |
+| Surveiller le compresseur et les dégivrages | oui | Refoulement trop chaud, dégivrage trop long ou trop fréquent |
+| Température de refoulement maximale | 100 °C | |
+| Surveiller un manque de fluide (expérimental) | non | |
+| Surveiller l'appoint électrique | oui | |
+| Appoint inutile au-dessus de | 5 °C | Votre installateur a peut-être réglé un point plus bas (souvent -5 à 0 °C). |
+| Surveiller les tendances sur plusieurs jours | oui | Pression, débit et COP en baisse |
 
 Les seuils par défaut sont des valeurs courantes pour une pompe à chaleur air-eau, pas des valeurs Hitachi. Après une ou deux semaines, regardez les valeurs habituelles de votre installation (pression d'eau, débit) dans l'historique de Homey et ajustez-les si besoin. Un relevé par minute ne voit pas un démarrage du compresseur qui dure moins d'une minute.
+
+**Lire moins souvent.** Dans les réglages de l'app (app Homey → Plus → Apps → CSNet Home → Réglages), CSNet Manager peut être lu toutes les 1, 2, 5 ou 10 minutes. Toutes les minutes donne la surveillance la plus précise ; à 5 ou 10 minutes, des cycles courts et des dégivrages brefs peuvent passer inaperçus, et les problèmes sont signalés un relevé plus tard. Les tendances n'en souffrent pas.
 
 ## Énergie et COP
 
@@ -255,7 +295,7 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 
 ## Fraîcheur des valeurs
 
-- Mesures : toutes les minutes.
+- Mesures : toutes les minutes par défaut ; toutes les 2, 5 ou 10 minutes si vous le choisissez dans les réglages de l'app.
 - Après une modification : nouvelle lecture après 5 et 30 secondes. La valeur réglée reste affichée en attendant, jusqu'à 3 minutes, car CSNet met un moment à appliquer les ordres.
 - Énergie : toutes les 15 minutes.
 - Les ordres partent un par un, espacés de 1,5 seconde, comme dans l'application web CSNet.

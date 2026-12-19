@@ -1,0 +1,26 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Tank electric heater",
+    "fr": "Résistance du ballon",
+    "nl": "Elektrisch element boiler",
+    "de": "Heizstab Speicher"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_dhw_heater.svg",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Tank heater on",
+    "fr": "Résistance en marche",
+    "nl": "Element aan",
+    "de": "Heizstab ein"
+  },
+  "insightsTitleFalse": {
+    "en": "Tank heater off",
+    "fr": "Résistance arrêtée",
+    "nl": "Element uit",
+    "de": "Heizstab aus"
+  }
+}

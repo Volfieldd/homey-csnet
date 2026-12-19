@@ -54,6 +54,10 @@ export const ENERGY_RECORDS_TIMEOUT_MS = 60_000;
 /** Polling floor: CSNet Manager is an unofficial API, keep the load low. */
 export const MIN_POLL_INTERVAL_MS = 60_000;
 export const DEFAULT_POLL_INTERVAL_MS = 60_000;
+/** Longest interval offered: past it, the monitoring would see too little. */
+export const MAX_POLL_INTERVAL_MS = 10 * 60_000;
+/** The intervals offered in the app's settings, in minutes. */
+export const POLL_INTERVAL_CHOICES_MIN: readonly number[] = [1, 2, 5, 10];
 
 /** Login backoff: doubles after each failed login, from base up to max. */
 export const LOGIN_BACKOFF_BASE_MS = 60_000;

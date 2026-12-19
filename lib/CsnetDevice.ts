@@ -146,6 +146,30 @@ export default abstract class CsnetDevice extends Homey.Device {
     if (!wanted && this.hasCapability(capability)) await this.removeCapability(capability);
   }
 
+  /**
+   * Add a capability the first time it is offered (by default: once it has a value), with
+   * its title for a sub-capability, then show the value. Returns whether the device has
+   * the capability. For readings not every unit reports.
+   */
+  protected async showOptional(
+    capability: string,
+    value: number | boolean | null,
+    offered: boolean = value !== null,
+    title: Readonly<Record<string, string>> | null = null,
+  ): Promise<boolean> {
+    if (offered && !this.hasCapability(capability)) {
+      try {
+        await this.addCapability(capability);
+        if (title) await this.setCapabilityOptions(capability, { title });
+      } catch (err) {
+        this.error(`Could not add ${capability}`, err);
+      }
+    }
+    if (!this.hasCapability(capability)) return false;
+    await this.show(capability, value);
+    return true;
+  }
+
   /** Change capability options only when they differ (the call rebuilds the device UI). */
   protected async ensureOptions(capability: string, options: Record<string, unknown>): Promise<void> {
     if (!this.hasCapability(capability)) return;

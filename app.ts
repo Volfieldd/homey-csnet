@@ -5,6 +5,8 @@ import { CsnetService, type CsnetFailure, type CsnetSnapshot } from './lib/Csnet
 
 const SETTING_USERNAME = 'username';
 const SETTING_PASSWORD = 'password';
+/** How often CSNet Manager is read, in minutes (the app's settings page). */
+const SETTING_POLL_INTERVAL = 'poll_interval';
 
 /**
  * CSNet Home app.
@@ -34,6 +36,11 @@ export default class CsnetApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
+    this.homey.settings.on('set', (key: string) => {
+      if (key !== SETTING_POLL_INTERVAL || !this.service) return;
+      this.service.setPollInterval(this.pollIntervalMs);
+      this.log('Poll interval', this.service.pollInterval / 60_000, 'min');
+    });
     const username: unknown = this.homey.settings.get(SETTING_USERNAME);
     const password: unknown = this.homey.settings.get(SETTING_PASSWORD);
     if (typeof username === 'string' && typeof password === 'string' && username && password) {
@@ -87,6 +94,12 @@ export default class CsnetApp extends Homey.App {
     this.log('Last device deleted: the CSNet account is forgotten');
   }
 
+  /** The poll interval chosen in the app's settings, in ms (the service bounds it). */
+  private get pollIntervalMs(): number {
+    const minutes = Number(this.homey.settings.get(SETTING_POLL_INTERVAL));
+    return Number.isFinite(minutes) && minutes > 0 ? minutes * 60_000 : 0;
+  }
+
   private createClient(username: string, password: string): CsnetClient {
     return new CsnetClient({
       username,
@@ -106,7 +119,7 @@ export default class CsnetApp extends Homey.App {
       clearTimeout: (handle) => this.homey.clearTimeout(handle),
       setInterval: (callback, ms) => this.homey.setInterval(callback, ms),
       clearInterval: (handle) => this.homey.clearInterval(handle),
-    });
+    }, Date.now, this.pollIntervalMs);
     service.on('update', (snapshot: CsnetSnapshot) => this.events.emit('update', snapshot));
     service.on('failure', (failure: CsnetFailure) => {
       this.error('CSNet poll failed', failure.consecutiveFailures, JSON.stringify(failure.problems));

@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Refrigerant low pressure",
+    "fr": "Basse pression du fluide",
+    "nl": "Lage druk koudemiddel",
+    "de": "Niederdruck Kältemittel"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_refrigerant_pressure.svg",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "bar"
+  }
+}

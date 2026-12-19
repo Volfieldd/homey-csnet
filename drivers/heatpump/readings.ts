@@ -16,4 +16,48 @@ export const HEATPUMP_READINGS: Readonly<Record<string, string>> = {
   heat_today: 'csnet_heat_today',
   cop_month: 'csnet_cop_month',
   cop_year: 'csnet_cop_year',
+  outdoor_average: 'measure_temperature.outdoor_average',
+  exchanger_out: 'measure_temperature.exchanger_out',
+  discharge: 'measure_temperature.discharge',
+  evaporator: 'measure_temperature.evaporator',
+  gas: 'measure_temperature.gas',
+  liquid: 'measure_temperature.liquid',
+  compressor_current: 'csnet_compressor_current',
+  discharge_pressure: 'csnet_discharge_pressure',
+  suction_pressure: 'csnet_suction_pressure',
+  heat_power: 'csnet_heat_power',
+};
+
+type Title = Readonly<Record<'en' | 'fr' | 'nl' | 'de', string>>;
+
+/**
+ * Capabilities added once the unit reports them (not every Yutaki has every probe), with
+ * the title of the sub-capabilities: setCapabilityOptions gives it after addCapability.
+ */
+export const OPTIONAL_CAPABILITIES: Readonly<Record<string, Title | null>> = {
+  'measure_temperature.outdoor_average': {
+    en: 'Outdoor temperature (average)', fr: 'Température extérieure (moyenne)', nl: 'Buitentemperatuur (gemiddeld)', de: 'Außentemperatur (Mittel)',
+  },
+  'measure_temperature.exchanger_out': {
+    en: 'Heat pump outlet water', fr: 'Eau en sortie de pompe à chaleur', nl: 'Water uit de warmtepomp', de: 'Wasser am Wärmepumpenaustritt',
+  },
+  'measure_temperature.discharge': {
+    en: 'Compressor discharge', fr: 'Refoulement du compresseur', nl: 'Persgas compressor', de: 'Heißgas Verdichter',
+  },
+  'measure_temperature.evaporator': {
+    en: 'Evaporator (outdoor coil)', fr: 'Évaporateur (batterie extérieure)', nl: 'Verdamper (buitenunit)', de: 'Verdampfer (Außengerät)',
+  },
+  'measure_temperature.gas': {
+    en: 'Refrigerant gas pipe', fr: 'Fluide, ligne gaz', nl: 'Koudemiddel gasleiding', de: 'Kältemittel Gasleitung',
+  },
+  'measure_temperature.liquid': {
+    en: 'Refrigerant liquid pipe', fr: 'Fluide, ligne liquide', nl: 'Koudemiddel vloeistofleiding', de: 'Kältemittel Flüssigkeitsleitung',
+  },
+  csnet_compressor_current: null,
+  csnet_discharge_pressure: null,
+  csnet_suction_pressure: null,
+  csnet_heat_power: null,
+  csnet_mixing_valve: null,
+  csnet_backup_heater: null,
+  csnet_dhw_heater: null,
 };

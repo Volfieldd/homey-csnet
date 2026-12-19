@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title" data-i18n="settings.title"></h1>
+    <p class="homey-subtitle" data-i18n="settings.subtitle"></p>
+  </header>
+
+  <fieldset class="homey-form-fieldset">
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="poll_interval" data-i18n="settings.poll_interval"></label>
+      <select class="homey-form-select" id="poll_interval">
+        <option value="1" data-i18n="settings.minutes_1"></option>
+        <option value="2" data-i18n="settings.minutes_2"></option>
+        <option value="5" data-i18n="settings.minutes_5"></option>
+        <option value="10" data-i18n="settings.minutes_10"></option>
+      </select>
+      <p class="homey-form-hint" data-i18n="settings.poll_interval_hint"></p>
+    </div>
+  </fieldset>
+
+  <button id="save" class="homey-button-primary-full" data-i18n="settings.save"></button>
+  <p id="status" class="homey-form-hint"></p>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var select = document.getElementById('poll_interval');
+      var status = document.getElementById('status');
+      Homey.get('poll_interval', function (err, value) {
+        if (!err && value) select.value = String(value);
+        if (!select.value) select.value = '1';
+        Homey.ready();
+      });
+      document.getElementById('save').addEventListener('click', function () {
+        Homey.set('poll_interval', Number(select.value), function (err) {
+          status.textContent = err ? err.message || String(err) : Homey.__('settings.saved');
+        });
+      });
+    }
+  </script>
+</body>
+</html>

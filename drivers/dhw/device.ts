@@ -7,6 +7,20 @@ import {
   type TargetRange,
 } from '../../lib/mapping.js';
 import { WATER_HEATER_MIN_TEMPERATURE } from '../../lib/csnet/constants.js';
+import { MISSING_PROBE_BELOW } from '../../lib/unit.js';
+
+/** Titles of the tank's probes, added once the unit reports them. */
+const TANK_PROBES = {
+  'measure_temperature.top': {
+    en: 'Top of the tank', fr: 'Haut du ballon', nl: 'Bovenin de boiler', de: 'Speicher oben',
+  },
+  'measure_temperature.bottom': {
+    en: 'Bottom of the tank', fr: 'Bas du ballon', nl: 'Onderin de boiler', de: 'Speicher unten',
+  },
+} as const;
+
+/** A probe's temperature, or null when the unit does not have it. */
+const probe = (value: number | null) => (value === null || value <= MISSING_PROBE_BELOW ? null : value);
 
 /** Device store key of the anti-legionella cycle in progress. */
 const CYCLE_STORE = 'legionella_cycle';
@@ -152,6 +166,10 @@ export default class DhwDevice extends CsnetZoneDevice {
     await this.show('onoff', zone.onOff === null ? null : zone.onOff === 1);
     await this.show('power_boost', zone.doingBoost);
     await this.showOperation(operationStatusId(zone.operationStatus), 'dhw_operation_changed');
+
+    const tank = dhwTankTemperatures(snapshot.devices, zone.parentId);
+    await this.showOptional('measure_temperature.top', probe(tank.top), probe(tank.top) !== null, TANK_PROBES['measure_temperature.top']);
+    await this.showOptional('measure_temperature.bottom', probe(tank.bottom), probe(tank.bottom) !== null, TANK_PROBES['measure_temperature.bottom']);
 
     await this.followLegionella(zone, snapshot);
     await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());

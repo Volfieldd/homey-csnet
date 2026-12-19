@@ -11,6 +11,8 @@ export default class DhwDriver extends CsnetDriver {
       .registerRunListener(async ({ device }: { device: DhwDevice }) => device.getCapabilityValue('csnet_antilegionella') === true);
     this.homey.flow.getConditionCard('dhw_heating')
       .registerRunListener(async ({ device }: { device: DhwDevice }) => device.getCapabilityValue('csnet_operation_status') === 'dhw_on');
+    this.homey.flow.getConditionCard('dhw_schedule_active')
+      .registerRunListener(async ({ device }: { device: DhwDevice }) => device.getCapabilityValue('csnet_schedule') === true);
   }
 
 }

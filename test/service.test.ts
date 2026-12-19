@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { CsnetClient } from '../lib/csnet/index.js';
 import {
-  CsnetService, DEVICES_STALE_MS, ENERGY_INTERVAL_MS, ENERGY_RETRY_MS, TEXTS_RETRY_MS, REFRESH_AFTER_ORDER_MS,
+  boundPollInterval, CsnetService, DEVICES_STALE_MS, ENERGY_INTERVAL_MS, ENERGY_RETRY_MS, TEXTS_RETRY_MS, REFRESH_AFTER_ORDER_MS,
   type CsnetFailure, type CsnetSnapshot, type Timers,
 } from '../lib/CsnetService.js';
 import {
@@ -78,6 +78,19 @@ describe('CsnetService', () => {
     assert.ok(updates[0]?.devices);
     const [interval] = [...timers.intervals.values()];
     assert.equal(interval?.ms, 60_000, 'the polling floor applies');
+  });
+
+  it('reads at a new interval from now on, and keeps one timer', async () => {
+    service.start();
+    await service.refresh();
+    service.setPollInterval(5 * 60_000);
+    assert.equal(service.pollInterval, 5 * 60_000);
+    assert.deepEqual([...timers.intervals.values()].map((timer) => timer.ms), [5 * 60_000]);
+    service.setPollInterval(60 * 60_000);
+    assert.deepEqual([...timers.intervals.values()].map((timer) => timer.ms), [10 * 60_000]);
+    service.stop();
+    service.setPollInterval(60_000);
+    assert.equal(timers.intervals.size, 0, 'a stopped service starts no timer');
   });
 
   it('shares one read between parallel callers', async () => {
@@ -188,5 +201,15 @@ describe('CsnetService', () => {
     // a language CSNet has no file for: English, read once
     assert.deepEqual(await service.getTexts('sv'), { A: 'a', B: 'b' });
     assert.deepEqual(reads, ['en', 'fr', 'en', 'fr', 'en', 'en']);
+  });
+});
+
+describe('poll interval', () => {
+  it('is bounded between 1 and 10 minutes', () => {
+    assert.equal(boundPollInterval(30_000), 60_000);
+    assert.equal(boundPollInterval(5 * 60_000), 5 * 60_000);
+    assert.equal(boundPollInterval(60 * 60_000), 10 * 60_000);
+    assert.equal(boundPollInterval('x'), 60_000);
+    assert.equal(boundPollInterval(0), 60_000);
   });
 });

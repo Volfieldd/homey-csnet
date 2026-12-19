@@ -44,6 +44,7 @@ Ein Heizkreis (C1 oder C2), geregelt über die Raumtemperatur (mit Raumthermosta
 | Thermostat-Modus | **Heizen** oder **Aus**. Geräte, die kühlen oder im Automatikbetrieb laufen können, bieten auch **Kühlen** und **Auto**. |
 | Komfort / Eco | Der Komfort- oder Eco-Sollwert des Heizkreises, wie am Regler des Geräts. Nur bei Heizkreisen, die ihn haben. |
 | Betrieb | Was der Heizkreis gerade tut: heizt, Sollwert erreicht, aus und so weiter. |
+| Wochenprogramm aktiv | An, solange ein Wochenprogramm (in CSNet Manager oder an der Bedienung des Geräts eingestellt) den Heizkreis steuert: es kann den Sollwert beim nächsten Schaltpunkt ändern, nach einer Änderung aus Homey. |
 
 **Flow-Karten**
 
@@ -54,6 +55,7 @@ Ein Heizkreis (C1 oder C2), geregelt über die Raumtemperatur (mit Raumthermosta
 | Komfort / Eco einstellen | Dann |
 | Betrieb hat sich geändert (Token: Betrieb) | Wenn |
 | Der Heizkreis heizt oder kühlt (nicht) | Und |
+| Ein Wochenprogramm steuert den Heizkreis (nicht) | Und |
 
 **Dashboard-Widget: Heizung.** Fügen Sie es einem Homey-Dashboard hinzu und wählen Sie eine Heizzone. Es zeigt die Temperatur, was der Heizkreis tut (eine Flamme, solange er heizt), einen Sollwert-Schieberegler mit farbigen Bereichen, die Tasten − und +, die Ein/Aus-Taste und, bei Heizkreisen, die es haben, Komfort / Eco:
 
@@ -80,6 +82,8 @@ Der Warmwasserspeicher. Homey zeigt ihn als Warmwasserbereiter.
 | Schnellaufheizung (Boost) | Heizt den Speicher sofort auf, unabhängig vom Zeitplan. Beim Einschalten wird auch das Warmwasser eingeschaltet. |
 | Legionellenschutz | Ein, solange das Gerät seinen Legionellenschutz-Zyklus fährt. |
 | Betrieb | Was der Speicher gerade tut. |
+| Wochenprogramm aktiv | An, solange ein Wochenprogramm das Warmwasser steuert. |
+| Speicher oben / unten | °C, die zwei Fühler des Speichers, bei Geräten, die sie haben. |
 
 **Einstellung: Höchste Solltemperatur.** Die meisten Geräte teilen CSNet nicht mit, wie heiß ihr Speicher werden darf. Die App bietet dann bis **60 °C** an. Stellen Sie hier ein, was Ihr Speicher und Ihre Wärmepumpe erlauben, bis 80 °C. Eine niedrigere Grenze, die das Gerät meldet, gilt immer.
 
@@ -92,6 +96,7 @@ Der Warmwasserspeicher. Homey zeigt ihn als Warmwasserbereiter.
 | Legionellenschutz läuft (nicht) | Und |
 | Betrieb hat sich geändert (Token: Betrieb) | Wenn |
 | Das Wasser wird (nicht) erwärmt | Und |
+| Ein Wochenprogramm steuert das Warmwasser (nicht) | Und |
 
 Homey fügt eigene Karten für die Ziel-Temperatur, Ein/Aus und den Boost hinzu.
 
@@ -139,8 +144,21 @@ Die Inneneinheit und ihre Messwerte. Das Gerät trägt den Namen seines Modells 
 | Verbrauchter Strom (gesamt), Erzeugte Wärme (gesamt) | kWh | Seit der Installation. Siehe [Energie und COP](#energie-und-cop). |
 | Strom heute, Wärme heute, Strom diesen Monat, Wärme diesen Monat | kWh | |
 | COP diesen Monat, COP über 12 Monate | | Erzeugte Wärme pro kWh Strom. |
+| Außentemperatur (Mittel) | °C | Der Mittelwert der letzten Stunden, vom Gerät berechnet. |
+| Wasser am Wärmepumpenaustritt | °C | Wasser am Austritt des Wärmetauschers der Wärmepumpe, vor einem Zuheizer oder Kessel. Niedriger als die Vorlauftemperatur: ein Zuheizer gibt Wärme dazu. |
+| Heizleistung (geschätzt) | kW | Die Wärme, die die Wärmepumpe gerade ins Wasser gibt: Durchfluss × Temperaturanstieg über ihren Wärmetauscher. 0, wenn die Pumpe steht. |
+| Elektrischer Zuheizer | ja/nein | Der elektrische Zuheizer der Heizung (oder ein Kessel) läuft. Seine Wärme kostet 3- bis 4-mal so viel wie die der Wärmepumpe. |
+| Heizstab Speicher | ja/nein | Der elektrische Heizstab des Warmwasserspeichers läuft (Geräte mit Speicher). |
+| Verdichterstrom | A | Wie das Gerät ihn meldet, in ganzen Ampere. |
+| Heißgas Verdichter | °C | Kältemittelgas am Verdichteraustritt. Meist 50 bis 90 °C im Betrieb. |
+| Verdampfer (Außengerät) | °C | Kältemittel im Außenregister: im Betrieb einige Grad unter der Außenluft. |
+| Kältemittel Gasleitung, Flüssigkeitsleitung | °C | Kältemittel am inneren Wärmetauscher. |
+| Hochdruck, Niederdruck Kältemittel | bar | Bei Geräten mit den Sensoren (der Niederdruck fehlt bei vielen). |
+| Mischventil | % | Öffnung des Ventils eines zweiten, gemischten Heizkreises. |
 
 Ein Wert, den das Gerät nicht hat (zum Beispiel ein nicht eingebauter Fühler), bleibt leer.
+
+Die Werte des Kältekreises, die Zuheizer, die Heizleistung und die Speicherfühler erscheinen am Gerät, sobald das Gerät sie zum ersten Mal meldet.
 
 **Flow-Karten**
 
@@ -154,8 +172,12 @@ Ein Wert, den das Gerät nicht hat (zum Beispiel ein nicht eingebauter Fühler),
 | Abtauen hat begonnen / Abtauen ist beendet | Wenn |
 | Der Verdichter läuft (nicht) | Und |
 | Abtauen läuft (nicht) | Und |
+| Der Zuheizer hat eingeschaltet / ausgeschaltet | Wenn |
+| Der Zuheizer ist (nicht) eingeschaltet | Und |
 
 Die beiden Messwert-Karten bieten die Außentemperatur, die Wassertemperaturen (Vorlauf, Rücklauf, Sollwert), den Durchfluss und den Wasserdruck, die Pumpendrehzahl, die Verdichterfrequenz, den Strom und die Wärme des Tages sowie den COP des Monats und über 12 Monate. Der Wert gilt in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh). Zum Beispiel: *Wenn* die Außentemperatur sich geändert hat, *und* sie nicht über 2 ist, *dann* eine Benachrichtigung senden.
+
+Sie bieten auch die mittlere Außentemperatur, das Wasser am Wärmepumpenaustritt, das Heißgas des Verdichters, den Verdampfer und die Kältemittelleitungen, den Verdichterstrom, die Kältemitteldrücke und die geschätzte Heizleistung.
 
 Die Karten *gefallen unter* und *gestiegen über* werden einmal ausgelöst, wenn der Messwert den Wert überschreitet. Zum Beispiel: *Wenn* der Wasserdruck unter 1,1 gefallen ist, *dann* mir eine Benachrichtigung senden.
 
@@ -163,7 +185,7 @@ Homey fügt außerdem eigene Karten für den Alarm und den Stromzähler hinzu.
 
 ## Überwachung
 
-Die App prüft die Wärmepumpe bei jedem Auslesen (jede Minute) und meldet Ihnen, wenn sie nicht so arbeitet, wie sie sollte, oft bevor das Gerät selbst einen Alarm auslöst. Sie ersetzt nicht die jährliche Wartung und kann keinen mechanischen Defekt vorhersagen: Sie erkennt Messwerte, die vom Üblichen abweichen.
+Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nicht so arbeitet, wie sie sollte, oft bevor das Gerät selbst einen Alarm auslöst. Sie fasst außerdem jeden Tag zusammen und vergleicht die Tage, um vor einer kommenden Störung zu warnen: ein kleines Leck, ein Filter, der sich zusetzt, eine sinkende Effizienz. Sie ersetzt nicht die jährliche Wartung und kann nicht jeden mechanischen Defekt vorhersagen: Sie erkennt Messwerte und Trends, die vom Üblichen abweichen.
 
 | Prüfung | Wann die App sie meldet | Schweregrad | Mögliche Ursache |
 | --- | --- | --- | --- |
@@ -175,6 +197,14 @@ Die App prüft die Wärmepumpe bei jedem Auslesen (jede Minute) und meldet Ihnen
 | Keine Wärme erzeugt | Verdichter läuft 45 min mit weniger als 1 °C zwischen Vor- und Rücklauf | Problem | Die Wärmepumpe läuft, ohne zu heizen |
 | Wasser erreicht Sollwert nicht | Vorlauf nach 2 h Betrieb mehr als 5 °C unter dem Sollwert | Beobachten | Zu wenig Leistung, Einstellungen prüfen |
 | Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6) | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
+| Heißgas des Verdichters zu heiß | Heißgas über seiner Grenze (100 °C) für 10 min | Beobachten | Kältemittelmangel, verschmutztes Außenregister, zu hohe Wassertemperatur |
+| Anzeichen von Kältemittelmangel (experimentell, standardmäßig aus) | Bei einer Stunde stabilem Lauf: Heißgas über 50 °C über dem Wasser **und** Außenregister über 14 °C unter der Luft | Beobachten | Kältemittelleck: einen Kältetechniker rufen |
+| Abtauung zu lang | Eine Abtauung über 15 min | Beobachten | Außengerät vereist oder eingeschneit, Kondensat fließt nicht ab |
+| Zu häufiges Abtauen | Mehr als 4 Abtauungen in 2 h | Beobachten | Verschmutztes oder vereistes Außenregister, Lüfter, Abtaufühler |
+| Zuheizer bei mildem Wetter | Zuheizer eine Stunde an, während die Außentemperatur über einer Grenze liegt (5 °C) | Beobachten | Wärmepumpe schafft es nicht, Zuheizer zu früh eingestellt |
+| Wasserdruck sinkt langsam | Der niedrigste Druck jedes Tages sinkt stetig (0,07 bar pro Woche oder mehr) und würde in weniger als 60 Tagen den niedrigsten Druck erreichen | Beobachten | Kleines Leck, tropfendes Sicherheitsventil, Ausdehnungsgefäß nachfüllen |
+| Durchfluss sinkt | 20 % weniger Wasser bei gleicher Pumpendrehzahl als in der Vorwoche | Beobachten | Filter oder Schlammabscheider setzt sich zu, Luft, Schlamm |
+| Effizienz sinkt | Tages-COP der letzten Tage 20 % unter dem früherer Tage bei vergleichbarer Außentemperatur (±3 °C) | Beobachten | Verschmutztes Außenregister, Kältemittel, Lüfter oder Ventil, neue Einstellungen |
 
 So funktioniert es:
 
@@ -183,6 +213,8 @@ So funktioniert es:
 - **Abtauen und Kühlen** zählen nicht als Heizen.
 - **Wann ein Problem endet.** Der Druck muss etwas über das Minimum steigen (0,05 bar). Nach einem Abfall muss er wieder in die Nähe seines Werts vor dem Abfall kommen. Beim Heizen müssen wieder mindestens 2 °C zwischen Vor- und Rücklauf liegen.
 - Aktuelle Probleme bleiben beim Neustart der App erhalten: Sie werden nicht ein zweites Mal gemeldet.
+- **Trends über mehrere Tage.** Um Mitternacht fasst die App den Tag zusammen: den niedrigsten Wasserdruck (beim kältesten Wasser, damit die Ausdehnung kein Leck verdeckt), den Durchfluss, den die Pumpe bei voller Drehzahl hätte, den COP des Tages, die mittlere Außentemperatur, die Laufzeit, die Abtauungen und die Minuten des Zuheizers. 45 Tage werden auf dem Homey gespeichert. Der Drucktrend braucht 5 Tage, der Durchflusstrend 6 Tage, der COP-Trend 2 neue Tage und 4 frühere Tage bei vergleichbarer Außentemperatur: diese Prüfungen beginnen nach den ersten Tagen. Der Drucktrend sagt, in wie vielen Tagen der Druck beim jetzigen Tempo den niedrigsten Druck erreicht.
+- **Die Werte des Kältekreises sind grob.** Die Prüfung auf Kältemittelmangel nutzt einfache Temperaturabstände, die auch vom Wetter und der Wassertemperatur abhängen: sie ist standardmäßig aus; schalten Sie sie zum Ausprobieren ein und sagen Sie uns, was Sie beobachten.
 
 **Benachrichtigt werden**
 
@@ -239,8 +271,16 @@ Tipps:
 | Kurze Takte überwachen | ja | |
 | Höchstens Starts pro Stunde | 6 | |
 | Verbindung des Geräts überwachen | ja | |
+| Verdichter und Abtauen überwachen | ja | Heißgas zu heiß, Abtauung zu lang oder zu häufig |
+| Höchste Heißgastemperatur | 100 °C | |
+| Kältemittelmangel überwachen (experimentell) | nein | |
+| Zuheizer überwachen | ja | |
+| Zuheizer unnötig über | 5 °C | Ihr Installateur hat vielleicht einen tieferen Punkt eingestellt (oft -5 bis 0 °C). |
+| Trends über mehrere Tage überwachen | ja | Sinkender Druck, Durchfluss und COP |
 
 Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, keine Hitachi-Werte. Sehen Sie sich nach ein oder zwei Wochen die üblichen Werte Ihrer Anlage (Wasserdruck, Durchfluss) im Verlauf von Homey an und passen Sie die Schwellen bei Bedarf an. Bei einem Messwert pro Minute bleibt ein Verdichterstart, der kürzer als eine Minute dauert, unbemerkt.
+
+**Seltener lesen.** In den Einstellungen der App (Homey-App → Mehr → Apps → CSNet Home → Einstellungen) kann CSNet Manager alle 1, 2, 5 oder 10 Minuten gelesen werden. Jede Minute ergibt die genaueste Überwachung; bei 5 oder 10 Minuten können kurze Takte und kurze Abtauungen unbemerkt bleiben, und Probleme werden einen Messwert später gemeldet. Die Trends leiden nicht darunter.
 
 ## Energie und COP
 
@@ -255,7 +295,7 @@ Wie CSNet den Strom misst, hängt von Ihrer Anlage ab (ein am Gerät angeschloss
 
 ## Wie aktuell die Werte sind
 
-- Messwerte: jede Minute.
+- Messwerte: standardmäßig jede Minute; alle 2, 5 oder 10 Minuten, wenn Sie es in den Einstellungen der App wählen.
 - Nach einer Änderung: erneutes Lesen nach 5 und 30 Sekunden. Der eingestellte Wert bleibt in der Zwischenzeit bis zu 3 Minuten auf dem Bildschirm, weil CSNet einen Moment braucht, um Befehle umzusetzen.
 - Energie: alle 15 Minuten.
 - Befehle werden einzeln gesendet, im Abstand von 1,5 Sekunden, wie es die CSNet-Web-App tut.

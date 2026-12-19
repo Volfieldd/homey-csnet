@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Heat output (estimated)",
+    "fr": "Puissance thermique (estimée)",
+    "nl": "Warmtevermogen (geschat)",
+    "de": "Heizleistung (geschätzt)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_heat_power.svg",
+  "insights": true,
+  "decimals": 2,
+  "units": {
+    "en": "kW"
+  }
+}
