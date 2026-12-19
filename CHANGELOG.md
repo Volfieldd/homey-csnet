@@ -25,6 +25,7 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 ### Fixed
 
 - On circuits that can cool or run on auto, the thermostat modes showed in English in German and Dutch.
+- Short cycles: the message kept counting the starts after the problem was raised, and read "started 1 times in an hour (limit 6)" after a restart; it now keeps the count that raised it.
 
 ## [0.1.0] - not released yet
 

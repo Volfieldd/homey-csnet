@@ -182,9 +182,12 @@ describe('checkHealth', () => {
     const cycle = (minute: number) => ({ compressorRunning: minute % 4 < 2 });
     let result = run(emptyHealthState(), 0, 60, cycle);
     assert.deepEqual(checks(result.raised), ['short_cycling']);
+    const raisedWith = result.state.active.short_cycling?.values.starts;
+    assert.ok(Number(raisedWith) > 6);
     const restarted = { ...emptyHealthState(), active: result.state.active };
     result = run(restarted, 61, 100);
     assert.deepEqual(result.resolved, [], 'counting again after a restart');
+    assert.equal(result.state.active.short_cycling?.values.starts, raisedWith, 'keeps the count that raised it');
     result = run(result.state, 101, 125);
     assert.deepEqual(checks(result.resolved), ['short_cycling']);
   });
