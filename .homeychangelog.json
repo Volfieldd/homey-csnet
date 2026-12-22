@@ -10,5 +10,8 @@
     "fr": "Première version : zones de chauffage et eau chaude avec widgets de tableau de bord, mesures, alarmes expliquées et énergie de la pompe à chaleur, cartes Flow pour chaque mesure et le cycle anti-légionelle. La pompe à chaleur est surveillée : pression (fuites), circulation, production de chaleur, cycles courts et connexion, avec alertes.",
     "nl": "Eerste versie: verwarmingszones en warm water met dashboardwidgets, metingen, uitgelegde alarmen en energie van de warmtepomp, Flow-kaarten voor elke meting en de anti-legionellacyclus. De warmtepomp wordt bewaakt: druk (lekken), circulatie, warmteproductie, korte cycli en verbinding, met meldingen.",
     "de": "Erste Version: Heizzonen und Warmwasser mit Dashboard-Widgets, Messwerte, erklärte Alarme und Energie der Wärmepumpe, Flow-Karten für jeden Messwert und den Legionellenschutz. Die Wärmepumpe wird überwacht: Druck (Lecks), Umlauf, Wärmeerzeugung, kurze Takte und Verbindung, mit Meldungen."
+  },
+  "0.2.1": {
+    "en": "New app and device images and widget previews. The app is now named CSNet Home."
   }
 }
