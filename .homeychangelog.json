@@ -12,6 +12,9 @@
     "de": "Erste Version: Heizzonen und Warmwasser mit Dashboard-Widgets, Messwerte, erklärte Alarme und Energie der Wärmepumpe, Flow-Karten für jeden Messwert und den Legionellenschutz. Die Wärmepumpe wird überwacht: Druck (Lecks), Umlauf, Wärmeerzeugung, kurze Takte und Verbindung, mit Meldungen."
   },
   "0.2.1": {
-    "en": "New app and device images and widget previews. The app is now named CSNet Home."
+    "en": "New app and device images and widget previews. The app is now named CSNet Home.",
+    "fr": "Nouvelles images de l'app et des appareils, et nouveaux aperçus des widgets. L'app s'appelle désormais CSNet Home.",
+    "nl": "Nieuwe afbeeldingen van de app en de apparaten en nieuwe widgetvoorbeelden. De app heet nu CSNet Home.",
+    "de": "Neue Bilder der App und der Geräte sowie neue Widget-Vorschauen. Die App heißt jetzt CSNet Home."
   }
 }
