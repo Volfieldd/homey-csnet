@@ -4,6 +4,10 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+
+- App Store certification: the app is named **CSNet Home** (the readme still says it is not affiliated with Hitachi), and the widget previews are drawn with shapes only, without text.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
