@@ -1,6 +1,7 @@
 import Homey from 'homey';
 import type CsnetApp from '../app.js';
 import type { CsnetFailure, CsnetSnapshot } from './CsnetService.js';
+import type { Units } from './units.js';
 
 /** Polls in a row without readings before the device shows as unavailable. */
 const FAILURES_BEFORE_UNAVAILABLE = 3;
@@ -28,6 +29,10 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.serially(() => this.handleFailure(failure)).catch((err) => this.error('Failure handling failed', err));
   };
 
+  private readonly onUnits = () => {
+    this.serially(() => this.unitsChanged()).catch((err) => this.error('Could not show the new units', err));
+  };
+
   /**
    * Run a task after the ones before it. Without this, a reading could start while the
    * previous one waits (alarm texts) and both would run the same Flow card.
@@ -42,10 +47,21 @@ export default abstract class CsnetDevice extends Homey.Device {
     return this.homey.app as CsnetApp;
   }
 
+  /** The units the user wants values shown in. */
+  protected get units(): Units {
+    return this.app.units;
+  }
+
+  /** The user picked other units: show the values again in them, running no Flow card. */
+  protected async unitsChanged(): Promise<void> {
+    // nothing by default
+  }
+
   override async onInit(): Promise<void> {
     await this.registerListeners();
     this.app.events.on('update', this.onUpdate);
     this.app.events.on('failure', this.onFailure);
+    this.app.events.on('units', this.onUnits);
     const snapshot = this.app.hasCredentials ? this.app.getService().snapshot : null;
     if (snapshot) {
       // a failure here must not fail the device's start: the next poll tries again
@@ -58,6 +74,7 @@ export default abstract class CsnetDevice extends Homey.Device {
   override async onUninit(): Promise<void> {
     this.app.events.off('update', this.onUpdate);
     this.app.events.off('failure', this.onFailure);
+    this.app.events.off('units', this.onUnits);
   }
 
   override async onDeleted(): Promise<void> {

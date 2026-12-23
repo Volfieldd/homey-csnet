@@ -12,6 +12,7 @@ CSNet Home verbindet Homey über die Cloud von CSNet Manager mit einer Hitachi L
 - [Überwachung](#überwachung)
 - [Energie und COP](#energie-und-cop)
 - [Wie aktuell die Werte sind](#wie-aktuell-die-werte-sind)
+- [Einheiten](#einheiten)
 - [Fehlerbehebung](#fehlerbehebung)
 - [Datenschutz](#datenschutz)
 - [Ihr CSNet-Konto schützen](#ihr-csnet-konto-schützen)
@@ -141,8 +142,8 @@ Die Inneneinheit und ihre Messwerte. Das Gerät trägt den Namen seines Modells 
 | Vorlauftemperatur | °C | Wasser, das die Wärmepumpe in Richtung Heizung verlässt. |
 | Rücklauftemperatur | °C | Wasser, das von der Heizung zurückkommt. |
 | Wasser-Solltemperatur | °C | Die Wassertemperatur, die das Gerät anstrebt (einschließlich witterungsgeführter Regelung). |
-| Durchfluss | L/min | Durchfluss im Wasserkreis. |
-| Wasserdruck | bar | Druck im Wasserkreis. |
+| Durchfluss | L/min | Durchfluss im Wasserkreis. Andere Einheiten: siehe [Einheiten](#einheiten). |
+| Wasserdruck | bar | Druck im Wasserkreis. Andere Einheiten: siehe [Einheiten](#einheiten). |
 | Pumpendrehzahl | % | Drehzahl der Umwälzpumpe. |
 | Verdichter läuft | ja/nein | Ob der Verdichter läuft. |
 | Verdichterfrequenz | Hz | Wie schnell er läuft. |
@@ -313,6 +314,31 @@ Wie CSNet den Strom misst, hängt von Ihrer Anlage ab (ein am Gerät angeschloss
 - Nach einer Änderung: erneutes Lesen nach 5 und 30 Sekunden. Der eingestellte Wert bleibt in der Zwischenzeit bis zu 3 Minuten auf dem Bildschirm, weil CSNet einen Moment braucht, um Befehle umzusetzen.
 - Energie: alle 15 Minuten.
 - Befehle werden einzeln gesendet, im Abstand von 1,5 Sekunden, wie es die CSNet-Web-App tut.
+
+## Einheiten
+
+Die App arbeitet in °C, bar und L/min. Für andere Einheiten öffnen Sie die Einstellungen der App in Homey (**Apps → CSNet Home**, dann ihre Einstellungen) und wählen jede Größe:
+
+| Größe | Auswahl |
+|---|---|
+| Temperatur | Wie der Homey, Celsius (°C), Fahrenheit (°F) |
+| Wasserdruck | Wie der Homey, bar, psi, Kilopascal (kPa) |
+| Durchfluss | Wie der Homey, Liter pro Minute (L/min), US-Gallonen pro Minute (gal/min), Kubikmeter pro Stunde (m³/h) |
+
+**Wie der Homey**, die Voreinstellung, folgt dem Einheitensystem des Homey: metrisch ergibt °C, bar und L/min, imperial ergibt °F, psi und gal/min.
+
+Die Auswahl gilt für:
+
+- Temperaturen, Druck und Durchfluss der Widgets;
+- **Wasserdruck** und **Durchfluss** der Wärmepumpe, am Gerät und in Insights (frühere Werte bleiben in der früheren Einheit);
+- die Texte der Überwachung, die Gerätewarnung und die Meldungen;
+- die Flow-Karten der Messwerte der Wärmepumpe (der Wert, den Sie angeben, und der verglichene), und die Temperaturen der Legionellenschutz-Karten.
+
+Sie ändert nicht:
+
+- die Temperaturen auf den Kacheln der Geräte und die Thermostat-Karten von Homey: Homey zeigt sie in seiner eigenen Einheit;
+- die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets), die in °C, bar und L/min bleiben;
+- den Schritt der Widget-Tasten: 0,5 °C oder 1 °C, also 0,9 °F oder 1,8 °F.
 
 ## Fehlerbehebung
 

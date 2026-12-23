@@ -65,3 +65,12 @@ export const OPTIONAL_CAPABILITIES: Readonly<Record<string, Title | null>> = {
   csnet_backup_heater: null,
   csnet_dhw_heater: null,
 };
+
+/**
+ * Readings whose capability holds °C (Homey shows them in its own unit): the Flow cards
+ * give and compare them in the temperature unit the user chose. Pressure and flow are
+ * already in the chosen units in their capabilities.
+ */
+export const TEMPERATURE_READINGS: ReadonlySet<string> = new Set([
+  'outdoor', 'water_out', 'water_in', 'water_target', 'outdoor_average', 'exchanger_out', 'discharge', 'evaporator', 'gas', 'liquid',
+]);

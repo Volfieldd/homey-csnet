@@ -12,6 +12,7 @@ CSNet Home relie Homey à une pompe à chaleur air-eau Hitachi par le cloud CSNe
 - [Surveillance](#surveillance)
 - [Énergie et COP](#énergie-et-cop)
 - [Fraîcheur des valeurs](#fraîcheur-des-valeurs)
+- [Unités](#unités)
 - [En cas de problème](#en-cas-de-problème)
 - [Confidentialité](#confidentialité)
 - [Protéger votre compte CSNet](#protéger-votre-compte-csnet)
@@ -141,8 +142,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Température de départ d'eau | °C | L'eau qui part de la pompe à chaleur vers le chauffage. |
 | Température de retour d'eau | °C | L'eau qui revient du chauffage. |
 | Consigne d'eau | °C | La température d'eau visée par l'unité (loi d'eau comprise). |
-| Débit d'eau | L/min | Le débit du circuit d'eau. |
-| Pression d'eau | bar | La pression du circuit d'eau. |
+| Débit d'eau | L/min | Le débit du circuit d'eau. Autres unités : voir [Unités](#unités). |
+| Pression d'eau | bar | La pression du circuit d'eau. Autres unités : voir [Unités](#unités). |
 | Vitesse du circulateur | % | La vitesse de la pompe de circulation. |
 | Compresseur en marche | oui/non | Si le compresseur tourne. |
 | Fréquence du compresseur | Hz | À quelle vitesse il tourne. |
@@ -313,6 +314,31 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 - Après une modification : nouvelle lecture après 5 et 30 secondes. La valeur réglée reste affichée en attendant, jusqu'à 3 minutes, car CSNet met un moment à appliquer les ordres.
 - Énergie : toutes les 15 minutes.
 - Les ordres partent un par un, espacés de 1,5 seconde, comme dans l'application web CSNet.
+
+## Unités
+
+L'app travaille en °C, bar et L/min. Pour voir d'autres unités, ouvrez les réglages de l'app dans Homey (**Apps → CSNet Home**, puis ses réglages) et choisissez chaque grandeur :
+
+| Grandeur | Choix |
+|---|---|
+| Température | Comme le Homey, Celsius (°C), Fahrenheit (°F) |
+| Pression d'eau | Comme le Homey, bar, psi, kilopascal (kPa) |
+| Débit d'eau | Comme le Homey, litres par minute (L/min), gallons US par minute (gal/min), mètres cubes par heure (m³/h) |
+
+**Comme le Homey**, le choix par défaut, suit le système d'unités du Homey : métrique donne °C, bar et L/min, impérial donne °F, psi et gal/min.
+
+Le choix s'applique :
+
+- aux températures, à la pression et au débit des widgets ;
+- à la **Pression d'eau** et au **Débit d'eau** de la pompe à chaleur, sur l'objet et dans Insights (les valeurs passées restent dans l'ancienne unité) ;
+- aux textes de la surveillance, à l'avertissement de l'objet et aux notifications ;
+- aux cartes Flow des mesures de la pompe à chaleur (la valeur que vous donnez et celle qu'elles comparent), et aux températures des cartes anti-légionelle.
+
+Il ne change pas :
+
+- les températures des tuiles des objets et les cartes de thermostat de Homey : Homey les affiche dans sa propre unité ;
+- les réglages des objets et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets), qui restent en °C, bar et L/min ;
+- le pas des boutons des widgets : 0,5 °C ou 1 °C, soit 0,9 °F ou 1,8 °F.
 
 ## En cas de problème
 

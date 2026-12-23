@@ -12,6 +12,7 @@ CSNet Home verbindt Homey met een Hitachi lucht-waterwarmtepomp via de cloud van
 - [Bewaking](#bewaking)
 - [Energie en COP](#energie-en-cop)
 - [Hoe actueel de waarden zijn](#hoe-actueel-de-waarden-zijn)
+- [Eenheden](#eenheden)
 - [Problemen oplossen](#problemen-oplossen)
 - [Privacy](#privacy)
 - [Je CSNet-account beschermen](#je-csnet-account-beschermen)
@@ -141,8 +142,8 @@ De binnenunit en wat hij meet. Het apparaat krijgt de naam van het model (Yutaki
 | Aanvoertemperatuur water | °C | Water dat de warmtepomp verlaat, richting de verwarming. |
 | Retourtemperatuur water | °C | Water dat terugkomt van de verwarming. |
 | Doeltemperatuur water | °C | De watertemperatuur die het toestel nastreeft (weersafhankelijke regeling inbegrepen). |
-| Waterdebiet | L/min | Debiet in het watercircuit. |
-| Waterdruk | bar | Druk in het watercircuit. |
+| Waterdebiet | L/min | Debiet in het watercircuit. Andere eenheden: zie [Eenheden](#eenheden). |
+| Waterdruk | bar | Druk in het watercircuit. Andere eenheden: zie [Eenheden](#eenheden). |
 | Pompsnelheid | % | Snelheid van de circulatiepomp. |
 | Compressor draait | ja/nee | Of de compressor draait. |
 | Compressorfrequentie | Hz | Hoe snel hij draait. |
@@ -313,6 +314,31 @@ Hoe CSNet de elektriciteit meet, hangt af van je installatie (een elektriciteits
 - Nadat je iets verandert: opnieuw uitgelezen na 5 en 30 seconden. De waarde die je instelde, blijft intussen op het scherm staan, tot 3 minuten lang, omdat CSNet even nodig heeft om opdrachten uit te voeren.
 - Energie: elke 15 minuten.
 - Opdrachten worden één voor één verstuurd, met 1,5 seconde ertussen, zoals de webapp van CSNet dat doet.
+
+## Eenheden
+
+De app werkt in °C, bar en L/min. Voor andere eenheden open je de instellingen van de app in Homey (**Apps → CSNet Home**, dan de instellingen) en kies je elke grootheid:
+
+| Grootheid | Keuzes |
+|---|---|
+| Temperatuur | Zoals de Homey, Celsius (°C), Fahrenheit (°F) |
+| Waterdruk | Zoals de Homey, bar, psi, kilopascal (kPa) |
+| Waterdebiet | Zoals de Homey, liter per minuut (L/min), Amerikaanse gallon per minuut (gal/min), kubieke meter per uur (m³/h) |
+
+**Zoals de Homey**, de standaard, volgt het eenhedenstelsel van de Homey: metrisch geeft °C, bar en L/min, imperiaal geeft °F, psi en gal/min.
+
+De keuze geldt voor:
+
+- de temperaturen, druk en debiet van de widgets;
+- de **Waterdruk** en het **Waterdebiet** van de warmtepomp, op het apparaat en in Insights (eerdere waarden blijven in de eerdere eenheid);
+- de teksten van de bewaking, de waarschuwing op het apparaat en de meldingen;
+- de Flow-kaarten van de metingen van de warmtepomp (de waarde die je opgeeft en die ze vergelijken), en de temperaturen van de anti-legionellakaarten.
+
+Ze verandert niet:
+
+- de temperaturen op de tegels van de apparaten en de thermostaatkaarten van Homey: Homey toont ze in zijn eigen eenheid;
+- de instellingen van apparaten en widgets (bewakingsdrempels, maximum warm water, kleurgrenzen van de widgets), die in °C, bar en L/min blijven;
+- de stap van de knoppen van de widgets: 0,5 °C of 1 °C, dus 0,9 °F of 1,8 °F.
 
 ## Problemen oplossen
 

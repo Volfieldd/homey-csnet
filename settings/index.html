@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
@@ -33,6 +33,42 @@
 
   <button id="save" class="homey-button-primary-full" data-i18n="settings.save"></button>
   <p id="status" class="homey-form-hint"></p>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" data-i18n="settings.units"></legend>
+    <p class="homey-form-hint" data-i18n="settings.intro"></p>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="temperature" data-i18n="settings.temperature"></label>
+      <select class="homey-form-select" id="temperature" data-setting="unit_temperature">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="celsius" data-i18n="settings.celsius"></option>
+        <option value="fahrenheit" data-i18n="settings.fahrenheit"></option>
+      </select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="pressure" data-i18n="settings.pressure"></label>
+      <select class="homey-form-select" id="pressure" data-setting="unit_pressure">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="bar" data-i18n="settings.bar"></option>
+        <option value="psi" data-i18n="settings.psi"></option>
+        <option value="kpa" data-i18n="settings.kpa"></option>
+      </select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="flow" data-i18n="settings.flow"></label>
+      <select class="homey-form-select" id="flow" data-setting="unit_flow">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="lpm" data-i18n="settings.lpm"></option>
+        <option value="gpm" data-i18n="settings.gpm"></option>
+        <option value="m3h" data-i18n="settings.m3h"></option>
+      </select>
+    </div>
+  </fieldset>
+
+  <p class="homey-form-hint" data-i18n="settings.tiles"></p>
+  <p class="homey-form-hint" data-i18n="settings.thresholds"></p>
+  <p class="homey-form-hint" id="unitStatus" role="status"></p>
+
 
   <fieldset class="homey-form-fieldset">
     <div class="homey-form-group">
@@ -106,6 +142,20 @@
             panel.hidden = true;
             listDays();
             journalStatus.textContent = Homey.__('settings.journal_deleted');
+          });
+        });
+      });
+      var unitStatus = document.getElementById('unitStatus');
+      document.querySelectorAll('select[data-setting]').forEach(function (choice) {
+        var key = choice.dataset.setting;
+        Homey.get(key, function (err, value) {
+          var known = Array.prototype.some.call(choice.options, function (option) { return option.value === value; });
+          if (!err && known) choice.value = value;
+        });
+        choice.addEventListener('change', function () {
+          unitStatus.textContent = '';
+          Homey.set(key, choice.value, function (err) {
+            unitStatus.textContent = err ? err.message || String(err) : Homey.__('settings.saved');
           });
         });
       });

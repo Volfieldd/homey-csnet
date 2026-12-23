@@ -51,7 +51,7 @@
     "eco": "Eco",
     "room_zone": {
       "eco": "Eco: koel, het goedkoopst",
-      "comfort": "Comfort: het gebruikelijke advies is 19 °C",
+      "comfort": "Comfort: het gebruikelijke advies is __temperature__",
       "hot": "Warm: elke graad kost ongeveer 7 % meer",
       "very_hot": "Zeer warm: hoog verbruik"
     },
@@ -91,27 +91,27 @@
     },
     "pressure_low": {
       "title": "Lage waterdruk",
-      "message": "De waterdruk is __pressure__ bar, onder __min__ bar. Vul het verwarmingscircuit bij; als hij weer daalt, zoek een lek."
+      "message": "De waterdruk is __pressure__, onder __min__. Vul het verwarmingscircuit bij; als hij weer daalt, zoek een lek."
     },
     "pressure_drop": {
       "title": "Daling van de waterdruk",
-      "message": "De waterdruk is __drop__ bar gedaald (van __reference__ naar __pressure__ bar) bij dezelfde watertemperatuur. Zoek een lek of een druppelend overdrukventiel."
+      "message": "De waterdruk is __drop__ gedaald (van __reference__ naar __pressure__) bij dezelfde watertemperatuur. Zoek een lek of een druppelend overdrukventiel."
     },
     "pressure_high": {
       "title": "Hoge waterdruk",
-      "message": "De waterdruk is __pressure__ bar, boven __max__ bar. Laat het expansievat controleren: het overdrukventiel opent rond 3 bar."
+      "message": "De waterdruk is __pressure__, boven __max__. Laat het expansievat controleren: het overdrukventiel opent rond __valve__."
     },
     "circulation": {
       "title": "Slechte watercirculatie",
-      "message": "De pomp draait maar er stroomt maar __flow__ L/min (minimaal __min__ L/min). Controleer het filter, lucht in het circuit en de kranen."
+      "message": "De pomp draait maar er stroomt maar __flow__ (minimaal __min__). Controleer het filter, lucht in het circuit en de kranen."
     },
     "no_heat": {
       "title": "Geen warmte geproduceerd",
-      "message": "De compressor draait al __minutes__ min met maar __delta__ °C verschil tussen aanvoer en retour: de warmtepomp verwarmt niet. Bel je installateur als het aanhoudt."
+      "message": "De compressor draait al __minutes__ min met maar __delta__ verschil tussen aanvoer en retour: de warmtepomp verwarmt niet. Bel je installateur als het aanhoudt."
     },
     "slow_heating": {
       "title": "Water haalt doel niet",
-      "message": "Na __hours__ u draaien is het aanvoerwater __temperature__ °C bij een doel van __target__ °C."
+      "message": "Na __hours__ u draaien is het aanvoerwater __temperature__ bij een doel van __target__."
     },
     "short_cycling": {
       "title": "Korte cycli",
@@ -119,11 +119,11 @@
     },
     "discharge_high": {
       "title": "Persgas compressor te heet",
-      "message": "Het gas verlaat de compressor met __temperature__ °C (grens __max__ °C). Vaak een tekort aan koudemiddel, een vuile buitenunit of een te hoge watertemperatuur: laat het nakijken voordat de compressor in beveiliging gaat."
+      "message": "Het gas verlaat de compressor met __temperature__ (grens __max__). Vaak een tekort aan koudemiddel, een vuile buitenunit of een te hoge watertemperatuur: laat het nakijken voordat de compressor in beveiliging gaat."
     },
     "refrigerant": {
       "title": "Tekenen van koudemiddeltekort",
-      "message": "Gedurende een uur stabiel draaien verliet het gas de compressor met __discharge__ °C bij water van __water__ °C (+__dischargeGap__ °C) en was de buitenunit __evaporator__ °C bij lucht van __outdoor__ °C (-__evaporatorGap__ °C). Dit zijn de gebruikelijke tekenen van een koudemiddellek: laat het circuit door een koeltechnicus controleren."
+      "message": "Gedurende een uur stabiel draaien verliet het gas de compressor met __discharge__ bij water van __water__ (+__dischargeGap__) en was de buitenunit __evaporator__ bij lucht van __outdoor__ (-__evaporatorGap__). Dit zijn de gebruikelijke tekenen van een koudemiddellek: laat het circuit door een koeltechnicus controleren."
     },
     "defrost_long": {
       "title": "Ontdooibeurt te lang",
@@ -135,19 +135,19 @@
     },
     "backup_heater": {
       "title": "Bijverwarming bij zacht weer",
-      "message": "De elektrische bijverwarming draait al meer dan __minutes__ min bij __outdoor__ °C buiten (boven __min__ °C). De warmtepomp redt het misschien niet, of de bijverwarming start te vroeg: laat de instellingen nakijken, die warmte kost 3 tot 4 keer meer."
+      "message": "De elektrische bijverwarming draait al meer dan __minutes__ min bij __outdoor__ buiten (boven __min__). De warmtepomp redt het misschien niet, of de bijverwarming start te vroeg: laat de instellingen nakijken, die warmte kost 3 tot 4 keer meer."
     },
     "pressure_trend": {
       "title": "Waterdruk daalt langzaam",
-      "message": "De waterdruk verliest ongeveer __perWeek__ bar per week (nu __pressure__ bar). In dit tempo bereikt hij __min__ bar over ongeveer __days__ dagen. Zoek een klein lek, een druppelend overdrukventiel of een expansievat dat opgepompt moet worden."
+      "message": "De waterdruk verliest ongeveer __perWeek__ per week (nu __pressure__). In dit tempo bereikt hij __min__ over ongeveer __days__ dagen. Zoek een klein lek, een druppelend overdrukventiel of een expansievat dat opgepompt moet worden."
     },
     "flow_trend": {
       "title": "Waterdebiet daalt",
-      "message": "Bij dezelfde pompsnelheid laat het circuit __drop__ % minder water door dan de week ervoor (__flow__ L/min op volle snelheid, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
+      "message": "Bij dezelfde pompsnelheid laat het circuit __drop__ % minder water door dan de week ervoor (__flow__ op volle snelheid, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
     },
     "cop_trend": {
       "title": "Rendement daalt",
-      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ °C buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
+      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
     }
   },
   "settings": {
@@ -171,6 +171,22 @@
     "journal_delete": "Alle opnames wissen",
     "journal_delete_confirm": "Alle opgenomen dagen wissen? Dit kan niet ongedaan worden gemaakt.",
     "journal_deleted": "Gewist",
-    "journal_none": "Nog niets opgenomen voor deze dag."
+    "journal_none": "Nog niets opgenomen voor deze dag.",
+    "intro": "Kies de eenheden waarin de app zijn waarden toont: widgets, gezondheidsteksten en meldingen, Flow-kaarten, waterdruk en debiet.",
+    "units": "Eenheden",
+    "temperature": "Temperatuur",
+    "pressure": "Waterdruk",
+    "flow": "Waterdebiet",
+    "auto": "Zoals de Homey",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)",
+    "bar": "bar",
+    "psi": "psi",
+    "kpa": "Kilopascal (kPa)",
+    "lpm": "Liter per minuut (L/min)",
+    "gpm": "Amerikaanse gallon per minuut (gal/min)",
+    "m3h": "Kubieke meter per uur (m³/h)",
+    "tiles": "De temperaturen op de tegels van de apparaten staan altijd in de eenheid van de Homey zelf.",
+    "thresholds": "De instellingen van apparaten en widgets (bewakingsdrempels, maximum warm water, kleurgrenzen van de widgets) blijven in °C, bar en L/min."
   }
 }

@@ -15,6 +15,7 @@ import {
 import {
   copTrend, flowTrend, pressureTrend, type DaySummary,
 } from './trends.js';
+import type { Quantity } from './units.js';
 
 /** The checks, in the order they are shown. */
 export const HEALTH_CHECKS = [
@@ -58,6 +59,28 @@ export const HEALTH_SEVERITY: Readonly<Record<HealthCheck, HealthSeverity>> = {
   pressure_trend: 'warning',
   flow_trend: 'warning',
   cop_trend: 'warning',
+};
+
+/** What the values of each check's text measure, to show them in the user's units. */
+export const HEALTH_VALUE_QUANTITIES: Readonly<Record<HealthCheck, Readonly<Record<string, Quantity>>>> = {
+  unit_silent: {},
+  pressure_low: { pressure: 'pressure', min: 'pressure' },
+  pressure_drop: { pressure: 'pressure', reference: 'pressure', drop: 'pressure' },
+  pressure_high: { pressure: 'pressure', max: 'pressure' },
+  circulation: { flow: 'flow', min: 'flow' },
+  no_heat: { delta: 'temperature_delta' },
+  slow_heating: { temperature: 'temperature', target: 'temperature' },
+  short_cycling: {},
+  discharge_high: { temperature: 'temperature', max: 'temperature' },
+  refrigerant: {
+    discharge: 'temperature', water: 'temperature', evaporator: 'temperature', outdoor: 'temperature', dischargeGap: 'temperature_delta', evaporatorGap: 'temperature_delta',
+  },
+  defrost_long: {},
+  defrost_frequent: {},
+  backup_heater: { outdoor: 'temperature', min: 'temperature' },
+  pressure_trend: { perWeek: 'pressure', pressure: 'pressure', min: 'pressure' },
+  flow_trend: { flow: 'flow', reference: 'flow' },
+  cop_trend: { outdoor: 'temperature' },
 };
 
 /** How long an anomaly must last before it is raised (ms). */

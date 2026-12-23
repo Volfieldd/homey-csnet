@@ -12,6 +12,7 @@ CSNet Home connects Homey to a Hitachi air-to-water heat pump through the CSNet 
 - [Monitoring](#monitoring)
 - [Energy and COP](#energy-and-cop)
 - [How fresh the values are](#how-fresh-the-values-are)
+- [Units](#units)
 - [Troubleshooting](#troubleshooting)
 - [Privacy](#privacy)
 - [Protecting your CSNet account](#protecting-your-csnet-account)
@@ -141,8 +142,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Water flow temperature | °C | Water leaving the heat pump towards the heating. |
 | Water return temperature | °C | Water coming back from the heating. |
 | Water target temperature | °C | The water temperature the unit aims for (weather compensation included). |
-| Water flow | L/min | Flow in the water circuit. |
-| Water pressure | bar | Pressure of the water circuit. |
+| Water flow | L/min | Flow in the water circuit. Other units: see [Units](#units). |
+| Water pressure | bar | Pressure of the water circuit. Other units: see [Units](#units). |
 | Pump speed | % | Speed of the circulation pump. |
 | Compressor running | yes/no | Whether the compressor runs. |
 | Compressor frequency | Hz | How fast it runs. |
@@ -313,6 +314,31 @@ How CSNet measures the electricity depends on your installation (an electricity 
 - After you change something: read again after 5 and 30 seconds. The value you set stays on screen meanwhile, for up to 3 minutes, because CSNet takes a moment to apply orders.
 - Energy: every 15 minutes.
 - Orders are sent one at a time, 1.5 seconds apart, as the CSNet web app does.
+
+## Units
+
+The app works in °C, bar and L/min. To see other units, open the app's settings in Homey (**Apps → CSNet Home**, then its settings) and choose each quantity:
+
+| Quantity | Choices |
+|---|---|
+| Temperature | Like the Homey, Celsius (°C), Fahrenheit (°F) |
+| Water pressure | Like the Homey, bar, psi, kilopascal (kPa) |
+| Water flow | Like the Homey, litres per minute (L/min), US gallons per minute (gal/min), cubic metres per hour (m³/h) |
+
+**Like the Homey**, the default, follows the Homey's unit system: metric gives °C, bar and L/min, imperial gives °F, psi and gal/min.
+
+The choice applies to:
+
+- the widgets' temperatures, pressure and flow;
+- the heat pump's **Water pressure** and **Water flow**, on the device and in Insights (earlier values stay in the earlier unit);
+- the monitoring's texts, the device warning and the notifications;
+- the Flow cards of the heat pump's readings (the value you give and the one they compare), and the temperatures of the anti-legionella cards.
+
+It does not change:
+
+- the temperatures on the devices' tiles and Homey's own thermostat cards: Homey shows them in its own unit;
+- the device and widget settings (monitoring thresholds, hot water maximum, the widgets' colour limits), which stay in °C, bar and L/min;
+- the step of the widgets' buttons: 0.5 °C or 1 °C, that is 0.9 °F or 1.8 °F.
 
 ## Troubleshooting
 

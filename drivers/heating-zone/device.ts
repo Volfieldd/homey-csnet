@@ -3,6 +3,7 @@ import { endBoost, startBoost } from '../../lib/boost.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { Preset } from '../../lib/csnet/commands.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
+import type { TemperatureUnit } from '../../lib/units.js';
 import {
   availableThermostatModes, defaultHeatingRange, hasPreset, heatingTargetRange, isWaterCircuit, operationStatusId, preset,
   thermostatMode, zoneStateFor, type TargetRange, type ThermostatMode,
@@ -27,6 +28,8 @@ export interface HeatingWidgetState {
   operation: string | null;
   /** The heat pump works for this circuit now. */
   running: boolean;
+  /** The unit to show temperatures in; the values above are in °C. */
+  temperatureUnit: TemperatureUnit;
 }
 
 /** Store key of the boost running: what it added to the target (°C). */
@@ -116,6 +119,10 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     await this.publishWidgetState(HEATING_WIDGET_EVENT, this.widgetState());
   }
 
+  protected override async unitsChanged(): Promise<void> {
+    await this.publishWidgetState(HEATING_WIDGET_EVENT, this.widgetState());
+  }
+
   /** The circuit as the dashboard widget shows it. */
   widgetState(): HeatingWidgetState {
     const available = this.getAvailable();
@@ -133,6 +140,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
       preset: this.currentValue<Preset>('csnet_preset'),
       operation: operation ? this.operationTitle(operation) : null,
       running: operation === 'heat_thermo_on' || operation === 'cool_thermo_on',
+      temperatureUnit: this.units.temperature,
     };
   }
 
