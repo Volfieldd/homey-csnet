@@ -21,15 +21,94 @@
       </select>
       <p class="homey-form-hint" data-i18n="settings.poll_interval_hint"></p>
     </div>
+    <div class="homey-form-group">
+      <label class="homey-form-checkbox">
+        <input class="homey-form-checkbox-input" type="checkbox" id="journal">
+        <span class="homey-form-checkbox-checkmark"></span>
+        <span class="homey-form-checkbox-text" data-i18n="settings.journal"></span>
+      </label>
+      <p class="homey-form-hint" data-i18n="settings.journal_hint"></p>
+    </div>
   </fieldset>
 
   <button id="save" class="homey-button-primary-full" data-i18n="settings.save"></button>
   <p id="status" class="homey-form-hint"></p>
 
+  <fieldset class="homey-form-fieldset">
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="day" data-i18n="settings.journal_day"></label>
+      <select class="homey-form-select" id="day"></select>
+    </div>
+  </fieldset>
+  <button id="show" class="homey-button-secondary-full" data-i18n="settings.journal_show"></button>
+  <div id="export" hidden>
+    <textarea id="csv" class="homey-form-input" rows="8" readonly wrap="off"></textarea>
+    <button id="copy" class="homey-button-secondary-full" data-i18n="settings.journal_copy"></button>
+    <p><a id="download" data-i18n="settings.journal_download"></a></p>
+  </div>
+  <button id="delete" class="homey-button-danger-full" data-i18n="settings.journal_delete"></button>
+  <p id="journalStatus" class="homey-form-hint"></p>
+
   <script type="text/javascript">
     function onHomeyReady(Homey) {
       var select = document.getElementById('poll_interval');
       var status = document.getElementById('status');
+      var journal = document.getElementById('journal');
+      var day = document.getElementById('day');
+      var area = document.getElementById('csv');
+      var panel = document.getElementById('export');
+      var link = document.getElementById('download');
+      var journalStatus = document.getElementById('journalStatus');
+      var say = function (err) { journalStatus.textContent = err ? err.message || String(err) : ''; };
+
+      function listDays() {
+        Homey.api('GET', '/journal', null, function (err, days) {
+          say(err);
+          day.textContent = '';
+          (days || []).forEach(function (value) {
+            var option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            day.appendChild(option);
+          });
+          document.getElementById('show').disabled = !day.value;
+          document.getElementById('delete').disabled = !day.value;
+        });
+      }
+
+      Homey.get('journal', function (err, value) {
+        if (!err) journal.checked = value === true;
+      });
+      listDays();
+
+      document.getElementById('show').addEventListener('click', function () {
+        Homey.api('GET', '/journal/day?day=' + encodeURIComponent(day.value), null, function (err, result) {
+          say(err);
+          if (err) return;
+          area.value = result.csv;
+          link.href = URL.createObjectURL(new Blob([result.csv], { type: 'text/csv' }));
+          link.download = 'csnet-' + day.value + '.csv';
+          panel.hidden = false;
+        });
+      });
+      document.getElementById('copy').addEventListener('click', function () {
+        area.select();
+        var done = document.execCommand('copy');
+        journalStatus.textContent = done ? Homey.__('settings.journal_copied') : '';
+      });
+      document.getElementById('delete').addEventListener('click', function () {
+        Homey.confirm(Homey.__('settings.journal_delete_confirm'), 'warning', function (err, yes) {
+          if (err || !yes) return;
+          Homey.api('DELETE', '/journal', null, function (error) {
+            say(error);
+            if (error) return;
+            area.value = '';
+            panel.hidden = true;
+            listDays();
+            journalStatus.textContent = Homey.__('settings.journal_deleted');
+          });
+        });
+      });
       Homey.get('poll_interval', function (err, value) {
         if (!err && value) select.value = String(value);
         if (!select.value) select.value = '1';
@@ -37,7 +116,13 @@
       });
       document.getElementById('save').addEventListener('click', function () {
         Homey.set('poll_interval', Number(select.value), function (err) {
-          status.textContent = err ? err.message || String(err) : Homey.__('settings.saved');
+          if (err) {
+            status.textContent = err.message || String(err);
+            return;
+          }
+          Homey.set('journal', journal.checked, function (error) {
+            status.textContent = error ? error.message || String(error) : Homey.__('settings.saved');
+          });
         });
       });
     }

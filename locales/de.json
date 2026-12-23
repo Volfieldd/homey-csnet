@@ -160,6 +160,17 @@
     "minutes_5": "5 Minuten",
     "minutes_10": "10 Minuten",
     "save": "Speichern",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "journal": "Jede Minute einen Messwert speichern (90 Tage)",
+    "journal_hint": "Die Messwerte der Wärmepumpe bleiben auf Ihrem Homey, eine Datei pro Tag, um die Taktzählung zu prüfen und Einstellungen zu vergleichen. Sie zeigen, wann geheizt und Warmwasser genutzt wird. Nichts wird versendet. Beim Ausschalten bleibt das Gespeicherte erhalten, bis es 90 Tage alt ist oder Sie es löschen.",
+    "journal_day": "Tag zum Exportieren",
+    "journal_show": "Diesen Tag exportieren",
+    "journal_copy": "Kopieren",
+    "journal_copied": "Kopiert",
+    "journal_download": "Datei herunterladen",
+    "journal_delete": "Alle Aufzeichnungen löschen",
+    "journal_delete_confirm": "Alle aufgezeichneten Tage löschen? Das kann nicht rückgängig gemacht werden.",
+    "journal_deleted": "Gelöscht",
+    "journal_none": "Für diesen Tag ist noch nichts aufgezeichnet."
   }
 }

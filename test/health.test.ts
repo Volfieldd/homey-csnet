@@ -192,6 +192,14 @@ describe('checkHealth', () => {
     assert.deepEqual(checks(result.resolved), ['short_cycling']);
   });
 
+  it('does not count the restarts made for hot water or after a defrost', () => {
+    // 3 on, 3 off, but every run is for the tank
+    const tank = (minute: number) => ({ compressorRunning: minute % 6 < 3, dhw: minute % 6 < 3 });
+    assert.deepEqual(run(emptyHealthState(), 0, 120, tank).raised, []);
+    const defrost = (minute: number) => ({ compressorRunning: minute % 6 >= 3, defrosting: minute % 6 < 3 });
+    assert.ok(!checks(run(emptyHealthState(), 0, 120, defrost).raised).includes('short_cycling'));
+  });
+
   it('raises a silent unit and judges nothing else on its old values', () => {
     // CSNet last heard from the unit 31 minutes before the first poll; its pressure looks low
     const result = run(emptyHealthState(), 0, 20, { lastContact: START - 31 * MINUTE, pressure: 0.5 });

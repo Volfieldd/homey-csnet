@@ -1,3 +1,4 @@
+import { dhwBoostStop } from '../../lib/boost.js';
 import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
@@ -25,6 +26,12 @@ const probe = (value: number | null) => (value === null || value <= MISSING_PROB
 /** Device store key of the anti-legionella cycle in progress. */
 const CYCLE_STORE = 'legionella_cycle';
 
+/** Device store key of when the running boost was first seen (ms). */
+const BOOST_SINCE_STORE = 'boost_since';
+
+/** After ordering the boost off, how long to wait before ordering it again. */
+const BOOST_STOP_RETRY_MS = 3 * 60_000;
+
 /** What the dashboard widget shows of the tank. */
 export interface DhwWidgetState {
   name: string;
@@ -50,6 +57,7 @@ export const DHW_WIDGET_EVENT = 'dhw_state';
 export default class DhwDevice extends CsnetZoneDevice {
 
   private legionellaTarget: number | null = null;
+  private boostStopSentAt = 0;
 
   protected override async registerListeners(): Promise<void> {
     // devices paired before 0.1.0 had 0 ("what the unit reports") in this setting
@@ -83,6 +91,9 @@ export default class DhwDevice extends CsnetZoneDevice {
         () => (value ? client.setDhwMode(parentId, 'performance') : client.setDhwBoost(parentId, false)),
         value ? { power_boost: true, onoff: true } : { power_boost: false },
       );
+      // a new order starts the maximum duration over
+      this.boostStopSentAt = 0;
+      await this.unsetStoreValue(BOOST_SINCE_STORE);
     });
   }
 
@@ -156,6 +167,50 @@ export default class DhwDevice extends CsnetZoneDevice {
     }
   }
 
+  /**
+   * Turn the boost off as the settings ask. Checked at each reading, so it also covers
+   * a boost started from CSNet Manager or the unit.
+   */
+  private async followBoost(zone: CsnetZone): Promise<void> {
+    if (zone.doingBoost === null) return;
+    const stored: unknown = this.getStoreValue(BOOST_SINCE_STORE);
+    if (!zone.doingBoost) {
+      this.boostStopSentAt = 0;
+      if (typeof stored === 'number') await this.unsetStoreValue(BOOST_SINCE_STORE);
+      return;
+    }
+    const since = typeof stored === 'number' ? stored : Date.now();
+    if (typeof stored !== 'number') await this.setStoreValue(BOOST_SINCE_STORE, since);
+
+    // an order to start or stop is still on its way
+    if (this.getCapabilityValue('power_boost') !== true) return;
+    if (Date.now() - this.boostStopSentAt < BOOST_STOP_RETRY_MS) return;
+
+    const reason = dhwBoostStop(
+      {
+        // the anti-legionella cycle heats past the target: leave it alone
+        whenHot: this.getSetting('boost_off_when_hot') === true && this.getCapabilityValue('csnet_antilegionella') !== true,
+        maxMinutes: Number(this.getSetting('boost_max_minutes')) || 0,
+      },
+      // the target as shown: one just set in Homey may not be in the reading yet
+      { current: zone.currentTemperature, target: this.currentValue<number>('target_temperature') },
+      (Date.now() - since) / 60_000,
+    );
+    if (!reason) return;
+
+    this.log(`Turning the boost off (${reason})`);
+    try {
+      await this.order(
+        () => this.app.getService().client.setDhwBoost(this.zoneStore.parentId, false),
+        { power_boost: false },
+      );
+      this.boostStopSentAt = Date.now();
+      await this.setCapabilityValue('power_boost', false);
+    } catch (err) {
+      this.error('Could not turn the boost off, trying again at the next reading', err);
+    }
+  }
+
   protected override async applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
     const maxOverride = Number(this.getSetting('max_temperature')) || 0;
     const range = dhwTargetRange(zone, snapshot.devices, maxOverride);
@@ -172,6 +227,7 @@ export default class DhwDevice extends CsnetZoneDevice {
     await this.showOptional('measure_temperature.bottom', probe(tank.bottom), probe(tank.bottom) !== null, TANK_PROBES['measure_temperature.bottom']);
 
     await this.followLegionella(zone, snapshot);
+    await this.followBoost(zone);
     await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
   }
 

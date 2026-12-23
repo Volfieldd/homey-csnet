@@ -90,6 +90,8 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 | Programme horaire actif | Allumé tant qu'un programme horaire pilote l'eau chaude. |
 | Haut / bas du ballon | °C, les deux sondes du ballon, sur les unités qui les ont. |
 
+**Arrêt automatique du boost.** Dans les réglages de l'objet eau chaude : *Arrêter le boost quand l'eau est chaude* (le ballon a atteint sa consigne) et *Durée maximale du boost* (en minutes, 0 pour sans limite). Les deux sont désactivés par défaut et valent aussi pour un boost lancé depuis CSNet Manager. Ils sont vérifiés à chaque lecture de l'unité, donc à l'intervalle de lecture près. Pendant un cycle anti-légionelle, seule la durée maximale s'applique. Si l'eau est déjà à la consigne quand vous lancez le boost, il s'arrête à la lecture suivante.
+
 **Réglage : Consigne maximale.** La plupart des unités n'indiquent pas à CSNet la température maximale de leur ballon. L'app propose alors jusqu'à **60 °C**. Réglez ce maximum selon ce que permettent votre ballon et votre pompe à chaleur, jusqu'à 80 °C. Une limite plus basse indiquée par l'unité s'applique toujours.
 
 **Cartes Flow**
@@ -149,6 +151,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Électricité consommée (total), chaleur produite (total) | kWh | Depuis la mise en service. Voir [Énergie et COP](#énergie-et-cop). |
 | Électricité / chaleur aujourd'hui, ce mois-ci | kWh | |
 | COP du mois, COP sur 12 mois | | La chaleur produite par kWh d'électricité. |
+| Démarrages du compresseur par heure | | Sur les 24 dernières heures, hors eau chaude et dégivrages. Affiché après une heure de temps compté. |
+| Durée de marche du compresseur | | Médiane des marches vues du démarrage à l'arrêt sur les 24 dernières heures, en minutes. |
 | Température extérieure (moyenne) | °C | La moyenne des dernières heures, calculée par l'unité. |
 | Eau en sortie de pompe à chaleur | °C | L'eau en sortie de l'échangeur de la pompe à chaleur, avant un appoint ou une chaudière. Plus basse que la température de départ : un appoint ajoute de la chaleur. |
 | Puissance thermique (estimée) | kW | La chaleur que la pompe à chaleur met dans l'eau en ce moment : débit × écart de température dans son échangeur. 0 quand la pompe est à l'arrêt. |
@@ -201,7 +205,7 @@ L'app surveille la pompe à chaleur à chaque relevé et vous prévient d'un fon
 | Mauvaise circulation | La pompe tourne mais le débit reste sous le minimum pendant 5 min | Problème | Filtre encrassé, air dans le circuit, vanne fermée |
 | Pas de chaleur produite | Compresseur en marche 45 min avec moins de 1 °C entre départ et retour | Problème | La pompe à chaleur tourne sans chauffer |
 | Eau sous sa consigne | Départ d'eau à plus de 5 °C sous la consigne pendant 2 h de fonctionnement | À surveiller | Production insuffisante, réglage à revoir |
-| Cycles courts | Plus de démarrages du compresseur en une heure que la limite (6) | À surveiller | Usure du compresseur, réglages à revoir |
+| Cycles courts | Plus de démarrages du compresseur en une heure que la limite (6), hors eau chaude et dégivrages | À surveiller | Usure du compresseur, réglages à revoir |
 | Refoulement du compresseur trop chaud | Refoulement au-dessus de sa limite (100 °C) pendant 10 min | À surveiller | Manque de fluide, batterie extérieure encrassée, eau trop chaude |
 | Signes de manque de fluide (expérimental, désactivé par défaut) | Pendant une heure de marche stable : refoulement plus de 50 °C au-dessus de l'eau **et** batterie extérieure plus de 14 °C sous l'air | À surveiller | Fuite de fluide : appelez un frigoriste |
 | Dégivrage trop long | Un dégivrage de plus de 15 min | À surveiller | Unité extérieure prise dans la glace ou la neige, condensats qui ne s'évacuent pas |
@@ -286,6 +290,8 @@ Conseils :
 Les seuils par défaut sont des valeurs courantes pour une pompe à chaleur air-eau, pas des valeurs Hitachi. Après une ou deux semaines, regardez les valeurs habituelles de votre installation (pression d'eau, débit) dans l'historique de Homey et ajustez-les si besoin. Un relevé par minute ne voit pas un démarrage du compresseur qui dure moins d'une minute.
 
 **Lire moins souvent.** Dans les réglages de l'app (app Homey → Plus → Apps → CSNet Home → Réglages), CSNet Manager peut être lu toutes les 1, 2, 5 ou 10 minutes. Toutes les minutes donne la surveillance la plus précise ; à 5 ou 10 minutes, des cycles courts et des dégivrages brefs peuvent passer inaperçus, et les problèmes sont signalés un relevé plus tard. Les tendances n'en souffrent pas.
+
+**Un relevé par minute.** Dans les mêmes réglages, *Garder un relevé par minute (90 jours)* enregistre les relevés de la pompe à chaleur sur votre Homey, un fichier CSV par jour, pour vérifier le décompte des cycles ou comparer deux réglages. Désactivé par défaut. Choisissez un jour, puis **Exporter ce jour** : copiez le texte, ou téléchargez le fichier (le téléchargement peut ne pas fonctionner dans l'app mobile). Les heures sont en UTC, les valeurs séparées par des points-virgules avec un point décimal, et une valeur inconnue reste vide. Les noms de fichiers sont impossibles à deviner, mais Homey ne demande pas de connexion pour les fichiers d'une app : exportez depuis les réglages, et ne partagez pas l'adresse d'un fichier. **Supprimer tous les relevés** efface tous les jours.
 
 ## Énergie et COP
 

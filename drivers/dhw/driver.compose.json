@@ -139,6 +139,45 @@
         "nl": "Hoogste doeltemperatuur die de app aanbiedt (standaard 60 °C). Een lagere grens van het toestel blijft gelden. Stel in wat je boiler en warmtepomp toelaten.",
         "de": "Höchste Solltemperatur, die die App anbietet (standardmäßig 60 °C). Eine niedrigere Grenze des Geräts gilt weiterhin. Stellen Sie ein, was Ihr Speicher und Ihre Wärmepumpe erlauben."
       }
+    },
+    {
+      "id": "boost_off_when_hot",
+      "type": "checkbox",
+      "value": false,
+      "label": {
+        "en": "Turn boost off once the water is hot",
+        "fr": "Arrêter le boost quand l'eau est chaude",
+        "nl": "Boost uitschakelen zodra het water warm is",
+        "de": "Boost ausschalten, sobald das Wasser warm ist"
+      },
+      "hint": {
+        "en": "The app turns the boost off when the tank reaches its target, even a boost started from CSNet Manager. Checked at each reading of the unit.",
+        "fr": "L'app arrête le boost quand le ballon atteint sa consigne, même un boost lancé depuis CSNet Manager. Vérifié à chaque lecture de l'unité.",
+        "nl": "De app schakelt de boost uit als de boiler zijn doeltemperatuur bereikt, ook een boost gestart vanuit CSNet Manager. Gecontroleerd bij elke uitlezing van het toestel.",
+        "de": "Die App schaltet den Boost aus, wenn der Speicher seinen Sollwert erreicht, auch einen aus CSNet Manager gestarteten. Bei jedem Auslesen des Geräts geprüft."
+      }
+    },
+    {
+      "id": "boost_max_minutes",
+      "type": "number",
+      "value": 0,
+      "min": 0,
+      "max": 720,
+      "units": {
+        "en": "min"
+      },
+      "label": {
+        "en": "Longest boost",
+        "fr": "Durée maximale du boost",
+        "nl": "Langste boost",
+        "de": "Längster Boost"
+      },
+      "hint": {
+        "en": "The app turns the boost off after this time, even if the water is not hot yet. 0: no limit. Precise to the reading interval.",
+        "fr": "L'app arrête le boost après cette durée, même si l'eau n'est pas encore chaude. 0 : sans limite. Précis à l'intervalle de lecture près.",
+        "nl": "De app schakelt de boost na deze tijd uit, ook als het water nog niet warm is. 0: geen limiet. Nauwkeurig tot op het uitleesinterval.",
+        "de": "Die App schaltet den Boost nach dieser Zeit aus, auch wenn das Wasser noch nicht warm ist. 0: keine Begrenzung. Genau bis auf das Ausleseintervall."
+      }
     }
   ]
 }

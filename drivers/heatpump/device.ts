@@ -1,3 +1,7 @@
+import {
+  DEFAULT_MAX_GAP_MS, medianRunMinutes, startsPerHour, storedCycles,
+} from '../../lib/cycles.js';
+import { journalRow } from '../../lib/journalRow.js';
 import { describeAlarm, type AlarmUnit } from '../../lib/alarm.js';
 import CsnetDevice from '../../lib/CsnetDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
@@ -15,6 +19,7 @@ import {
 import {
   alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings,
 } from '../../lib/unit.js';
+import { operationStatusId } from '../../lib/mapping.js';
 import { ZoneType } from '../../lib/csnet/constants.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES } from './readings.js';
@@ -23,6 +28,9 @@ import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES } from './readings.js';
 const TRENDS_STORE = 'trends';
 /** The day in progress is saved this often (a restart loses at most this much of it). */
 const TRENDS_SAVE_MS = 30 * 60_000;
+/** Device store key of the compressor cycles. */
+const CYCLES_STORE = 'cycles';
+const CYCLES_SAVE_MS = 10 * 60_000;
 
 /** Realtime event of the health widget. */
 export const HEALTH_WIDGET_EVENT = 'heatpump_health';
@@ -60,6 +68,7 @@ export default class HeatPumpDevice extends CsnetDevice {
   /** The days summed up for the trends; kept in the store. */
   private trends: TrendState = emptyTrendState();
   private trendsSavedAt = 0;
+  private cyclesSavedAt = 0;
 
   /** The indoor unit's id, from the store written at pairing; null if it is not there. */
   private get indoorId(): number | null {
@@ -74,7 +83,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.ensureCapability('alarm_problem', true);
     await this.ensureCapability('csnet_health', true);
     await this.ensureCapability('csnet_health_text', true);
-    this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')) };
+    this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')), cycles: storedCycles(this.getStoreValue(CYCLES_STORE)) };
     this.trends = storedTrends(this.getStoreValue(TRENDS_STORE));
   }
 
@@ -124,7 +133,11 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy, indoorId);
     await this.triggerReadingChanges(before);
-    await this.watchHealth(readings, unitLastContact(snapshot.devices, indoorId));
+    const dhw = readings.dhwHeater === true || snapshot.elements.zones
+      .some((zone) => zone.parentId === indoorId && operationStatusId(zone.operationStatus) === 'dhw_on');
+    const lastContact = unitLastContact(snapshot.devices, indoorId);
+    await this.watchHealth(readings, lastContact, dhw);
+    await this.app.record(journalRow(indoorId, lastContact, dhw, readings, snapshot.elements.zones));
     await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
     return null;
   }
@@ -157,7 +170,7 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   /** Look for signs of trouble in this poll, show the result and report what changed. */
-  private async watchHealth(readings: UnitReadings, lastContact: number | null): Promise<void> {
+  private async watchHealth(readings: UnitReadings, lastContact: number | null, dhw: boolean): Promise<void> {
     const settings = this.getSettings() as Record<string, unknown>;
     const before = this.health.active;
     const time = Date.now();
@@ -172,6 +185,10 @@ export default class HeatPumpDevice extends CsnetDevice {
       flow: readings.waterFlow,
       pumpRunning: readings.pumpRunning,
       compressorRunning: readings.compressorRunning,
+      compressorFrequency: readings.compressorFrequency,
+      dhw,
+      // a missed poll or two breaks the series, whatever the reading interval
+      maxGapMs: Math.max(DEFAULT_MAX_GAP_MS, this.app.getService().pollInterval * 1.5 + 5_000),
       defrosting: readings.defrosting,
       cooling: readings.cooling === true,
       waterOut: readings.waterOutletTemperature,
@@ -184,7 +201,9 @@ export default class HeatPumpDevice extends CsnetDevice {
       history: this.trends.history,
       today,
     }, healthSettings(settings));
+    const counted = this.health.cycles;
     this.health = state;
+    await this.showCycles(time, counted.starts.length !== state.cycles.starts.length || counted.runs.length !== state.cycles.runs.length);
 
     const key = (active: HealthState['active']) => HEALTH_CHECKS.map((check) => `${check}:${active[check]?.since ?? ''}`).join();
     if (key(before) !== key(state.active)) {
@@ -202,6 +221,23 @@ export default class HeatPumpDevice extends CsnetDevice {
     const notify = settings.health_notify !== false;
     for (const issue of raised) await this.reportHealth(issue, 'heatpump_health_problem', notify ? 'raised' : null);
     for (const issue of resolved) await this.reportHealth(issue, 'heatpump_health_resolved', notify ? 'resolved' : null);
+  }
+
+  /** Show the day's cycle figures; save the count at a start or a stop, and every so often. */
+  private async showCycles(time: number, changed: boolean): Promise<void> {
+    const { cycles } = this.health;
+    const figures = {
+      csnet_starts_per_hour: startsPerHour(cycles, time),
+      csnet_run_duration: medianRunMinutes(cycles, time),
+    };
+    for (const [capability, value] of Object.entries(figures)) {
+      await this.showOptional(capability, value);
+      await this.showComputed(capability, value);
+    }
+    if (changed || time - this.cyclesSavedAt >= CYCLES_SAVE_MS) {
+      this.cyclesSavedAt = time;
+      await this.setStoreValue(CYCLES_STORE, cycles).catch((err) => this.error('Could not keep the cycles', err));
+    }
   }
 
   /** Show what the monitoring found as the device's warning, or clear it. */

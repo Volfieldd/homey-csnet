@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Compressor run length",
+    "fr": "Durée de marche du compresseur",
+    "nl": "Looptijd compressor",
+    "de": "Verdichter-Laufzeit"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_compressor.svg",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "min"
+  }
+}
