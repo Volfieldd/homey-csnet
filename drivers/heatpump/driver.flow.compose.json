@@ -358,6 +358,24 @@
                 "nl": "warmtevermogen (geschat)",
                 "de": "Heizleistung (geschätzt)"
               }
+            },
+            {
+              "id": "starts_per_hour",
+              "title": {
+                "en": "the compressor starts per hour",
+                "fr": "les démarrages du compresseur par heure",
+                "nl": "de compressorstarts per uur",
+                "de": "die Verdichterstarts pro Stunde"
+              }
+            },
+            {
+              "id": "run_duration",
+              "title": {
+                "en": "the compressor run length (min)",
+                "fr": "la durée de marche du compresseur (min)",
+                "nl": "de looptijd van de compressor (min)",
+                "de": "die Verdichter-Laufzeit (min)"
+              }
             }
           ]
         }
@@ -1087,6 +1105,24 @@
                 "nl": "warmtevermogen (geschat)",
                 "de": "Heizleistung (geschätzt)"
               }
+            },
+            {
+              "id": "starts_per_hour",
+              "title": {
+                "en": "the compressor starts per hour",
+                "fr": "les démarrages du compresseur par heure",
+                "nl": "de compressorstarts per uur",
+                "de": "die Verdichterstarts pro Stunde"
+              }
+            },
+            {
+              "id": "run_duration",
+              "title": {
+                "en": "the compressor run length (min)",
+                "fr": "la durée de marche du compresseur (min)",
+                "nl": "de looptijd van de compressor (min)",
+                "de": "die Verdichter-Laufzeit (min)"
+              }
             }
           ]
         },
@@ -1349,6 +1385,24 @@
                 "fr": "la puissance thermique (estimée)",
                 "nl": "warmtevermogen (geschat)",
                 "de": "Heizleistung (geschätzt)"
+              }
+            },
+            {
+              "id": "starts_per_hour",
+              "title": {
+                "en": "the compressor starts per hour",
+                "fr": "les démarrages du compresseur par heure",
+                "nl": "de compressorstarts per uur",
+                "de": "die Verdichterstarts pro Stunde"
+              }
+            },
+            {
+              "id": "run_duration",
+              "title": {
+                "en": "the compressor run length (min)",
+                "fr": "la durée de marche du compresseur (min)",
+                "nl": "de looptijd van de compressor (min)",
+                "de": "die Verdichter-Laufzeit (min)"
               }
             }
           ]
@@ -1628,6 +1682,24 @@
                 "fr": "la puissance thermique (estimée)",
                 "nl": "warmtevermogen (geschat)",
                 "de": "Heizleistung (geschätzt)"
+              }
+            },
+            {
+              "id": "starts_per_hour",
+              "title": {
+                "en": "the compressor starts per hour",
+                "fr": "les démarrages du compresseur par heure",
+                "nl": "de compressorstarts per uur",
+                "de": "die Verdichterstarts pro Stunde"
+              }
+            },
+            {
+              "id": "run_duration",
+              "title": {
+                "en": "the compressor run length (min)",
+                "fr": "la durée de marche du compresseur (min)",
+                "nl": "de looptijd van de compressor (min)",
+                "de": "die Verdichter-Laufzeit (min)"
               }
             }
           ]

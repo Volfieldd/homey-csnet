@@ -160,6 +160,17 @@
     "minutes_5": "5 minutes",
     "minutes_10": "10 minutes",
     "save": "Enregistrer",
-    "saved": "Enregistré"
+    "saved": "Enregistré",
+    "journal": "Garder un relevé par minute (90 jours)",
+    "journal_hint": "Les relevés de la pompe à chaleur sont gardés sur votre Homey, un fichier par jour, pour vérifier le décompte des cycles et comparer des réglages. Ils montrent quand le logement est chauffé et l'eau chaude utilisée. Rien n'est envoyé ailleurs. Désactiver conserve ce qui est enregistré jusqu'à 90 jours, ou jusqu'à ce que vous le supprimiez.",
+    "journal_day": "Jour à exporter",
+    "journal_show": "Exporter ce jour",
+    "journal_copy": "Copier",
+    "journal_copied": "Copié",
+    "journal_download": "Télécharger le fichier",
+    "journal_delete": "Supprimer tous les relevés",
+    "journal_delete_confirm": "Supprimer tous les jours enregistrés ? C'est définitif.",
+    "journal_deleted": "Supprimé",
+    "journal_none": "Rien d'enregistré pour ce jour pour l'instant."
   }
 }

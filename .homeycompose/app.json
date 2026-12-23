@@ -79,5 +79,19 @@
     "url": "https://github.com/Volfieldd/homey-csnet/issues"
   },
   "source": "https://github.com/Volfieldd/homey-csnet",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "api": {
+    "getJournalDays": {
+      "method": "GET",
+      "path": "/journal"
+    },
+    "getJournalDay": {
+      "method": "GET",
+      "path": "/journal/day"
+    },
+    "deleteJournal": {
+      "method": "DELETE",
+      "path": "/journal"
+    }
+  }
 }

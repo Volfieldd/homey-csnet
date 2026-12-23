@@ -90,6 +90,8 @@ The domestic hot water tank. Homey shows it as a water heater.
 | Weekly schedule active | On while a weekly schedule drives the hot water. |
 | Top / bottom of the tank | °C, the tank's two probes, on units that have them. |
 
+**Turning the boost off automatically.** In the hot water device's settings: *Turn boost off once the water is hot* (the tank reached its target) and *Longest boost* (in minutes, 0 for no limit). Both are off by default and also apply to a boost started from CSNet Manager. They are checked at each reading of the unit, so they are precise to the reading interval. During an anti-legionella cycle only the longest boost applies. If the water is already at its target when you start a boost, it stops at the next reading.
+
 **Setting: Highest target temperature.** Most units do not tell CSNet how hot their tank may go. The app then offers up to **60 °C**. Set this to what your tank and heat pump allow, up to 80 °C. A lower limit reported by the unit always applies.
 
 **Flow cards**
@@ -149,6 +151,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Electricity used (total), heat produced (total) | kWh | Since installation. See [Energy and COP](#energy-and-cop). |
 | Electricity / heat today, this month | kWh | |
 | COP this month, COP over 12 months | | Heat produced per kWh of electricity. |
+| Compressor starts per hour | | Over the last 24 hours, hot water and defrosts left out. Shown after an hour of counted time. |
+| Compressor run length | | Median of the runs seen from start to stop over the last 24 hours, in minutes. |
 | Outdoor temperature (average) | °C | The average of the last hours, as the unit computes it. |
 | Heat pump outlet water | °C | Water leaving the heat pump's exchanger, before a backup heater or boiler. Lower than the water flow temperature: a backup heater is adding heat. |
 | Heat output (estimated) | kW | Heat the heat pump puts in the water now: water flow × temperature rise across its exchanger. 0 while the pump stands still. |
@@ -201,7 +205,7 @@ The app watches the heat pump at every reading and tells you when it does not wo
 | Poor water circulation | The pump runs but the flow stays under the minimum for 5 min | Problem | Clogged filter, air in the circuit, closed valve |
 | No heat produced | Compressor running for 45 min with less than 1 °C between outgoing and return water | Problem | The heat pump runs without heating |
 | Water not reaching its target | Outgoing water more than 5 °C under its target for 2 h of running | To watch | Not enough output, settings to review |
-| Short cycles | More compressor starts in an hour than the limit (6) | To watch | Compressor wear, settings to review |
+| Short cycles | More compressor starts in an hour than the limit (6), not counting hot water and defrosts | To watch | Compressor wear, settings to review |
 | Compressor discharge too hot | Discharge over its limit (100 °C) for 10 min | To watch | Lack of refrigerant, dirty outdoor coil, water temperature too high |
 | Signs of refrigerant shortage (experimental, off by default) | For an hour of steady running: discharge over 50 °C above the water **and** outdoor coil over 14 °C under the air | To watch | Refrigerant leak: call a refrigeration technician |
 | Defrost too long | A defrost lasting over 15 min | To watch | Outdoor unit iced or snowed in, condensate not draining |
@@ -286,6 +290,8 @@ Tips:
 The default thresholds are common values for an air-to-water heat pump, not Hitachi values. After a week or two, look at your installation's usual values (water pressure, flow) in Homey's history and adjust them if needed. A reading a minute does not see a compressor start that lasts less than a minute.
 
 **Reading less often.** In the app's settings (Homey app → More → Apps → CSNet Home → Settings), CSNet Manager can be read every 1, 2, 5 or 10 minutes. Every minute gives the most precise monitoring; at 5 or 10 minutes short cycles and short defrosts can go unseen, and the problems take one reading longer to be raised. The trends are not affected.
+
+**A reading a minute.** In the same settings, *Keep a reading a minute (90 days)* records the heat pump's readings on your Homey, one CSV file a day, to check cycle counts or compare two settings. It is off by default. Pick a day, then **Export this day**: copy the text, or download the file (the download may not work in the mobile app). Times are in UTC, values are separated by semicolons with a decimal point, and an unknown value is left empty. The file names cannot be guessed, but Homey does not ask for a sign-in on an app's files: export from the settings, and do not share a file's address. **Delete everything recorded** removes all days.
 
 ## Energy and COP
 

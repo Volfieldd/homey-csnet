@@ -90,6 +90,8 @@ Der Warmwasserspeicher. Homey zeigt ihn als Warmwasserbereiter.
 | Wochenprogramm aktiv | An, solange ein Wochenprogramm das Warmwasser steuert. |
 | Speicher oben / unten | °C, die zwei Fühler des Speichers, bei Geräten, die sie haben. |
 
+**Boost automatisch ausschalten.** In den Einstellungen des Warmwassergeräts: *Boost ausschalten, sobald das Wasser warm ist* (der Speicher hat seinen Sollwert erreicht) und *Längster Boost* (in Minuten, 0 für keine Begrenzung). Beide sind standardmäßig aus und gelten auch für einen aus CSNet Manager gestarteten Boost. Sie werden bei jedem Auslesen des Geräts geprüft, sind also auf das Ausleseintervall genau. Während eines Legionellenschutz-Zyklus gilt nur die längste Dauer. Ist das Wasser beim Start schon auf Sollwert, endet der Boost beim nächsten Auslesen.
+
 **Einstellung: Höchste Solltemperatur.** Die meisten Geräte teilen CSNet nicht mit, wie heiß ihr Speicher werden darf. Die App bietet dann bis **60 °C** an. Stellen Sie hier ein, was Ihr Speicher und Ihre Wärmepumpe erlauben, bis 80 °C. Eine niedrigere Grenze, die das Gerät meldet, gilt immer.
 
 **Flow-Karten**
@@ -149,6 +151,8 @@ Die Inneneinheit und ihre Messwerte. Das Gerät trägt den Namen seines Modells 
 | Verbrauchter Strom (gesamt), Erzeugte Wärme (gesamt) | kWh | Seit der Installation. Siehe [Energie und COP](#energie-und-cop). |
 | Strom heute, Wärme heute, Strom diesen Monat, Wärme diesen Monat | kWh | |
 | COP diesen Monat, COP über 12 Monate | | Erzeugte Wärme pro kWh Strom. |
+| Verdichterstarts pro Stunde | | Über die letzten 24 Stunden, ohne Warmwasser und Abtauen. Wird nach einer Stunde gezählter Zeit angezeigt. |
+| Verdichter-Laufzeit | | Median der vom Start bis zum Stopp gesehenen Läufe der letzten 24 Stunden, in Minuten. |
 | Außentemperatur (Mittel) | °C | Der Mittelwert der letzten Stunden, vom Gerät berechnet. |
 | Wasser am Wärmepumpenaustritt | °C | Wasser am Austritt des Wärmetauschers der Wärmepumpe, vor einem Zuheizer oder Kessel. Niedriger als die Vorlauftemperatur: ein Zuheizer gibt Wärme dazu. |
 | Heizleistung (geschätzt) | kW | Die Wärme, die die Wärmepumpe gerade ins Wasser gibt: Durchfluss × Temperaturanstieg über ihren Wärmetauscher. 0, wenn die Pumpe steht. |
@@ -201,7 +205,7 @@ Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nic
 | Schlechter Wasserumlauf | Die Pumpe läuft, aber der Durchfluss bleibt 5 min lang unter dem Minimum | Problem | Verstopfter Filter, Luft im Kreis, geschlossenes Ventil |
 | Keine Wärme erzeugt | Verdichter läuft 45 min mit weniger als 1 °C zwischen Vor- und Rücklauf | Problem | Die Wärmepumpe läuft, ohne zu heizen |
 | Wasser erreicht Sollwert nicht | Vorlauf nach 2 h Betrieb mehr als 5 °C unter dem Sollwert | Beobachten | Zu wenig Leistung, Einstellungen prüfen |
-| Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6) | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
+| Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6), ohne Warmwasser und Abtauen | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
 | Heißgas des Verdichters zu heiß | Heißgas über seiner Grenze (100 °C) für 10 min | Beobachten | Kältemittelmangel, verschmutztes Außenregister, zu hohe Wassertemperatur |
 | Anzeichen von Kältemittelmangel (experimentell, standardmäßig aus) | Bei einer Stunde stabilem Lauf: Heißgas über 50 °C über dem Wasser **und** Außenregister über 14 °C unter der Luft | Beobachten | Kältemittelleck: einen Kältetechniker rufen |
 | Abtauung zu lang | Eine Abtauung über 15 min | Beobachten | Außengerät vereist oder eingeschneit, Kondensat fließt nicht ab |
@@ -286,6 +290,8 @@ Tipps:
 Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, keine Hitachi-Werte. Sehen Sie sich nach ein oder zwei Wochen die üblichen Werte Ihrer Anlage (Wasserdruck, Durchfluss) im Verlauf von Homey an und passen Sie die Schwellen bei Bedarf an. Bei einem Messwert pro Minute bleibt ein Verdichterstart, der kürzer als eine Minute dauert, unbemerkt.
 
 **Seltener lesen.** In den Einstellungen der App (Homey-App → Mehr → Apps → CSNet Home → Einstellungen) kann CSNet Manager alle 1, 2, 5 oder 10 Minuten gelesen werden. Jede Minute ergibt die genaueste Überwachung; bei 5 oder 10 Minuten können kurze Takte und kurze Abtauungen unbemerkt bleiben, und Probleme werden einen Messwert später gemeldet. Die Trends leiden nicht darunter.
+
+**Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern (90 Tage)* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage.
 
 ## Energie und COP
 

@@ -10,6 +10,9 @@
  */
 
 import {
+  compressorState, cycleStats, emptyCycleState, recordCycle, type CycleState,
+} from './cycles.js';
+import {
   copTrend, flowTrend, pressureTrend, type DaySummary,
 } from './trends.js';
 
@@ -88,6 +91,8 @@ export const PRESSURE_MIN_COVERAGE_MS = 60 * 60_000;
 export const PRESSURE_SAME_TEMPERATURE = 3;
 /** Compressor starts are counted over this long. */
 export const STARTS_WINDOW_MS = 60 * 60_000;
+/** Under the limit, short cycling is over only with this much of the window counted. */
+export const STARTS_COUNTED_MS = 45 * 60_000;
 /** Below this difference between outgoing and return water, no heat is made (°C). */
 export const NO_HEAT_DELTA = 1;
 /** The outgoing water must reach this close to its target for slow heating to end (°C). */
@@ -153,6 +158,12 @@ export interface HealthSample {
   flow: number | null;
   pumpRunning: boolean | null;
   compressorRunning: boolean | null;
+  /** Hz, to check the running flag against. */
+  compressorFrequency?: number | null;
+  /** Hot water is being made: its cycles are not counted. */
+  dhw?: boolean;
+  /** Longest time between two polls of one series (ms). */
+  maxGapMs?: number;
   defrosting: boolean | null;
   /** The unit cools: the heat checks do not apply. */
   cooling: boolean;
@@ -187,12 +198,8 @@ export interface HealthState {
   seen: Partial<Record<HealthCheck, number>>;
   /** Recent pressures with the return water temperature. */
   pressures: { time: number; pressure: number; waterIn: number | null }[];
-  /** Compressor starts (ms). */
-  starts: number[];
-  /** Compressor state at the previous poll. */
-  compressor: boolean | null;
-  /** Since when compressor starts are counted (ms). */
-  countingSince: number | null;
+  /** Compressor starts and runs; kept in the device store. */
+  cycles: CycleState;
   /** Since when the compressor runs without a stop or a defrost (ms), or null. */
   runningSince?: number | null;
   /** Recent defrosts: start and end (null while it runs), ms. */
@@ -203,7 +210,7 @@ export interface HealthState {
 
 export function emptyHealthState(): HealthState {
   return {
-    active: {}, seen: {}, pressures: [], starts: [], compressor: null, countingSince: null, runningSince: null, defrosts: [], defrostCountingSince: null,
+    active: {}, seen: {}, pressures: [], cycles: emptyCycleState(), runningSince: null, defrosts: [], defrostCountingSince: null,
   };
 }
 
@@ -307,11 +314,11 @@ function slowHeating(sample: HealthSample): Verdict {
 }
 
 function shortCycling(state: HealthState, sample: HealthSample, settings: HealthSettings): Verdict {
-  const starts = state.starts.length;
-  const counted = state.countingSince !== null && sample.time - state.countingSince >= STARTS_WINDOW_MS;
+  const { starts, countedMs } = cycleStats(state.cycles, sample.time, STARTS_WINDOW_MS);
+  const counted = countedMs >= STARTS_COUNTED_MS;
   if (starts > settings.startsPerHour) return { hit: true, ok: false, values: { starts, limit: settings.startsPerHour } };
   // under the limit, the problem keeps the count that raised it: a lower count (after a
-  // restart, the starts are counted again from 0) would read "1 start, limit 6"
+  // restart or a long hot water run) would read "1 start, limit 6"
   return { hit: counted ? false : null, ok: counted ? true : null, values: {} };
 }
 
@@ -386,14 +393,18 @@ function trend(sample: HealthSample, judge: (history: readonly DaySummary[], tod
   return judge(sample.history, sample.today);
 }
 
-/** Remember this poll's pressure and compressor start; forget what is too old. */
+/** Remember this poll's pressure and compressor state; forget what is too old. */
 function remember(state: HealthState, sample: HealthSample): HealthState {
   const pressures = state.pressures.filter((item) => sample.time - item.time <= PRESSURE_WINDOW_MS && item.time < sample.time);
   if (sample.pressure !== null) pressures.push({ time: sample.time, pressure: sample.pressure, waterIn: sample.waterIn });
 
-  const starts = state.starts.filter((time) => sample.time - time < STARTS_WINDOW_MS);
-  if (state.compressor === false && sample.compressorRunning === true) starts.push(sample.time);
-  const known = sample.compressorRunning !== null;
+  // a silent unit sends old values: they say nothing about its cycles
+  const cycles = recordCycle(state.cycles, {
+    time: sample.time,
+    running: state.active.unit_silent ? null : compressorState(sample.compressorRunning, sample.compressorFrequency ?? null),
+    excluded: sample.defrosting === true || sample.dhw === true,
+    maxGapMs: sample.maxGapMs,
+  });
 
   // a run without a stop or a defrost, for the refrigerant signs
   const making = heating(sample);
@@ -414,9 +425,7 @@ function remember(state: HealthState, sample: HealthSample): HealthState {
   return {
     ...state,
     pressures,
-    starts,
-    compressor: sample.compressorRunning,
-    countingSince: known ? state.countingSince ?? sample.time : null,
+    cycles,
     runningSince,
     defrosts,
     defrostCountingSince: defrostKnown ? state.defrostCountingSince ?? sample.time : null,

@@ -90,6 +90,8 @@ De warmwaterboiler voor sanitair water. Homey toont hem als een boiler.
 | Weekprogramma actief | Aan zolang een weekprogramma het warm water stuurt. |
 | Bovenin / onderin de boiler | °C, de twee voelers van de boiler, bij toestellen die ze hebben. |
 
+**De boost automatisch uitschakelen.** In de instellingen van het warmwaterapparaat: *Boost uitschakelen zodra het water warm is* (de boiler heeft zijn doeltemperatuur bereikt) en *Langste boost* (in minuten, 0 voor geen limiet). Beide staan standaard uit en gelden ook voor een boost gestart vanuit CSNet Manager. Ze worden bij elke uitlezing van het toestel gecontroleerd, dus nauwkeurig tot op het uitleesinterval. Tijdens een anti-legionellacyclus geldt alleen de langste duur. Is het water bij de start al op temperatuur, dan stopt de boost bij de volgende uitlezing.
+
 **Instelling: Hoogste doeltemperatuur.** De meeste toestellen vertellen CSNet niet hoe heet hun boiler mag worden. De app biedt dan tot **60 °C** aan. Stel hier in wat je boiler en warmtepomp toelaten, tot 80 °C. Een lagere grens die het toestel doorgeeft, geldt altijd.
 
 **Flow-kaarten**
@@ -149,6 +151,8 @@ De binnenunit en wat hij meet. Het apparaat krijgt de naam van het model (Yutaki
 | Verbruikte elektriciteit (totaal), Geproduceerde warmte (totaal) | kWh | Sinds de installatie. Zie [Energie en COP](#energie-en-cop). |
 | Elektriciteit / Warmte vandaag, deze maand | kWh | |
 | COP deze maand, COP over 12 maanden | | Geproduceerde warmte per kWh elektriciteit. |
+| Compressorstarts per uur | | Over de laatste 24 uur, zonder warm water en ontdooien. Zichtbaar na een uur getelde tijd. |
+| Looptijd compressor | | Mediaan van de van start tot stop geziene runs in de laatste 24 uur, in minuten. |
 | Buitentemperatuur (gemiddeld) | °C | Het gemiddelde van de laatste uren, berekend door het toestel. |
 | Water uit de warmtepomp | °C | Water uit de warmtewisselaar van de warmtepomp, vóór een bijverwarming of ketel. Lager dan de aanvoertemperatuur: een bijverwarming voegt warmte toe. |
 | Warmtevermogen (geschat) | kW | De warmte die de warmtepomp nu aan het water geeft: debiet × temperatuurstijging over de wisselaar. 0 als de pomp stilstaat. |
@@ -201,7 +205,7 @@ De app controleert de warmtepomp bij elke uitlezing en laat je weten als hij nie
 | Slechte watercirculatie | De pomp draait maar het debiet blijft 5 min onder het minimum | Probleem | Verstopt filter, lucht in het circuit, gesloten kraan |
 | Geen warmte geproduceerd | Compressor draait 45 min met minder dan 1 °C verschil tussen aanvoer- en retourwater | Probleem | De warmtepomp draait zonder te verwarmen |
 | Water haalt doel niet | Aanvoerwater na 2 u draaien meer dan 5 °C onder het doel | In de gaten houden | Te weinig vermogen, instellingen nakijken |
-| Korte cycli | Meer compressorstarts in een uur dan de grens (6) | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
+| Korte cycli | Meer compressorstarts in een uur dan de grens (6), warm water en ontdooien niet meegeteld | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
 | Persgas compressor te heet | Persgas boven de grens (100 °C) gedurende 10 min | In de gaten houden | Tekort aan koudemiddel, vuile buitenunit, te hoge watertemperatuur |
 | Tekenen van koudemiddeltekort (experimenteel, standaard uit) | Gedurende een uur stabiel draaien: persgas meer dan 50 °C boven het water **en** buitenunit meer dan 14 °C onder de lucht | In de gaten houden | Koudemiddellek: bel een koeltechnicus |
 | Ontdooibeurt te lang | Een ontdooibeurt van meer dan 15 min | In de gaten houden | Buitenunit bevroren of ondergesneeuwd, condenswater kan niet weg |
@@ -286,6 +290,8 @@ Tips:
 De standaardgrenzen zijn gangbare waarden voor een lucht-waterwarmtepomp, geen waarden van Hitachi. Kijk na een week of twee naar de gewone waarden van je installatie (waterdruk, debiet) in de geschiedenis van Homey en pas de grenzen aan als dat nodig is. Met één meting per minuut zie je een compressorstart van minder dan een minuut niet.
 
 **Minder vaak uitlezen.** In de instellingen van de app (Homey-app → Meer → Apps → CSNet Home → Instellingen) kan CSNet Manager elke 1, 2, 5 of 10 minuten worden uitgelezen. Elke minuut geeft de nauwkeurigste bewaking; bij 5 of 10 minuten kunnen korte cycli en korte ontdooibeurten onopgemerkt blijven, en worden problemen een uitlezing later gemeld. De trends hebben er geen last van.
+
+**Elke minuut een meting.** In dezelfde instellingen bewaart *Elke minuut een meting bewaren (90 dagen)* de metingen van de warmtepomp op je Homey, één CSV-bestand per dag, om het tellen van cycli te controleren of twee instellingen te vergelijken. Standaard uit. Kies een dag en dan **Deze dag exporteren**: kopieer de tekst of download het bestand (downloaden werkt mogelijk niet in de mobiele app). Tijden in UTC, waarden gescheiden door puntkomma's met een decimale punt, onbekend blijft leeg. De bestandsnamen zijn niet te raden, maar Homey vraagt geen aanmelding voor bestanden van een app: exporteer via de instellingen en deel geen bestandsadres. **Alle opnames wissen** verwijdert alle dagen.
 
 ## Energie en COP
 

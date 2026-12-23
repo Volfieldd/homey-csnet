@@ -160,6 +160,17 @@
     "minutes_5": "5 minutes",
     "minutes_10": "10 minutes",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "journal": "Keep a reading a minute (90 days)",
+    "journal_hint": "The heat pump's readings are kept on your Homey, one file a day, to check cycle counts and compare settings. They show when your home is heated and hot water used. Nothing is sent anywhere. Turning this off keeps what is recorded until it is 90 days old, or until you delete it.",
+    "journal_day": "Day to export",
+    "journal_show": "Export this day",
+    "journal_copy": "Copy",
+    "journal_copied": "Copied",
+    "journal_download": "Download the file",
+    "journal_delete": "Delete everything recorded",
+    "journal_delete_confirm": "Delete every recorded day? This cannot be undone.",
+    "journal_deleted": "Deleted",
+    "journal_none": "Nothing recorded for this day yet."
   }
 }
