@@ -212,7 +212,7 @@ export default class HeatPumpDevice extends CsnetDevice {
   /** The unit a capability's value was written in: before any reading, the settings may differ. */
   private shownUnit(capability: string): string | null {
     if (!this.hasCapability(capability)) return null;
-    const { units } = this.getCapabilityOptions(capability) as { units?: unknown };
+    const { units } = this.optionsOf(capability);
     return typeof units === 'string' ? units : null;
   }
 

@@ -197,10 +197,22 @@ export default abstract class CsnetDevice extends Homey.Device {
     return true;
   }
 
+  /**
+   * A capability's options, empty when none were ever set: Homey then throws rather
+   * than answering, which would stop the rest of a reading.
+   */
+  protected optionsOf(capability: string): Record<string, unknown> {
+    try {
+      return (this.getCapabilityOptions(capability) ?? {}) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+
   /** Change capability options only when they differ (the call rebuilds the device UI). */
   protected async ensureOptions(capability: string, options: Record<string, unknown>): Promise<void> {
     if (!this.hasCapability(capability)) return;
-    const current = this.getCapabilityOptions(capability) as Record<string, unknown>;
+    const current = this.optionsOf(capability);
     const changed = Object.entries(options).some(([key, value]) => JSON.stringify(current[key]) !== JSON.stringify(value));
     if (changed) await this.setCapabilityOptions(capability, { ...current, ...options });
   }

@@ -10,6 +10,28 @@ registerHooks({
   resolve: (specifier, context, next) => (specifier === 'homey' ? { url: STUB, shortCircuit: true } : next(specifier, context)),
 });
 
+describe('capability options', () => {
+  // as on a Homey, for a device paired before the app set any
+  it('are set on a capability that never had any', async () => {
+    // eslint-disable-next-line node/no-unsupported-features/es-syntax
+    const { default: HeatPumpDevice } = await import('../drivers/heatpump/device.js');
+    const set: unknown[] = [];
+    const device = Object.create(HeatPumpDevice.prototype) as Record<string, unknown>;
+    Object.assign(device, {
+      hasCapability: () => true,
+      getCapabilityOptions: (id: string) => {
+        throw new Error(`Invalid Capability: ${id}`);
+      },
+      setCapabilityOptions: async (id: string, options: unknown) => {
+        set.push([id, options]);
+      },
+    });
+    const ensureOptions = device.ensureOptions as (id: string, options: unknown) => Promise<void>;
+    await ensureOptions.call(device, 'measure_water', { units: 'L/min' });
+    assert.deepEqual(set, [['measure_water', { units: 'L/min' }]]);
+  });
+});
+
 describe('heat pump reading Flow cards', () => {
   it('see the cycle figures computed in the same poll', async () => {
     // imported here, once the hook above is in place
