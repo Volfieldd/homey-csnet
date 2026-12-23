@@ -62,7 +62,7 @@ The colour ranges can be changed in each widget's settings.
 - Target temperature within the unit's own limits; heat / off, plus cool and auto on units that have them; comfort / eco.
 
 **Hot water**
-- Target temperature with an adjustable maximum, on / off, boost (forced heating).
+- Target temperature with an adjustable maximum, on / off, boost (forced heating), optionally turned off once the water is hot or after a set time.
 - The unit's anti-legionella cycle: when it starts, and at the end how long it ran and how hot the tank got.
 
 **Heat pump**

@@ -160,6 +160,17 @@
     "minutes_5": "5 minuten",
     "minutes_10": "10 minuten",
     "save": "Opslaan",
-    "saved": "Opgeslagen"
+    "saved": "Opgeslagen",
+    "journal": "Elke minuut een meting bewaren (90 dagen)",
+    "journal_hint": "De metingen van de warmtepomp blijven op je Homey, één bestand per dag, om het tellen van cycli te controleren en instellingen te vergelijken. Ze tonen wanneer je woning verwarmd wordt en warm water gebruikt wordt. Er wordt niets verstuurd. Uitzetten bewaart wat is opgenomen tot het 90 dagen oud is, of tot je het wist.",
+    "journal_day": "Dag om te exporteren",
+    "journal_show": "Deze dag exporteren",
+    "journal_copy": "Kopiëren",
+    "journal_copied": "Gekopieerd",
+    "journal_download": "Bestand downloaden",
+    "journal_delete": "Alle opnames wissen",
+    "journal_delete_confirm": "Alle opgenomen dagen wissen? Dit kan niet ongedaan worden gemaakt.",
+    "journal_deleted": "Gewist",
+    "journal_none": "Nog niets opgenomen voor deze dag."
   }
 }

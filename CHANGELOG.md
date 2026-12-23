@@ -4,6 +4,16 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- Hot water: the app can turn the **boost off** by itself, once the tank reaches its target and / or after a longest duration (device settings, both off by default).
+- Heat pump: **compressor starts per hour** and **compressor run length** (median) over the last 24 hours, also in the reading Flow cards.
+- App settings: keep a **reading a minute** of the heat pump on Homey for 90 days (off by default), export a day as CSV, delete everything.
+
+### Changed
+
+- The **short cycles** check no longer counts restarts made for hot water or around a defrost, or across a gap in the readings, and needs the compressor's status and frequency to agree. Under the limit, the problem now ends only after 45 counted minutes in the last hour.
+
 ## [0.2.1] - 2026-12-22
 
 ### Changed

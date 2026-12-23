@@ -40,3 +40,22 @@ export function endBoost(current: number | null, running: number | null, range: 
   if (current === null || running === null || running === 0) return null;
   return boundTarget(current - running, range);
 }
+
+/** When a hot water boost is turned off by the app; both rules are opt-in. */
+export interface DhwBoostRules {
+  /** Stop once the tank is at its target. */
+  whenHot: boolean;
+  /** Stop after this long (minutes), 0 for no limit. */
+  maxMinutes: number;
+}
+
+/** Why the running hot water boost should stop now, or null to let it run. */
+export function dhwBoostStop(
+  rules: DhwBoostRules,
+  tank: { current: number | null; target: number | null },
+  runningMinutes: number,
+): 'hot' | 'timeout' | null {
+  if (rules.whenHot && tank.current !== null && tank.target !== null && tank.current >= tank.target) return 'hot';
+  if (rules.maxMinutes > 0 && runningMinutes >= rules.maxMinutes) return 'timeout';
+  return null;
+}

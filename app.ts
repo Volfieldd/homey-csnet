@@ -1,12 +1,19 @@
+import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import Homey from 'homey';
 import { CsnetClient } from './lib/csnet/CsnetClient.js';
 import { CsnetService, type CsnetFailure, type CsnetSnapshot } from './lib/CsnetService.js';
+import { dateParts } from './lib/energy.js';
+import { Journal, type JournalRow } from './lib/journal.js';
 
 const SETTING_USERNAME = 'username';
 const SETTING_PASSWORD = 'password';
 /** How often CSNet Manager is read, in minutes (the app's settings page). */
 const SETTING_POLL_INTERVAL = 'poll_interval';
+/** Whether a reading a minute is kept (the app's settings page), off by default. */
+const SETTING_JOURNAL = 'journal';
+/** The unguessable part of the journal's folder name, see lib/journal.ts. */
+const SETTING_JOURNAL_TOKEN = 'journal_token';
 
 /**
  * CSNet Home app.
@@ -23,6 +30,31 @@ export default class CsnetApp extends Homey.App {
   private pairing = 0;
   /** Devices deleted, which getDevices may still list while they go. */
   private readonly deleted = new Set<string>();
+  private journalFiles: Journal | null = null;
+
+  /** The readings kept on Homey. */
+  get journal(): Journal {
+    if (!this.journalFiles) {
+      let token: unknown = this.homey.settings.get(SETTING_JOURNAL_TOKEN);
+      if (typeof token !== 'string' || !token) {
+        token = randomUUID();
+        this.homey.settings.set(SETTING_JOURNAL_TOKEN, token);
+      }
+      this.journalFiles = new Journal(`/userdata/journal-${token as string}`);
+    }
+    return this.journalFiles;
+  }
+
+  private get today(): string {
+    const { year, month, day } = dateParts(new Date(), this.homey.clock.getTimezone());
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  /** Keep a reading, when the journal is on. A full disk must not stop the monitoring. */
+  async record(row: JournalRow): Promise<void> {
+    if (this.homey.settings.get(SETTING_JOURNAL) !== true) return;
+    await this.journal.append(this.today, row).catch((err) => this.error('Could not write the journal', err));
+  }
 
   /** Track a pairing session until it closes. */
   pairingStarted(): () => void {
@@ -36,6 +68,8 @@ export default class CsnetApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
+    // old days go even when the journal has been turned off since
+    await this.journal.purge(this.today).catch((err) => this.error('Could not purge the journal', err));
     this.homey.settings.on('set', (key: string) => {
       if (key !== SETTING_POLL_INTERVAL || !this.service) return;
       this.service.setPollInterval(this.pollIntervalMs);

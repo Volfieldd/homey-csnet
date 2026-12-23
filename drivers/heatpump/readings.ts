@@ -26,6 +26,8 @@ export const HEATPUMP_READINGS: Readonly<Record<string, string>> = {
   discharge_pressure: 'csnet_discharge_pressure',
   suction_pressure: 'csnet_suction_pressure',
   heat_power: 'csnet_heat_power',
+  starts_per_hour: 'csnet_starts_per_hour',
+  run_duration: 'csnet_run_duration',
 };
 
 type Title = Readonly<Record<'en' | 'fr' | 'nl' | 'de', string>>;
@@ -57,6 +59,8 @@ export const OPTIONAL_CAPABILITIES: Readonly<Record<string, Title | null>> = {
   csnet_discharge_pressure: null,
   csnet_suction_pressure: null,
   csnet_heat_power: null,
+  csnet_starts_per_hour: null,
+  csnet_run_duration: null,
   csnet_mixing_valve: null,
   csnet_backup_heater: null,
   csnet_dhw_heater: null,

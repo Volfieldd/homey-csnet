@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Compressor starts per hour",
+    "fr": "Démarrages du compresseur par heure",
+    "nl": "Compressorstarts per uur",
+    "de": "Verdichterstarts pro Stunde"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_compressor.svg",
+  "insights": true,
+  "decimals": 1
+}
