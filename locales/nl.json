@@ -131,7 +131,7 @@
     },
     "defrost_frequent": {
       "title": "Te vaak ontdooien",
-      "message": "Het toestel ontdooide __count__ keer in __hours__ uur (grens __limit__). Controleer de buitenunit (vuil, bladeren, ijs) en de ventilator; is het rond 0 °C niet erg vochtig, laat dan de ontdooisensor controleren."
+      "message": "Het toestel ontdooide __count__ keer in __hours__ uur (grens __limit__). Controleer de buitenunit (vuil, bladeren, ijs) en de ventilator; is het rond __freezing__ niet erg vochtig, laat dan de ontdooisensor controleren."
     },
     "backup_heater": {
       "title": "Bijverwarming bij zacht weer",

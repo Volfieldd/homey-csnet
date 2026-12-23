@@ -131,7 +131,7 @@
     },
     "defrost_frequent": {
       "title": "Defrosts too frequent",
-      "message": "The unit defrosted __count__ times in __hours__ h (limit __limit__). Check the outdoor coil (dirt, leaves, ice) and its fan; if the weather is not very humid near 0 °C, have the defrost sensor checked."
+      "message": "The unit defrosted __count__ times in __hours__ h (limit __limit__). Check the outdoor coil (dirt, leaves, ice) and its fan; if the weather is not very humid near __freezing__, have the defrost sensor checked."
     },
     "backup_heater": {
       "title": "Backup heater in mild weather",

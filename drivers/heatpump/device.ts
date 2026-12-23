@@ -79,6 +79,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   private trends: TrendState = emptyTrendState();
   private trendsSavedAt = 0;
   private cyclesSavedAt = 0;
+  /** The circuits' heating curves of the last reading, to show again in other units. */
+  private curves: Array<{ capability: string; curve: HeatingCurve | null; circuit: boolean }> = [];
   /** Water pressure (bar) and flow (L/min) of the last reading, to show again in other units. */
   private water: { pressure: number | null; flow: number | null } | null = null;
 
@@ -164,6 +166,7 @@ export default class HeatPumpDevice extends CsnetDevice {
 
   protected override async unitsChanged(): Promise<void> {
     await this.showWater();
+    await this.showCurves();
     const text = this.healthText(this.health.active);
     await this.show('csnet_health_text', text);
     await this.showWarning(healthStatus(this.health.active) === 'ok' ? null : text);
@@ -199,10 +202,17 @@ export default class HeatPumpDevice extends CsnetDevice {
       issues,
       alarm,
       pressure: this.currentValue<number>('csnet_water_pressure'),
-      pressureUnit: symbolOf('pressure', this.units),
+      pressureUnit: this.shownUnit('csnet_water_pressure') ?? symbolOf('pressure', this.units),
       flow: this.currentValue<number>('measure_water'),
-      flowUnit: symbolOf('flow', this.units),
+      flowUnit: this.shownUnit('measure_water') ?? symbolOf('flow', this.units),
     };
+  }
+
+  /** The unit a capability's value was written in: before any reading, the settings may differ. */
+  private shownUnit(capability: string): string | null {
+    if (!this.hasCapability(capability)) return null;
+    const { units } = this.getCapabilityOptions(capability) as { units?: unknown };
+    return typeof units === 'string' ? units : null;
   }
 
   /** Whether a problem of this kind ('any' for any) is in progress. */
@@ -308,6 +318,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       return [name, quantity ? formatValue(value, quantity, units, decimal) : String(value).replace('.', decimal)];
     }));
     values.valve = formatValue(SAFETY_VALVE_BAR, 'pressure', units, decimal);
+    values.freezing = formatValue(0, 'temperature', units, decimal);
     return {
       title: this.homey.__(`health.${issue.check}.title`),
       message: this.homey.__(`health.${issue.check}.message`, values),
@@ -372,8 +383,11 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showReading('csnet_suction_pressure', readings.suctionPressure);
     await this.showReading('csnet_heat_power', readings.heatOutput);
     await this.showReading('csnet_electric_power', readings.electricPower);
-    await this.showCurve('csnet_heating_curve', readings.curveC1, hasZone(ZoneType.C1_AIR, ZoneType.C1_WATER));
-    await this.showCurve('csnet_heating_curve.c2', readings.curveC2, hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER));
+    this.curves = [
+      { capability: 'csnet_heating_curve', curve: readings.curveC1, circuit: hasZone(ZoneType.C1_AIR, ZoneType.C1_WATER) },
+      { capability: 'csnet_heating_curve.c2', curve: readings.curveC2, circuit: hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER) },
+    ];
+    await this.showCurves();
     // the valve of a second, mixed circuit: units without one report 0
     await this.showReading('csnet_mixing_valve', readings.mixingValve, readings.mixingValve !== null
       && (readings.mixingValve > 0 || hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER)));
@@ -381,6 +395,10 @@ export default class HeatPumpDevice extends CsnetDevice {
     if (await this.showReading('csnet_backup_heater', null, readings.backupHeater !== null)) {
       await this.change('csnet_backup_heater', readings.backupHeater, 'heatpump_backup_heater_started', 'heatpump_backup_heater_stopped');
     }
+  }
+
+  private async showCurves(): Promise<void> {
+    for (const { capability, curve, circuit } of this.curves) await this.showCurve(capability, curve, circuit);
   }
 
   /** A circuit's heating curve, as text; only for the circuits the unit has. */

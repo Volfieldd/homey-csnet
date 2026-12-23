@@ -131,7 +131,7 @@
     },
     "defrost_frequent": {
       "title": "Zu häufiges Abtauen",
-      "message": "Das Gerät hat __count__-mal in __hours__ h abgetaut (Grenze __limit__). Prüfen Sie das Außenregister (Schmutz, Laub, Eis) und den Lüfter; ist es um 0 °C nicht sehr feucht, den Abtaufühler prüfen lassen."
+      "message": "Das Gerät hat __count__-mal in __hours__ h abgetaut (Grenze __limit__). Prüfen Sie das Außenregister (Schmutz, Laub, Eis) und den Lüfter; ist es um __freezing__ nicht sehr feucht, den Abtaufühler prüfen lassen."
     },
     "backup_heater": {
       "title": "Zuheizer bei mildem Wetter",

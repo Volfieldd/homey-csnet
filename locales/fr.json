@@ -131,7 +131,7 @@
     },
     "defrost_frequent": {
       "title": "Dégivrages trop fréquents",
-      "message": "L'unité a dégivré __count__ fois en __hours__ h (limite __limit__). Vérifiez la batterie extérieure (saleté, feuilles, glace) et son ventilateur ; si le temps n'est pas très humide autour de 0 °C, faites contrôler la sonde de dégivrage."
+      "message": "L'unité a dégivré __count__ fois en __hours__ h (limite __limit__). Vérifiez la batterie extérieure (saleté, feuilles, glace) et son ventilateur ; si le temps n'est pas très humide autour de __freezing__, faites contrôler la sonde de dégivrage."
     },
     "backup_heater": {
       "title": "Appoint électrique par temps doux",
