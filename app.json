@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "io.github.volfieldd.csnet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -9,10 +9,10 @@
     "local"
   ],
   "name": {
-    "en": "CSNet Home (unofficial)",
-    "fr": "CSNet Home (non officielle)",
-    "nl": "CSNet Home (onofficieel)",
-    "de": "CSNet Home (inoffiziell)"
+    "en": "CSNet Home",
+    "fr": "CSNet Home",
+    "nl": "CSNet Home",
+    "de": "CSNet Home"
   },
   "description": {
     "en": "Warm rooms and hot water, on your terms",
@@ -48,6 +48,32 @@
       "Yutampo",
       "Hitachi",
       "énergie",
+      "COP"
+    ],
+    "nl": [
+      "warmtepomp",
+      "warm water",
+      "verwarming",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energie",
+      "COP"
+    ],
+    "de": [
+      "Wärmepumpe",
+      "Warmwasser",
+      "Heizung",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "Energie",
       "COP"
     ]
   },
@@ -117,10 +143,10 @@
             "name": "target",
             "type": "number",
             "title": {
-              "en": "Setting (°C)",
-              "fr": "Consigne (°C)",
-              "nl": "Instelling (°C)",
-              "de": "Sollwert (°C)"
+              "en": "Setting",
+              "fr": "Consigne",
+              "nl": "Instelling",
+              "de": "Sollwert"
             },
             "example": 55
           }
@@ -163,10 +189,10 @@
             "name": "temperature",
             "type": "number",
             "title": {
-              "en": "Temperature reached (°C)",
-              "fr": "Température atteinte (°C)",
-              "nl": "Bereikte temperatuur (°C)",
-              "de": "Erreichte Temperatur (°C)"
+              "en": "Temperature reached",
+              "fr": "Température atteinte",
+              "nl": "Bereikte temperatuur",
+              "de": "Erreichte Temperatur"
             },
             "example": 55
           },
@@ -174,10 +200,10 @@
             "name": "target",
             "type": "number",
             "title": {
-              "en": "Setting (°C)",
-              "fr": "Consigne (°C)",
-              "nl": "Instelling (°C)",
-              "de": "Sollwert (°C)"
+              "en": "Setting",
+              "fr": "Consigne",
+              "nl": "Instelling",
+              "de": "Sollwert"
             },
             "example": 55
           },
@@ -768,6 +794,15 @@
                 }
               },
               {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
                 "id": "starts_per_hour",
                 "title": {
                   "en": "the compressor starts per hour",
@@ -958,6 +993,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -1198,6 +1242,15 @@
                 }
               },
               {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
+                }
+              },
+              {
                 "id": "short_cycling",
                 "title": {
                   "en": "short cycles",
@@ -1297,10 +1350,10 @@
           "de": "[[reading]] ist unter [[value]] gefallen"
         },
         "hint": {
-          "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
-          "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
-          "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
-          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+          "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh).",
+          "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh).",
+          "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh).",
+          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh)."
         },
         "tokens": [
           {
@@ -1530,6 +1583,15 @@
                 }
               },
               {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
                 "id": "starts_per_hour",
                 "title": {
                   "en": "the compressor starts per hour",
@@ -1583,10 +1645,10 @@
           "de": "[[reading]] ist über [[value]] gestiegen"
         },
         "hint": {
-          "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
-          "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
-          "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
-          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+          "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh).",
+          "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh).",
+          "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh).",
+          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh)."
         },
         "tokens": [
           {
@@ -1813,6 +1875,15 @@
                   "fr": "la puissance thermique (estimée)",
                   "nl": "warmtevermogen (geschat)",
                   "de": "Heizleistung (geschätzt)"
+                }
+              },
+              {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
                 }
               },
               {
@@ -2085,10 +2156,10 @@
           "de": "[[reading]] ist !{{|nicht}} über [[value]]"
         },
         "hint": {
-          "en": "Compares the last reading with a value, in the reading's unit (°C, L/min, bar, %, Hz, kWh). False when the unit does not report it.",
-          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
-          "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
-          "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
+          "en": "Compares the last reading with a value, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh). False when the unit does not report it.",
+          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
+          "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
+          "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
         },
         "args": [
           {
@@ -2305,6 +2376,15 @@
                 }
               },
               {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
                 "id": "starts_per_hour",
                 "title": {
                   "en": "the compressor starts per hour",
@@ -2443,6 +2523,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -3337,6 +3426,23 @@
               }
             },
             {
+              "id": "health_dhw_cold",
+              "type": "checkbox",
+              "value": true,
+              "label": {
+                "en": "Watch the hot water tank",
+                "fr": "Surveiller le ballon",
+                "nl": "Boiler bewaken",
+                "de": "Speicher überwachen"
+              },
+              "hint": {
+                "en": "A warning when the tank stays 8 °C or more under its target for 6 hours while hot water is on and no weekly schedule drives it.",
+                "fr": "Un avertissement quand le ballon reste 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire.",
+                "nl": "Een waarschuwing als de boiler 6 uur lang 8 °C of meer onder zijn doel blijft, terwijl warm water aan staat en geen weekprogramma actief is.",
+                "de": "Eine Warnung, wenn der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert bleibt, bei eingeschaltetem Warmwasser ohne Wochenprogramm."
+              }
+            },
+            {
               "id": "health_starts_per_hour",
               "type": "number",
               "value": 6,
@@ -3944,6 +4050,24 @@
         "en": "bar"
       }
     },
+    "csnet_electric_power": {
+      "type": "number",
+      "title": {
+        "en": "Electric power (estimated)",
+        "fr": "Puissance électrique (estimée)",
+        "nl": "Elektrisch vermogen (geschat)",
+        "de": "Elektrische Leistung (geschätzt)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_electric_power.svg",
+      "insights": true,
+      "decimals": 2,
+      "units": {
+        "en": "kW"
+      }
+    },
     "csnet_electricity_month": {
       "type": "number",
       "title": {
@@ -4088,6 +4212,19 @@
       "units": {
         "en": "kWh"
       }
+    },
+    "csnet_heating_curve": {
+      "type": "string",
+      "title": {
+        "en": "Heating curve",
+        "fr": "Loi d'eau",
+        "nl": "Stooklijn",
+        "de": "Heizkurve"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_heating_curve.svg"
     },
     "csnet_meter_heat": {
       "type": "number",

@@ -3,9 +3,10 @@ import { endBoost, startBoost } from '../../lib/boost.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { Preset } from '../../lib/csnet/commands.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
+import type { TemperatureUnit } from '../../lib/units.js';
 import {
   availableThermostatModes, defaultHeatingRange, hasPreset, heatingTargetRange, isWaterCircuit, operationStatusId, preset,
-  thermostatMode, type TargetRange, type ThermostatMode,
+  thermostatMode, zoneStateFor, type TargetRange, type ThermostatMode,
 } from '../../lib/mapping.js';
 
 /** What the dashboard widget shows of a circuit. */
@@ -27,6 +28,8 @@ export interface HeatingWidgetState {
   operation: string | null;
   /** The heat pump works for this circuit now. */
   running: boolean;
+  /** The unit to show temperatures in; the values above are in °C. */
+  temperatureUnit: TemperatureUnit;
 }
 
 /** Store key of the boost running: what it added to the target (°C). */
@@ -40,10 +43,10 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
 
   protected override async registerListeners(): Promise<void> {
     this.registerCapabilityListener('target_temperature', async (value: number) => {
-      const zone = this.requireZone();
+      const { mode } = this.expectedZoneState();
       const target = this.boundedTarget(value);
       await this.order(
-        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, zone.mode, target),
+        () => this.app.getService().client.setTemperature(this.zoneStore.zoneType, this.zoneStore.parentId, mode, target),
         { target_temperature: target },
       );
     });
@@ -68,10 +71,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
     if (!hasPreset(zone)) throw new Error(this.homey.__('errors.preset_not_supported'));
     const previous = this.getCapabilityValue('csnet_preset') as Preset | null;
     await this.order(
-      () => this.app.getService().client.setPreset(this.zoneStore.zoneType, this.zoneStore.parentId, value, {
-        mode: zone.mode,
-        onOff: zone.onOff,
-      }),
+      () => this.app.getService().client.setPreset(this.zoneStore.zoneType, this.zoneStore.parentId, value, this.expectedZoneState()),
       { csnet_preset: value },
     );
     if (this.hasCapability('csnet_preset') && previous !== value) {
@@ -92,7 +92,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
    */
   async startBoost(offset: number): Promise<void> {
     this.requireZone();
-    const plan = startBoost(this.currentValue<number>('target_temperature'), this.boostRunning(), offset, this.targetRange());
+    const plan = startBoost(this.expectedValue<number>('target_temperature'), this.boostRunning(), offset, this.targetRange());
     if (!plan) throw new Error(this.homey.__('errors.no_reading_yet'));
     await this.triggerCapabilityListener('target_temperature', plan.target);
     await this.setStoreValue(BOOST_STORE_KEY, plan.applied);
@@ -102,12 +102,25 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
   async stopBoost(): Promise<void> {
     const running = this.boostRunning();
     if (running === null) return;
-    const target = endBoost(this.currentValue<number>('target_temperature'), running, this.targetRange());
+    const target = endBoost(this.expectedValue<number>('target_temperature'), running, this.targetRange());
     if (target !== null) {
       this.requireZone();
       await this.triggerCapabilityListener('target_temperature', target);
     }
     await this.unsetStoreValue(BOOST_STORE_KEY);
+  }
+
+  /** Mode and run state with the orders given so far, not only those the readings show. */
+  private expectedZoneState(): { mode: number | null; onOff: number | null } {
+    return zoneStateFor(this.expectedValue<ThermostatMode>('thermostat_mode'), this.requireZone());
+  }
+
+  protected override async availabilityChanged(): Promise<void> {
+    await this.publishWidgetState(HEATING_WIDGET_EVENT, this.widgetState());
+  }
+
+  protected override async unitsChanged(): Promise<void> {
+    await this.publishWidgetState(HEATING_WIDGET_EVENT, this.widgetState());
   }
 
   /** The circuit as the dashboard widget shows it. */
@@ -127,6 +140,7 @@ export default class HeatingZoneDevice extends CsnetZoneDevice {
       preset: this.currentValue<Preset>('csnet_preset'),
       operation: operation ? this.operationTitle(operation) : null,
       running: operation === 'heat_thermo_on' || operation === 'cool_thermo_on',
+      temperatureUnit: this.units.temperature,
     };
   }
 

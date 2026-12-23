@@ -51,7 +51,7 @@
     "eco": "Eco",
     "room_zone": {
       "eco": "Eco: cool, cheapest",
-      "comfort": "Comfort: the usual advice is 19 °C",
+      "comfort": "Comfort: the usual advice is __temperature__",
       "hot": "Warm: each degree costs about 7 % more",
       "very_hot": "Very warm: high consumption"
     },
@@ -91,27 +91,27 @@
     },
     "pressure_low": {
       "title": "Low water pressure",
-      "message": "Water pressure is __pressure__ bar, under __min__ bar. Top up the heating circuit; if it drops again, look for a leak."
+      "message": "Water pressure is __pressure__, under __min__. Top up the heating circuit; if it drops again, look for a leak."
     },
     "pressure_drop": {
       "title": "Water pressure drop",
-      "message": "Water pressure fell by __drop__ bar (from __reference__ to __pressure__ bar) at the same water temperature. Look for a leak or a dripping safety valve."
+      "message": "Water pressure fell by __drop__ (from __reference__ to __pressure__) at the same water temperature. Look for a leak or a dripping safety valve."
     },
     "pressure_high": {
       "title": "High water pressure",
-      "message": "Water pressure is __pressure__ bar, over __max__ bar. Have the expansion vessel checked: the safety valve opens near 3 bar."
+      "message": "Water pressure is __pressure__, over __max__. Have the expansion vessel checked: the safety valve opens near __valve__."
     },
     "circulation": {
       "title": "Poor water circulation",
-      "message": "The pump runs but only __flow__ L/min flows (minimum __min__ L/min). Check the filter, air in the circuit and the valves."
+      "message": "The pump runs but only __flow__ flows (minimum __min__). Check the filter, air in the circuit and the valves."
     },
     "no_heat": {
       "title": "No heat produced",
-      "message": "The compressor has run for __minutes__ min with only __delta__ °C between outgoing and return water: the heat pump does not heat. Call your installer if it lasts."
+      "message": "The compressor has run for __minutes__ min with only __delta__ between outgoing and return water: the heat pump does not heat. Call your installer if it lasts."
     },
     "slow_heating": {
       "title": "Water not reaching its target",
-      "message": "After __hours__ h of running, the outgoing water is at __temperature__ °C for a target of __target__ °C."
+      "message": "After __hours__ h of running, the outgoing water is at __temperature__ for a target of __target__."
     },
     "short_cycling": {
       "title": "Short cycles",
@@ -119,11 +119,11 @@
     },
     "discharge_high": {
       "title": "Compressor discharge too hot",
-      "message": "The gas leaves the compressor at __temperature__ °C (limit __max__ °C). Often a lack of refrigerant, a dirty outdoor coil or too high a water temperature: have it checked before the compressor stops on its protection."
+      "message": "The gas leaves the compressor at __temperature__ (limit __max__). Often a lack of refrigerant, a dirty outdoor coil or too high a water temperature: have it checked before the compressor stops on its protection."
     },
     "refrigerant": {
       "title": "Signs of refrigerant shortage",
-      "message": "For an hour of steady running, the gas left the compressor at __discharge__ °C for water at __water__ °C (+__dischargeGap__ °C) and the outdoor coil was at __evaporator__ °C in air at __outdoor__ °C (-__evaporatorGap__ °C). These are the usual signs of a refrigerant leak: have the circuit checked by a refrigeration technician."
+      "message": "For an hour of steady running, the gas left the compressor at __discharge__ for water at __water__ (+__dischargeGap__) and the outdoor coil was at __evaporator__ in air at __outdoor__ (-__evaporatorGap__). These are the usual signs of a refrigerant leak: have the circuit checked by a refrigeration technician."
     },
     "defrost_long": {
       "title": "Defrost too long",
@@ -131,23 +131,27 @@
     },
     "defrost_frequent": {
       "title": "Defrosts too frequent",
-      "message": "The unit defrosted __count__ times in __hours__ h (limit __limit__). Check the outdoor coil (dirt, leaves, ice) and its fan; if the weather is not very humid near 0 °C, have the defrost sensor checked."
+      "message": "The unit defrosted __count__ times in __hours__ h (limit __limit__). Check the outdoor coil (dirt, leaves, ice) and its fan; if the weather is not very humid near __freezing__, have the defrost sensor checked."
     },
     "backup_heater": {
       "title": "Backup heater in mild weather",
-      "message": "The electric backup heater has run for over __minutes__ min at __outdoor__ °C outside (above __min__ °C). The heat pump may not cope, or the backup heater starts too early: have the settings checked, its heat costs 3 to 4 times more."
+      "message": "The electric backup heater has run for over __minutes__ min at __outdoor__ outside (above __min__). The heat pump may not cope, or the backup heater starts too early: have the settings checked, its heat costs 3 to 4 times more."
     },
     "pressure_trend": {
       "title": "Water pressure slowly falling",
-      "message": "The water pressure loses about __perWeek__ bar a week (now __pressure__ bar). At this pace it reaches __min__ bar in about __days__ days. Look for a small leak, a dripping safety valve or an expansion vessel to recharge."
+      "message": "The water pressure loses about __perWeek__ a week (now __pressure__). At this pace it reaches __min__ in about __days__ days. Look for a small leak, a dripping safety valve or an expansion vessel to recharge."
     },
     "flow_trend": {
       "title": "Water flow falling",
-      "message": "At the same pump speed, the circuit lets __drop__ % less water through than the week before (__flow__ L/min at full speed, was __reference__). Clean the filter or the strainer of the heating circuit and bleed the air."
+      "message": "At the same pump speed, the circuit lets __drop__ % less water through than the week before (__flow__ at full speed, was __reference__). Clean the filter or the strainer of the heating circuit and bleed the air."
     },
     "cop_trend": {
       "title": "Efficiency falling",
-      "message": "Over the last days the COP was __cop__, against __reference__ on earlier days at about __outdoor__ °C outside (-__drop__ %). Clean the outdoor coil; if the water temperature settings did not change, have the unit checked."
+      "message": "Over the last days the COP was __cop__, against __reference__ on earlier days at about __outdoor__ outside (-__drop__ %). Clean the outdoor coil; if the water temperature settings did not change, have the unit checked."
+    },
+    "dhw_cold": {
+      "title": "Hot water not reaching its target",
+      "message": "The tank has stayed at __temperature__ for a target of __target__ for __hours__ h. Check that hot water heating is not blocked, the three-way valve and the tank's heater."
     }
   },
   "settings": {
@@ -171,6 +175,31 @@
     "journal_delete": "Delete everything recorded",
     "journal_delete_confirm": "Delete every recorded day? This cannot be undone.",
     "journal_deleted": "Deleted",
-    "journal_none": "Nothing recorded for this day yet."
+    "journal_none": "Nothing recorded for this day yet.",
+    "intro": "Choose the units the app shows its values in: widgets, health texts and notifications, Flow cards, water pressure and flow.",
+    "units": "Units",
+    "temperature": "Temperature",
+    "pressure": "Water pressure",
+    "flow": "Water flow",
+    "auto": "Like the Homey",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)",
+    "bar": "bar",
+    "psi": "psi",
+    "kpa": "Kilopascal (kPa)",
+    "lpm": "Litres per minute (L/min)",
+    "gpm": "US gallons per minute (gal/min)",
+    "m3h": "Cubic metres per hour (m³/h)",
+    "tiles": "The temperatures on the devices' tiles are always shown in the Homey's own unit.",
+    "thresholds": "Device and widget settings (monitoring thresholds, hot water maximum, widget colour limits) stay in °C, bar and L/min.",
+    "user_agent": "Browser announced to CSNet Manager (advanced)",
+    "user_agent_hint": "Leave empty. Change it only if CSNet Manager starts refusing the app: paste the user agent of your own browser."
+  },
+  "curve": {
+    "none": "Off",
+    "points": "Curve by points",
+    "gradient": "Curve by gradient",
+    "fixed": "Fixed water temperature",
+    "eco": "eco -__offset__"
   }
 }

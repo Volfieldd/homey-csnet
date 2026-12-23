@@ -1,3 +1,5 @@
 Breng je Hitachi lucht-waterwarmtepomp naar Homey. Elk verwarmingscircuit wordt een thermostaat, de warmwaterboiler een boiler die je kunt boosten voor een drukke avond, en de warmtepomp zelf laat zien wat hij doet: buiten- en watertemperaturen, debiet, compressor, ontdooien, alarmen, en de elektriciteit en warmte die hij registreert, klaar voor Homey Energy. Zet de verwarming lager als iedereen vertrekt, warm het water op als de zon schijnt, en weet het meteen als het toestel een alarm geeft.
 
+De app houdt de warmtepomp ook in de gaten: een drukdaling die op een lek kan wijzen, slechte watercirculatie, een compressor die draait zonder warmte te maken, korte cycli of een toestel dat zich niet meer meldt, geven een melding met wat je moet controleren. Dashboardwidgets tonen in één oogopslag de verwarming, het warme water en de gezondheid van de warmtepomp.
+
 De app verbindt via de cloud van CSNet Manager, de dienst achter de ATW-IOT-01-module en de telefoonapp CSNET Home, met je gewone account. Het is een community-app: ze is niet verbonden aan, goedgekeurd of ondersteund door Hitachi. Hitachi, Yutaki, Yutampo en CSNet zijn merken van hun eigenaars.

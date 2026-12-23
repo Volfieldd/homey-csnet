@@ -26,6 +26,7 @@ export const HEATPUMP_READINGS: Readonly<Record<string, string>> = {
   discharge_pressure: 'csnet_discharge_pressure',
   suction_pressure: 'csnet_suction_pressure',
   heat_power: 'csnet_heat_power',
+  electric_power: 'csnet_electric_power',
   starts_per_hour: 'csnet_starts_per_hour',
   run_duration: 'csnet_run_duration',
 };
@@ -59,9 +60,23 @@ export const OPTIONAL_CAPABILITIES: Readonly<Record<string, Title | null>> = {
   csnet_discharge_pressure: null,
   csnet_suction_pressure: null,
   csnet_heat_power: null,
+  csnet_electric_power: null,
+  csnet_heating_curve: null,
+  'csnet_heating_curve.c2': {
+    en: 'Heating curve (circuit 2)', fr: "Loi d'eau (circuit 2)", nl: 'Stooklijn (circuit 2)', de: 'Heizkurve (Kreis 2)',
+  },
   csnet_starts_per_hour: null,
   csnet_run_duration: null,
   csnet_mixing_valve: null,
   csnet_backup_heater: null,
   csnet_dhw_heater: null,
 };
+
+/**
+ * Readings whose capability holds °C (Homey shows them in its own unit): the Flow cards
+ * give and compare them in the temperature unit the user chose. Pressure and flow are
+ * already in the chosen units in their capabilities.
+ */
+export const TEMPERATURE_READINGS: ReadonlySet<string> = new Set([
+  'outdoor', 'water_out', 'water_in', 'water_target', 'outdoor_average', 'exchanger_out', 'discharge', 'evaporator', 'gas', 'liquid',
+]);

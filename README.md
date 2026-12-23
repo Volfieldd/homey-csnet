@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/large.png" alt="A house on a winter evening, heated by its heat pump" width="420">
+  <img src="assets/images/large.png" alt="A Hitachi Yutaki heat pump in a laundry room" width="420">
 </p>
 
 <h1 align="center">CSNet Home for Homey</h1>
@@ -37,7 +37,7 @@ The app talks to **CSNet Manager**, the Hitachi cloud behind the CSNET Home phon
 
 | Heat pump | Heating zone | Hot water |
 | :---: | :---: | :---: |
-| <img src="drivers/heatpump/assets/images/large.png" width="160" alt="Outdoor unit"> | <img src="drivers/heating-zone/assets/images/large.png" width="160" alt="Room thermostat"> | <img src="drivers/dhw/assets/images/large.png" width="160" alt="Hot water tank"> |
+| <img src="drivers/heatpump/assets/images/large.png" width="160" alt="Indoor and outdoor units"> | <img src="drivers/heating-zone/assets/images/large.png" width="160" alt="Wired controller"> | <img src="drivers/dhw/assets/images/large.png" width="160" alt="Indoor unit with its tank"> |
 | Temperatures, water flow and pressure, compressor, defrost, alarms, energy and COP | Target temperature, heat / off, comfort / eco, what the circuit is doing | Target temperature, on / off, boost, anti-legionella cycle |
 
 ## Dashboard widgets

@@ -55,7 +55,9 @@ export default abstract class CsnetDriver extends Homey.Driver {
     const ended = this.app.pairingStarted();
     session.setHandler('disconnect', async () => ended());
     session.setHandler('showView', async (view: string) => {
-      if (view === 'login_credentials' && this.app.hasCredentials && this.app.getService().snapshot) {
+      // skip the login only while the account works: after refused credentials, ask again
+      if (view === 'login_credentials' && this.app.hasCredentials && this.app.getService().snapshot
+        && !this.app.getService().client.authFailed) {
         await session.nextView();
       }
     });

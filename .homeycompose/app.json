@@ -1,6 +1,6 @@
 {
   "id": "io.github.volfieldd.csnet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -8,10 +8,10 @@
     "local"
   ],
   "name": {
-    "en": "CSNet Home (unofficial)",
-    "fr": "CSNet Home (non officielle)",
-    "nl": "CSNet Home (onofficieel)",
-    "de": "CSNet Home (inoffiziell)"
+    "en": "CSNet Home",
+    "fr": "CSNet Home",
+    "nl": "CSNet Home",
+    "de": "CSNet Home"
   },
   "description": {
     "en": "Warm rooms and hot water, on your terms",
@@ -47,6 +47,32 @@
       "Yutampo",
       "Hitachi",
       "énergie",
+      "COP"
+    ],
+    "nl": [
+      "warmtepomp",
+      "warm water",
+      "verwarming",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energie",
+      "COP"
+    ],
+    "de": [
+      "Wärmepumpe",
+      "Warmwasser",
+      "Heizung",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "Energie",
       "COP"
     ]
   },

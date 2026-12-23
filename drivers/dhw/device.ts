@@ -1,4 +1,5 @@
 import { dhwBoostStop } from '../../lib/boost.js';
+import { toDisplay, type TemperatureUnit } from '../../lib/units.js';
 import CsnetZoneDevice from '../../lib/CsnetZoneDevice.js';
 import type { CsnetSnapshot } from '../../lib/CsnetService.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
@@ -48,6 +49,8 @@ export interface DhwWidgetState {
   legionella: boolean | null;
   /** Its setting (°C), when known. */
   legionellaTarget: number | null;
+  /** The unit to show temperatures in; the values above are in °C. */
+  temperatureUnit: TemperatureUnit;
 }
 
 /** The event the widget listens to; its data is the device id and a DhwWidgetState. */
@@ -58,6 +61,8 @@ export default class DhwDevice extends CsnetZoneDevice {
 
   private legionellaTarget: number | null = null;
   private boostStopSentAt = 0;
+  /** The max temperature setting just changed, before Homey saves it; undefined: read the setting. */
+  private maxTemperature: number | undefined;
 
   protected override async registerListeners(): Promise<void> {
     // devices paired before 0.1.0 had 0 ("what the unit reports") in this setting
@@ -111,6 +116,7 @@ export default class DhwDevice extends CsnetZoneDevice {
       boost: this.currentValue<boolean>('power_boost'),
       legionella: this.currentValue<boolean>('csnet_antilegionella'),
       legionellaTarget: this.legionellaTarget,
+      temperatureUnit: this.units.temperature,
     };
   }
 
@@ -127,13 +133,21 @@ export default class DhwDevice extends CsnetZoneDevice {
     await this.triggerCapabilityListener('power_boost', on);
   }
 
-  override async onSettings({ changedKeys }: { changedKeys: string[] }): Promise<void> {
-    if (changedKeys.includes('max_temperature') && this.zone && this.snapshot) {
-      // the new range applies once the settings are saved
-      this.homey.setTimeout(() => {
-        if (this.zone && this.snapshot) this.applyZone(this.zone, this.snapshot).catch((err) => this.error(err));
-      }, 0);
-    }
+  override async onSettings({ newSettings, changedKeys }: { newSettings: Record<string, unknown>; changedKeys: string[] }): Promise<void> {
+    if (!changedKeys.includes('max_temperature')) return;
+    // the new range at once, in turn with the readings (they also follow the anti-legionella cycle)
+    this.maxTemperature = Number(newSettings.max_temperature) || 0;
+    this.serially(async () => {
+      if (this.zone && this.snapshot) await this.applyZone(this.zone, this.snapshot);
+    }).catch((err) => this.error('Could not apply the new maximum', err));
+  }
+
+  protected override async availabilityChanged(): Promise<void> {
+    await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
+  }
+
+  protected override async unitsChanged(): Promise<void> {
+    await this.publishWidgetState(DHW_WIDGET_EVENT, this.widgetState());
   }
 
   /** Show the unit's anti-legionella cycle, and say what it did when it ends. */
@@ -155,13 +169,15 @@ export default class DhwDevice extends CsnetZoneDevice {
     if (before === null || running === before) return;
     const trigger = (card: string, tokens: Record<string, unknown>) => this.homey.flow.getDeviceTriggerCard(card)
       .trigger(this, tokens).catch((err) => this.error('Flow trigger failed', err));
+    // temperatures in the unit the user chose
+    const shown = (value: number | null | undefined) => (typeof value === 'number' ? toDisplay(value, 'temperature', this.units) : 0);
     if (running) {
-      await trigger('dhw_antilegionella_started', { target: this.legionellaTarget ?? 0 });
+      await trigger('dhw_antilegionella_started', { target: shown(this.legionellaTarget) });
     } else {
       await trigger('dhw_antilegionella_ended', {
         duration: report?.minutes ?? 0,
-        temperature: report?.temperature ?? 0,
-        target: report?.target ?? this.legionellaTarget ?? 0,
+        temperature: shown(report?.temperature),
+        target: shown(report?.target ?? this.legionellaTarget),
         reached: report?.reached === true,
       });
     }
@@ -212,7 +228,7 @@ export default class DhwDevice extends CsnetZoneDevice {
   }
 
   protected override async applyZone(zone: CsnetZone, snapshot: CsnetSnapshot): Promise<void> {
-    const maxOverride = Number(this.getSetting('max_temperature')) || 0;
+    const maxOverride = this.maxTemperature ?? (Number(this.getSetting('max_temperature')) || 0);
     const range = dhwTargetRange(zone, snapshot.devices, maxOverride);
     await this.ensureOptions('target_temperature', { min: range.min, max: range.max, step: range.step });
 

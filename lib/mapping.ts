@@ -68,6 +68,23 @@ export function thermostatMode(zone: Pick<CsnetZone, 'onOff' | 'mode'>): Thermos
   return null;
 }
 
+/**
+ * The CSNet mode and run state a circuit will have in this thermostat mode: what the
+ * orders sent with them (target, comfort / eco) must carry. Off keeps the last mode.
+ */
+export function zoneStateFor(
+  mode: ThermostatMode | null,
+  zone: Pick<CsnetZone, 'onOff' | 'mode'>,
+): { mode: number | null; onOff: number | null } {
+  switch (mode) {
+    case 'off': return { mode: zone.mode, onOff: 0 };
+    case 'heat': return { mode: Mode.HEAT, onOff: 1 };
+    case 'cool': return { mode: Mode.COOL, onOff: 1 };
+    case 'auto': return { mode: Mode.AUTO, onOff: 1 };
+    default: return { mode: zone.mode, onOff: zone.onOff };
+  }
+}
+
 export const THERMOSTAT_MODE_TITLES: Readonly<Record<ThermostatMode, Record<'en' | 'fr' | 'nl' | 'de', string>>> = {
   heat: {
     en: 'Heat', fr: 'Chauffage', nl: 'Verwarmen', de: 'Heizen',

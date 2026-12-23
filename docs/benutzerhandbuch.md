@@ -9,10 +9,14 @@ CSNet Home verbindet Homey über die Cloud von CSNet Manager mit einer Hitachi L
 - [Heizzone](#heizzone)
 - [Warmwasser](#warmwasser)
 - [Wärmepumpe](#wärmepumpe)
+- [Überwachung](#überwachung)
 - [Energie und COP](#energie-und-cop)
 - [Wie aktuell die Werte sind](#wie-aktuell-die-werte-sind)
+- [Einheiten](#einheiten)
 - [Fehlerbehebung](#fehlerbehebung)
 - [Datenschutz](#datenschutz)
+- [Ihr CSNet-Konto schützen](#ihr-csnet-konto-schützen)
+- [Danksagung](#danksagung)
 
 ## Vor dem Start
 
@@ -138,8 +142,8 @@ Die Inneneinheit und ihre Messwerte. Das Gerät trägt den Namen seines Modells 
 | Vorlauftemperatur | °C | Wasser, das die Wärmepumpe in Richtung Heizung verlässt. |
 | Rücklauftemperatur | °C | Wasser, das von der Heizung zurückkommt. |
 | Wasser-Solltemperatur | °C | Die Wassertemperatur, die das Gerät anstrebt (einschließlich witterungsgeführter Regelung). |
-| Durchfluss | L/min | Durchfluss im Wasserkreis. |
-| Wasserdruck | bar | Druck im Wasserkreis. |
+| Durchfluss | L/min | Durchfluss im Wasserkreis. Andere Einheiten: siehe [Einheiten](#einheiten). |
+| Wasserdruck | bar | Druck im Wasserkreis. Andere Einheiten: siehe [Einheiten](#einheiten). |
 | Pumpendrehzahl | % | Drehzahl der Umwälzpumpe. |
 | Verdichter läuft | ja/nein | Ob der Verdichter läuft. |
 | Verdichterfrequenz | Hz | Wie schnell er läuft. |
@@ -156,6 +160,8 @@ Die Inneneinheit und ihre Messwerte. Das Gerät trägt den Namen seines Modells 
 | Außentemperatur (Mittel) | °C | Der Mittelwert der letzten Stunden, vom Gerät berechnet. |
 | Wasser am Wärmepumpenaustritt | °C | Wasser am Austritt des Wärmetauschers der Wärmepumpe, vor einem Zuheizer oder Kessel. Niedriger als die Vorlauftemperatur: ein Zuheizer gibt Wärme dazu. |
 | Heizleistung (geschätzt) | kW | Die Wärme, die die Wärmepumpe gerade ins Wasser gibt: Durchfluss × Temperaturanstieg über ihren Wärmetauscher. 0, wenn die Pumpe steht. |
+| Elektrische Leistung (geschätzt) | kW | Aus Verdichter, Pumpe und Ventilator geschätzt, ohne Zuheizer; ein Richtwert, nicht in Homey Energy gezählt. |
+| Heizkurve | | Je Kreis: wie das Gerät die Wassertemperatur bestimmt, die feste Temperatur und die Eco-Absenkung. Nur lesen. |
 | Elektrischer Zuheizer | ja/nein | Der elektrische Zuheizer der Heizung (oder ein Kessel) läuft. Seine Wärme kostet 3- bis 4-mal so viel wie die der Wärmepumpe. |
 | Heizstab Speicher | ja/nein | Der elektrische Heizstab des Warmwasserspeichers läuft (Geräte mit Speicher). |
 | Verdichterstrom | A | Wie das Gerät ihn meldet, in ganzen Ampere. |
@@ -206,6 +212,7 @@ Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nic
 | Keine Wärme erzeugt | Verdichter läuft 45 min mit weniger als 1 °C zwischen Vor- und Rücklauf | Problem | Die Wärmepumpe läuft, ohne zu heizen |
 | Wasser erreicht Sollwert nicht | Vorlauf nach 2 h Betrieb mehr als 5 °C unter dem Sollwert | Beobachten | Zu wenig Leistung, Einstellungen prüfen |
 | Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6), ohne Warmwasser und Abtauen | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
+| Speicher unter Sollwert | Der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert, Warmwasser an und ohne Wochenprogramm | Beobachten | Gesperrte Warmwasserbereitung, Dreiwegeventil oder Heizstab |
 | Heißgas des Verdichters zu heiß | Heißgas über seiner Grenze (100 °C) für 10 min | Beobachten | Kältemittelmangel, verschmutztes Außenregister, zu hohe Wassertemperatur |
 | Anzeichen von Kältemittelmangel (experimentell, standardmäßig aus) | Bei einer Stunde stabilem Lauf: Heißgas über 50 °C über dem Wasser **und** Außenregister über 14 °C unter der Luft | Beobachten | Kältemittelleck: einen Kältetechniker rufen |
 | Abtauung zu lang | Eine Abtauung über 15 min | Beobachten | Außengerät vereist oder eingeschneit, Kondensat fließt nicht ab |
@@ -291,6 +298,8 @@ Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, kei
 
 **Seltener lesen.** In den Einstellungen der App (Homey-App → Mehr → Apps → CSNet Home → Einstellungen) kann CSNet Manager alle 1, 2, 5 oder 10 Minuten gelesen werden. Jede Minute ergibt die genaueste Überwachung; bei 5 oder 10 Minuten können kurze Takte und kurze Abtauungen unbemerkt bleiben, und Probleme werden einen Messwert später gemeldet. Die Trends leiden nicht darunter.
 
+**Wenn CSNet Manager die App abweist.** In den App-Einstellungen lässt sich der gemeldete Browser (User-Agent) ändern. Sonst leer lassen.
+
 **Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern (90 Tage)* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage.
 
 ## Energie und COP
@@ -311,6 +320,31 @@ Wie CSNet den Strom misst, hängt von Ihrer Anlage ab (ein am Gerät angeschloss
 - Energie: alle 15 Minuten.
 - Befehle werden einzeln gesendet, im Abstand von 1,5 Sekunden, wie es die CSNet-Web-App tut.
 
+## Einheiten
+
+Die App arbeitet in °C, bar und L/min. Für andere Einheiten öffnen Sie die Einstellungen der App in Homey (**Apps → CSNet Home**, dann ihre Einstellungen) und wählen jede Größe:
+
+| Größe | Auswahl |
+|---|---|
+| Temperatur | Wie der Homey, Celsius (°C), Fahrenheit (°F) |
+| Wasserdruck | Wie der Homey, bar, psi, Kilopascal (kPa) |
+| Durchfluss | Wie der Homey, Liter pro Minute (L/min), US-Gallonen pro Minute (gal/min), Kubikmeter pro Stunde (m³/h) |
+
+**Wie der Homey**, die Voreinstellung, folgt dem Einheitensystem des Homey: metrisch ergibt °C, bar und L/min, imperial ergibt °F, psi und gal/min.
+
+Die Auswahl gilt für:
+
+- Temperaturen, Druck und Durchfluss der Widgets;
+- **Wasserdruck** und **Durchfluss** der Wärmepumpe, am Gerät und in Insights (frühere Werte bleiben in der früheren Einheit);
+- die Texte der Überwachung, die Gerätewarnung und die Meldungen;
+- die Flow-Karten der Messwerte der Wärmepumpe (der Wert, den Sie angeben, und der verglichene), und die Temperaturen der Legionellenschutz-Karten.
+
+Sie ändert nicht:
+
+- die Temperaturen auf den Kacheln der Geräte und die Thermostat-Karten von Homey: Homey zeigt sie in seiner eigenen Einheit;
+- die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets), die in °C, bar und L/min bleiben;
+- den Schritt der Widget-Tasten: 0,5 °C oder 1 °C, also 0,9 °F oder 1,8 °F.
+
 ## Fehlerbehebung
 
 | Sie sehen | Was zu tun ist |
@@ -321,11 +355,11 @@ Wie CSNet den Strom misst, hängt von Ihrer Anlage ab (ein am Gerät angeschloss
 | *CSNet Manager hat den Befehl nicht angenommen. Versuchen Sie es später erneut.* | Versuchen Sie es etwas später noch einmal. Wenn es immer wieder passiert, prüfen Sie, ob dieselbe Änderung in der App CSNET Home funktioniert. |
 | Ein Wert hängt oder ist falsch | Vergleichen Sie mit der App CSNET Home und [eröffnen Sie dann ein Issue](https://github.com/Volfieldd/homey-csnet/issues) mit dem Modell Ihrer Wärmepumpe. |
 
-Nach mehreren fehlgeschlagenen Anmeldungen wartet die App immer länger, bevor sie es erneut versucht (von 1 Minute bis zu 30 Minuten), damit CSNet Ihr Konto nicht sperrt. Lehnt CSNet das Passwort dreimal hintereinander ab, versucht sie es nur noch alle 6 Stunden, bis Sie ein Gerät reparieren.
+Nach mehreren fehlgeschlagenen Anmeldungen wartet die App immer länger, bevor sie es erneut versucht (von 1 Minute bis zu 30 Minuten), damit CSNet Ihr Konto nicht sperrt. Lehnt CSNet das Passwort dreimal hintereinander ab, versucht sie es nur noch alle 6 Stunden, bis Sie ein Gerät reparieren. Diese Pause gilt auch nach einem Neustart der App oder des Homey.
 
 ## Datenschutz
 
-Ihr CSNet Manager-Benutzername und Ihr Passwort werden in den Einstellungen der App auf Ihrem Homey gespeichert und nur an CSNet Manager (www.csnetmanager.com) gesendet. Die App sendet nichts an andere Stellen. Wenn Sie das letzte Gerät der App löschen, vergisst sie die Zugangsdaten.
+Ihr CSNet Manager-Benutzername und Ihr Passwort werden in den Einstellungen der App auf Ihrem Homey gespeichert und nur an CSNet Manager (www.csnetmanager.com) gesendet. Die App sendet nichts an andere Stellen. Wenn Sie das letzte Gerät der App löschen oder das Hinzufügen schließen, ohne ein Gerät hinzuzufügen, vergisst sie die Zugangsdaten.
 
 ## Ihr CSNet-Konto schützen
 
@@ -337,7 +371,7 @@ Wer sich in Ihr CSNet Manager-Konto einloggt, kann Heizung und Warmwasser im Hau
 - Es wird **im Klartext** in den Einstellungen der App auf dem Homey gespeichert. Homey bietet Apps keinen verschlüsselten Speicher, und CSNet hat keinen Zugang per Token: Die App muss das Passwort behalten, um sich nach Ablauf der Sitzung erneut anzumelden.
 - Es wird nur über HTTPS an die Website von CSNet Manager gesendet. Die App folgt keiner Weiterleitung auf eine andere Website, schreibt es nie in ihre Protokolle und zeigt es nie an.
 - Die Sitzung (Cookies) liegt nur im Arbeitsspeicher: Ein Neustart der App vergisst sie.
-- Das Löschen des letzten Geräts der App löscht Benutzername und Passwort.
+- Das Löschen des letzten Geräts der App, oder das Schließen des Hinzufügens ohne neues Gerät, löscht Benutzername und Passwort.
 
 **Was Sie tun können**
 

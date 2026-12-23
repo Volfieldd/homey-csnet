@@ -360,6 +360,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -545,6 +554,15 @@
                 "fr": "eau qui n'atteint pas sa consigne",
                 "nl": "water haalt doel niet",
                 "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "dhw_cold",
+              "title": {
+                "en": "hot water under its target",
+                "fr": "ballon sous sa consigne",
+                "nl": "boiler onder zijn doel",
+                "de": "Speicher unter Sollwert"
               }
             },
             {
@@ -780,6 +798,15 @@
               }
             },
             {
+              "id": "dhw_cold",
+              "title": {
+                "en": "hot water under its target",
+                "fr": "ballon sous sa consigne",
+                "nl": "boiler onder zijn doel",
+                "de": "Speicher unter Sollwert"
+              }
+            },
+            {
               "id": "short_cycling",
               "title": {
                 "en": "short cycles",
@@ -879,10 +906,10 @@
         "de": "[[reading]] ist unter [[value]] gefallen"
       },
       "hint": {
-        "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
-        "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
-        "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
-        "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+        "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh).",
+        "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh).",
+        "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh).",
+        "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh)."
       },
       "tokens": [
         {
@@ -1107,6 +1134,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -1160,10 +1196,10 @@
         "de": "[[reading]] ist über [[value]] gestiegen"
       },
       "hint": {
-        "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
-        "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
-        "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
-        "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+        "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh).",
+        "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh).",
+        "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh).",
+        "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh)."
       },
       "tokens": [
         {
@@ -1388,6 +1424,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -1470,10 +1515,10 @@
         "de": "[[reading]] ist !{{|nicht}} über [[value]]"
       },
       "hint": {
-        "en": "Compares the last reading with a value, in the reading's unit (°C, L/min, bar, %, Hz, kWh). False when the unit does not report it.",
-        "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
-        "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
-        "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
+        "en": "Compares the last reading with a value, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh). False when the unit does not report it.",
+        "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
+        "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
+        "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
       },
       "args": [
         {
@@ -1685,6 +1730,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -1818,6 +1872,15 @@
                 "fr": "eau qui n'atteint pas sa consigne",
                 "nl": "water haalt doel niet",
                 "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "dhw_cold",
+              "title": {
+                "en": "hot water under its target",
+                "fr": "ballon sous sa consigne",
+                "nl": "boiler onder zijn doel",
+                "de": "Speicher unter Sollwert"
               }
             },
             {

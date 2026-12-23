@@ -9,10 +9,14 @@ CSNet Home connects Homey to a Hitachi air-to-water heat pump through the CSNet 
 - [Heating zone](#heating-zone)
 - [Hot water](#hot-water)
 - [Heat pump](#heat-pump)
+- [Monitoring](#monitoring)
 - [Energy and COP](#energy-and-cop)
 - [How fresh the values are](#how-fresh-the-values-are)
+- [Units](#units)
 - [Troubleshooting](#troubleshooting)
 - [Privacy](#privacy)
+- [Protecting your CSNet account](#protecting-your-csnet-account)
+- [Credits](#credits)
 
 ## Before you start
 
@@ -43,7 +47,7 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Temperature | The temperature the circuit measures (room or water). |
 | Thermostat mode | **Heat** or **Off**. Units that can cool or run on auto also get **Cool** and **Auto**. |
 | Comfort / eco | The circuit's comfort or eco setpoint, as on the unit's controller. Only on circuits that have it. |
-| Operation status | What the circuit is doing: heating, setpoint reached, off, and so on. |
+| Operation | What the circuit is doing: heating, setpoint reached, off, and so on. |
 | Weekly schedule active | On while a weekly schedule (set in CSNet Manager or on the unit's controller) drives the circuit: it may change the target at its next step, after a change made from Homey. |
 
 **Flow cards**
@@ -86,7 +90,7 @@ The domestic hot water tank. Homey shows it as a water heater.
 | On / off | Hot water production. |
 | Forced heating (boost) | Heats the tank now, whatever the schedule. Turning it on also turns hot water on. |
 | Anti-legionella cycle | On while the unit runs its anti-legionella cycle. |
-| Operation status | What the tank is doing. |
+| Operation | What the tank is doing. |
 | Weekly schedule active | On while a weekly schedule drives the hot water. |
 | Top / bottom of the tank | °C, the tank's two probes, on units that have them. |
 
@@ -138,8 +142,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Water flow temperature | °C | Water leaving the heat pump towards the heating. |
 | Water return temperature | °C | Water coming back from the heating. |
 | Water target temperature | °C | The water temperature the unit aims for (weather compensation included). |
-| Water flow | L/min | Flow in the water circuit. |
-| Water pressure | bar | Pressure of the water circuit. |
+| Water flow | L/min | Flow in the water circuit. Other units: see [Units](#units). |
+| Water pressure | bar | Pressure of the water circuit. Other units: see [Units](#units). |
 | Pump speed | % | Speed of the circulation pump. |
 | Compressor running | yes/no | Whether the compressor runs. |
 | Compressor frequency | Hz | How fast it runs. |
@@ -156,6 +160,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Outdoor temperature (average) | °C | The average of the last hours, as the unit computes it. |
 | Heat pump outlet water | °C | Water leaving the heat pump's exchanger, before a backup heater or boiler. Lower than the water flow temperature: a backup heater is adding heat. |
 | Heat output (estimated) | kW | Heat the heat pump puts in the water now: water flow × temperature rise across its exchanger. 0 while the pump stands still. |
+| Electric power (estimated) | kW | Estimated from the compressor, pump and fan readings, without the backup heaters; a rough figure, not counted in Homey Energy. |
+| Heating curve | | Per circuit, how the unit sets the water temperature, the fixed temperature and the eco offset. Read only. |
 | Backup heater | yes/no | The electric backup heater of the heating (or a boiler) runs. Its heat costs 3 to 4 times the heat pump's. |
 | Tank electric heater | yes/no | The electric heater of the hot water tank runs (units with a tank). |
 | Compressor current | A | As the unit reports it, in whole amps. |
@@ -206,6 +212,7 @@ The app watches the heat pump at every reading and tells you when it does not wo
 | No heat produced | Compressor running for 45 min with less than 1 °C between outgoing and return water | Problem | The heat pump runs without heating |
 | Water not reaching its target | Outgoing water more than 5 °C under its target for 2 h of running | To watch | Not enough output, settings to review |
 | Short cycles | More compressor starts in an hour than the limit (6), not counting hot water and defrosts | To watch | Compressor wear, settings to review |
+| Hot water not reaching its target | The tank 8 °C or more under its target for 6 hours, hot water on and no weekly schedule | To watch | Blocked hot water, three-way valve or tank heater |
 | Compressor discharge too hot | Discharge over its limit (100 °C) for 10 min | To watch | Lack of refrigerant, dirty outdoor coil, water temperature too high |
 | Signs of refrigerant shortage (experimental, off by default) | For an hour of steady running: discharge over 50 °C above the water **and** outdoor coil over 14 °C under the air | To watch | Refrigerant leak: call a refrigeration technician |
 | Defrost too long | A defrost lasting over 15 min | To watch | Outdoor unit iced or snowed in, condensate not draining |
@@ -291,6 +298,8 @@ The default thresholds are common values for an air-to-water heat pump, not Hita
 
 **Reading less often.** In the app's settings (Homey app → More → Apps → CSNet Home → Settings), CSNet Manager can be read every 1, 2, 5 or 10 minutes. Every minute gives the most precise monitoring; at 5 or 10 minutes short cycles and short defrosts can go unseen, and the problems take one reading longer to be raised. The trends are not affected.
 
+**If CSNet Manager refuses the app.** The app's settings let you change the browser it announces (user agent). Leave it empty otherwise.
+
 **A reading a minute.** In the same settings, *Keep a reading a minute (90 days)* records the heat pump's readings on your Homey, one CSV file a day, to check cycle counts or compare two settings. It is off by default. Pick a day, then **Export this day**: copy the text, or download the file (the download may not work in the mobile app). Times are in UTC, values are separated by semicolons with a decimal point, and an unknown value is left empty. The file names cannot be guessed, but Homey does not ask for a sign-in on an app's files: export from the settings, and do not share a file's address. **Delete everything recorded** removes all days.
 
 ## Energy and COP
@@ -311,6 +320,31 @@ How CSNet measures the electricity depends on your installation (an electricity 
 - Energy: every 15 minutes.
 - Orders are sent one at a time, 1.5 seconds apart, as the CSNet web app does.
 
+## Units
+
+The app works in °C, bar and L/min. To see other units, open the app's settings in Homey (**Apps → CSNet Home**, then its settings) and choose each quantity:
+
+| Quantity | Choices |
+|---|---|
+| Temperature | Like the Homey, Celsius (°C), Fahrenheit (°F) |
+| Water pressure | Like the Homey, bar, psi, kilopascal (kPa) |
+| Water flow | Like the Homey, litres per minute (L/min), US gallons per minute (gal/min), cubic metres per hour (m³/h) |
+
+**Like the Homey**, the default, follows the Homey's unit system: metric gives °C, bar and L/min, imperial gives °F, psi and gal/min.
+
+The choice applies to:
+
+- the widgets' temperatures, pressure and flow;
+- the heat pump's **Water pressure** and **Water flow**, on the device and in Insights (earlier values stay in the earlier unit);
+- the monitoring's texts, the device warning and the notifications;
+- the Flow cards of the heat pump's readings (the value you give and the one they compare), and the temperatures of the anti-legionella cards.
+
+It does not change:
+
+- the temperatures on the devices' tiles and Homey's own thermostat cards: Homey shows them in its own unit;
+- the device and widget settings (monitoring thresholds, hot water maximum, the widgets' colour limits), which stay in °C, bar and L/min;
+- the step of the widgets' buttons: 0.5 °C or 1 °C, that is 0.9 °F or 1.8 °F.
+
 ## Troubleshooting
 
 | You see | What to do |
@@ -321,11 +355,11 @@ How CSNet measures the electricity depends on your installation (an electricity 
 | *CSNet Manager did not accept the order. Try again later.* | Try again a little later. If it keeps happening, check that the same change works in the CSNET Home app. |
 | A value is stuck or wrong | Compare with the CSNET Home app, then [open an issue](https://github.com/Volfieldd/homey-csnet/issues) with your heat pump model. |
 
-After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account. If CSNet refuses the password three times in a row, it only tries again every 6 hours, until you repair a device.
+After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account. If CSNet refuses the password three times in a row, it only tries again every 6 hours, until you repair a device. This pause lasts across restarts of the app or of the Homey.
 
 ## Privacy
 
-Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, it forgets them.
+Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, or close the pairing without adding any device, it forgets them.
 
 ## Protecting your CSNet account
 
@@ -337,7 +371,7 @@ Whoever signs in to your CSNet Manager account can change the heating and hot wa
 - It is saved **in plain text** in the app's settings on the Homey. Homey offers apps no encrypted vault, and CSNet has no token access: the app must keep the password to sign in again when the session expires.
 - It is only sent to the CSNet Manager site, over HTTPS. The app does not follow a redirect to another site, never writes it in its logs and never shows it.
 - The session (cookies) lives in memory only: restarting the app forgets it.
-- Deleting the last device of the app erases the user name and password.
+- Deleting the last device of the app, or closing the pairing without adding a device, erases the user name and password.
 
 **What you can do**
 

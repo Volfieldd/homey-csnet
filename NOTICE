@@ -17,3 +17,9 @@ list of derived files is in CREDITS.md.
 This project is not affiliated with, endorsed or supported by Hitachi or by
 Athom. Hitachi, Yutaki, Yutampo and CSNet are trademarks of their respective
 owners. Homey is a trademark of Athom B.V.
+
+The estimate of the electric power (lib/unit.ts) is ported from the same project's
+model.
+
+Product photographs (design/photos/ and the app and driver images made from them) are
+© Hitachi, used with permission. They are not covered by the Apache License of this project.

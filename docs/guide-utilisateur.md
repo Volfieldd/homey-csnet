@@ -9,10 +9,14 @@ CSNet Home relie Homey à une pompe à chaleur air-eau Hitachi par le cloud CSNe
 - [Zone de chauffage](#zone-de-chauffage)
 - [Eau chaude sanitaire](#eau-chaude-sanitaire)
 - [Pompe à chaleur](#pompe-à-chaleur)
+- [Surveillance](#surveillance)
 - [Énergie et COP](#énergie-et-cop)
 - [Fraîcheur des valeurs](#fraîcheur-des-valeurs)
+- [Unités](#unités)
 - [En cas de problème](#en-cas-de-problème)
 - [Confidentialité](#confidentialité)
+- [Protéger votre compte CSNet](#protéger-votre-compte-csnet)
+- [Crédits](#crédits)
 
 ## Avant de commencer
 
@@ -43,7 +47,7 @@ Un circuit de chauffage (C1 ou C2), piloté sur la température de la pièce (av
 | Température | La température mesurée par le circuit (pièce ou eau). |
 | Mode du thermostat | **Chauffage** ou **Arrêt**. Les unités qui rafraîchissent ou ont un mode auto proposent aussi **Rafraîchissement** et **Auto**. |
 | Confort / éco | La consigne confort ou éco du circuit, comme sur la télécommande de l'unité. Seulement sur les circuits qui l'ont. |
-| État de fonctionnement | Ce que fait le circuit : chauffe, consigne atteinte, arrêt, etc. |
+| Fonctionnement | Ce que fait le circuit : chauffe, consigne atteinte, arrêt, etc. |
 | Programme horaire actif | Allumé tant qu'un programme horaire (réglé dans CSNet Manager ou sur le contrôleur de l'unité) pilote le circuit : il peut changer la consigne à son prochain créneau, après un changement fait depuis Homey. |
 
 **Cartes Flow**
@@ -86,7 +90,7 @@ Le ballon d'eau chaude. Homey l'affiche comme un chauffe-eau.
 | Marche / arrêt | La production d'eau chaude. |
 | Chauffe forcée (boost) | Chauffe le ballon tout de suite, quelle que soit la programmation. L'activer met aussi l'eau chaude en marche. |
 | Cycle anti-légionelle | Actif pendant que l'unité fait son cycle anti-légionelle. |
-| État de fonctionnement | Ce que fait le ballon. |
+| Fonctionnement | Ce que fait le ballon. |
 | Programme horaire actif | Allumé tant qu'un programme horaire pilote l'eau chaude. |
 | Haut / bas du ballon | °C, les deux sondes du ballon, sur les unités qui les ont. |
 
@@ -138,8 +142,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Température de départ d'eau | °C | L'eau qui part de la pompe à chaleur vers le chauffage. |
 | Température de retour d'eau | °C | L'eau qui revient du chauffage. |
 | Consigne d'eau | °C | La température d'eau visée par l'unité (loi d'eau comprise). |
-| Débit d'eau | L/min | Le débit du circuit d'eau. |
-| Pression d'eau | bar | La pression du circuit d'eau. |
+| Débit d'eau | L/min | Le débit du circuit d'eau. Autres unités : voir [Unités](#unités). |
+| Pression d'eau | bar | La pression du circuit d'eau. Autres unités : voir [Unités](#unités). |
 | Vitesse du circulateur | % | La vitesse de la pompe de circulation. |
 | Compresseur en marche | oui/non | Si le compresseur tourne. |
 | Fréquence du compresseur | Hz | À quelle vitesse il tourne. |
@@ -156,6 +160,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Température extérieure (moyenne) | °C | La moyenne des dernières heures, calculée par l'unité. |
 | Eau en sortie de pompe à chaleur | °C | L'eau en sortie de l'échangeur de la pompe à chaleur, avant un appoint ou une chaudière. Plus basse que la température de départ : un appoint ajoute de la chaleur. |
 | Puissance thermique (estimée) | kW | La chaleur que la pompe à chaleur met dans l'eau en ce moment : débit × écart de température dans son échangeur. 0 quand la pompe est à l'arrêt. |
+| Puissance électrique (estimée) | kW | Estimée d'après le compresseur, la pompe et le ventilateur, hors appoints ; un ordre de grandeur, non compté dans Homey Energy. |
+| Loi d'eau | | Par circuit : comment l'unité calcule la température d'eau, la température fixe et le décalage éco. En lecture seule. |
 | Appoint électrique | oui/non | L'appoint électrique du chauffage (ou une chaudière) tourne. Sa chaleur coûte 3 à 4 fois celle de la pompe à chaleur. |
 | Résistance du ballon | oui/non | La résistance électrique du ballon d'eau chaude chauffe (unités avec ballon). |
 | Courant du compresseur | A | Tel que l'unité le donne, en ampères entiers. |
@@ -206,6 +212,7 @@ L'app surveille la pompe à chaleur à chaque relevé et vous prévient d'un fon
 | Pas de chaleur produite | Compresseur en marche 45 min avec moins de 1 °C entre départ et retour | Problème | La pompe à chaleur tourne sans chauffer |
 | Eau sous sa consigne | Départ d'eau à plus de 5 °C sous la consigne pendant 2 h de fonctionnement | À surveiller | Production insuffisante, réglage à revoir |
 | Cycles courts | Plus de démarrages du compresseur en une heure que la limite (6), hors eau chaude et dégivrages | À surveiller | Usure du compresseur, réglages à revoir |
+| Ballon sous sa consigne | Le ballon 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire | À surveiller | Production d'eau chaude bloquée, vanne 3 voies ou résistance |
 | Refoulement du compresseur trop chaud | Refoulement au-dessus de sa limite (100 °C) pendant 10 min | À surveiller | Manque de fluide, batterie extérieure encrassée, eau trop chaude |
 | Signes de manque de fluide (expérimental, désactivé par défaut) | Pendant une heure de marche stable : refoulement plus de 50 °C au-dessus de l'eau **et** batterie extérieure plus de 14 °C sous l'air | À surveiller | Fuite de fluide : appelez un frigoriste |
 | Dégivrage trop long | Un dégivrage de plus de 15 min | À surveiller | Unité extérieure prise dans la glace ou la neige, condensats qui ne s'évacuent pas |
@@ -291,6 +298,8 @@ Les seuils par défaut sont des valeurs courantes pour une pompe à chaleur air-
 
 **Lire moins souvent.** Dans les réglages de l'app (app Homey → Plus → Apps → CSNet Home → Réglages), CSNet Manager peut être lu toutes les 1, 2, 5 ou 10 minutes. Toutes les minutes donne la surveillance la plus précise ; à 5 ou 10 minutes, des cycles courts et des dégivrages brefs peuvent passer inaperçus, et les problèmes sont signalés un relevé plus tard. Les tendances n'en souffrent pas.
 
+**Si CSNet Manager refuse l'app.** Les réglages de l'app permettent de changer le navigateur annoncé (user agent). Sinon, laissez vide.
+
 **Un relevé par minute.** Dans les mêmes réglages, *Garder un relevé par minute (90 jours)* enregistre les relevés de la pompe à chaleur sur votre Homey, un fichier CSV par jour, pour vérifier le décompte des cycles ou comparer deux réglages. Désactivé par défaut. Choisissez un jour, puis **Exporter ce jour** : copiez le texte, ou téléchargez le fichier (le téléchargement peut ne pas fonctionner dans l'app mobile). Les heures sont en UTC, les valeurs séparées par des points-virgules avec un point décimal, et une valeur inconnue reste vide. Les noms de fichiers sont impossibles à deviner, mais Homey ne demande pas de connexion pour les fichiers d'une app : exportez depuis les réglages, et ne partagez pas l'adresse d'un fichier. **Supprimer tous les relevés** efface tous les jours.
 
 ## Énergie et COP
@@ -311,6 +320,31 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 - Énergie : toutes les 15 minutes.
 - Les ordres partent un par un, espacés de 1,5 seconde, comme dans l'application web CSNet.
 
+## Unités
+
+L'app travaille en °C, bar et L/min. Pour voir d'autres unités, ouvrez les réglages de l'app dans Homey (**Apps → CSNet Home**, puis ses réglages) et choisissez chaque grandeur :
+
+| Grandeur | Choix |
+|---|---|
+| Température | Comme le Homey, Celsius (°C), Fahrenheit (°F) |
+| Pression d'eau | Comme le Homey, bar, psi, kilopascal (kPa) |
+| Débit d'eau | Comme le Homey, litres par minute (L/min), gallons US par minute (gal/min), mètres cubes par heure (m³/h) |
+
+**Comme le Homey**, le choix par défaut, suit le système d'unités du Homey : métrique donne °C, bar et L/min, impérial donne °F, psi et gal/min.
+
+Le choix s'applique :
+
+- aux températures, à la pression et au débit des widgets ;
+- à la **Pression d'eau** et au **Débit d'eau** de la pompe à chaleur, sur l'objet et dans Insights (les valeurs passées restent dans l'ancienne unité) ;
+- aux textes de la surveillance, à l'avertissement de l'objet et aux notifications ;
+- aux cartes Flow des mesures de la pompe à chaleur (la valeur que vous donnez et celle qu'elles comparent), et aux températures des cartes anti-légionelle.
+
+Il ne change pas :
+
+- les températures des tuiles des objets et les cartes de thermostat de Homey : Homey les affiche dans sa propre unité ;
+- les réglages des objets et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets), qui restent en °C, bar et L/min ;
+- le pas des boutons des widgets : 0,5 °C ou 1 °C, soit 0,9 °F ou 1,8 °F.
+
 ## En cas de problème
 
 | Vous voyez | Que faire |
@@ -321,11 +355,11 @@ La façon dont CSNet mesure l'électricité dépend de votre installation (compt
 | *CSNet Manager n'a pas accepté la commande. Réessayez plus tard.* | Réessayez un peu plus tard. Si cela continue, vérifiez que la même modification fonctionne dans l'application CSNET Home. |
 | Une valeur est figée ou fausse | Comparez avec l'application CSNET Home, puis [ouvrez un ticket](https://github.com/Volfieldd/homey-csnet/issues) en précisant votre modèle de pompe à chaleur. |
 
-Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte. Si CSNet refuse le mot de passe trois fois de suite, elle ne réessaie plus que toutes les 6 heures, jusqu'à ce que vous répariez un objet.
+Après plusieurs échecs de connexion, l'app attend de plus en plus longtemps avant de réessayer (de 1 à 30 minutes), pour que CSNet ne bloque pas votre compte. Si CSNet refuse le mot de passe trois fois de suite, elle ne réessaie plus que toutes les 6 heures, jusqu'à ce que vous répariez un objet. Cette pause tient même si l'app ou le Homey redémarre.
 
 ## Confidentialité
 
-Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, elle les oublie.
+Votre identifiant et votre mot de passe CSNet Manager sont enregistrés dans les réglages de l'app sur votre Homey et envoyés uniquement à CSNet Manager (www.csnetmanager.com). L'app n'envoie rien ailleurs. Quand vous supprimez le dernier objet de l'app, ou fermez l'ajout d'appareil sans en ajouter, elle les oublie.
 
 ## Protéger votre compte CSNet
 
@@ -337,7 +371,7 @@ Celui qui se connecte à votre compte CSNet Manager peut changer le chauffage et
 - Il est enregistré **en clair** dans les réglages de l'app sur le Homey. Homey n'offre pas aux apps de coffre chiffré, et CSNet n'a pas d'accès par jeton : l'app doit garder le mot de passe pour se reconnecter quand la session expire.
 - Il n'est envoyé qu'au site de CSNet Manager, en HTTPS. L'app ne suit pas une redirection vers un autre site, ne l'écrit jamais dans ses journaux et ne l'affiche nulle part.
 - La session (cookies) ne vit qu'en mémoire : un redémarrage de l'app la fait oublier.
-- Supprimer le dernier objet de l'app efface l'identifiant et le mot de passe.
+- Supprimer le dernier objet de l'app, ou fermer l'ajout d'appareil sans en ajouter, efface l'identifiant et le mot de passe.
 
 **Ce que vous pouvez faire**
 

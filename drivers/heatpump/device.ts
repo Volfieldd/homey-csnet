@@ -11,18 +11,21 @@ import {
 import { num } from '../../lib/csnet/parse.js';
 import {
   activeIssues, checkHealth, emptyHealthState, HEALTH_CHECKS, healthSettings, healthStatus, storedIssues,
-  type HealthIssue, type HealthState,
+  HEALTH_VALUE_QUANTITIES, type HealthIssue, type HealthSample, type HealthState,
 } from '../../lib/health.js';
 import {
   emptyTrendState, recordTrend, storedTrends, type TrendState,
 } from '../../lib/trends.js';
 import {
-  alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings,
+  alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings, type HeatingCurve,
 } from '../../lib/unit.js';
 import { operationStatusId } from '../../lib/mapping.js';
 import { ZoneType } from '../../lib/csnet/constants.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
-import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES } from './readings.js';
+import {
+  DECIMALS, formatValue, symbolOf, toDisplay, type Quantity,
+} from '../../lib/units.js';
+import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES, TEMPERATURE_READINGS } from './readings.js';
 
 /** Device store key of the daily trends. */
 const TRENDS_STORE = 'trends';
@@ -54,9 +57,16 @@ export interface HealthWidgetState {
   issues: HealthWidgetIssue[];
   /** The unit's own alarm, when it raises one. */
   alarm: { code: string | null; text: string | null } | null;
+  /** In pressureUnit. */
   pressure: number | null;
+  pressureUnit: string;
+  /** In flowUnit. */
   flow: number | null;
+  flowUnit: string;
 }
+
+/** The safety valve of a heating circuit opens near this pressure (bar). */
+const SAFETY_VALVE_BAR = 3;
 
 /** The indoor unit: temperatures, water circuit, compressor, alarms and energy. */
 export default class HeatPumpDevice extends CsnetDevice {
@@ -69,6 +79,10 @@ export default class HeatPumpDevice extends CsnetDevice {
   private trends: TrendState = emptyTrendState();
   private trendsSavedAt = 0;
   private cyclesSavedAt = 0;
+  /** The circuits' heating curves of the last reading, to show again in other units. */
+  private curves: Array<{ capability: string; curve: HeatingCurve | null; circuit: boolean }> = [];
+  /** Water pressure (bar) and flow (L/min) of the last reading, to show again in other units. */
+  private water: { pressure: number | null; flow: number | null } | null = null;
 
   /** The indoor unit's id, from the store written at pairing; null if it is not there. */
   private get indoorId(): number | null {
@@ -123,8 +137,8 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.show('measure_temperature.water_out', readings.waterOutletTemperature);
     await this.show('measure_temperature.water_in', readings.waterInletTemperature);
     await this.show('measure_temperature.water_target', readings.waterTargetTemperature);
-    await this.show('measure_water', readings.waterFlow);
-    await this.show('csnet_water_pressure', readings.waterPressure);
+    this.water = { pressure: readings.waterPressure, flow: readings.waterFlow };
+    await this.showWater();
     await this.show('csnet_pump_speed', readings.pumpSpeed);
     await this.show('csnet_compressor_frequency', readings.compressorFrequency);
     await this.change('csnet_compressor', readings.compressorRunning, 'heatpump_compressor_started', 'heatpump_compressor_stopped');
@@ -136,10 +150,38 @@ export default class HeatPumpDevice extends CsnetDevice {
     const dhw = readings.dhwHeater === true || snapshot.elements.zones
       .some((zone) => zone.parentId === indoorId && operationStatusId(zone.operationStatus) === 'dhw_on');
     const lastContact = unitLastContact(snapshot.devices, indoorId);
-    await this.watchHealth(readings, lastContact, dhw);
+    const zone = snapshot.elements.zones.find((item) => item.parentId === indoorId && item.zoneType === ZoneType.DHW);
+    const tank = zone ? {
+      on: zone.onOff === 1, scheduled: zone.timerRunning === true, temperature: zone.currentTemperature, target: zone.settingTemperature,
+    } : null;
+    await this.watchHealth(readings, lastContact, dhw, tank);
     await this.app.record(journalRow(indoorId, lastContact, dhw, readings, snapshot.elements.zones));
     await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
     return null;
+  }
+
+  protected override async availabilityChanged(): Promise<void> {
+    await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
+  }
+
+  protected override async unitsChanged(): Promise<void> {
+    await this.showWater();
+    await this.showCurves();
+    const text = this.healthText(this.health.active);
+    await this.show('csnet_health_text', text);
+    await this.showWarning(healthStatus(this.health.active) === 'ok' ? null : text);
+    await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
+  }
+
+  /** Water pressure and flow in the units the user chose. */
+  private async showWater(): Promise<void> {
+    if (!this.water) return;
+    const { units } = this;
+    const { pressure, flow } = this.water;
+    await this.ensureOptions('csnet_water_pressure', { units: symbolOf('pressure', units), decimals: DECIMALS[units.pressure] });
+    await this.ensureOptions('measure_water', { units: symbolOf('flow', units), decimals: DECIMALS[units.flow] });
+    await this.show('csnet_water_pressure', pressure === null ? null : toDisplay(pressure, 'pressure', units));
+    await this.show('measure_water', flow === null ? null : toDisplay(flow, 'flow', units));
   }
 
   /** The heat pump's health as the dashboard widget shows it. */
@@ -160,8 +202,17 @@ export default class HeatPumpDevice extends CsnetDevice {
       issues,
       alarm,
       pressure: this.currentValue<number>('csnet_water_pressure'),
+      pressureUnit: this.shownUnit('csnet_water_pressure') ?? symbolOf('pressure', this.units),
       flow: this.currentValue<number>('measure_water'),
+      flowUnit: this.shownUnit('measure_water') ?? symbolOf('flow', this.units),
     };
+  }
+
+  /** The unit a capability's value was written in: before any reading, the settings may differ. */
+  private shownUnit(capability: string): string | null {
+    if (!this.hasCapability(capability)) return null;
+    const { units } = this.getCapabilityOptions(capability) as { units?: unknown };
+    return typeof units === 'string' ? units : null;
   }
 
   /** Whether a problem of this kind ('any' for any) is in progress. */
@@ -170,7 +221,7 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   /** Look for signs of trouble in this poll, show the result and report what changed. */
-  private async watchHealth(readings: UnitReadings, lastContact: number | null, dhw: boolean): Promise<void> {
+  private async watchHealth(readings: UnitReadings, lastContact: number | null, dhw: boolean, tank: HealthSample['tank']): Promise<void> {
     const settings = this.getSettings() as Record<string, unknown>;
     const before = this.health.active;
     const time = Date.now();
@@ -194,6 +245,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       waterOut: readings.waterOutletTemperature,
       waterIn: readings.waterInletTemperature,
       waterTarget: readings.waterTargetTemperature,
+      tank,
       outdoor: readings.outdoorTemperature,
       discharge: readings.dischargeTemperature,
       evaporator: readings.evaporatorTemperature,
@@ -259,8 +311,14 @@ export default class HeatPumpDevice extends CsnetDevice {
 
   private issueTexts(issue: HealthIssue): { title: string; message: string } {
     const decimal = this.homey.i18n.getLanguage() === 'en' ? '.' : ',';
-    const values = Object.fromEntries(Object.entries(issue.values)
-      .map(([name, value]) => [name, String(value).replace('.', decimal)]));
+    const { units } = this;
+    const quantities = HEALTH_VALUE_QUANTITIES[issue.check];
+    const values: Record<string, string> = Object.fromEntries(Object.entries(issue.values).map(([name, value]) => {
+      const quantity = quantities[name];
+      return [name, quantity ? formatValue(value, quantity, units, decimal) : String(value).replace('.', decimal)];
+    }));
+    values.valve = formatValue(SAFETY_VALVE_BAR, 'pressure', units, decimal);
+    values.freezing = formatValue(0, 'temperature', units, decimal);
     return {
       title: this.homey.__(`health.${issue.check}.title`),
       message: this.homey.__(`health.${issue.check}.message`, values),
@@ -280,10 +338,16 @@ export default class HeatPumpDevice extends CsnetDevice {
     }
   }
 
-  private readingValues(): Map<string, unknown> {
-    return new Map(Object.entries(HEATPUMP_READINGS).map(([id, capability]) => [
-      id, this.hasCapability(capability) ? this.getCapabilityValue(capability) : null,
-    ]));
+  /** A reading of the Flow cards, in the units the user chose; null when not known. */
+  readingValue(id: string): number | null {
+    const capability = HEATPUMP_READINGS[id];
+    const value: unknown = capability && this.hasCapability(capability) ? this.getCapabilityValue(capability) : null;
+    if (typeof value !== 'number') return null;
+    return TEMPERATURE_READINGS.has(id) ? toDisplay(value, 'temperature', this.units) : value;
+  }
+
+  private readingValues(): Map<string, number | null> {
+    return new Map(Object.keys(HEATPUMP_READINGS).map((id) => [id, this.readingValue(id)]));
   }
 
   /**
@@ -294,7 +358,7 @@ export default class HeatPumpDevice extends CsnetDevice {
     const cards = ['heatpump_reading_changed', 'heatpump_reading_fell_below', 'heatpump_reading_rose_above'];
     for (const [id, value] of this.readingValues()) {
       const previous = before.get(id);
-      if (typeof value !== 'number' || typeof previous !== 'number' || value === previous) continue;
+      if (value === null || typeof previous !== 'number' || value === previous) continue;
       for (const card of cards) {
         await this.homey.flow.getDeviceTriggerCard(card).trigger(this, { value }, { reading: id, previous, value })
           .catch((err) => this.error(`Could not run ${card}`, err));
@@ -318,6 +382,12 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showReading('csnet_discharge_pressure', readings.dischargePressure);
     await this.showReading('csnet_suction_pressure', readings.suctionPressure);
     await this.showReading('csnet_heat_power', readings.heatOutput);
+    await this.showReading('csnet_electric_power', readings.electricPower);
+    this.curves = [
+      { capability: 'csnet_heating_curve', curve: readings.curveC1, circuit: hasZone(ZoneType.C1_AIR, ZoneType.C1_WATER) },
+      { capability: 'csnet_heating_curve.c2', curve: readings.curveC2, circuit: hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER) },
+    ];
+    await this.showCurves();
     // the valve of a second, mixed circuit: units without one report 0
     await this.showReading('csnet_mixing_valve', readings.mixingValve, readings.mixingValve !== null
       && (readings.mixingValve > 0 || hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER)));
@@ -325,6 +395,21 @@ export default class HeatPumpDevice extends CsnetDevice {
     if (await this.showReading('csnet_backup_heater', null, readings.backupHeater !== null)) {
       await this.change('csnet_backup_heater', readings.backupHeater, 'heatpump_backup_heater_started', 'heatpump_backup_heater_stopped');
     }
+  }
+
+  private async showCurves(): Promise<void> {
+    for (const { capability, curve, circuit } of this.curves) await this.showCurve(capability, curve, circuit);
+  }
+
+  /** A circuit's heating curve, as text; only for the circuits the unit has. */
+  private async showCurve(capability: string, curve: HeatingCurve | null, circuit: boolean): Promise<void> {
+    if (!curve || !circuit) return;
+    const parts = [this.homey.__(`curve.${curve.type}`)];
+    const degrees = (value: number, quantity: Quantity) => formatValue(value, quantity, this.units, this.homey.i18n.getLanguage() === 'en' ? '.' : ',');
+    if (curve.fixed !== null) parts.push(degrees(curve.fixed, 'temperature'));
+    if (curve.ecoOffset) parts.push(this.homey.__('curve.eco', { offset: degrees(curve.ecoOffset, 'temperature_delta') }));
+    await this.showOptional(capability, null, true, OPTIONAL_CAPABILITIES[capability] ?? null);
+    await this.show(capability, parts.join(' · '));
   }
 
   /** showOptional with the title of the capability, for the sub-capabilities. */
