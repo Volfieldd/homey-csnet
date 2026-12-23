@@ -148,6 +148,10 @@
     "cop_trend": {
       "title": "Efficiency falling",
       "message": "Over the last days the COP was __cop__, against __reference__ on earlier days at about __outdoor__ outside (-__drop__ %). Clean the outdoor coil; if the water temperature settings did not change, have the unit checked."
+    },
+    "dhw_cold": {
+      "title": "Hot water not reaching its target",
+      "message": "The tank has stayed at __temperature__ for a target of __target__ for __hours__ h. Check that hot water heating is not blocked, the three-way valve and the tank's heater."
     }
   },
   "settings": {
@@ -188,5 +192,12 @@
     "m3h": "Cubic metres per hour (m³/h)",
     "tiles": "The temperatures on the devices' tiles are always shown in the Homey's own unit.",
     "thresholds": "Device and widget settings (monitoring thresholds, hot water maximum, widget colour limits) stay in °C, bar and L/min."
+  },
+  "curve": {
+    "none": "Off",
+    "points": "Curve by points",
+    "gradient": "Curve by gradient",
+    "fixed": "Fixed water temperature",
+    "eco": "eco -__offset__"
   }
 }

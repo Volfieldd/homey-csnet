@@ -160,6 +160,8 @@ Die Inneneinheit und ihre Messwerte. Das Gerät trägt den Namen seines Modells 
 | Außentemperatur (Mittel) | °C | Der Mittelwert der letzten Stunden, vom Gerät berechnet. |
 | Wasser am Wärmepumpenaustritt | °C | Wasser am Austritt des Wärmetauschers der Wärmepumpe, vor einem Zuheizer oder Kessel. Niedriger als die Vorlauftemperatur: ein Zuheizer gibt Wärme dazu. |
 | Heizleistung (geschätzt) | kW | Die Wärme, die die Wärmepumpe gerade ins Wasser gibt: Durchfluss × Temperaturanstieg über ihren Wärmetauscher. 0, wenn die Pumpe steht. |
+| Elektrische Leistung (geschätzt) | kW | Aus Verdichter, Pumpe und Ventilator geschätzt, ohne Zuheizer; ein Richtwert, nicht in Homey Energy gezählt. |
+| Heizkurve | | Je Kreis: wie das Gerät die Wassertemperatur bestimmt, die feste Temperatur und die Eco-Absenkung. Nur lesen. |
 | Elektrischer Zuheizer | ja/nein | Der elektrische Zuheizer der Heizung (oder ein Kessel) läuft. Seine Wärme kostet 3- bis 4-mal so viel wie die der Wärmepumpe. |
 | Heizstab Speicher | ja/nein | Der elektrische Heizstab des Warmwasserspeichers läuft (Geräte mit Speicher). |
 | Verdichterstrom | A | Wie das Gerät ihn meldet, in ganzen Ampere. |
@@ -210,6 +212,7 @@ Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nic
 | Keine Wärme erzeugt | Verdichter läuft 45 min mit weniger als 1 °C zwischen Vor- und Rücklauf | Problem | Die Wärmepumpe läuft, ohne zu heizen |
 | Wasser erreicht Sollwert nicht | Vorlauf nach 2 h Betrieb mehr als 5 °C unter dem Sollwert | Beobachten | Zu wenig Leistung, Einstellungen prüfen |
 | Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6), ohne Warmwasser und Abtauen | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
+| Speicher unter Sollwert | Der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert, Warmwasser an und ohne Wochenprogramm | Beobachten | Gesperrte Warmwasserbereitung, Dreiwegeventil oder Heizstab |
 | Heißgas des Verdichters zu heiß | Heißgas über seiner Grenze (100 °C) für 10 min | Beobachten | Kältemittelmangel, verschmutztes Außenregister, zu hohe Wassertemperatur |
 | Anzeichen von Kältemittelmangel (experimentell, standardmäßig aus) | Bei einer Stunde stabilem Lauf: Heißgas über 50 °C über dem Wasser **und** Außenregister über 14 °C unter der Luft | Beobachten | Kältemittelleck: einen Kältetechniker rufen |
 | Abtauung zu lang | Eine Abtauung über 15 min | Beobachten | Außengerät vereist oder eingeschneit, Kondensat fließt nicht ab |

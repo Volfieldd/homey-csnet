@@ -148,6 +148,10 @@
     "cop_trend": {
       "title": "Rendement en baisse",
       "message": "Ces derniers jours le COP était de __cop__, contre __reference__ les jours précédents par environ __outdoor__ dehors (-__drop__ %). Nettoyez la batterie extérieure ; si les réglages de température d'eau n'ont pas changé, faites contrôler l'unité."
+    },
+    "dhw_cold": {
+      "title": "Ballon sous sa consigne",
+      "message": "Le ballon reste à __temperature__ pour une consigne de __target__ depuis __hours__ h. Vérifiez que la production d'eau chaude n'est pas bloquée, la vanne 3 voies et la résistance du ballon."
     }
   },
   "settings": {
@@ -188,5 +192,12 @@
     "m3h": "Mètres cubes par heure (m³/h)",
     "tiles": "Les températures des tuiles des appareils restent dans l'unité du Homey lui-même.",
     "thresholds": "Les réglages des appareils et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets) restent en °C, bar et L/min."
+  },
+  "curve": {
+    "none": "Désactivée",
+    "points": "Courbe par points",
+    "gradient": "Courbe par pente",
+    "fixed": "Température d'eau fixe",
+    "eco": "éco -__offset__"
   }
 }

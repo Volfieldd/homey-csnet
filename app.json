@@ -794,6 +794,15 @@
                 }
               },
               {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
                 "id": "starts_per_hour",
                 "title": {
                   "en": "the compressor starts per hour",
@@ -984,6 +993,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -1221,6 +1239,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -1556,6 +1583,15 @@
                 }
               },
               {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
                 "id": "starts_per_hour",
                 "title": {
                   "en": "the compressor starts per hour",
@@ -1839,6 +1875,15 @@
                   "fr": "la puissance thermique (estimée)",
                   "nl": "warmtevermogen (geschat)",
                   "de": "Heizleistung (geschätzt)"
+                }
+              },
+              {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
                 }
               },
               {
@@ -2331,6 +2376,15 @@
                 }
               },
               {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
                 "id": "starts_per_hour",
                 "title": {
                   "en": "the compressor starts per hour",
@@ -2469,6 +2523,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -3363,6 +3426,23 @@
               }
             },
             {
+              "id": "health_dhw_cold",
+              "type": "checkbox",
+              "value": true,
+              "label": {
+                "en": "Watch the hot water tank",
+                "fr": "Surveiller le ballon",
+                "nl": "Boiler bewaken",
+                "de": "Speicher überwachen"
+              },
+              "hint": {
+                "en": "A warning when the tank stays 8 °C or more under its target for 6 hours while hot water is on and no weekly schedule drives it.",
+                "fr": "Un avertissement quand le ballon reste 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire.",
+                "nl": "Een waarschuwing als de boiler 6 uur lang 8 °C of meer onder zijn doel blijft, terwijl warm water aan staat en geen weekprogramma actief is.",
+                "de": "Eine Warnung, wenn der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert bleibt, bei eingeschaltetem Warmwasser ohne Wochenprogramm."
+              }
+            },
+            {
               "id": "health_starts_per_hour",
               "type": "number",
               "value": 6,
@@ -3970,6 +4050,24 @@
         "en": "bar"
       }
     },
+    "csnet_electric_power": {
+      "type": "number",
+      "title": {
+        "en": "Electric power (estimated)",
+        "fr": "Puissance électrique (estimée)",
+        "nl": "Elektrisch vermogen (geschat)",
+        "de": "Elektrische Leistung (geschätzt)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_electric_power.svg",
+      "insights": true,
+      "decimals": 2,
+      "units": {
+        "en": "kW"
+      }
+    },
     "csnet_electricity_month": {
       "type": "number",
       "title": {
@@ -4114,6 +4212,19 @@
       "units": {
         "en": "kWh"
       }
+    },
+    "csnet_heating_curve": {
+      "type": "string",
+      "title": {
+        "en": "Heating curve",
+        "fr": "Loi d'eau",
+        "nl": "Stooklijn",
+        "de": "Heizkurve"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_electric_power.svg"
     },
     "csnet_meter_heat": {
       "type": "number",

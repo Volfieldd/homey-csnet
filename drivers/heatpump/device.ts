@@ -11,19 +11,19 @@ import {
 import { num } from '../../lib/csnet/parse.js';
 import {
   activeIssues, checkHealth, emptyHealthState, HEALTH_CHECKS, healthSettings, healthStatus, storedIssues,
-  HEALTH_VALUE_QUANTITIES, type HealthIssue, type HealthState,
+  HEALTH_VALUE_QUANTITIES, type HealthIssue, type HealthSample, type HealthState,
 } from '../../lib/health.js';
 import {
   emptyTrendState, recordTrend, storedTrends, type TrendState,
 } from '../../lib/trends.js';
 import {
-  alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings,
+  alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings, type HeatingCurve,
 } from '../../lib/unit.js';
 import { operationStatusId } from '../../lib/mapping.js';
 import { ZoneType } from '../../lib/csnet/constants.js';
 import type { CsnetZone } from '../../lib/csnet/types.js';
 import {
-  DECIMALS, formatValue, symbolOf, toDisplay,
+  DECIMALS, formatValue, symbolOf, toDisplay, type Quantity,
 } from '../../lib/units.js';
 import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES, TEMPERATURE_READINGS } from './readings.js';
 
@@ -148,7 +148,11 @@ export default class HeatPumpDevice extends CsnetDevice {
     const dhw = readings.dhwHeater === true || snapshot.elements.zones
       .some((zone) => zone.parentId === indoorId && operationStatusId(zone.operationStatus) === 'dhw_on');
     const lastContact = unitLastContact(snapshot.devices, indoorId);
-    await this.watchHealth(readings, lastContact, dhw);
+    const zone = snapshot.elements.zones.find((item) => item.parentId === indoorId && item.zoneType === ZoneType.DHW);
+    const tank = zone ? {
+      on: zone.onOff === 1, scheduled: zone.timerRunning === true, temperature: zone.currentTemperature, target: zone.settingTemperature,
+    } : null;
+    await this.watchHealth(readings, lastContact, dhw, tank);
     await this.app.record(journalRow(indoorId, lastContact, dhw, readings, snapshot.elements.zones));
     await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
     return null;
@@ -207,7 +211,7 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   /** Look for signs of trouble in this poll, show the result and report what changed. */
-  private async watchHealth(readings: UnitReadings, lastContact: number | null, dhw: boolean): Promise<void> {
+  private async watchHealth(readings: UnitReadings, lastContact: number | null, dhw: boolean, tank: HealthSample['tank']): Promise<void> {
     const settings = this.getSettings() as Record<string, unknown>;
     const before = this.health.active;
     const time = Date.now();
@@ -231,6 +235,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       waterOut: readings.waterOutletTemperature,
       waterIn: readings.waterInletTemperature,
       waterTarget: readings.waterTargetTemperature,
+      tank,
       outdoor: readings.outdoorTemperature,
       discharge: readings.dischargeTemperature,
       evaporator: readings.evaporatorTemperature,
@@ -366,6 +371,9 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showReading('csnet_discharge_pressure', readings.dischargePressure);
     await this.showReading('csnet_suction_pressure', readings.suctionPressure);
     await this.showReading('csnet_heat_power', readings.heatOutput);
+    await this.showReading('csnet_electric_power', readings.electricPower);
+    await this.showCurve('csnet_heating_curve', readings.curveC1, hasZone(ZoneType.C1_AIR, ZoneType.C1_WATER));
+    await this.showCurve('csnet_heating_curve.c2', readings.curveC2, hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER));
     // the valve of a second, mixed circuit: units without one report 0
     await this.showReading('csnet_mixing_valve', readings.mixingValve, readings.mixingValve !== null
       && (readings.mixingValve > 0 || hasZone(ZoneType.C2_AIR, ZoneType.C2_WATER)));
@@ -373,6 +381,17 @@ export default class HeatPumpDevice extends CsnetDevice {
     if (await this.showReading('csnet_backup_heater', null, readings.backupHeater !== null)) {
       await this.change('csnet_backup_heater', readings.backupHeater, 'heatpump_backup_heater_started', 'heatpump_backup_heater_stopped');
     }
+  }
+
+  /** A circuit's heating curve, as text; only for the circuits the unit has. */
+  private async showCurve(capability: string, curve: HeatingCurve | null, circuit: boolean): Promise<void> {
+    if (!curve || !circuit) return;
+    const parts = [this.homey.__(`curve.${curve.type}`)];
+    const degrees = (value: number, quantity: Quantity) => formatValue(value, quantity, this.units, this.homey.i18n.getLanguage() === 'en' ? '.' : ',');
+    if (curve.fixed !== null) parts.push(degrees(curve.fixed, 'temperature'));
+    if (curve.ecoOffset) parts.push(this.homey.__('curve.eco', { offset: degrees(curve.ecoOffset, 'temperature_delta') }));
+    await this.showOptional(capability, null, true, OPTIONAL_CAPABILITIES[capability] ?? null);
+    await this.show(capability, parts.join(' · '));
   }
 
   /** showOptional with the title of the capability, for the sub-capabilities. */

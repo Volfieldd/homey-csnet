@@ -25,7 +25,7 @@ export const HEALTH_CHECKS = [
   'pressure_high',
   'circulation',
   'no_heat',
-  'slow_heating',
+  'slow_heating', 'dhw_cold',
   'short_cycling',
   'discharge_high',
   'refrigerant',
@@ -50,6 +50,7 @@ export const HEALTH_SEVERITY: Readonly<Record<HealthCheck, HealthSeverity>> = {
   circulation: 'problem',
   no_heat: 'problem',
   slow_heating: 'warning',
+  dhw_cold: 'warning',
   short_cycling: 'warning',
   discharge_high: 'warning',
   refrigerant: 'warning',
@@ -70,6 +71,7 @@ export const HEALTH_VALUE_QUANTITIES: Readonly<Record<HealthCheck, Readonly<Reco
   circulation: { flow: 'flow', min: 'flow' },
   no_heat: { delta: 'temperature_delta' },
   slow_heating: { temperature: 'temperature', target: 'temperature' },
+  dhw_cold: { temperature: 'temperature', target: 'temperature' },
   short_cycling: {},
   discharge_high: { temperature: 'temperature', max: 'temperature' },
   refrigerant: {
@@ -92,6 +94,7 @@ export const HEALTH_DELAY_MS: Readonly<Record<HealthCheck, number>> = {
   circulation: 5 * 60_000,
   no_heat: 45 * 60_000,
   slow_heating: 120 * 60_000,
+  dhw_cold: 6 * 3_600_000,
   short_cycling: 0,
   discharge_high: 10 * 60_000,
   refrigerant: 60 * 60_000,
@@ -120,6 +123,12 @@ export const STARTS_COUNTED_MS = 45 * 60_000;
 export const NO_HEAT_DELTA = 1;
 /** The outgoing water must reach this close to its target for slow heating to end (°C). */
 export const SLOW_HEATING_GAP = 5;
+/**
+ * The hot water tank is cold when it stays this far under its target (°C), more than the
+ * unit's own restart differential; the warning ends within DHW_RECOVERED_GAP of it.
+ */
+export const DHW_COLD_GAP = 8;
+export const DHW_RECOVERED_GAP = 3;
 /** The discharge temperature must fall this far under the limit for the warning to end (°C). */
 export const DISCHARGE_HYSTERESIS = 5;
 /**
@@ -185,6 +194,8 @@ export interface HealthSample {
   compressorFrequency?: number | null;
   /** Hot water is being made: its cycles are not counted. */
   dhw?: boolean;
+  /** The hot water tank; null or absent: none, or nothing to expect of it now. */
+  tank?: { on: boolean; scheduled: boolean; temperature: number | null; target: number | null } | null;
   /** Longest time between two polls of one series (ms). */
   maxGapMs?: number;
   defrosting: boolean | null;
@@ -345,6 +356,19 @@ function shortCycling(state: HealthState, sample: HealthSample, settings: Health
   return { hit: counted ? false : null, ok: counted ? true : null, values: {} };
 }
 
+function dhwCold({ tank }: HealthSample): Verdict {
+  if (!tank) return { hit: null, ok: null, values: {} };
+  // switched off, or heated at set hours only: a cold tank is expected
+  if (!tank.on || tank.scheduled) return { hit: false, ok: true, values: {} };
+  const { temperature, target } = tank;
+  if (temperature === null || target === null) return { hit: null, ok: null, values: {} };
+  return {
+    hit: target - temperature >= DHW_COLD_GAP,
+    ok: target - temperature <= DHW_RECOVERED_GAP,
+    values: { temperature, target, hours: HEALTH_DELAY_MS.dhw_cold / 3_600_000 },
+  };
+}
+
 function dischargeHigh({ discharge }: HealthSample, settings: HealthSettings): Verdict {
   if (discharge === null || discharge === undefined) return { hit: null, ok: null, values: {} };
   return {
@@ -471,6 +495,7 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
   verdicts.circulation = circulation(sample, settings);
   verdicts.no_heat = noHeat(sample);
   verdicts.slow_heating = slowHeating(sample);
+  verdicts.dhw_cold = dhwCold(sample);
   verdicts.short_cycling = shortCycling(state, sample, settings);
   verdicts.discharge_high = dischargeHigh(sample, settings);
   verdicts.refrigerant = refrigerant(previous, sample);
@@ -580,6 +605,7 @@ export function healthSettings(settings: Record<string, unknown>): HealthSetting
       no_heat: heat,
       slow_heating: heat,
       short_cycling: flag('health_short_cycling'),
+      dhw_cold: flag('health_dhw_cold'),
       discharge_high: compressor,
       defrost_long: compressor,
       defrost_frequent: compressor,

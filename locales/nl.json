@@ -148,6 +148,10 @@
     "cop_trend": {
       "title": "Rendement daalt",
       "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
+    },
+    "dhw_cold": {
+      "title": "Boiler haalt zijn doeltemperatuur niet",
+      "message": "De boiler blijft al __hours__ h op __temperature__ bij een doel van __target__. Controleer of de warmwaterbereiding niet geblokkeerd is, de driewegklep en het verwarmingselement van de boiler."
     }
   },
   "settings": {
@@ -188,5 +192,12 @@
     "m3h": "Kubieke meter per uur (m³/h)",
     "tiles": "De temperaturen op de tegels van de apparaten staan altijd in de eenheid van de Homey zelf.",
     "thresholds": "De instellingen van apparaten en widgets (bewakingsdrempels, maximum warm water, kleurgrenzen van de widgets) blijven in °C, bar en L/min."
+  },
+  "curve": {
+    "none": "Uit",
+    "points": "Stooklijn met punten",
+    "gradient": "Stooklijn met helling",
+    "fixed": "Vaste watertemperatuur",
+    "eco": "eco -__offset__"
   }
 }

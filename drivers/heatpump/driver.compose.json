@@ -374,6 +374,23 @@
           }
         },
         {
+          "id": "health_dhw_cold",
+          "type": "checkbox",
+          "value": true,
+          "label": {
+            "en": "Watch the hot water tank",
+            "fr": "Surveiller le ballon",
+            "nl": "Boiler bewaken",
+            "de": "Speicher überwachen"
+          },
+          "hint": {
+            "en": "A warning when the tank stays 8 °C or more under its target for 6 hours while hot water is on and no weekly schedule drives it.",
+            "fr": "Un avertissement quand le ballon reste 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire.",
+            "nl": "Een waarschuwing als de boiler 6 uur lang 8 °C of meer onder zijn doel blijft, terwijl warm water aan staat en geen weekprogramma actief is.",
+            "de": "Eine Warnung, wenn der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert bleibt, bei eingeschaltetem Warmwasser ohne Wochenprogramm."
+          }
+        },
+        {
           "id": "health_starts_per_hour",
           "type": "number",
           "value": 6,

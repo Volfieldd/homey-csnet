@@ -11,6 +11,9 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 - Hot water: the app can turn the **boost off** by itself, once the tank reaches its target and / or after a longest duration (device settings, both off by default).
 - Heat pump: **compressor starts per hour** and **compressor run length** (median) over the last 24 hours, also in the reading Flow cards.
 - App settings: keep a **reading a minute** of the heat pump on Homey for 90 days (off by default), export a day as CSV, delete everything.
+- Heat pump: a **hot water not reaching its target** warning (the tank 8 °C or more under its target for 6 hours, without a weekly schedule); it can be turned off.
+- Heat pump: **electric power (estimated)**, from the compressor, pump and fan readings, without the backup heaters; also in the reading Flow cards. It is not counted in Homey Energy.
+- Heat pump: each circuit's **heating curve** (type, fixed water temperature, eco offset), read only.
 - **Units** in the app's settings: temperature in °C or °F, water pressure in bar, psi or kPa, water flow in L/min, US gal/min or m³/h; by default, those of the Homey's unit system. They apply to the widgets, the heat pump's pressure and flow, the monitoring's texts and notifications and the Flow cards of the readings.
 
 ### Changed

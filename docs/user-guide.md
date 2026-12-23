@@ -160,6 +160,8 @@ The indoor unit and what it measures. It is named after its model (Yutaki SC, Yu
 | Outdoor temperature (average) | °C | The average of the last hours, as the unit computes it. |
 | Heat pump outlet water | °C | Water leaving the heat pump's exchanger, before a backup heater or boiler. Lower than the water flow temperature: a backup heater is adding heat. |
 | Heat output (estimated) | kW | Heat the heat pump puts in the water now: water flow × temperature rise across its exchanger. 0 while the pump stands still. |
+| Electric power (estimated) | kW | Estimated from the compressor, pump and fan readings, without the backup heaters; a rough figure, not counted in Homey Energy. |
+| Heating curve | | Per circuit, how the unit sets the water temperature, the fixed temperature and the eco offset. Read only. |
 | Backup heater | yes/no | The electric backup heater of the heating (or a boiler) runs. Its heat costs 3 to 4 times the heat pump's. |
 | Tank electric heater | yes/no | The electric heater of the hot water tank runs (units with a tank). |
 | Compressor current | A | As the unit reports it, in whole amps. |
@@ -210,6 +212,7 @@ The app watches the heat pump at every reading and tells you when it does not wo
 | No heat produced | Compressor running for 45 min with less than 1 °C between outgoing and return water | Problem | The heat pump runs without heating |
 | Water not reaching its target | Outgoing water more than 5 °C under its target for 2 h of running | To watch | Not enough output, settings to review |
 | Short cycles | More compressor starts in an hour than the limit (6), not counting hot water and defrosts | To watch | Compressor wear, settings to review |
+| Hot water not reaching its target | The tank 8 °C or more under its target for 6 hours, hot water on and no weekly schedule | To watch | Blocked hot water, three-way valve or tank heater |
 | Compressor discharge too hot | Discharge over its limit (100 °C) for 10 min | To watch | Lack of refrigerant, dirty outdoor coil, water temperature too high |
 | Signs of refrigerant shortage (experimental, off by default) | For an hour of steady running: discharge over 50 °C above the water **and** outdoor coil over 14 °C under the air | To watch | Refrigerant leak: call a refrigeration technician |
 | Defrost too long | A defrost lasting over 15 min | To watch | Outdoor unit iced or snowed in, condensate not draining |

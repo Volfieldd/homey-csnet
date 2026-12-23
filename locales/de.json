@@ -148,6 +148,10 @@
     "cop_trend": {
       "title": "Effizienz sinkt",
       "message": "In den letzten Tagen lag der COP bei __cop__, gegenüber __reference__ an früheren Tagen bei etwa __outdoor__ draußen (-__drop__ %). Außenregister reinigen; wurden die Wassertemperaturen nicht geändert, das Gerät prüfen lassen."
+    },
+    "dhw_cold": {
+      "title": "Speicher unter Sollwert",
+      "message": "Der Speicher bleibt seit __hours__ h bei __temperature__ bei einem Sollwert von __target__. Prüfen Sie, ob die Warmwasserbereitung nicht gesperrt ist, das Dreiwegeventil und den Heizstab."
     }
   },
   "settings": {
@@ -188,5 +192,12 @@
     "m3h": "Kubikmeter pro Stunde (m³/h)",
     "tiles": "Die Temperaturen auf den Kacheln der Geräte erscheinen immer in der Einheit des Homey selbst.",
     "thresholds": "Die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets) bleiben in °C, bar und L/min."
+  },
+  "curve": {
+    "none": "Aus",
+    "points": "Kurve über Punkte",
+    "gradient": "Kurve über Steigung",
+    "fixed": "Feste Wassertemperatur",
+    "eco": "Eco -__offset__"
   }
 }

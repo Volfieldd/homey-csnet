@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Electric power (estimated)",
+    "fr": "Puissance électrique (estimée)",
+    "nl": "Elektrisch vermogen (geschat)",
+    "de": "Elektrische Leistung (geschätzt)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_electric_power.svg",
+  "insights": true,
+  "decimals": 2,
+  "units": {
+    "en": "kW"
+  }
+}

@@ -360,6 +360,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -545,6 +554,15 @@
                 "fr": "eau qui n'atteint pas sa consigne",
                 "nl": "water haalt doel niet",
                 "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "dhw_cold",
+              "title": {
+                "en": "hot water under its target",
+                "fr": "ballon sous sa consigne",
+                "nl": "boiler onder zijn doel",
+                "de": "Speicher unter Sollwert"
               }
             },
             {
@@ -777,6 +795,15 @@
                 "fr": "eau qui n'atteint pas sa consigne",
                 "nl": "water haalt doel niet",
                 "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "dhw_cold",
+              "title": {
+                "en": "hot water under its target",
+                "fr": "ballon sous sa consigne",
+                "nl": "boiler onder zijn doel",
+                "de": "Speicher unter Sollwert"
               }
             },
             {
@@ -1107,6 +1134,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -1385,6 +1421,15 @@
                 "fr": "la puissance thermique (estimée)",
                 "nl": "warmtevermogen (geschat)",
                 "de": "Heizleistung (geschätzt)"
+              }
+            },
+            {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
               }
             },
             {
@@ -1685,6 +1730,15 @@
               }
             },
             {
+              "id": "electric_power",
+              "title": {
+                "en": "electric power, estimated (kW)",
+                "fr": "puissance électrique estimée (kW)",
+                "nl": "elektrisch vermogen, geschat (kW)",
+                "de": "elektrische Leistung, geschätzt (kW)"
+              }
+            },
+            {
               "id": "starts_per_hour",
               "title": {
                 "en": "the compressor starts per hour",
@@ -1818,6 +1872,15 @@
                 "fr": "eau qui n'atteint pas sa consigne",
                 "nl": "water haalt doel niet",
                 "de": "Wasser erreicht Sollwert nicht"
+              }
+            },
+            {
+              "id": "dhw_cold",
+              "title": {
+                "en": "hot water under its target",
+                "fr": "ballon sous sa consigne",
+                "nl": "boiler onder zijn doel",
+                "de": "Speicher unter Sollwert"
               }
             },
             {

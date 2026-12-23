@@ -160,6 +160,8 @@ L'unité intérieure et ce qu'elle mesure. Elle porte le nom de son modèle (Yut
 | Température extérieure (moyenne) | °C | La moyenne des dernières heures, calculée par l'unité. |
 | Eau en sortie de pompe à chaleur | °C | L'eau en sortie de l'échangeur de la pompe à chaleur, avant un appoint ou une chaudière. Plus basse que la température de départ : un appoint ajoute de la chaleur. |
 | Puissance thermique (estimée) | kW | La chaleur que la pompe à chaleur met dans l'eau en ce moment : débit × écart de température dans son échangeur. 0 quand la pompe est à l'arrêt. |
+| Puissance électrique (estimée) | kW | Estimée d'après le compresseur, la pompe et le ventilateur, hors appoints ; un ordre de grandeur, non compté dans Homey Energy. |
+| Loi d'eau | | Par circuit : comment l'unité calcule la température d'eau, la température fixe et le décalage éco. En lecture seule. |
 | Appoint électrique | oui/non | L'appoint électrique du chauffage (ou une chaudière) tourne. Sa chaleur coûte 3 à 4 fois celle de la pompe à chaleur. |
 | Résistance du ballon | oui/non | La résistance électrique du ballon d'eau chaude chauffe (unités avec ballon). |
 | Courant du compresseur | A | Tel que l'unité le donne, en ampères entiers. |
@@ -210,6 +212,7 @@ L'app surveille la pompe à chaleur à chaque relevé et vous prévient d'un fon
 | Pas de chaleur produite | Compresseur en marche 45 min avec moins de 1 °C entre départ et retour | Problème | La pompe à chaleur tourne sans chauffer |
 | Eau sous sa consigne | Départ d'eau à plus de 5 °C sous la consigne pendant 2 h de fonctionnement | À surveiller | Production insuffisante, réglage à revoir |
 | Cycles courts | Plus de démarrages du compresseur en une heure que la limite (6), hors eau chaude et dégivrages | À surveiller | Usure du compresseur, réglages à revoir |
+| Ballon sous sa consigne | Le ballon 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire | À surveiller | Production d'eau chaude bloquée, vanne 3 voies ou résistance |
 | Refoulement du compresseur trop chaud | Refoulement au-dessus de sa limite (100 °C) pendant 10 min | À surveiller | Manque de fluide, batterie extérieure encrassée, eau trop chaude |
 | Signes de manque de fluide (expérimental, désactivé par défaut) | Pendant une heure de marche stable : refoulement plus de 50 °C au-dessus de l'eau **et** batterie extérieure plus de 14 °C sous l'air | À surveiller | Fuite de fluide : appelez un frigoriste |
 | Dégivrage trop long | Un dégivrage de plus de 15 min | À surveiller | Unité extérieure prise dans la glace ou la neige, condensats qui ne s'évacuent pas |

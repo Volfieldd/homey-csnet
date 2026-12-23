@@ -1,0 +1,13 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Heating curve",
+    "fr": "Loi d'eau",
+    "nl": "Stooklijn",
+    "de": "Heizkurve"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/csnet_electric_power.svg"
+}

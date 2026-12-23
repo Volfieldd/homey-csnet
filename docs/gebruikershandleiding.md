@@ -160,6 +160,8 @@ De binnenunit en wat hij meet. Het apparaat krijgt de naam van het model (Yutaki
 | Buitentemperatuur (gemiddeld) | °C | Het gemiddelde van de laatste uren, berekend door het toestel. |
 | Water uit de warmtepomp | °C | Water uit de warmtewisselaar van de warmtepomp, vóór een bijverwarming of ketel. Lager dan de aanvoertemperatuur: een bijverwarming voegt warmte toe. |
 | Warmtevermogen (geschat) | kW | De warmte die de warmtepomp nu aan het water geeft: debiet × temperatuurstijging over de wisselaar. 0 als de pomp stilstaat. |
+| Elektrisch vermogen (geschat) | kW | Geschat uit compressor, pomp en ventilator, zonder bijverwarming; een richtwaarde, niet geteld in Homey Energy. |
+| Stooklijn | | Per circuit: hoe het toestel de watertemperatuur bepaalt, de vaste temperatuur en de eco-verlaging. Alleen lezen. |
 | Elektrische bijverwarming | ja/nee | De elektrische bijverwarming (of een ketel) draait. Die warmte kost 3 tot 4 keer die van de warmtepomp. |
 | Elektrisch element boiler | ja/nee | Het elektrische element van de warmwaterboiler draait (toestellen met boiler). |
 | Compressorstroom | A | Zoals het toestel hem meldt, in hele ampères. |
@@ -210,6 +212,7 @@ De app controleert de warmtepomp bij elke uitlezing en laat je weten als hij nie
 | Geen warmte geproduceerd | Compressor draait 45 min met minder dan 1 °C verschil tussen aanvoer- en retourwater | Probleem | De warmtepomp draait zonder te verwarmen |
 | Water haalt doel niet | Aanvoerwater na 2 u draaien meer dan 5 °C onder het doel | In de gaten houden | Te weinig vermogen, instellingen nakijken |
 | Korte cycli | Meer compressorstarts in een uur dan de grens (6), warm water en ontdooien niet meegeteld | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
+| Boiler haalt zijn doel niet | De boiler 6 uur lang 8 °C of meer onder zijn doel, warm water aan en geen weekprogramma | In de gaten houden | Geblokkeerde warmwaterbereiding, driewegklep of element |
 | Persgas compressor te heet | Persgas boven de grens (100 °C) gedurende 10 min | In de gaten houden | Tekort aan koudemiddel, vuile buitenunit, te hoge watertemperatuur |
 | Tekenen van koudemiddeltekort (experimenteel, standaard uit) | Gedurende een uur stabiel draaien: persgas meer dan 50 °C boven het water **en** buitenunit meer dan 14 °C onder de lucht | In de gaten houden | Koudemiddellek: bel een koeltechnicus |
 | Ontdooibeurt te lang | Een ontdooibeurt van meer dan 15 min | In de gaten houden | Buitenunit bevroren of ondergesneeuwd, condenswater kan niet weg |
