@@ -191,7 +191,9 @@
     "gpm": "US-Gallonen pro Minute (gal/min)",
     "m3h": "Kubikmeter pro Stunde (m³/h)",
     "tiles": "Die Temperaturen auf den Kacheln der Geräte erscheinen immer in der Einheit des Homey selbst.",
-    "thresholds": "Die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets) bleiben in °C, bar und L/min."
+    "thresholds": "Die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets) bleiben in °C, bar und L/min.",
+    "user_agent": "An CSNet Manager gemeldeter Browser (erweitert)",
+    "user_agent_hint": "Leer lassen. Nur ändern, wenn CSNet Manager die App abweist: den User-Agent Ihres eigenen Browsers einfügen."
   },
   "curve": {
     "none": "Aus",

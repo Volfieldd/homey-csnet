@@ -191,7 +191,9 @@
     "gpm": "Amerikaanse gallon per minuut (gal/min)",
     "m3h": "Kubieke meter per uur (m³/h)",
     "tiles": "De temperaturen op de tegels van de apparaten staan altijd in de eenheid van de Homey zelf.",
-    "thresholds": "De instellingen van apparaten en widgets (bewakingsdrempels, maximum warm water, kleurgrenzen van de widgets) blijven in °C, bar en L/min."
+    "thresholds": "De instellingen van apparaten en widgets (bewakingsdrempels, maximum warm water, kleurgrenzen van de widgets) blijven in °C, bar en L/min.",
+    "user_agent": "Browser gemeld aan CSNet Manager (geavanceerd)",
+    "user_agent_hint": "Laat leeg. Wijzig dit alleen als CSNet Manager de app begint te weigeren: plak de user agent van je eigen browser."
   },
   "curve": {
     "none": "Uit",

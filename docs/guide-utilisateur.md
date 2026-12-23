@@ -298,6 +298,8 @@ Les seuils par défaut sont des valeurs courantes pour une pompe à chaleur air-
 
 **Lire moins souvent.** Dans les réglages de l'app (app Homey → Plus → Apps → CSNet Home → Réglages), CSNet Manager peut être lu toutes les 1, 2, 5 ou 10 minutes. Toutes les minutes donne la surveillance la plus précise ; à 5 ou 10 minutes, des cycles courts et des dégivrages brefs peuvent passer inaperçus, et les problèmes sont signalés un relevé plus tard. Les tendances n'en souffrent pas.
 
+**Si CSNet Manager refuse l'app.** Les réglages de l'app permettent de changer le navigateur annoncé (user agent). Sinon, laissez vide.
+
 **Un relevé par minute.** Dans les mêmes réglages, *Garder un relevé par minute (90 jours)* enregistre les relevés de la pompe à chaleur sur votre Homey, un fichier CSV par jour, pour vérifier le décompte des cycles ou comparer deux réglages. Désactivé par défaut. Choisissez un jour, puis **Exporter ce jour** : copiez le texte, ou téléchargez le fichier (le téléchargement peut ne pas fonctionner dans l'app mobile). Les heures sont en UTC, les valeurs séparées par des points-virgules avec un point décimal, et une valeur inconnue reste vide. Les noms de fichiers sont impossibles à deviner, mais Homey ne demande pas de connexion pour les fichiers d'une app : exportez depuis les réglages, et ne partagez pas l'adresse d'un fichier. **Supprimer tous les relevés** efface tous les jours.
 
 ## Énergie et COP

@@ -191,7 +191,9 @@
     "gpm": "US gallons per minute (gal/min)",
     "m3h": "Cubic metres per hour (m³/h)",
     "tiles": "The temperatures on the devices' tiles are always shown in the Homey's own unit.",
-    "thresholds": "Device and widget settings (monitoring thresholds, hot water maximum, widget colour limits) stay in °C, bar and L/min."
+    "thresholds": "Device and widget settings (monitoring thresholds, hot water maximum, widget colour limits) stay in °C, bar and L/min.",
+    "user_agent": "Browser announced to CSNet Manager (advanced)",
+    "user_agent_hint": "Leave empty. Change it only if CSNet Manager starts refusing the app: paste the user agent of your own browser."
   },
   "curve": {
     "none": "Off",

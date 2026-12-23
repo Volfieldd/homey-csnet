@@ -9,5 +9,5 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "icon": "/assets/capabilities/csnet_electric_power.svg"
+  "icon": "/assets/capabilities/csnet_heating_curve.svg"
 }

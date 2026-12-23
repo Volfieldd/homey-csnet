@@ -191,7 +191,9 @@
     "gpm": "Gallons US par minute (gal/min)",
     "m3h": "Mètres cubes par heure (m³/h)",
     "tiles": "Les températures des tuiles des appareils restent dans l'unité du Homey lui-même.",
-    "thresholds": "Les réglages des appareils et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets) restent en °C, bar et L/min."
+    "thresholds": "Les réglages des appareils et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets) restent en °C, bar et L/min.",
+    "user_agent": "Navigateur annoncé à CSNet Manager (avancé)",
+    "user_agent_hint": "Laissez vide. À changer seulement si CSNet Manager se met à refuser l'app : collez le « user agent » de votre navigateur."
   },
   "curve": {
     "none": "Désactivée",

@@ -16,6 +16,8 @@ const SETTING_POLL_INTERVAL = 'poll_interval';
 const SETTING_JOURNAL = 'journal';
 /** The unguessable part of the journal's folder name, see lib/journal.ts. */
 const SETTING_JOURNAL_TOKEN = 'journal_token';
+/** The browser the app says it is to CSNet Manager; empty: the default one. */
+const SETTING_USER_AGENT = 'user_agent';
 /** Until when logins wait after repeated refusals (ms), kept across restarts. */
 const SETTING_AUTH_PAUSED_UNTIL = 'authPausedUntil';
 /**
@@ -23,6 +25,9 @@ const SETTING_AUTH_PAUSED_UNTIL = 'authPausedUntil';
  * long enough for Homey to start the drivers, or to create the devices just added.
  */
 const UNUSED_ACCOUNT_CHECK_MS = 2 * 60_000;
+
+/** A setting as an HTTP header value: printable ASCII only, or nothing. */
+const headerValue = (value: unknown) => (typeof value === 'string' ? value.replace(/[^\x20-\x7e]/g, '').slice(0, 300) : '');
 
 /**
  * CSNet Home app.
@@ -89,6 +94,13 @@ export default class CsnetApp extends Homey.App {
       if (key !== SETTING_POLL_INTERVAL || !this.service) return;
       this.service.setPollInterval(this.pollIntervalMs);
       this.log('Poll interval', this.service.pollInterval / 60_000, 'min');
+    });
+    this.homey.settings.on('set', (key: string) => {
+      if (key !== SETTING_USER_AGENT || !this.service) return;
+      // the client carries the header: sign in again with a new one
+      const username = this.homey.settings.get(SETTING_USERNAME) as string;
+      const password = this.homey.settings.get(SETTING_PASSWORD) as string;
+      this.startService(this.createClient(username, password));
     });
     this.homey.settings.on('set', (key: string) => {
       if ((Object.values(UNIT_SETTINGS) as string[]).includes(key)) this.events.emit('units', this.units);
@@ -188,6 +200,7 @@ export default class CsnetApp extends Homey.App {
     const client = new CsnetClient({
       username,
       password,
+      userAgent: headerValue(this.homey.settings.get(SETTING_USER_AGENT)),
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),
       sleep: (ms) => new Promise<void>((resolve) => {

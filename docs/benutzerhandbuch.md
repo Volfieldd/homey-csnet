@@ -298,6 +298,8 @@ Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, kei
 
 **Seltener lesen.** In den Einstellungen der App (Homey-App → Mehr → Apps → CSNet Home → Einstellungen) kann CSNet Manager alle 1, 2, 5 oder 10 Minuten gelesen werden. Jede Minute ergibt die genaueste Überwachung; bei 5 oder 10 Minuten können kurze Takte und kurze Abtauungen unbemerkt bleiben, und Probleme werden einen Messwert später gemeldet. Die Trends leiden nicht darunter.
 
+**Wenn CSNet Manager die App abweist.** In den App-Einstellungen lässt sich der gemeldete Browser (User-Agent) ändern. Sonst leer lassen.
+
 **Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern (90 Tage)* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage.
 
 ## Energie und COP

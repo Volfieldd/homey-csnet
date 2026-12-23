@@ -298,6 +298,8 @@ De standaardgrenzen zijn gangbare waarden voor een lucht-waterwarmtepomp, geen w
 
 **Minder vaak uitlezen.** In de instellingen van de app (Homey-app → Meer → Apps → CSNet Home → Instellingen) kan CSNet Manager elke 1, 2, 5 of 10 minuten worden uitgelezen. Elke minuut geeft de nauwkeurigste bewaking; bij 5 of 10 minuten kunnen korte cycli en korte ontdooibeurten onopgemerkt blijven, en worden problemen een uitlezing later gemeld. De trends hebben er geen last van.
 
+**Als CSNet Manager de app weigert.** In de instellingen van de app kun je de gemelde browser (user agent) wijzigen. Laat anders leeg.
+
 **Elke minuut een meting.** In dezelfde instellingen bewaart *Elke minuut een meting bewaren (90 dagen)* de metingen van de warmtepomp op je Homey, één CSV-bestand per dag, om het tellen van cycli te controleren of twee instellingen te vergelijken. Standaard uit. Kies een dag en dan **Deze dag exporteren**: kopieer de tekst of download het bestand (downloaden werkt mogelijk niet in de mobiele app). Tijden in UTC, waarden gescheiden door puntkomma's met een decimale punt, onbekend blijft leeg. De bestandsnamen zijn niet te raden, maar Homey vraagt geen aanmelding voor bestanden van een app: exporteer via de instellingen en deel geen bestandsadres. **Alle opnames wissen** verwijdert alle dagen.
 
 ## Energie en COP

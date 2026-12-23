@@ -104,7 +104,7 @@ Classe `thermostat`.
 | Demande en cours (chauffe / repos) | custom `csnet_demand` (bool) |
 | Mode silencieux | custom `csnet_silent` (bool, si supporté) |
 | Température d'eau de départ / consigne d'eau | `measure_temperature.water_out`, `measure_temperature.water_set` |
-| Loi d'eau / OTC | lecture (réglages avancés), écriture en phase ultérieure |
+| Loi d'eau / OTC | lecture (**fait**) ; la température d'eau fixe s'écrit par la consigne des circuits pilotés sur l'eau, le reste de la loi d'eau se règle sur l'unité |
 
 ### Device « Eau chaude sanitaire »
 Classe `heater` (ou `thermostat`, à trancher à l'usage dans l'app Homey).
@@ -180,9 +180,9 @@ Intégration **Homey Energy** : déclarer `energy.cumulative` et `meter_power` s
 - ~~Cartes « fonctionnement »~~ pour les circuits et l'ECS.
 - ~~Libellés des codes d'alarme~~ : textes de CSNet Manager (repris de `alarm_codes.py`).
 - ~~Widgets de tableau de bord ECS et chauffage à plages de couleur~~.
-- Reste : lancer l'anti-légionelle (si la R&D aboutit) ; réglages (~~intervalle de polling~~ : 1, 2, 5 ou 10 min dans les réglages de l'app ; « toujours proposer le boost », user-agent).
+- Reste : lancer l'anti-légionelle (si la R&D aboutit) ; réglages (~~intervalle de polling~~ : 1, 2, 5 ou 10 min dans les réglages de l'app , ~~user-agent~~ (23/12/2026) ; « toujours proposer le boost » : sans objet, il est toujours proposé).
 - ~~Variables CSNet manquantes~~ (19/12/2026) : refoulement, évaporateur, lignes gaz et liquide, courant compresseur, haute et basse pression (128 = pas de capteur), moyenne extérieure, sortie échangeur, vanne mélangeuse, appoints (bits 6, 7, 8 de `systemStatus2Flags`), sondes haut / bas du ballon, programme horaire (`timerRunning`), puissance thermique estimée. Non exposés faute d'échelle connue : `evi`, `ouEvo1`, `unitCapacity`, `powerConsumptionPulses` ; réglages de loi d'eau (`otcTypeHeatC1`, `fixTempHeatC1`, `ecoOffsetTempHeatC1`) exposés en lecture.
-- Insights (historiques), capabilities masquées par défaut pour les données très techniques.
+- ~~Insights (historiques)~~. Écarté : masquer par défaut les données très techniques.
 
 ### Phase 6 : surveillance et alertes
 - ~~Phase 1~~ : pression basse, haute et chute rapide (à température d'eau comparable), circulation, pas de chaleur produite, eau sous sa consigne, cycles courts, unité muette ; capacités Santé, cartes Flow, notification timeline, réglages des seuils.

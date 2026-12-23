@@ -298,6 +298,8 @@ The default thresholds are common values for an air-to-water heat pump, not Hita
 
 **Reading less often.** In the app's settings (Homey app → More → Apps → CSNet Home → Settings), CSNet Manager can be read every 1, 2, 5 or 10 minutes. Every minute gives the most precise monitoring; at 5 or 10 minutes short cycles and short defrosts can go unseen, and the problems take one reading longer to be raised. The trends are not affected.
 
+**If CSNet Manager refuses the app.** The app's settings let you change the browser it announces (user agent). Leave it empty otherwise.
+
 **A reading a minute.** In the same settings, *Keep a reading a minute (90 days)* records the heat pump's readings on your Homey, one CSV file a day, to check cycle counts or compare two settings. It is off by default. Pick a day, then **Export this day**: copy the text, or download the file (the download may not work in the mobile app). Times are in UTC, values are separated by semicolons with a decimal point, and an unknown value is left empty. The file names cannot be guessed, but Homey does not ask for a sign-in on an app's files: export from the settings, and do not share a file's address. **Delete everything recorded** removes all days.
 
 ## Energy and COP

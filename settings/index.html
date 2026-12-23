@@ -22,6 +22,11 @@
       <p class="homey-form-hint" data-i18n="settings.poll_interval_hint"></p>
     </div>
     <div class="homey-form-group">
+      <label class="homey-form-label" for="user_agent" data-i18n="settings.user_agent"></label>
+      <input class="homey-form-input" type="text" id="user_agent" autocomplete="off" spellcheck="false" maxlength="300">
+      <p class="homey-form-hint" data-i18n="settings.user_agent_hint"></p>
+    </div>
+    <div class="homey-form-group">
       <label class="homey-form-checkbox">
         <input class="homey-form-checkbox-input" type="checkbox" id="journal">
         <span class="homey-form-checkbox-checkmark"></span>
@@ -117,6 +122,12 @@
       });
       listDays();
 
+      var agent = document.getElementById('user_agent');
+      var savedAgent = '';
+      Homey.get('user_agent', function (err, value) {
+        if (!err && typeof value === 'string') { agent.value = value; savedAgent = value; }
+      });
+
       document.getElementById('show').addEventListener('click', function () {
         Homey.api('GET', '/journal/day?day=' + encodeURIComponent(day.value), null, function (err, result) {
           say(err);
@@ -172,6 +183,13 @@
           }
           Homey.set('journal', journal.checked, function (error) {
             status.textContent = error ? error.message || String(error) : Homey.__('settings.saved');
+            // written only when changed: it makes the app sign in again
+            var value = agent.value.trim();
+            if (error || value === savedAgent) return;
+            Homey.set('user_agent', value, function (failed) {
+              if (failed) status.textContent = failed.message || String(failed);
+              else savedAgent = value;
+            });
           });
         });
       });
