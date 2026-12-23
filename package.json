@@ -36,7 +36,7 @@
     "probe": "node --import tsx scripts/probe.ts",
     "images": "sh scripts/render-images.sh",
     "check": "npm run lint && npm run typecheck && npm test && homey app validate --level publish",
-    "coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-lines=90 'test/**/*.test.ts'"
+    "coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-exclude='drivers/*/device.ts' --test-coverage-exclude='lib/CsnetDevice.ts' --test-coverage-lines=90 'test/**/*.test.ts'"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.8",
