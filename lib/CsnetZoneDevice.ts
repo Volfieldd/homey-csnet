@@ -81,7 +81,7 @@ export default abstract class CsnetZoneDevice extends CsnetDevice {
   /** The range of the target temperature, as the device offers it. */
   protected targetRange(): TargetRange {
     const fallback = this.defaultTargetRange();
-    const options = this.getCapabilityOptions('target_temperature') as { min?: number; max?: number; step?: number };
+    const options = this.optionsOf('target_temperature') as { min?: number; max?: number; step?: number };
     return { min: options.min ?? fallback.min, max: options.max ?? fallback.max, step: options.step ?? fallback.step };
   }
 
