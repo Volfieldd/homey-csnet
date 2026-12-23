@@ -4,8 +4,6 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-23
-
 ### Added
 
 - Hot water: the app can turn the **boost off** by itself, once the tank reaches its target and / or after a longest duration (device settings, both off by default).

@@ -1,10 +1,4 @@
 {
-  "0.3.0": {
-    "en": "Hot water boost can turn itself off (tank at target or longest duration). Compressor starts per hour and run length. Optional journal of a reading a minute, with CSV export. More reliable short cycles check.",
-    "fr": "Le boost eau chaude peut s'arrêter tout seul (ballon à la consigne ou durée maximale). Démarrages du compresseur par heure et durée de marche. Journal optionnel d'un relevé par minute, avec export CSV. Détection des cycles courts plus fiable.",
-    "nl": "De warmwaterboost kan zichzelf uitschakelen (boiler op doeltemperatuur of maximale duur). Compressorstarts per uur en looptijd. Optioneel logboek met één meting per minuut, met CSV-export. Betrouwbaardere controle op korte cycli.",
-    "de": "Der Warmwasser-Boost kann sich selbst abschalten (Speicher auf Sollwert oder maximale Dauer). Verdichterstarts pro Stunde und Laufzeit. Optionales Protokoll mit einem Messwert pro Minute, mit CSV-Export. Zuverlässigere Erkennung kurzer Takte."
-  },
   "0.2.0": {
     "en": "Heat pump health: realtime checks (compressor discharge, defrosts, backup heater in mild weather) and trends over the days that warn before a fault (slow pressure loss, flow and COP falling), with a dashboard widget. More readings: refrigerant circuit, compressor current, backup and tank heaters, estimated heat output, tank top and bottom. Heating zone boost, weekly schedule status, readings every 1 to 10 minutes.",
     "fr": "Santé de la pompe à chaleur : contrôles en temps réel (refoulement, dégivrages, appoint par temps doux) et tendances sur plusieurs jours qui préviennent avant la panne (baisse lente de pression, débit et COP en baisse), avec un widget. Plus de mesures : circuit frigorifique, courant compresseur, appoints, puissance thermique estimée, haut et bas du ballon. Boost des zones de chauffage, programme horaire, relevés toutes les 1 à 10 minutes.",
