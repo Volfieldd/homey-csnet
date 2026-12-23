@@ -9,10 +9,13 @@ CSNet Home verbindet Homey über die Cloud von CSNet Manager mit einer Hitachi L
 - [Heizzone](#heizzone)
 - [Warmwasser](#warmwasser)
 - [Wärmepumpe](#wärmepumpe)
+- [Überwachung](#überwachung)
 - [Energie und COP](#energie-und-cop)
 - [Wie aktuell die Werte sind](#wie-aktuell-die-werte-sind)
 - [Fehlerbehebung](#fehlerbehebung)
 - [Datenschutz](#datenschutz)
+- [Ihr CSNet-Konto schützen](#ihr-csnet-konto-schützen)
+- [Danksagung](#danksagung)
 
 ## Vor dem Start
 
@@ -321,11 +324,11 @@ Wie CSNet den Strom misst, hängt von Ihrer Anlage ab (ein am Gerät angeschloss
 | *CSNet Manager hat den Befehl nicht angenommen. Versuchen Sie es später erneut.* | Versuchen Sie es etwas später noch einmal. Wenn es immer wieder passiert, prüfen Sie, ob dieselbe Änderung in der App CSNET Home funktioniert. |
 | Ein Wert hängt oder ist falsch | Vergleichen Sie mit der App CSNET Home und [eröffnen Sie dann ein Issue](https://github.com/Volfieldd/homey-csnet/issues) mit dem Modell Ihrer Wärmepumpe. |
 
-Nach mehreren fehlgeschlagenen Anmeldungen wartet die App immer länger, bevor sie es erneut versucht (von 1 Minute bis zu 30 Minuten), damit CSNet Ihr Konto nicht sperrt. Lehnt CSNet das Passwort dreimal hintereinander ab, versucht sie es nur noch alle 6 Stunden, bis Sie ein Gerät reparieren.
+Nach mehreren fehlgeschlagenen Anmeldungen wartet die App immer länger, bevor sie es erneut versucht (von 1 Minute bis zu 30 Minuten), damit CSNet Ihr Konto nicht sperrt. Lehnt CSNet das Passwort dreimal hintereinander ab, versucht sie es nur noch alle 6 Stunden, bis Sie ein Gerät reparieren. Diese Pause gilt auch nach einem Neustart der App oder des Homey.
 
 ## Datenschutz
 
-Ihr CSNet Manager-Benutzername und Ihr Passwort werden in den Einstellungen der App auf Ihrem Homey gespeichert und nur an CSNet Manager (www.csnetmanager.com) gesendet. Die App sendet nichts an andere Stellen. Wenn Sie das letzte Gerät der App löschen, vergisst sie die Zugangsdaten.
+Ihr CSNet Manager-Benutzername und Ihr Passwort werden in den Einstellungen der App auf Ihrem Homey gespeichert und nur an CSNet Manager (www.csnetmanager.com) gesendet. Die App sendet nichts an andere Stellen. Wenn Sie das letzte Gerät der App löschen oder das Hinzufügen schließen, ohne ein Gerät hinzuzufügen, vergisst sie die Zugangsdaten.
 
 ## Ihr CSNet-Konto schützen
 
@@ -337,7 +340,7 @@ Wer sich in Ihr CSNet Manager-Konto einloggt, kann Heizung und Warmwasser im Hau
 - Es wird **im Klartext** in den Einstellungen der App auf dem Homey gespeichert. Homey bietet Apps keinen verschlüsselten Speicher, und CSNet hat keinen Zugang per Token: Die App muss das Passwort behalten, um sich nach Ablauf der Sitzung erneut anzumelden.
 - Es wird nur über HTTPS an die Website von CSNet Manager gesendet. Die App folgt keiner Weiterleitung auf eine andere Website, schreibt es nie in ihre Protokolle und zeigt es nie an.
 - Die Sitzung (Cookies) liegt nur im Arbeitsspeicher: Ein Neustart der App vergisst sie.
-- Das Löschen des letzten Geräts der App löscht Benutzername und Passwort.
+- Das Löschen des letzten Geräts der App, oder das Schließen des Hinzufügens ohne neues Gerät, löscht Benutzername und Passwort.
 
 **Was Sie tun können**
 

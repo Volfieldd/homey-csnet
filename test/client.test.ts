@@ -284,9 +284,20 @@ describe('CsnetClient orders', () => {
 
   it('keeps orders of different kinds in the order they were given', async () => {
     const client = makeClient(server, clock);
-    // boost on, off, on again: the last on must not join the first and pass the off
+    // tank off, boost on, tank off again: the last off must not join the first and pass the boost
+    await Promise.all([client.setDhwMode(1, 'off'), client.setDhwMode(1, 'performance'), client.setDhwMode(1, 'off')]);
+    assert.deepEqual(orders.map((order) => [order.get('runStopDHW'), order.get('boostDHW') ?? null]), [['0', null], ['1', '1'], ['0', null]]);
+  });
+
+  it('treats boost on and off as one kind, apart from on / off', async () => {
+    const client = makeClient(server, clock);
+    // a Flow switching the tank on and boosting it at once: both orders are sent
+    assert.deepEqual(await Promise.all([client.setDhwMode(1, 'on'), client.setDhwMode(1, 'performance')]), [true, true]);
+    assert.deepEqual(orders.map((order) => order.get('boostDHW') ?? null), [null, '1']);
+    orders.length = 0;
+    // boost on, off, on again: the newest waiting boost order wins
     await Promise.all([client.setDhwMode(1, 'performance'), client.setDhwBoost(1, false), client.setDhwMode(1, 'performance')]);
-    assert.deepEqual(orders.map((order) => order.get('boostDHW')), ['1', '0', '1']);
+    assert.deepEqual(orders.map((order) => order.get('boostDHW')), ['1']);
   });
 
   it('refuses orders beyond the waiting limit', async () => {

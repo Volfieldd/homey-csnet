@@ -134,7 +134,8 @@ const ORIGIN_NOTE_3 = new Set([20, 21, 22, 24, 28, 29, 38, 59]);
 const ORIGIN_R290_OUTDOOR = new Set([26, 71, 84, 90]);
 /* eslint-enable object-property-newline */
 
-const TAG = /<[^>]+>/g;
+// [^<>]: a text with many '<' and no '>' stays linear
+const TAG = /<[^<>]*>/g;
 const BREAK = /<br\s*\/?>/gi;
 const ENTITIES: Readonly<Record<string, string>> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',

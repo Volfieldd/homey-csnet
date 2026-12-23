@@ -49,6 +49,32 @@
       "Hitachi",
       "énergie",
       "COP"
+    ],
+    "nl": [
+      "warmtepomp",
+      "warm water",
+      "verwarming",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energie",
+      "COP"
+    ],
+    "de": [
+      "Wärmepumpe",
+      "Warmwasser",
+      "Heizung",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "Energie",
+      "COP"
     ]
   },
   "brandColor": "#1F4E79",

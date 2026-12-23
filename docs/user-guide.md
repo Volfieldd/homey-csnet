@@ -9,10 +9,13 @@ CSNet Home connects Homey to a Hitachi air-to-water heat pump through the CSNet 
 - [Heating zone](#heating-zone)
 - [Hot water](#hot-water)
 - [Heat pump](#heat-pump)
+- [Monitoring](#monitoring)
 - [Energy and COP](#energy-and-cop)
 - [How fresh the values are](#how-fresh-the-values-are)
 - [Troubleshooting](#troubleshooting)
 - [Privacy](#privacy)
+- [Protecting your CSNet account](#protecting-your-csnet-account)
+- [Credits](#credits)
 
 ## Before you start
 
@@ -43,7 +46,7 @@ A heating circuit (C1 or C2), controlled on the room temperature (with a room th
 | Temperature | The temperature the circuit measures (room or water). |
 | Thermostat mode | **Heat** or **Off**. Units that can cool or run on auto also get **Cool** and **Auto**. |
 | Comfort / eco | The circuit's comfort or eco setpoint, as on the unit's controller. Only on circuits that have it. |
-| Operation status | What the circuit is doing: heating, setpoint reached, off, and so on. |
+| Operation | What the circuit is doing: heating, setpoint reached, off, and so on. |
 | Weekly schedule active | On while a weekly schedule (set in CSNet Manager or on the unit's controller) drives the circuit: it may change the target at its next step, after a change made from Homey. |
 
 **Flow cards**
@@ -86,7 +89,7 @@ The domestic hot water tank. Homey shows it as a water heater.
 | On / off | Hot water production. |
 | Forced heating (boost) | Heats the tank now, whatever the schedule. Turning it on also turns hot water on. |
 | Anti-legionella cycle | On while the unit runs its anti-legionella cycle. |
-| Operation status | What the tank is doing. |
+| Operation | What the tank is doing. |
 | Weekly schedule active | On while a weekly schedule drives the hot water. |
 | Top / bottom of the tank | °C, the tank's two probes, on units that have them. |
 
@@ -321,11 +324,11 @@ How CSNet measures the electricity depends on your installation (an electricity 
 | *CSNet Manager did not accept the order. Try again later.* | Try again a little later. If it keeps happening, check that the same change works in the CSNET Home app. |
 | A value is stuck or wrong | Compare with the CSNET Home app, then [open an issue](https://github.com/Volfieldd/homey-csnet/issues) with your heat pump model. |
 
-After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account. If CSNet refuses the password three times in a row, it only tries again every 6 hours, until you repair a device.
+After several failed sign-ins the app waits longer and longer before trying again (from 1 minute up to 30 minutes), so that CSNet does not lock your account. If CSNet refuses the password three times in a row, it only tries again every 6 hours, until you repair a device. This pause lasts across restarts of the app or of the Homey.
 
 ## Privacy
 
-Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, it forgets them.
+Your CSNet Manager user name and password are stored in the app's settings on your Homey and sent only to CSNet Manager (www.csnetmanager.com). The app sends nothing anywhere else. When you delete the last device of the app, or close the pairing without adding any device, it forgets them.
 
 ## Protecting your CSNet account
 
@@ -337,7 +340,7 @@ Whoever signs in to your CSNet Manager account can change the heating and hot wa
 - It is saved **in plain text** in the app's settings on the Homey. Homey offers apps no encrypted vault, and CSNet has no token access: the app must keep the password to sign in again when the session expires.
 - It is only sent to the CSNet Manager site, over HTTPS. The app does not follow a redirect to another site, never writes it in its logs and never shows it.
 - The session (cookies) lives in memory only: restarting the app forgets it.
-- Deleting the last device of the app erases the user name and password.
+- Deleting the last device of the app, or closing the pairing without adding a device, erases the user name and password.
 
 **What you can do**
 

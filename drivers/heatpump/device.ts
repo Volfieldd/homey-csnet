@@ -142,6 +142,10 @@ export default class HeatPumpDevice extends CsnetDevice {
     return null;
   }
 
+  protected override async availabilityChanged(): Promise<void> {
+    await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
+  }
+
   /** The heat pump's health as the dashboard widget shows it. */
   widgetState(): HealthWidgetState {
     const available = this.getAvailable();
