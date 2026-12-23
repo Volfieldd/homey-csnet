@@ -146,7 +146,6 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showOptionalReadings(readings, snapshot.elements.zones.filter((zone) => zone.parentId === indoorId));
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy, indoorId);
-    await this.triggerReadingChanges(before);
     const dhw = readings.dhwHeater === true || snapshot.elements.zones
       .some((zone) => zone.parentId === indoorId && operationStatusId(zone.operationStatus) === 'dhw_on');
     const lastContact = unitLastContact(snapshot.devices, indoorId);
@@ -155,6 +154,8 @@ export default class HeatPumpDevice extends CsnetDevice {
       on: zone.onOff === 1, scheduled: zone.timerRunning === true, temperature: zone.currentTemperature, target: zone.settingTemperature,
     } : null;
     await this.watchHealth(readings, lastContact, dhw, tank);
+    // after watchHealth, which computes the cycle readings
+    await this.triggerReadingChanges(before);
     await this.app.record(journalRow(indoorId, lastContact, dhw, readings, snapshot.elements.zones));
     await this.publishWidgetState(HEALTH_WIDGET_EVENT, this.widgetState());
     return null;
