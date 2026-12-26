@@ -24,9 +24,9 @@
     "de": "Neue Bilder der App und der Geräte sowie neue Widget-Vorschauen. Die App heißt jetzt CSNet Home."
   },
   "0.4.0": {
-    "en": "Maintenance and diagnosis: a PDF report for the technician with the recorded curves, graded anomalies with a history, long-term records, interventions and before/after comparison. Fewer false pressure and cycling alerts.",
-    "fr": "Maintenance et diagnostic : un rapport PDF pour le technicien avec les courbes enregistrées, des anomalies classées et historisées, un historique long, le suivi des interventions et la comparaison avant/après. Moins de fausses alertes de pression et de cycles.",
-    "nl": "Onderhoud en diagnose: een PDF-rapport voor de monteur met de vastgelegde grafieken, ingedeelde afwijkingen met historie, langdurige registratie, ingrepen en een vergelijking voor/na. Minder valse meldingen over druk en cycli.",
-    "de": "Wartung und Diagnose: ein PDF-Bericht für den Techniker mit den aufgezeichneten Kurven, eingestufte Auffälligkeiten mit Verlauf, Langzeitaufzeichnung, Eingriffe und Vorher-Nachher-Vergleich. Weniger Fehlalarme bei Druck und Takten."
+    "en": "Maintenance report in PDF for your technician, with the recorded curves (turn on the reading journal in the app settings). Graded anomalies with a history, interventions and before/after comparison. Fewer false pressure and short cycle alerts: some are now only logged.",
+    "fr": "Rapport de maintenance en PDF pour votre technicien, avec les courbes enregistrées (activez le journal des relevés dans les réglages de l'app). Anomalies classées et historisées, interventions et comparaison avant/après. Moins de fausses alertes de pression et de cycles : certaines sont seulement notées.",
+    "nl": "Onderhoudsrapport in PDF voor je monteur, met de vastgelegde grafieken (zet het meetlogboek aan in de app-instellingen). Ingedeelde afwijkingen met historie, ingrepen en een vergelijking voor/na. Minder valse meldingen over druk en korte cycli: sommige worden alleen nog genoteerd.",
+    "de": "Wartungsbericht als PDF für Ihren Techniker, mit den aufgezeichneten Kurven (dazu das Messprotokoll in den App-Einstellungen einschalten). Eingestufte Auffälligkeiten mit Verlauf, Eingriffe und Vorher-Nachher-Vergleich. Weniger Fehlalarme bei Druck und Takten: manche werden nur noch vermerkt."
   }
 }
