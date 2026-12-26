@@ -8,6 +8,7 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 - Heat pump: on an already added device, a reading could stop partway while applying the units, so that the values after the water flow (estimated electric power, heating curve, monitoring) were no longer updated.
 - Heat pump: the reading Flow cards now run when the **compressor starts per hour** or the **compressor run length** change (they were evaluated before the new figures were computed).
+- Heat pump: heating the hot water tank no longer raises **No heat produced** or **Water not reaching its target** by mistake (the heating circuit's outlet probe can stay cold meanwhile).
 
 ## [0.3.0] - 2026-12-23
 
