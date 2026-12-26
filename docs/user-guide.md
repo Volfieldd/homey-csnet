@@ -300,7 +300,18 @@ The default thresholds are common values for an air-to-water heat pump, not Hita
 
 **If CSNet Manager refuses the app.** The app's settings let you change the browser it announces (user agent). Leave it empty otherwise.
 
-**A reading a minute.** In the same settings, *Keep a reading a minute (90 days)* records the heat pump's readings on your Homey, one CSV file a day, to check cycle counts or compare two settings. It is off by default. Pick a day, then **Export this day**: copy the text, or download the file (the download may not work in the mobile app). Times are in UTC, values are separated by semicolons with a decimal point, and an unknown value is left empty. The file names cannot be guessed, but Homey does not ask for a sign-in on an app's files: export from the settings, and do not share a file's address. **Delete everything recorded** removes all days.
+**A reading a minute.** In the same settings, *Keep a reading a minute* records the heat pump's readings on your Homey, one CSV file a day, to check cycle counts or compare two settings. It is off by default. Pick a day, then **Export this day**: copy the text, or download the file (the download may not work in the mobile app). Times are in UTC, values are separated by semicolons with a decimal point, and an unknown value is left empty. The file names cannot be guessed, but Homey does not ask for a sign-in on an app's files: export from the settings, and do not share a file's address. **Delete everything recorded** removes all days.
+
+## Maintenance and diagnostics
+
+In the app's settings. It only reads what is recorded: nothing changes a setting of the heat pump.
+
+- **Model of the heat pump.** Choose it, and tick *I checked the nameplate* only if you did: only a confirmed model applies Hitachi's limits.
+- **Maintenance report.** Choose a period and a summary (2 pages) or a detailed report, preview it, then get the PDF or the CSV files. The report can compare two periods, the days around an intervention, two observed pump speeds or two declared setting changes (detailed report).
+- **Events and interventions.** Acknowledge and comment events; write down what was done, link it to events, and change it later.
+- **Data kept.** Days of minute readings (90 by default) and of long history (400), the space they take, and one button to delete all of it.
+
+The report holds no account or device name; your notes are printed as you write them. Everything, with each threshold and the known limits, is in [maintenance.md](maintenance.md) (French).
 
 ## Energy and COP
 

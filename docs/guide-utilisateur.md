@@ -300,7 +300,18 @@ Les seuils par défaut sont des valeurs courantes pour une pompe à chaleur air-
 
 **Si CSNet Manager refuse l'app.** Les réglages de l'app permettent de changer le navigateur annoncé (user agent). Sinon, laissez vide.
 
-**Un relevé par minute.** Dans les mêmes réglages, *Garder un relevé par minute (90 jours)* enregistre les relevés de la pompe à chaleur sur votre Homey, un fichier CSV par jour, pour vérifier le décompte des cycles ou comparer deux réglages. Désactivé par défaut. Choisissez un jour, puis **Exporter ce jour** : copiez le texte, ou téléchargez le fichier (le téléchargement peut ne pas fonctionner dans l'app mobile). Les heures sont en UTC, les valeurs séparées par des points-virgules avec un point décimal, et une valeur inconnue reste vide. Les noms de fichiers sont impossibles à deviner, mais Homey ne demande pas de connexion pour les fichiers d'une app : exportez depuis les réglages, et ne partagez pas l'adresse d'un fichier. **Supprimer tous les relevés** efface tous les jours.
+**Un relevé par minute.** Dans les mêmes réglages, *Garder un relevé par minute* enregistre les relevés de la pompe à chaleur sur votre Homey, un fichier CSV par jour, pour vérifier le décompte des cycles ou comparer deux réglages. Désactivé par défaut. Choisissez un jour, puis **Exporter ce jour** : copiez le texte, ou téléchargez le fichier (le téléchargement peut ne pas fonctionner dans l'app mobile). Les heures sont en UTC, les valeurs séparées par des points-virgules avec un point décimal, et une valeur inconnue reste vide. Les noms de fichiers sont impossibles à deviner, mais Homey ne demande pas de connexion pour les fichiers d'une app : exportez depuis les réglages, et ne partagez pas l'adresse d'un fichier. **Supprimer tous les relevés** efface tous les jours.
+
+## Maintenance et diagnostic
+
+Dans les réglages de l'application. Cette partie ne fait que lire ce qui est enregistré : aucun réglage de la pompe à chaleur n'est modifié.
+
+- **Modèle de la pompe à chaleur.** Choisissez-le et ne cochez « plaque vérifiée » que si vous l'avez lue : seul un modèle confirmé applique les limites Hitachi.
+- **Rapport de maintenance.** Choisissez une période et un résumé (2 pages) ou un rapport détaillé, regardez l'aperçu, puis récupérez le PDF ou les CSV. Le rapport détaillé peut comparer deux périodes, les jours autour d'une intervention, deux vitesses de pompe observées ou deux changements de réglage déclarés.
+- **Événements et interventions.** Acquittez et commentez les événements ; notez ce qui a été fait, associez-le à des événements et modifiez-le ensuite.
+- **Données conservées.** Jours de relevés par minute (90 par défaut) et d'historique long (400), place occupée, et un bouton pour tout supprimer.
+
+Le rapport ne contient ni compte ni nom d'appareil ; vos notes sont imprimées telles quelles. Le détail, chaque seuil et les limites connues sont dans [maintenance.md](maintenance.md).
 
 ## Énergie et COP
 

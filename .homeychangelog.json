@@ -22,5 +22,11 @@
     "fr": "Nouvelles images de l'app et des appareils, et nouveaux aperçus des widgets. L'app s'appelle désormais CSNet Home.",
     "nl": "Nieuwe afbeeldingen van de app en de apparaten en nieuwe widgetvoorbeelden. De app heet nu CSNet Home.",
     "de": "Neue Bilder der App und der Geräte sowie neue Widget-Vorschauen. Die App heißt jetzt CSNet Home."
+  },
+  "0.4.0": {
+    "en": "Maintenance and diagnosis: a PDF report for the technician with the recorded curves, graded anomalies with a history, long-term records, interventions and before/after comparison. Fewer false pressure and cycling alerts.",
+    "fr": "Maintenance et diagnostic : un rapport PDF pour le technicien avec les courbes enregistrées, des anomalies classées et historisées, un historique long, le suivi des interventions et la comparaison avant/après. Moins de fausses alertes de pression et de cycles.",
+    "nl": "Onderhoud en diagnose: een PDF-rapport voor de monteur met de vastgelegde grafieken, ingedeelde afwijkingen met historie, langdurige registratie, ingrepen en een vergelijking voor/na. Minder valse meldingen over druk en cycli.",
+    "de": "Wartung und Diagnose: ein PDF-Bericht für den Techniker mit den aufgezeichneten Kurven, eingestufte Auffälligkeiten mit Verlauf, Langzeitaufzeichnung, Eingriffe und Vorher-Nachher-Vergleich. Weniger Fehlalarme bei Druck und Takten."
   }
 }

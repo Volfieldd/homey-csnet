@@ -1,6 +1,6 @@
 {
   "id": "io.github.volfieldd.csnet",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -162,6 +162,10 @@
     "postEventComment": {
       "method": "POST",
       "path": "/events/comment"
+    },
+    "getChanges": {
+      "method": "GET",
+      "path": "/changes"
     },
     "getInterventions": {
       "method": "GET",

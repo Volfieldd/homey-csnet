@@ -4,8 +4,32 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for the thresholds, their origin and the rollback. Nothing here changes a setting of the heat pump.
+
+### Added
+
+- App settings, **Maintenance and diagnosis**: a maintenance report (short or detailed) as PDF, built on Homey from the recorded readings, with a preview and CSV exports of the events and the data.
+- **Model profiles** (Yutaki S and S Combi, R410A) with sourced figures, applied only once you have confirmed the model; an alarm catalogue with the manual's page for each code.
+- An **event log** with four levels, states, occurrences, comments and the interventions linked to it.
+- **Interventions** (refill, filter, pump speed, water law…), shown on the charts, and a before / after comparison.
+- **Longer history**: more columns in the daily journal, 15 minute summaries and daily summaries for 400 days.
+- Device settings: notifications for maintenance items, and the limits of the short cycle rule.
+
+### Changed
+
+- Monitoring messages are graded. Observations are kept in the log without a warning or a Flow; items for the next visit do not notify unless you ask.
+- Water pressure above your maximum is noted, and raised as a problem from 3 bar. A silent unit is noted after 30 minutes and raised after 2 hours.
+- A pressure drop is judged against the median of comparable earlier readings.
+- An alarm of the unit now writes a timeline notification.
+
 ### Fixed
 
+- A single high pressure reading could leave a pressure drop alert that never cleared.
+- Short cycle alerts could raise and resolve again and again.
+- A compressor start seen with the running flag on at 0 Hz was not counted.
+- The weekly anti-legionella follow-up used the values of absent tank probes.
 - Heat pump: on an already added device, a reading could stop partway while applying the units, so that the values after the water flow (estimated electric power, heating curve, monitoring) were no longer updated.
 - Heat pump: the reading Flow cards now run when the **compressor starts per hour** or the **compressor run length** change (they were evaluated before the new figures were computed).
 

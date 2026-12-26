@@ -126,6 +126,8 @@ Tried it on another setup? [Tell us how it went](https://github.com/Volfieldd/ho
 | Document | Contents |
 | --- | --- |
 | [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md) · [Gebruikershandleiding](docs/gebruikershandleiding.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
+| [Maintenance and diagnosis](docs/maintenance.md) | Alerts, thresholds, journal, PDF report, migration and rollback (French) |
+| [Maintenance references](docs/manufacturer-references.md) | The manufacturer figures used and their pages (French) |
 | [Development](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
 | [Publishing](docs/publishing.md) | How the app gets to the Homey App Store |
 | [Roadmap](docs/roadmap.md) | What comes next (French) |

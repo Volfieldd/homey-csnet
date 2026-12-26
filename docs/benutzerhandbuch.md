@@ -300,7 +300,18 @@ Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, kei
 
 **Wenn CSNet Manager die App abweist.** In den App-Einstellungen lässt sich der gemeldete Browser (User-Agent) ändern. Sonst leer lassen.
 
-**Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern (90 Tage)* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage.
+**Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage.
+
+## Wartung und Diagnose
+
+In den Einstellungen der App. Dieser Teil liest nur die Aufzeichnungen: keine Einstellung der Wärmepumpe wird geändert.
+
+- **Modell der Wärmepumpe.** Wählen Sie es und bestätigen Sie das Typenschild nur, wenn Sie es geprüft haben: nur ein bestätigtes Modell verwendet die Grenzwerte von Hitachi.
+- **Wartungsbericht.** Zeitraum sowie Zusammenfassung (2 Seiten) oder ausführlichen Bericht wählen, Vorschau ansehen, dann PDF oder CSV laden. Der ausführliche Bericht kann zwei Zeiträume, die Tage um einen Eingriff, zwei beobachtete Pumpendrehzahlen oder zwei erfasste Einstellungsänderungen vergleichen.
+- **Ereignisse und Eingriffe.** Ereignisse quittieren und kommentieren; festhalten, was getan wurde, mit Ereignissen verknüpfen und später ändern.
+- **Gespeicherte Daten.** Tage mit Minutenwerten (Standard 90) und mit Langzeitverlauf (400), belegter Platz und eine Schaltfläche, um alles zu löschen.
+
+Der Bericht enthält weder Konto noch Gerätenamen; Ihre Notizen werden wie geschrieben gedruckt. Alle Schwellen und bekannten Grenzen stehen in [maintenance.md](maintenance.md) (Französisch).
 
 ## Energie und COP
 
