@@ -23,10 +23,23 @@ Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for th
 - Water pressure above your maximum is noted, and raised as a problem from 3 bar. A silent unit is noted after 30 minutes and raised after 2 hours.
 - A pressure drop is judged against the median of comparable earlier readings.
 - An alarm of the unit now writes a timeline notification.
+- The flow trend compares the flow at the same pump speed step on earlier days; it no longer assumes that the flow follows the pump speed. It starts afresh after the update.
+- Every alarm the catalogue rates critical is a level 1 event.
+- A problem Flow card no longer runs again for a value hovering around its limit, and the card telling its end waits 15 minutes.
+- Settings changes seen are kept 400 days; how long interventions are kept can be chosen.
+- The detailed report is shorter: tighter layout, and what two charts side by side share is printed once.
 
 ### Fixed
 
 - A single high pressure reading could leave a pressure drop alert that never cleared.
+- The observed duration and median of an event no longer count the readings after the anomaly had gone; an anomaly in its confirmation delay is kept as a candidate.
+- With the recording off, the report no longer says that 15 minute means are kept.
+- The model suggestion asks to check the nameplate once.
+- **Since the last maintenance** also counts the annual maintenances declared as interventions.
+- The comparison of two pump speeds gives whole day figures (starts, run time) from the days held at one speed.
+- `<` and `>` typed in notes and comments are kept.
+- The heating curve text uses a decimal point for languages the app does not speak.
+- The report's short cycle rule follows the chosen number of starts, as the monitoring does.
 - Short cycle alerts could raise and resolve again and again.
 - A compressor start seen with the running flag on at 0 Hz was not counted.
 - The weekly anti-legionella follow-up used the values of absent tank probes.

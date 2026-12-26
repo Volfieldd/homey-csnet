@@ -13,6 +13,7 @@ Réglages de l'application (page « Maintenance et diagnostic ») :
 | Conserver un relevé par minute (journal) | oui / non | non |
 | Jours de relevés par minute | 7 à 400 | 90 |
 | Jours d'historique long (synthèses 15 min et journalières) | 7 à 400 | 400 |
+| Jours d'interventions conservées | 400 à 3650, vide = toutes | toutes |
 | Modèle de la pompe, par unité (« confirmé » après lecture de la plaque) | profils de `lib/manufacturer/profiles.ts` | générique |
 | Date du dernier entretien, par unité | date | aucune |
 | Intervalle de lecture de CSNet | 1, 2, 5 ou 10 min | 1 min |
@@ -38,7 +39,7 @@ Réglages de l'appareil « Pompe à chaleur » (surveillance). Chaque famille de
 
 - **Journal** : un fichier CSV par jour, une ligne par lecture et par pompe. Valeur inconnue = case vide, jamais 0 ; booléens 0 ou 1. Heures en UTC, séparateur `;`.
 - **Historique long** : synthèses par 15 minutes (min, moyenne, max) et une synthèse par jour terminé. Alimenté quand le journal est activé.
-- **Événements** : 400 jours après la dernière observation, 300 au plus par pompe (1 Mio en tout). **Interventions** : les 1000 dernières, sans purge par âge. **Changements observés** (vitesse de pompe, courbe de chauffe, seuils) : les 100 derniers par pompe. Événements, interventions, modèle et changements sont des réglages de l'application, tenus journal activé ou non.
+- **Événements** : 400 jours après la dernière observation, 300 au plus par pompe (1 Mio en tout). **Interventions** : les 1000 dernières ; une purge par âge n'a lieu que si une durée est choisie (400 à 3650 jours). **Changements observés** (vitesse de pompe, courbe de chauffe, seuils) : 400 jours, 1000 au plus par pompe ; la page affiche les 100 derniers. Événements, interventions, modèle et changements sont des réglages de l'application, tenus journal activé ou non.
 - **Limites de taille** : 256 Mo de journal, 200 Mo d'historique, toutes pompes. Quand une limite est atteinte, les jours les plus anciens partent avant la durée demandée (jamais le jour en cours).
 - Les fichiers sont dans un dossier de `/userdata/` au nom impossible à deviner, car Homey les sert sans authentification. Ne pas partager l'adresse d'un fichier.
 - **Supprimer toutes les données de maintenance** efface le journal, l'historique, les événements, les interventions, les changements observés et la mémoire de surveillance des appareils. Les modèles confirmés et les durées de conservation restent. L'ancien bouton **Supprimer tous les relevés** efface désormais le journal **et** l'historique long.
@@ -72,15 +73,15 @@ Niveaux :
 
 | Niveau | Sens | Effet |
 |---|---|---|
-| 1 | intervention rapide : alarmes de l'unité avec arrêt de protection (codes 26, 70, 75, 76, 83, 84, 100, 238) | alarme de l'appareil, timeline |
+| 1 | intervention rapide : alarmes de l'unité avec arrêt de protection ou défaut électrique ou frigorifique confirmé, soit les codes de gravité critique du dictionnaire et les 75 et 76 (02, 10, 26, 45, 47, 48, 61, 62, 70, 72, 75, 76, 79, 80, 81, 83, 84, 100, 238) | alarme de l'appareil, timeline |
 | 2 | règle de l'application : anomalie à contrôler | état « Problème », alarme de l'appareil, timeline |
 | 2 | les autres alarmes de l'unité | alarme de l'appareil, timeline |
 | 3 | à voir à l'entretien | état « À surveiller » ; timeline seulement avec « Notifier aussi les points pour le prochain entretien » |
 | 4 | observation | liste des événements seulement : ni état, ni widget, ni carte Flow, ni timeline |
 
-La timeline reste coupée si « Notifier dans la timeline » est désactivé. La carte Flow « Un problème a été détecté » se déclenche pour les règles de surveillance des niveaux 2 et 3, quel que soit ce réglage, et à nouveau quand un niveau monte. Les alarmes de l'unité ne changent pas l'état de surveillance et gardent leurs cartes d'alarme. Dans la timeline, une fin n'est écrite que si l'ouverture l'a été.
+La timeline reste coupée si « Notifier dans la timeline » est désactivé. La carte Flow « Un problème a été détecté » se déclenche pour les règles de surveillance des niveaux 2 et 3, quel que soit ce réglage, et à nouveau quand un niveau monte. Une anomalie qui oscille autour de son seuil ne la relance pas (pas avant 24 h au même niveau) ; la carte « Le problème est terminé » attend 15 minutes sans retour. Ce qui a été annoncé terminé puis revient et dure 1 h est annoncé de nouveau. Les alarmes de l'unité ne changent pas l'état de surveillance et gardent leurs cartes d'alarme. Dans la timeline, une fin n'est écrite que si l'ouverture l'a été.
 
-États d'un événement : actif, acquitté, résolu, non concluant. L'état « candidat » est prévu dans le modèle mais aucun contrôle ne le produit : une anomalie non confirmée n'est pas enregistrée. Sans lecture fraîche pendant 6 h, un événement ouvert devient non concluant : l'absence de données ne résout jamais rien. Le même fait qui revient moins de 7 jours après la fin ajoute un épisode au même événement. Chaque événement garde : première et dernière observation, durée observée et durée calendaire, occurrences, valeur extrême, médiane, contexte, niveau, confiance, origine, cause possible, vérifications conseillées, date et critère de résolution, commentaire, interventions liées.
+États d'un événement : candidat, actif, acquitté, résolu, non concluant. Un candidat est une anomalie dans son délai de confirmation : il n'est ni notifié, ni compté dans l'état, ni repris dans le rapport ; confirmé, il devient actif en gardant sa première observation, sinon il est supprimé. La durée observée et la médiane ne comptent que les relevés qui montrent encore l'anomalie, pas l'hystérésis ni le délai de fin. Sans lecture fraîche pendant 6 h, un événement ouvert devient non concluant : l'absence de données ne résout jamais rien. Le même fait qui revient moins de 7 jours après la fin ajoute un épisode au même événement. Chaque événement garde : première et dernière observation, durée observée et durée calendaire, occurrences, valeur extrême, médiane, contexte, niveau, confiance, origine, cause possible, vérifications conseillées, date et critère de résolution, commentaire, interventions liées.
 
 Les alarmes constructeur (code de l'unité) sont distinctes des règles de l'application : l'origine de chaque événement est indiquée. L'application ne déduit jamais un code d'alarme à partir des mesures.
 
@@ -111,14 +112,14 @@ Aucun seuil ci-dessous n'est une exigence Hitachi, sauf mention « constructeur 
 | Chauffe lente (3) | puissance insuffisante | plus de 5 K sous la consigne pendant 120 min | heuristique | à 2 K de la consigne | activation | grand froid, relance |
 | Ballon froid (3) | eau chaude non produite | 8 K sous la consigne pendant 6 h | heuristique | à 3 K de la consigne | activation | ballon éteint ou programmé exclu |
 | Cycles courts (3) | usure du compresseur | plus de 6 démarrages sur une heure | heuristique | 4 ou moins pendant 15 min, avec 45 min comptées | 6, activation | eau chaude et dégivrage non comptés ; invisible si la lecture est trop espacée |
-| Cycles courts répétés (4, puis 3) | idem | 2 h de suite à 4 démarrages ou plus, marches médianes de 10 min au plus, au moins 6 marches (proportionnel au réglage des démarrages) ; niveau 3 après 3 jours sur 14 | heuristique | 15 min sans la condition ; au niveau 3, quand les 3 jours sur 14 ne sont plus atteints et que les démarrages sont retombés | démarrages, durée, jours | 50 min exploitables par heure ; une marche plus courte que l'intervalle de lecture n'est pas vue |
+| Cycles courts répétés (4, puis 3) | idem | 2 h de suite à 4 démarrages ou plus, marches médianes de 10 min au plus, au moins 6 marches (proportionnel au réglage des démarrages, dans la surveillance comme dans le rapport) ; niveau 3 après 3 jours sur 14 | heuristique | 15 min sans la condition ; au niveau 3, quand les 3 jours sur 14 ne sont plus atteints et que les démarrages sont retombés | démarrages, durée, jours | 50 min exploitables par heure ; une marche plus courte que l'intervalle de lecture n'est pas vue |
 | Refoulement chaud (4) | compresseur sollicité | plus de 100 °C pendant 10 min | heuristique | 95 °C | 100 °C, activation | 3 épisodes en 7 jours : niveau 3 |
 | Manque de fluide (3, expérimental) | indice indirect | refoulement 50 K au-dessus de l'eau et évaporateur 14 K sous l'air, après 15 min de marche, pendant 60 min | heuristique | sous 40 K ou sous 10 K | désactivé par défaut | dépend de la météo et de l'eau ; ne prouve rien |
 | Dégivrage long (4) | évaporateur, sonde | plus de 15 min | heuristique | aucun dégivrage long pendant 3 h de suivi | activation | 3 épisodes en 7 jours : niveau 3 |
 | Dégivrages fréquents (4) | givre anormal | plus de 4 en 2 h | heuristique | 2 ou moins en 2 h | activation | dépend de l'humidité, non transmise ; 3 épisodes en 7 jours : niveau 3 |
 | Appoint électrique (3) | consommation | appoint en marche à 5 °C extérieurs ou plus pendant 60 min | heuristique | appoint arrêté, ou sous 3 °C | 5 °C, activation | relance et anti-légionelle possibles |
 | Tendance de pression (3) | fuite lente | pente des pressions basses du jour d'au moins -0,01 bar/jour sur 14 jours (5 jours au moins), 0,1 bar de chute, minimum atteint sous 60 jours | statistique | pente au-dessus de -0,005 bar/jour | activation | repart après un appoint, une purge, le vase, un incident, des radiateurs, un entretien ou une pièce |
-| Tendance de débit (3) | encrassement | débit ramené à pleine vitesse 20 % sous la semaine précédente (2 jours contre 7, 4 au moins) | statistique | moins de 10 % | activation | suppose le débit proportionnel à la vitesse ; repart après une purge, un filtre, un équilibrage, un changement de vitesse, etc. |
+| Tendance de débit (3) | encrassement | à un même palier de vitesse de pompe (pas de 5 points), débit 20 % sous les jours précédents à ce palier (2 jours contre 7, 4 au moins, sur 30 jours ; 10 relevés par jour au palier) | statistique | moins de 10 % au même palier | activation | aucune proportionnalité débit-vitesse n'est supposée : un palier sans antériorité ne dit rien ; repart après une purge, un filtre, un équilibrage, un changement de vitesse, etc. |
 | Tendance de COP (3) | rendement | 20 % sous des jours à température extérieure proche (±3 K, 4 au moins) | statistique | moins de 10 % | activation | confiance faible : consigne d'eau, usage d'eau chaude et appoint non appariés |
 
 Une observation devenue point d'entretien par répétition (niveau 3) reste affichée jusqu'à 7 jours après le dernier épisode.
@@ -167,7 +168,9 @@ Pages imprimées. TC : TCGB0146 rev.1 (12/2022). IOM : PMML0575 rev.1 (09/2021).
 
 ## Rapport
 
-Résumé (2 pages, 3 avec de longues notes) ou détaillé (sections au choix ; 11 à 13 pages sur les jeux d'essai, sans plafond). Aperçu, PDF, CSV des événements, CSV des données (lectures jusqu'à 8 jours, synthèses 15 min jusqu'à 92 jours, horaires au-delà ; totaux journaliers sur la première ligne de chaque jour). Les CSV du rapport suivent la langue : point-virgule et virgule décimale en français, néerlandais et allemand, virgule et point en anglais. Le journal, lui, garde `;` et le point. Le pied de page porte la version de l'application, du moteur d'analyse et des profils. Le nom de l'appareil, les identifiants et les comptes n'y figurent pas ; les notes saisies y figurent telles quelles. Le rapport est construit en mémoire et gardé 10 minutes (deux au plus), sans fichier écrit.
+Résumé (2 pages, 3 avec de longues notes) ou détaillé (sections au choix ; 11 pages sur le jeu d'exemple complet de 90 jours, sans plafond). Aperçu, PDF, CSV des événements, CSV des données (lectures jusqu'à 8 jours, synthèses 15 min jusqu'à 92 jours, horaires au-delà ; totaux journaliers sur la première ligne de chaque jour). Les CSV du rapport suivent la langue : point-virgule et virgule décimale en français, néerlandais et allemand ; virgule et point en anglais et pour les langues non prises en charge (même règle pour les nombres de la courbe de chauffe affichée). Le journal, lui, garde `;` et le point dans toutes les langues. Les noms de fichiers sont `CSNET_<préfixe>_<modèle>_<début>_<fin>` avec l'extension, et les CSV se terminent par le nom de leur contenu ; préfixe et suffixes suivent la langue (`Maintenance`, `events`, `data` en anglais ; `Maintenance`, `evenements`, `donnees` en français ; `Onderhoud`, `gebeurtenissen`, `gegevens` en néerlandais ; `Wartung`, `ereignisse`, `daten` en allemand).
+
+Tant que le modèle n'est pas confirmé, le rapport écrit « Probablement … » (ou la gamme, « puissance à choisir ») : aucun chiffre constructeur n'est alors appliqué. La confirmation demande d'avoir lu la plaque. Le pied de page porte la version de l'application, du moteur d'analyse et des profils. Le nom de l'appareil, les identifiants et les comptes n'y figurent pas ; les notes saisies y figurent telles quelles. Le rapport est construit en mémoire et gardé 10 minutes (deux au plus), sans fichier écrit.
 
 Comparaisons (rapport détaillé) : deux périodes, avant et après une intervention, deux vitesses de pompe observées, deux changements de réglage déclarés. La comparaison de deux « profils d'exploitation » n'existe pas : CSNet Manager n'en transmet pas. Deux heures exploitables au moins par côté.
 
@@ -217,7 +220,7 @@ Rapport détaillé (collecte, PDF et HTML), lu dans de vrais fichiers de journal
 | 90 jours | 12 s | 11 s | 172 à 174 Mo | 225 ko | 11 |
 | 1 an (90 jours de journal) | 17 à 26 s | 16 à 19 s | 172 à 176 Mo | 183 ko | 12 |
 
-La mémoire inclut Node.js et `tsx`. Une série antérieure, notée sur le même modèle de Mac, donnait des durées trois à quatre fois plus courtes (1,1 ; 3,5 ; 3,9 s) : la charge de la machine n'était pas contrôlée.
+La mémoire inclut Node.js et `tsx`. Les nombres de pages et les tailles de ce tableau ont été relevés avant le resserrement de la mise en page. Une série antérieure, notée sur le même modèle de Mac, donnait des durées trois à quatre fois plus courtes (1,1 ; 3,5 ; 3,9 s) : la charge de la machine n'était pas contrôlée.
 
 Occupation disque par pompe et par jour, lecture toutes les minutes :
 
@@ -236,6 +239,7 @@ L'installation de la nouvelle version suffit. Ce qui se passe :
 - Le journal garde ses 28 premières colonnes. Le jour de la mise à jour, la suite du jour va dans `AAAA-MM-JJ.v2.csv` ; l'export réunit les deux.
 - Si le journal est activé, les anciens jours sont résumés une fois dans l'historique long (au démarrage, en tâche de fond).
 - La conservation fixe de 90 jours devient un réglage (90 par défaut).
+- La tendance de débit repart de zéro : les jours déjà résumés ne gardaient qu'un débit ramené à pleine vitesse, et une alerte de tendance de débit en cours n'est pas reprise.
 - Les problèmes en cours sont repris : « Problème » au niveau 2, « À surveiller » au niveau 3. Ceux dont le contrôle n'est plus qu'une observation se terminent selon le critère de celle-ci (pression haute : retour sous le maximum réglé).
 - Les seuils réglés et les cartes Flow existantes sont conservés ; les nouveaux réglages prennent leur défaut.
 
@@ -266,28 +270,24 @@ Après une nouvelle mise à jour vers 0.4.0, l'import initial du journal n'est p
 
 Rapport et présentation :
 
-- Le rapport détaillé fait 11 à 13 pages sur les jeux d'essai ; la demande visait 6 à 10.
+- Le rapport détaillé complet fait 11 pages sur le jeu d'exemple ; la demande visait 6 à 10. Aller plus bas demanderait de retirer des informations ou de rendre les graphiques illisibles ; choisir moins de sections le raccourcit.
 - L'exemple de rapport PDF annoncé avec la demande n'était pas disponible : la mise en page suit sa description écrite, sans comparaison.
 - Le delta T est présenté par température extérieure et consigne d'eau, pas par vitesse de pompe ni par fréquence du compresseur.
 - Les valeurs des 15 minutes autour d'un arrêt servent à le classer ; elles ne sont ni conservées à part ni exportées.
-- La période « depuis le dernier entretien » de la page suit la date saisie avec le modèle, pas les interventions « entretien annuel » déclarées.
 
 Détection :
 
-- Les alarmes de l'unité hors de la liste du niveau 1 sont au niveau 2, y compris des protections jugées critiques par le dictionnaire (02, 45, 47, 48, 72…).
-- Pas d'état « candidat ».
 - Débit nul : observation immédiate et confirmation à la lecture suivante avec un modèle confirmé seulement (sinon après 5 min) ; la « demande de circulation » n'est pas connue, c'est la marche de la pompe qui compte.
-- La tendance de débit suppose le débit proportionnel à la vitesse de la pompe, ce que la demande excluait.
+- La tendance de débit ne compare que des jours au même palier de vitesse : après un changement de vitesse, elle se tait tant que le nouveau palier n'a pas d'antériorité.
 - La tendance de COP n'apparie que la température extérieure (pas la consigne d'eau, le mode, la pompe, la fréquence ni l'appoint).
-- Dans le rapport, un épisode de cycles courts répétés demande toujours 6 marches et compte par heures d'horloge : avec un autre réglage de démarrages, il peut différer de la surveillance.
+- Dans le rapport, les cycles courts répétés sont comptés par heures d'horloge, la surveillance sur des heures glissantes : un épisode à cheval peut différer.
 - Une lecture par minute au mieux : les protections de quelques dizaines de secondes et les cycles très courts échappent ; à 5 ou 10 min, les cycles sont mal vus.
 
 Données :
 
 - Pas d'import de l'historique Homey Insights.
-- Aucun réglage pour le glycol (les puissances calculées supposent de l'eau), la puissance des appoints (donc aucune énergie d'appoint) ni un compteur électrique dédié.
+- Aucun réglage pour le glycol : les puissances calculées supposent de l'eau, et la correction dépend du fluide et de sa concentration, que l'application ne connaît pas. Aucun pour la puissance des appoints : CSNet ne donne que marche ou arrêt et la puissance des étages n'est pas connue, donc aucune énergie d'appoint. Pas de compteur électrique dédié : lire un autre appareil Homey demanderait une autorisation supplémentaire, à décider.
 - Pas d'énergie par phase ; appoint de secours et fonctionnement bivalent non distingués ; pas d'humidité ; confort et éco non distingués.
-- La durée de conservation des interventions n'est pas réglable ; les changements de réglage observés sont limités à 100 par pompe, pas garantis 400 jours.
 - Colonnes du journal manquantes : voir plus haut.
 
 Matériel, sources, sécurité :
