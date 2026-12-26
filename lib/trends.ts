@@ -19,6 +19,11 @@ export const MAX_DAY_SAMPLES = 1_500;
 export const MIN_PUMP_SPEED = 20;
 /** A day counts for the COP when the heat pump used at least this much electricity (kWh). */
 export const MIN_COP_ELECTRICITY = 2;
+/**
+ * A day counts for the COP trend when the house needed at least this much heating (kWh):
+ * under it, the standby and the records' whole kWh weigh too much on the COP.
+ */
+export const MIN_COP_HEAT = 10;
 /** History older than this does not tell about now (days). */
 export const STALE_AFTER_DAYS = 3;
 
@@ -30,9 +35,12 @@ export const PRESSURE_TREND = {
 export const FLOW_TREND = {
   recentDays: 2, baselineDays: 7, minBaseline: 4, drop: 0.2, okDrop: 0.1,
 } as const;
-/** COP trend: the last days against earlier days at a comparable outdoor temperature. */
+/**
+ * COP trend: the last days against earlier days at a comparable outdoor temperature (±°C)
+ * and with a similar heating need (at most this many times more or less).
+ */
 export const COP_TREND = {
-  recentDays: 3, minRecent: 2, sameOutdoor: 3, minBaseline: 4, drop: 0.2, okDrop: 0.1,
+  recentDays: 3, minRecent: 2, sameOutdoor: 3, sameHeat: 1.5, minBaseline: 4, drop: 0.2, okDrop: 0.1,
 } as const;
 
 /** One day, summed up. null: nothing measured that day. */
@@ -50,9 +58,9 @@ export interface DaySummary {
   defrosts: number;
   defrostMinutes: number;
   backupMinutes: number;
-  /** kWh of the day, as CSNet records them. */
-  heat: number | null;
-  electricity: number | null;
+  /** kWh of the day for space heating alone, as CSNet records them. */
+  heatingHeat: number | null;
+  heatingElectricity: number | null;
 }
 
 /** The day in progress. */
@@ -67,8 +75,8 @@ export interface DayAccumulator {
   defrosts: number;
   defrostMinutes: number;
   backupMinutes: number;
-  heat: number | null;
-  electricity: number | null;
+  heatingHeat: number | null;
+  heatingElectricity: number | null;
   /** The previous sample, for the time it stands for. */
   last: { time: number; compressor: boolean | null; defrosting: boolean | null; backup: boolean | null; outdoor: number | null } | null;
 }
@@ -92,9 +100,9 @@ export interface TrendSample {
   compressorRunning: boolean | null;
   defrosting: boolean | null;
   backupHeater: boolean | null;
-  /** kWh of the day so far (CSNet's energy records). */
-  heatToday: number | null;
-  electricityToday: number | null;
+  /** kWh of the day so far for space heating alone (CSNet's energy records). */
+  heatingHeatToday: number | null;
+  heatingElectricityToday: number | null;
 }
 
 /** What a trend says: as a health check's verdict. */
@@ -136,8 +144,8 @@ function newDay(day: string): DayAccumulator {
     defrosts: 0,
     defrostMinutes: 0,
     backupMinutes: 0,
-    heat: null,
-    electricity: null,
+    heatingHeat: null,
+    heatingElectricity: null,
     last: null,
   };
 }
@@ -162,8 +170,8 @@ export function summarize(day: DayAccumulator): DaySummary {
     defrosts: day.defrosts,
     defrostMinutes: Math.round(day.defrostMinutes),
     backupMinutes: Math.round(day.backupMinutes),
-    heat: day.heat,
-    electricity: day.electricity,
+    heatingHeat: day.heatingHeat,
+    heatingElectricity: day.heatingElectricity,
   };
 }
 
@@ -202,8 +210,8 @@ export function recordTrend(state: TrendState, sample: TrendSample): TrendState 
     next.flows = keep(day.flows, round((sample.flow * 100) / sample.pumpSpeed, 1));
   }
   // the last figures of the day are its totals
-  if (sample.heatToday !== null) next.heat = sample.heatToday;
-  if (sample.electricityToday !== null) next.electricity = sample.electricityToday;
+  if (sample.heatingHeatToday !== null) next.heatingHeat = sample.heatingHeatToday;
+  if (sample.heatingElectricityToday !== null) next.heatingElectricity = sample.heatingElectricityToday;
   next.last = {
     time: sample.time,
     compressor: sample.compressorRunning,
@@ -285,16 +293,20 @@ export function flowTrend(history: readonly DaySummary[], today: string): TrendV
   };
 }
 
-/** COP of a day, or null when it used too little electricity to tell. */
+/** COP of a day's space heating, or null when the day had too little of it to tell. */
 export function dayCop(day: DaySummary): number | null {
-  if (day.heat === null || day.electricity === null || day.electricity < MIN_COP_ELECTRICITY) return null;
-  return day.heat / day.electricity;
+  const { heatingHeat, heatingElectricity } = day;
+  if (heatingHeat === null || heatingElectricity === null) return null;
+  if (heatingHeat < MIN_COP_HEAT || heatingElectricity < MIN_COP_ELECTRICITY) return null;
+  return heatingHeat / heatingElectricity;
 }
 
 /**
- * The heat pump makes less heat per kWh than on earlier days at a comparable outdoor
- * temperature: dirty outdoor coil, refrigerant short, a fan or a valve failing, or new
- * settings (a higher water temperature).
+ * The heat pump heats the house with less heat per kWh than on earlier days at a comparable
+ * outdoor temperature and with a similar heating need: dirty outdoor coil, refrigerant
+ * short, a fan or a valve failing, or new settings (a higher water temperature). Hot water,
+ * cooling and the pool have their own COP: counted in, the end of the heating season would
+ * read as a fault.
  */
 export function copTrend(history: readonly DaySummary[], today: string): TrendVerdict {
   const days = recent(history, today).filter((item) => dayCop(item) !== null && item.outdoor !== null);
@@ -303,8 +315,12 @@ export function copTrend(history: readonly DaySummary[], today: string): TrendVe
   if (last.length < COP_TREND.minRecent) return NONE;
   const outdoor = last.reduce((sum, item) => sum + item.outdoor!, 0) / last.length;
   const cop = last.reduce((sum, item) => sum + dayCop(item)!, 0) / last.length;
+  const need = last.reduce((sum, item) => sum + item.heatingHeat!, 0) / last.length;
   const lastDays = new Set(last.map((item) => item.day));
-  const comparable = days.filter((item) => !lastDays.has(item.day) && Math.abs(item.outdoor! - outdoor) <= COP_TREND.sameOutdoor);
+  // the standby weighs more when there is little to heat: compare like with like
+  const comparable = days.filter((item) => !lastDays.has(item.day)
+    && Math.abs(item.outdoor! - outdoor) <= COP_TREND.sameOutdoor
+    && item.heatingHeat! >= need / COP_TREND.sameHeat && item.heatingHeat! <= need * COP_TREND.sameHeat);
   if (comparable.length < COP_TREND.minBaseline) return NONE;
   const reference = median(comparable.map((item) => dayCop(item)!))!;
   if (reference <= 0) return NONE;
@@ -321,6 +337,12 @@ export function copTrend(history: readonly DaySummary[], today: string): TrendVe
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const numberOrNull = (value: unknown) => (finite(value) ? value : null);
 const count = (value: unknown) => (finite(value) && value >= 0 ? value : 0);
+
+/** Whether stored trends date from when a day's COP counted every use, hot water included. */
+export function countedEveryUse(value: unknown): boolean {
+  const history = typeof value === 'object' && value !== null ? (value as Record<string, unknown>).history : null;
+  return Array.isArray(history) && history.some((day) => typeof day === 'object' && day !== null && 'heat' in day);
+}
 
 /** The trends read back from the device store; anything malformed is left out. */
 export function storedTrends(value: unknown): TrendState {
@@ -340,8 +362,8 @@ export function storedTrends(value: unknown): TrendState {
       defrosts: count(record.defrosts),
       defrostMinutes: count(record.defrostMinutes),
       backupMinutes: count(record.backupMinutes),
-      heat: numberOrNull(record.heat),
-      electricity: numberOrNull(record.electricity),
+      heatingHeat: numberOrNull(record.heatingHeat),
+      heatingElectricity: numberOrNull(record.heatingElectricity),
     }];
   }).sort((a, b) => a.day.localeCompare(b.day)).slice(-TREND_DAYS) : [];
 
@@ -360,8 +382,8 @@ export function storedTrends(value: unknown): TrendState {
       defrosts: count(record.defrosts),
       defrostMinutes: count(record.defrostMinutes),
       backupMinutes: count(record.backupMinutes),
-      heat: numberOrNull(record.heat),
-      electricity: numberOrNull(record.electricity),
+      heatingHeat: numberOrNull(record.heatingHeat),
+      heatingElectricity: numberOrNull(record.heatingElectricity),
       // the time between the save and the restart is not counted
       last: null,
     };

@@ -220,7 +220,7 @@ The app watches the heat pump at every reading and tells you when it does not wo
 | Backup heater in mild weather | Backup heater on for an hour while the outdoor temperature is above a limit (5 °C) | To watch | Heat pump not coping, backup heater set to start too early |
 | Water pressure slowly falling | The lowest daily pressure falls steadily (0.07 bar a week or more) and would reach the lowest pressure within 60 days | To watch | Small leak, dripping safety valve, expansion vessel to recharge |
 | Water flow falling | 20 % less water at the same pump speed than the week before | To watch | Filter or strainer clogging up, air, sludge |
-| Efficiency falling | Daily COP of the last days 20 % under earlier days at the same outdoor temperature (±3 °C) | To watch | Dirty outdoor coil, refrigerant, fan or valve, new settings |
+| Efficiency falling | Daily space heating COP of the last days 20 % under earlier days at the same outdoor temperature (±3 °C) and with a similar heating need. Hot water, cooling, the pool and days with less than 10 kWh of heating are left out | To watch | Dirty outdoor coil, refrigerant, fan or valve, new settings |
 
 How it works:
 
@@ -229,7 +229,7 @@ How it works:
 - **Defrosting and cooling** do not count as heating.
 - **When a problem ends.** The pressure must climb a little above the minimum (0.05 bar); after a drop, it must come back near its value before the drop. Heating must make at least 2 °C between outgoing and return water again.
 - Problems in progress are kept when the app restarts: they are not raised a second time.
-- **Trends over the days.** At midnight the app sums up the day: the lowest water pressure (near the coldest water, so expansion does not hide a leak), the flow the pump would move at full speed, the COP of the day, the average outdoor temperature, the running time, the defrosts and the backup heater's minutes. 45 days are kept on the Homey. The pressure trend needs 5 days, the flow trend 6 days, the COP trend 2 recent days and 4 earlier days at the same outdoor temperature: these checks start after the first days. The pressure trend tells in how many days the pressure will reach the lowest pressure at the present pace.
+- **Trends over the days.** At midnight the app sums up the day: the lowest water pressure (near the coldest water, so expansion does not hide a leak), the flow the pump would move at full speed, the day's COP for space heating, the average outdoor temperature, the running time, the defrosts and the backup heater's minutes. 45 days are kept on the Homey. The pressure trend needs 5 days, the flow trend 6 days, the COP trend 2 recent days and 4 earlier days at the same outdoor temperature with a similar heating need, all with at least 10 kWh of heating: these checks start after the first days. The pressure trend tells in how many days the pressure will reach the lowest pressure at the present pace.
 - **Refrigerant values are rough.** The refrigerant shortage check uses simple gaps between temperatures that also depend on the weather and the water temperature: it is off by default; turn it on to try it, and tell us what you see.
 
 **Being told**

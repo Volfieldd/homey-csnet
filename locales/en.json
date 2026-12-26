@@ -147,7 +147,7 @@
     },
     "cop_trend": {
       "title": "Efficiency falling",
-      "message": "Over the last days the COP was __cop__, against __reference__ on earlier days at about __outdoor__ outside (-__drop__ %). Clean the outdoor coil; if the water temperature settings did not change, have the unit checked."
+      "message": "Over the last days the COP for space heating was __cop__, against __reference__ on earlier days at about __outdoor__ outside (-__drop__ %). Clean the outdoor coil; if the water temperature settings did not change, have the unit checked."
     },
     "dhw_cold": {
       "title": "Hot water not reaching its target",
