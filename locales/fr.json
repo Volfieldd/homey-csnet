@@ -147,7 +147,7 @@
     },
     "cop_trend": {
       "title": "Rendement en baisse",
-      "message": "Ces derniers jours le COP était de __cop__, contre __reference__ les jours précédents par environ __outdoor__ dehors (-__drop__ %). Nettoyez la batterie extérieure ; si les réglages de température d'eau n'ont pas changé, faites contrôler l'unité."
+      "message": "Ces derniers jours le COP du chauffage était de __cop__, contre __reference__ les jours précédents par environ __outdoor__ dehors (-__drop__ %). Nettoyez la batterie extérieure ; si les réglages de température d'eau n'ont pas changé, faites contrôler l'unité."
     },
     "dhw_cold": {
       "title": "Ballon sous sa consigne",

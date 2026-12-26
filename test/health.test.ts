@@ -373,8 +373,8 @@ describe('checkHealth: compressor, defrosts, backup heater', () => {
       defrosts: 0,
       defrostMinutes: 0,
       backupMinutes: 0,
-      heat: null,
-      electricity: null,
+      heatingHeat: null,
+      heatingElectricity: null,
     }));
     const result = run(emptyHealthState(), 0, 0, { history, today: '2026-12-16' });
     assert.deepEqual(checks(result.raised), ['pressure_trend']);

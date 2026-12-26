@@ -14,7 +14,7 @@ import {
   HEALTH_VALUE_QUANTITIES, type HealthIssue, type HealthSample, type HealthState,
 } from '../../lib/health.js';
 import {
-  emptyTrendState, recordTrend, storedTrends, type TrendState,
+  countedEveryUse, emptyTrendState, recordTrend, storedTrends, type TrendState,
 } from '../../lib/trends.js';
 import {
   alarmUnit, indoorUnitById, unitLastContact, unitReadings, type UnitReadings, type HeatingCurve,
@@ -79,6 +79,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   private trends: TrendState = emptyTrendState();
   private trendsSavedAt = 0;
   private cyclesSavedAt = 0;
+  /** Today's space heating alone, from the last energy records read, for the efficiency trend. */
+  private heatingToday: EnergyAmounts | null = null;
   /** The circuits' heating curves of the last reading, to show again in other units. */
   private curves: Array<{ capability: string; curve: HeatingCurve | null; circuit: boolean }> = [];
   /** Water pressure (bar) and flow (L/min) of the last reading, to show again in other units. */
@@ -97,8 +99,15 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.ensureCapability('alarm_problem', true);
     await this.ensureCapability('csnet_health', true);
     await this.ensureCapability('csnet_health_text', true);
-    this.health = { ...emptyHealthState(), active: storedIssues(this.getStoreValue('health')), cycles: storedCycles(this.getStoreValue(CYCLES_STORE)) };
-    this.trends = storedTrends(this.getStoreValue(TRENDS_STORE));
+    const active = storedIssues(this.getStoreValue('health'));
+    const trends = this.getStoreValue(TRENDS_STORE);
+    // raised when the COP counted hot water too: its days are not kept, it could not end by itself
+    if (active.cop_trend && countedEveryUse(trends)) {
+      delete active.cop_trend;
+      await this.setStoreValue('health', active).catch((err) => this.error('Could not keep the health state', err));
+    }
+    this.health = { ...emptyHealthState(), active, cycles: storedCycles(this.getStoreValue(CYCLES_STORE)) };
+    this.trends = storedTrends(trends);
   }
 
   /** Count this poll in today's summary; save it at a new day and every TRENDS_SAVE_MS. */
@@ -115,8 +124,8 @@ export default class HeatPumpDevice extends CsnetDevice {
       compressorRunning: readings.compressorRunning,
       defrosting: readings.defrosting,
       backupHeater: readings.backupHeater,
-      heatToday: this.currentValue<number>('csnet_heat_today'),
-      electricityToday: this.currentValue<number>('csnet_electricity_today'),
+      heatingHeatToday: this.heatingToday?.heat ?? null,
+      heatingElectricityToday: this.heatingToday?.electricity ?? null,
     });
     if (this.trends.history.length !== days || time - this.trendsSavedAt >= TRENDS_SAVE_MS) {
       this.trendsSavedAt = time;
@@ -479,6 +488,7 @@ export default class HeatPumpDevice extends CsnetDevice {
 
     const zero: EnergyAmounts = { electricity: 0, heat: 0 };
     const day = summary.today ?? zero;
+    this.heatingToday = summary.todayHeating ?? zero;
     const month = summary.month ?? zero;
     await this.show('csnet_electricity_today', day.electricity);
     await this.show('csnet_heat_today', day.heat);

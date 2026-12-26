@@ -220,7 +220,7 @@ Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nic
 | Zuheizer bei mildem Wetter | Zuheizer eine Stunde an, während die Außentemperatur über einer Grenze liegt (5 °C) | Beobachten | Wärmepumpe schafft es nicht, Zuheizer zu früh eingestellt |
 | Wasserdruck sinkt langsam | Der niedrigste Druck jedes Tages sinkt stetig (0,07 bar pro Woche oder mehr) und würde in weniger als 60 Tagen den niedrigsten Druck erreichen | Beobachten | Kleines Leck, tropfendes Sicherheitsventil, Ausdehnungsgefäß nachfüllen |
 | Durchfluss sinkt | 20 % weniger Wasser bei gleicher Pumpendrehzahl als in der Vorwoche | Beobachten | Filter oder Schlammabscheider setzt sich zu, Luft, Schlamm |
-| Effizienz sinkt | Tages-COP der letzten Tage 20 % unter dem früherer Tage bei vergleichbarer Außentemperatur (±3 °C) | Beobachten | Verschmutztes Außenregister, Kältemittel, Lüfter oder Ventil, neue Einstellungen |
+| Effizienz sinkt | Täglicher Heiz-COP der letzten Tage 20 % unter dem früherer Tage bei vergleichbarer Außentemperatur (±3 °C) und ähnlichem Heizbedarf. Warmwasser, Kühlen, Pool und Tage mit weniger als 10 kWh Heizwärme zählen nicht mit | Beobachten | Verschmutztes Außenregister, Kältemittel, Lüfter oder Ventil, neue Einstellungen |
 
 So funktioniert es:
 
@@ -229,7 +229,7 @@ So funktioniert es:
 - **Abtauen und Kühlen** zählen nicht als Heizen.
 - **Wann ein Problem endet.** Der Druck muss etwas über das Minimum steigen (0,05 bar). Nach einem Abfall muss er wieder in die Nähe seines Werts vor dem Abfall kommen. Beim Heizen müssen wieder mindestens 2 °C zwischen Vor- und Rücklauf liegen.
 - Aktuelle Probleme bleiben beim Neustart der App erhalten: Sie werden nicht ein zweites Mal gemeldet.
-- **Trends über mehrere Tage.** Um Mitternacht fasst die App den Tag zusammen: den niedrigsten Wasserdruck (beim kältesten Wasser, damit die Ausdehnung kein Leck verdeckt), den Durchfluss, den die Pumpe bei voller Drehzahl hätte, den COP des Tages, die mittlere Außentemperatur, die Laufzeit, die Abtauungen und die Minuten des Zuheizers. 45 Tage werden auf dem Homey gespeichert. Der Drucktrend braucht 5 Tage, der Durchflusstrend 6 Tage, der COP-Trend 2 neue Tage und 4 frühere Tage bei vergleichbarer Außentemperatur: diese Prüfungen beginnen nach den ersten Tagen. Der Drucktrend sagt, in wie vielen Tagen der Druck beim jetzigen Tempo den niedrigsten Druck erreicht.
+- **Trends über mehrere Tage.** Um Mitternacht fasst die App den Tag zusammen: den niedrigsten Wasserdruck (beim kältesten Wasser, damit die Ausdehnung kein Leck verdeckt), den Durchfluss, den die Pumpe bei voller Drehzahl hätte, den Heiz-COP des Tages, die mittlere Außentemperatur, die Laufzeit, die Abtauungen und die Minuten des Zuheizers. 45 Tage werden auf dem Homey gespeichert. Der Drucktrend braucht 5 Tage, der Durchflusstrend 6 Tage, der COP-Trend 2 neue Tage und 4 frühere Tage bei vergleichbarer Außentemperatur und ähnlichem Heizbedarf, alle mit mindestens 10 kWh Heizwärme: diese Prüfungen beginnen nach den ersten Tagen. Der Drucktrend sagt, in wie vielen Tagen der Druck beim jetzigen Tempo den niedrigsten Druck erreicht.
 - **Die Werte des Kältekreises sind grob.** Die Prüfung auf Kältemittelmangel nutzt einfache Temperaturabstände, die auch vom Wetter und der Wassertemperatur abhängen: sie ist standardmäßig aus; schalten Sie sie zum Ausprobieren ein und sagen Sie uns, was Sie beobachten.
 
 **Benachrichtigt werden**

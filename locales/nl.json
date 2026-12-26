@@ -147,7 +147,7 @@
     },
     "cop_trend": {
       "title": "Rendement daalt",
-      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
+      "message": "De afgelopen dagen was de COP van de verwarming __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
     },
     "dhw_cold": {
       "title": "Boiler haalt zijn doeltemperatuur niet",

@@ -220,7 +220,7 @@ De app controleert de warmtepomp bij elke uitlezing en laat je weten als hij nie
 | Bijverwarming bij zacht weer | Bijverwarming een uur aan terwijl de buitentemperatuur boven een grens ligt (5 °C) | In de gaten houden | Warmtepomp redt het niet, bijverwarming staat te vroeg ingesteld |
 | Waterdruk daalt langzaam | De laagste druk van elke dag daalt gestaag (0,07 bar per week of meer) en zou binnen 60 dagen de laagste druk bereiken | In de gaten houden | Klein lek, druppelend overdrukventiel, expansievat dat opgepompt moet worden |
 | Waterdebiet daalt | 20 % minder water bij dezelfde pompsnelheid dan de week ervoor | In de gaten houden | Filter of vuilafscheider slibt dicht, lucht, slib |
-| Rendement daalt | Dag-COP van de laatste dagen 20 % lager dan op eerdere dagen bij vergelijkbare buitentemperatuur (±3 °C) | In de gaten houden | Vuile buitenunit, koudemiddel, ventilator of klep, nieuwe instellingen |
+| Rendement daalt | Dag-COP van de verwarming van de laatste dagen 20 % lager dan op eerdere dagen bij vergelijkbare buitentemperatuur (±3 °C) en een vergelijkbare warmtevraag. Warm water, koelen, zwembad en dagen met minder dan 10 kWh verwarming tellen niet mee | In de gaten houden | Vuile buitenunit, koudemiddel, ventilator of klep, nieuwe instellingen |
 
 Hoe het werkt:
 
@@ -229,7 +229,7 @@ Hoe het werkt:
 - **Ontdooien en koelen** tellen niet als verwarmen.
 - **Wanneer een probleem voorbij is.** De druk moet iets boven het minimum uitkomen (0,05 bar); na een daling moet hij terug in de buurt van de waarde van vóór de daling. Bij verwarmen moet er weer minstens 2 °C verschil zijn tussen aanvoer- en retourwater.
 - Lopende problemen blijven bewaard als de app herstart: ze worden geen tweede keer gemeld.
-- **Trends over meerdere dagen.** Om middernacht vat de app de dag samen: de laagste waterdruk (bij het koudste water, zodat uitzetting geen lek verbergt), het debiet dat de pomp op volle snelheid zou geven, de COP van de dag, de gemiddelde buitentemperatuur, de looptijd, de ontdooibeurten en de minuten bijverwarming. 45 dagen worden op de Homey bewaard. De druktrend heeft 5 dagen nodig, de debiettrend 6 dagen, de COP-trend 2 recente dagen en 4 eerdere dagen bij vergelijkbare buitentemperatuur: deze controles beginnen na de eerste dagen. De druktrend vertelt over hoeveel dagen de druk in het huidige tempo de laagste druk bereikt.
+- **Trends over meerdere dagen.** Om middernacht vat de app de dag samen: de laagste waterdruk (bij het koudste water, zodat uitzetting geen lek verbergt), het debiet dat de pomp op volle snelheid zou geven, de COP van de verwarming van de dag, de gemiddelde buitentemperatuur, de looptijd, de ontdooibeurten en de minuten bijverwarming. 45 dagen worden op de Homey bewaard. De druktrend heeft 5 dagen nodig, de debiettrend 6 dagen, de COP-trend 2 recente dagen en 4 eerdere dagen bij vergelijkbare buitentemperatuur en warmtevraag, allemaal met minstens 10 kWh verwarming: deze controles beginnen na de eerste dagen. De druktrend vertelt over hoeveel dagen de druk in het huidige tempo de laagste druk bereikt.
 - **De waarden van het koudemiddelcircuit zijn grof.** De controle op koudemiddeltekort gebruikt eenvoudige temperatuurverschillen die ook van het weer en de watertemperatuur afhangen: hij staat standaard uit; zet hem aan om het te proberen, en laat ons weten wat je ziet.
 
 **Op de hoogte blijven**

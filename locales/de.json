@@ -147,7 +147,7 @@
     },
     "cop_trend": {
       "title": "Effizienz sinkt",
-      "message": "In den letzten Tagen lag der COP bei __cop__, gegenüber __reference__ an früheren Tagen bei etwa __outdoor__ draußen (-__drop__ %). Außenregister reinigen; wurden die Wassertemperaturen nicht geändert, das Gerät prüfen lassen."
+      "message": "In den letzten Tagen lag der Heiz-COP bei __cop__, gegenüber __reference__ an früheren Tagen bei etwa __outdoor__ draußen (-__drop__ %). Außenregister reinigen; wurden die Wassertemperaturen nicht geändert, das Gerät prüfen lassen."
     },
     "dhw_cold": {
       "title": "Speicher unter Sollwert",
