@@ -5,7 +5,9 @@ import { inflateSync } from 'node:zlib';
 
 import { buildReport } from '../lib/report/build.js';
 import { zoneOf } from '../lib/report/chartData.js';
-import { collect, parseDigest, limitsOf } from '../lib/report/collect.js';
+import {
+  collect, parseDigest, limitsOf, shortCyclingConfig,
+} from '../lib/report/collect.js';
 import { comparisonDays, planComparison } from '../lib/report/compare.js';
 import { csvCell } from '../lib/report/csv.js';
 import type { Block, ChartSpec, ReportModel } from '../lib/report/model.js';
@@ -329,14 +331,28 @@ describe('report contents', () => {
     assert.ok(!short.model.sections.at(-1)!.blocks.some((block) => block.kind === 'table'), 'no figures without data');
   });
 
-  it('keeps long accented notes, without markup or control characters', async () => {
+  it('prints < and > as typed, escaped in the HTML', async () => {
+    const { model } = await report(made(3), 3, { note: 'Pression < 1 bar avant appoint, >2 après' });
+    assert.ok(textOf(model).includes('Pression < 1 bar avant appoint, >2'));
+    assert.ok(renderHtml(model).includes('Pression &lt; 1 bar avant appoint, &gt;2'));
+    assert.ok(pdfText(renderPdf(model)).includes('Pression < 1 bar'));
+  });
+
+  it('needs as many short runs as the starts limit asks, as the monitoring does', () => {
+    assert.equal(shortCyclingConfig(undefined).runs, 6);
+    assert.equal(shortCyclingConfig({ startsPerHour: 4, medianRunMinutes: 10 }).runs, 6);
+    assert.equal(shortCyclingConfig({ startsPerHour: 8, medianRunMinutes: 10 }).runs, 12);
+  });
+
+  it('keeps long accented notes: markup escaped, control characters removed', async () => {
     const note = `Écart à vérifier : « départ trop chaud » ${'été œuvre '.repeat(150)}\n<script>alert(1)</script>\u0007`.slice(0, 2000);
     const sources = made(3);
     const { model } = await report(sources, 3, { note, technicianNote: note });
     const text = textOf(model);
     assert.ok(text.includes('Écart à vérifier') && text.includes('œuvre'));
-    assert.ok(!text.includes('<script') && !text.includes('\\u0007'));
+    assert.ok(!text.includes('\\u0007'));
     assert.ok(!renderHtml(model).includes('<script>alert'));
+    assert.ok(renderHtml(model).includes('&lt;script&gt;alert'));
     assert.ok(renderPdf(model).length > 1000);
   });
 

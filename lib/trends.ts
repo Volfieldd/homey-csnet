@@ -1,9 +1,11 @@
 /*
  * Slow trends of the heat pump, day by day: what a single poll cannot show. Each day is
- * summed up (lowest water pressure, flow at full pump speed, COP, outdoor temperature,
+ * summed up (lowest water pressure, flow at each pump speed, COP, outdoor temperature,
  * running time, defrosts, backup heater) and the last weeks are compared to tell a
  * fault coming: a pressure that goes down a little every day (a slow leak), a flow that
- * falls (a filter clogging up), a COP that drops at the same outdoor temperature.
+ * falls at the same pump speed (a filter clogging up), a COP that drops at the same
+ * outdoor temperature. The flow is never taken as proportional to the pump speed: only
+ * readings of the same speed step are set against each other.
  *
  * Everything here is pure: the device gives a sample and the state, and keeps the state
  * in its store.
@@ -17,6 +19,10 @@ export const MAX_SAMPLE_MS = 15 * 60_000;
 export const MAX_DAY_SAMPLES = 1_500;
 /** The pump must run at least this fast for the flow to say something about the circuit (%). */
 export const MIN_PUMP_SPEED = 20;
+/** The width of a pump speed step (points of %): flows are compared within one step. */
+export const SPEED_STEP = 5;
+/** A day says something about a speed step from this many readings. */
+export const MIN_STEP_READINGS = 10;
 /** A day counts for the COP when the heat pump used at least this much electricity (kWh). */
 export const MIN_COP_ELECTRICITY = 2;
 /** History older than this does not tell about now (days). */
@@ -26,14 +32,26 @@ export const STALE_AFTER_DAYS = 3;
 export const PRESSURE_TREND = {
   days: 14, minDays: 5, slope: -0.01, okSlope: -0.005, minFall: 0.1, horizonDays: 60,
 } as const;
-/** Flow trend: the last days against the week before. */
+/**
+ * Flow trend, at one speed step: the last days that used it against the earlier ones,
+ * none older than `withinDays`.
+ */
 export const FLOW_TREND = {
-  recentDays: 2, baselineDays: 7, minBaseline: 4, drop: 0.2, okDrop: 0.1,
+  recentDays: 2, baselineDays: 7, minBaseline: 4, withinDays: 30, drop: 0.2, okDrop: 0.1,
 } as const;
 /** COP trend: the last days against earlier days at a comparable outdoor temperature. */
 export const COP_TREND = {
   recentDays: 3, minRecent: 2, sameOutdoor: 3, minBaseline: 4, drop: 0.2, okDrop: 0.1,
 } as const;
+
+/** The flow of a day at one pump speed step. */
+export interface StepFlow {
+  /** The step (%), a multiple of SPEED_STEP. */
+  speed: number;
+  /** L/min, the median of the readings. */
+  flow: number;
+  readings: number;
+}
 
 /** One day, summed up. null: nothing measured that day. */
 export interface DaySummary {
@@ -41,8 +59,8 @@ export interface DaySummary {
   day: string;
   /** bar: the 10th percentile, near the coldest water (pressure follows temperature). */
   pressureLow: number | null;
-  /** L/min the pump would move at full speed: median of flow x 100 / pump speed. */
-  flowAtFullSpeed: number | null;
+  /** The flow at each pump speed step held long enough, slowest first. */
+  flows: StepFlow[];
   /** °C, time-weighted. */
   outdoor: number | null;
   compressorMinutes: number;
@@ -59,7 +77,8 @@ export interface DaySummary {
 export interface DayAccumulator {
   day: string;
   pressures: number[];
-  flows: number[];
+  /** By speed step. */
+  flows: Record<string, number[]>;
   outdoorSum: number;
   outdoorMinutes: number;
   compressorMinutes: number;
@@ -128,7 +147,7 @@ function newDay(day: string): DayAccumulator {
   return {
     day,
     pressures: [],
-    flows: [],
+    flows: {},
     outdoorSum: 0,
     outdoorMinutes: 0,
     compressorMinutes: 0,
@@ -151,11 +170,14 @@ function keep(values: number[], value: number, max = MAX_DAY_SAMPLES): number[] 
 /** The summary of a finished day. */
 export function summarize(day: DayAccumulator): DaySummary {
   const pressureLow = percentile(day.pressures, 0.1);
-  const flow = median(day.flows);
+  const flows = Object.entries(day.flows)
+    .filter(([, values]) => values.length >= MIN_STEP_READINGS)
+    .map(([speed, values]): StepFlow => ({ speed: Number(speed), flow: round(median(values)!, 1), readings: values.length }))
+    .sort((a, b) => a.speed - b.speed);
   return {
     day: day.day,
     pressureLow: pressureLow === null ? null : round(pressureLow),
-    flowAtFullSpeed: flow === null ? null : round(flow, 1),
+    flows,
     outdoor: day.outdoorMinutes > 0 ? round(day.outdoorSum / day.outdoorMinutes, 1) : null,
     compressorMinutes: Math.round(day.compressorMinutes),
     starts: day.starts,
@@ -199,7 +221,8 @@ export function recordTrend(state: TrendState, sample: TrendSample): TrendState 
 
   if (sample.pressure !== null) next.pressures = keep(day.pressures, sample.pressure);
   if (sample.flow !== null && sample.pumpRunning !== false && sample.pumpSpeed !== null && sample.pumpSpeed >= MIN_PUMP_SPEED) {
-    next.flows = keep(day.flows, round((sample.flow * 100) / sample.pumpSpeed, 1));
+    const step = Math.round(sample.pumpSpeed / SPEED_STEP) * SPEED_STEP;
+    next.flows = { ...day.flows, [step]: keep(day.flows[step] ?? [], sample.flow) };
   }
   // the last figures of the day are its totals
   if (sample.heatToday !== null) next.heat = sample.heatToday;
@@ -264,28 +287,49 @@ export function pressureTrend(history: readonly DaySummary[], today: string, pre
   };
 }
 
+/** The last days and the earlier ones at one speed step, or null when they cannot tell. */
+function atStep(days: readonly DaySummary[], today: string, speed: number, frozen: number | undefined) {
+  const seen = days.flatMap((item) => {
+    const found = item.flows.find((entry) => entry.speed === speed);
+    return found ? [{ day: item.day, ...found }] : [];
+  });
+  const last = seen.slice(-FLOW_TREND.recentDays);
+  if (last.length < FLOW_TREND.recentDays) return null;
+  if (daysBetween(last[last.length - 1]!.day, today) > STALE_AFTER_DAYS
+    || daysBetween(last[0]!.day, today) > STALE_AFTER_DAYS + FLOW_TREND.recentDays) return null;
+  const before = seen.slice(-FLOW_TREND.recentDays - FLOW_TREND.baselineDays, -FLOW_TREND.recentDays)
+    .filter((item) => daysBetween(item.day, today) <= FLOW_TREND.withinDays);
+  if (frozen === undefined && before.length < FLOW_TREND.minBaseline) return null;
+  const reference = frozen ?? median(before.map((item) => item.flow))!;
+  if (reference <= 0) return null;
+  return {
+    speed, reference, now: median(last.map((item) => item.flow))!, readings: last.reduce((sum, item) => sum + item.readings, 0),
+  };
+}
+
 /**
- * The circuit lets less water through at the same pump speed than the week before: a
- * filter or a strainer clogging up, air, sludge.
+ * The circuit lets less water through than on earlier days at the same pump speed step: a
+ * filter or a strainer clogging up, air, sludge. Judged at the step most used lately among
+ * those with enough earlier days; without one, nothing is said.
  *
- * `frozen`: the reference of a problem already raised. It is compared with instead of the
- * week before, which would otherwise absorb the fault and end the warning by itself.
+ * `frozen`: the reference and speed step of a problem already raised. It is compared with
+ * instead of the earlier days, which would otherwise absorb the fault and end the warning
+ * by itself. While that step is not used, it cannot tell.
  */
-export function flowTrend(history: readonly DaySummary[], today: string, frozen?: number): TrendVerdict {
-  const days = recent(history, today).filter((item) => item.flowAtFullSpeed !== null);
-  const last = days.slice(-FLOW_TREND.recentDays);
-  const before = days.slice(-FLOW_TREND.recentDays - FLOW_TREND.baselineDays, -FLOW_TREND.recentDays);
-  if (last.length < FLOW_TREND.recentDays) return NONE;
-  if (frozen === undefined && before.length < FLOW_TREND.minBaseline) return NONE;
-  if (daysBetween(last[last.length - 1]!.day, today) > STALE_AFTER_DAYS) return NONE;
-  const now = median(last.map((item) => item.flowAtFullSpeed!))!;
-  const reference = frozen ?? median(before.map((item) => item.flowAtFullSpeed!))!;
-  if (reference <= 0) return NONE;
-  const drop = 1 - now / reference;
+export function flowTrend(history: readonly DaySummary[], today: string, frozen?: { reference: number; speed: number }): TrendVerdict {
+  const days = recent(history, today);
+  const steps = frozen ? [frozen.speed] : [...new Set(days.flatMap((item) => item.flows.map((entry) => entry.speed)))];
+  const [best] = steps
+    .flatMap((speed) => atStep(days, today, speed, frozen?.reference) ?? [])
+    .sort((a, b) => b.readings - a.readings || b.speed - a.speed);
+  if (!best) return NONE;
+  const drop = 1 - best.now / best.reference;
   return {
     hit: drop >= FLOW_TREND.drop,
     ok: drop < FLOW_TREND.okDrop,
-    values: { flow: round(now, 1), reference: round(reference, 1), drop: Math.round(drop * 100) },
+    values: {
+      flow: round(best.now, 1), reference: round(best.reference, 1), drop: Math.round(drop * 100), speed: best.speed,
+    },
   };
 }
 
@@ -346,7 +390,11 @@ export function storedTrends(value: unknown): TrendState {
     return [{
       day: record.day as string,
       pressureLow: numberOrNull(record.pressureLow),
-      flowAtFullSpeed: numberOrNull(record.flowAtFullSpeed),
+      // days of an earlier version hold a flow brought to full speed: not comparable, left out
+      flows: (Array.isArray(record.flows) ? record.flows : []).flatMap((entry): StepFlow[] => {
+        const { speed, flow, readings } = (typeof entry === 'object' && entry !== null ? entry : {}) as Record<string, unknown>;
+        return finite(speed) && finite(flow) && finite(readings) ? [{ speed, flow, readings }] : [];
+      }),
       outdoor: numberOrNull(record.outdoor),
       compressorMinutes: count(record.compressorMinutes),
       starts: count(record.starts),
@@ -365,7 +413,9 @@ export function storedTrends(value: unknown): TrendState {
     day = {
       ...newDay(record.day as string),
       pressures: numbers(record.pressures),
-      flows: numbers(record.flows),
+      flows: Object.fromEntries(Object.entries(
+        typeof record.flows === 'object' && record.flows !== null && !Array.isArray(record.flows) ? record.flows : {},
+      ).filter(([step]) => Number(step) >= MIN_PUMP_SPEED && Number(step) <= 100).map(([step, values]) => [step, numbers(values)])),
       outdoorSum: numberOrNull(record.outdoorSum) ?? 0,
       outdoorMinutes: count(record.outdoorMinutes),
       compressorMinutes: count(record.compressorMinutes),

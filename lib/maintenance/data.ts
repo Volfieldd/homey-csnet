@@ -12,7 +12,7 @@ import {
   RESOLVED_QUIET_MS, storedEvents, type EventContext, type EventStore, type MonitoringEvent,
 } from '../monitoring/events.js';
 import {
-  detectChanges, emptyObservedState, removeIntervention, saveIntervention, storedInterventions, type Intervention,
+  detectChanges, emptyObservedState, pruneInterventions, removeIntervention, saveIntervention, storedInterventions, type Intervention,
   type ObservedChange, type ObservedSample, type ObservedState,
 } from '../monitoring/interventions.js';
 
@@ -37,7 +37,9 @@ export const SAVE_EVERY_MS = 10 * 60_000;
 const SAVE_LAST_DATA_MS = 3_600_000;
 /** Past this, the oldest closed events go. */
 export const MAX_EVENTS_BYTES = 1024 * 1024;
-export const MAX_OBSERVED_CHANGES = 100;
+/** Observed settings changes are kept this long, within a count that only guards the size. */
+export const OBSERVED_CHANGE_AGE_MS = 400 * 86_400_000;
+export const MAX_OBSERVED_CHANGES = 1000;
 
 /** Something to tell the user. */
 export interface Notice {
@@ -245,6 +247,12 @@ export class MaintenanceData {
     this.link(id, []);
   }
 
+  /** Delete the interventions older than the retention chosen; null: none. */
+  pruneInterventions(days: number | null): void {
+    const kept = new Set(pruneInterventions(this.list, this.now(), days).map((item) => item.id));
+    for (const { id } of this.list) if (!kept.has(id)) this.removeIntervention(id);
+  }
+
   /** Make the events `ids`, and only them, refer to an intervention. */
   private link(intervention: string, ids: readonly string[]): void {
     this.events = {
@@ -275,7 +283,8 @@ export class MaintenanceData {
   observe(unit: number, sample: ObservedSample): ObservedChange[] {
     const before = this.observed[unit] ?? { state: emptyObservedState(), changes: [] };
     const { state, changes } = detectChanges(before.state, sample);
-    this.observed[unit] = { state, changes: [...before.changes, ...changes].slice(-MAX_OBSERVED_CHANGES) };
+    const kept = [...before.changes, ...changes].filter((change) => sample.time - change.time <= OBSERVED_CHANGE_AGE_MS);
+    this.observed[unit] = { state, changes: kept.slice(-MAX_OBSERVED_CHANGES) };
     this.saveObserved();
     return changes;
   }

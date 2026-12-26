@@ -306,6 +306,36 @@ describe('the journal and the history', () => {
   });
 });
 
+describe('retention of interventions and observed changes', () => {
+  const DAY = 86_400_000;
+
+  it('keeps interventions for good unless a retention is chosen', async (context) => {
+    const { maintenance, settings } = await setup(context);
+    const add = (days: number) => maintenance.postIntervention({ unit: UNIT, type: 'refill', time: NOW - days * DAY });
+    add(900);
+    add(100);
+    await maintenance.applyRetention();
+    assert.equal(maintenance.data.interventionsOf(UNIT).length, 2);
+    assert.equal((await maintenance.state()).retention.interventionDays, null);
+    // under the least allowed: brought up to it
+    settings.values.set('retention_intervention_days', 30);
+    await maintenance.applyRetention();
+    assert.equal((await maintenance.state()).retention.interventionDays, 400);
+    assert.deepEqual(maintenance.data.interventionsOf(UNIT).map((item) => NOW - item.time), [100 * DAY]);
+  });
+
+  it('keeps observed settings changes 400 days, more than a hundred of them', () => {
+    const data = new MaintenanceData(memory(), () => NOW);
+    const see = (time: number, flowMin: number) => data.observe(UNIT, {
+      time, pumpSpeed: null, pumpRunning: null, thresholds: { flowMin },
+    });
+    for (let i = 0; i < 200; i += 1) see(NOW + i * MINUTE, i);
+    assert.equal(data.observedChanges(UNIT).length, 199);
+    see(NOW + 401 * DAY, 999);
+    assert.equal(data.observedChanges(UNIT).length, 1);
+  });
+});
+
 describe('the settings page\'s routes', () => {
   const period = { from: '2026-01-01', to: '2026-01-15' };
 

@@ -31,7 +31,7 @@ function day(date: string, change: Partial<DaySummary> = {}): DaySummary {
   return {
     day: date,
     pressureLow: null,
-    flowAtFullSpeed: null,
+    flows: [],
     outdoor: null,
     compressorMinutes: 0,
     starts: 0,
@@ -67,7 +67,7 @@ describe('trend helpers', () => {
 });
 
 describe('recordTrend', () => {
-  it('sums up a day: lowest pressure, flow at full speed, running time, starts, defrosts', () => {
+  it('sums up a day: lowest pressure, flow at each pump speed, running time, starts, defrosts', () => {
     let state: TrendState = emptyTrendState();
     for (let minute = 0; minute < 24 * 60; minute += 1) {
       const hour = Math.floor(minute / 60);
@@ -89,7 +89,7 @@ describe('recordTrend', () => {
     const summary = state.history[0]!;
     assert.equal(summary.day, '2026-12-16');
     assert.equal(summary.pressureLow, 1.2);
-    assert.equal(summary.flowAtFullSpeed, 30.5);
+    assert.deepEqual(summary.flows, [{ speed: 60, flow: 18.3, readings: 1440 }]);
     assert.equal(summary.outdoor, 5);
     assert.equal(summary.compressorMinutes, 24 * 45);
     assert.equal(summary.starts, 23);
@@ -110,7 +110,7 @@ describe('recordTrend', () => {
   it('leaves out the flow of a stopped or slow pump', () => {
     let state = recordTrend(emptyTrendState(), sample(0, { pumpRunning: false }));
     state = recordTrend(state, sample(1, { pumpSpeed: 10 }));
-    assert.deepEqual(state.current?.flows, []);
+    assert.deepEqual(state.current?.flows, {});
   });
 
   it('keeps 45 days and ignores a clock going back', () => {
@@ -162,26 +162,53 @@ describe('pressureTrend', () => {
 });
 
 describe('flowTrend', () => {
-  it('warns when the flow at full pump speed falls a fifth below the week before', () => {
-    const history = days(9, (index) => ({ flowAtFullSpeed: index < 7 ? 30 : 23 }));
+  const at = (speed: number, flow: number, readings = 600) => ({ speed, flow, readings });
+
+  it('warns when the flow at one pump speed falls a fifth below the earlier days at it', () => {
+    const history = days(9, (index) => ({ flows: [at(75, index < 7 ? 30 : 23)] }));
     const verdict = flowTrend(history, TODAY);
     assert.equal(verdict.hit, true);
-    assert.deepEqual(verdict.values, { flow: 23, reference: 30, drop: 23 });
+    assert.deepEqual(verdict.values, {
+      flow: 23, reference: 30, drop: 23, speed: 75,
+    });
   });
 
-  it('keeps the frozen reference instead of absorbing the fault into the week before', () => {
-    // 30 L/min, then 22 for good: two weeks later the week before is 22 too
-    const history = days(20, (index) => ({ flowAtFullSpeed: index < 7 ? 30 : 22 }));
+  it('does not take a change of pump speed for a fault, whatever the flow does with it', () => {
+    // 100 % then 60 %: the flow falls by half, which is not proportional to the speed either
+    const history = days(12, (index) => ({ flows: [index < 8 ? at(100, 40) : at(60, 20)] }));
+    assert.equal(flowTrend(history, TODAY).hit, null, 'no earlier days at 60 %: it says nothing');
+    // back and forth between two speeds: each is compared with itself
+    const mixed = days(16, (index) => ({ flows: [index % 2 ? at(100, 40) : at(60, 20)] }));
+    assert.equal(flowTrend(mixed, TODAY).ok, true);
+  });
+
+  it('keeps the frozen reference and speed instead of absorbing the fault', () => {
+    // 30 L/min, then 22 for good: two weeks later the earlier days are at 22 too
+    const history = days(20, (index) => ({ flows: [at(75, index < 7 ? 30 : 22)] }));
     assert.equal(flowTrend(history, TODAY).ok, true, 'without it the fault hides itself');
-    const verdict = flowTrend(history, TODAY, 30);
+    const frozen = { reference: 30, speed: 75 };
+    const verdict = flowTrend(history, TODAY, frozen);
     assert.equal(verdict.ok, false);
     assert.equal(verdict.hit, true);
-    assert.equal(flowTrend(days(20, () => ({ flowAtFullSpeed: 29 })), TODAY, 30).ok, true);
+    assert.equal(flowTrend(days(20, () => ({ flows: [at(75, 29)] })), TODAY, frozen).ok, true);
+    assert.equal(flowTrend(days(20, () => ({ flows: [at(85, 22)] })), TODAY, frozen).ok, null, 'another speed cannot tell');
   });
 
-  it('accepts small changes and needs a week to compare with', () => {
-    assert.equal(flowTrend(days(9, (index) => ({ flowAtFullSpeed: index < 7 ? 30 : 28 })), TODAY).hit, false);
-    assert.equal(flowTrend(days(5, (index) => ({ flowAtFullSpeed: index < 3 ? 30 : 20 })), TODAY).hit, null);
+  it('accepts small changes, needs earlier days, and forgets the ones too old', () => {
+    assert.equal(flowTrend(days(9, (index) => ({ flows: [at(75, index < 7 ? 30 : 28)] })), TODAY).hit, false);
+    assert.equal(flowTrend(days(5, (index) => ({ flows: [at(75, index < 3 ? 30 : 20)] })), TODAY).hit, null);
+    const old = days(40, (index) => {
+      if (index < 7) return { flows: [at(75, 30)] };
+      return index >= 38 ? { flows: [at(75, 20)] } : {};
+    });
+    assert.equal(flowTrend(old, TODAY).hit, null);
+  });
+
+  it('judges the speed most used lately among those it can compare', () => {
+    const history = days(10, (index) => ({
+      flows: [at(60, 20, 30), at(85, index < 8 ? 36 : 24, 900)],
+    }));
+    assert.equal(flowTrend(history, TODAY).values.speed, 85);
   });
 });
 
@@ -220,5 +247,24 @@ describe('copTrend', () => {
     assert.equal(dayCop(day(TODAY, { heat: 3, electricity: 1 })), null);
     const history = days(20, () => ({ outdoor: 5, heat: 3, electricity: 1 }));
     assert.equal(copTrend(history, TODAY).hit, null);
+  });
+});
+
+describe('flow by pump speed step', () => {
+  it('keeps the steps apart, drops those hardly held, and reads them back', () => {
+    let state: TrendState = emptyTrendState();
+    for (let minute = 0; minute < 60; minute += 1) {
+      state = recordTrend(state, sample(minute, minute < 40 ? { pumpSpeed: 74, flow: 30 } : { pumpSpeed: 100, flow: 37 }));
+    }
+    state = recordTrend(state, sample(60, { pumpSpeed: 85, flow: 33 }));
+    assert.deepEqual(Object.keys(storedTrends(JSON.parse(JSON.stringify(state))).current!.flows), ['75', '85', '100']);
+    assert.deepEqual(summarize(state.current!).flows, [{ speed: 75, flow: 30, readings: 40 }, { speed: 100, flow: 37, readings: 20 }]);
+  });
+
+  it('reads an earlier version\u2019s days, without their flow brought to full speed', () => {
+    const stored = storedTrends({ history: [{ day: '2026-12-10', flowAtFullSpeed: 30, pressureLow: 1.4 }], current: { day: '2026-12-11', flows: [30, 31] } });
+    assert.deepEqual(stored.history[0]!.flows, []);
+    assert.equal(stored.history[0]!.pressureLow, 1.4);
+    assert.deepEqual(stored.current!.flows, {});
   });
 });

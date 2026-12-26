@@ -223,3 +223,25 @@ describe('a whole reading of the heat pump', () => {
     assert.deepEqual([...store.keys()], []);
   });
 });
+
+describe('heating curve text', () => {
+  it('writes its decimals as the report does, also for a language the app does not speak', async () => {
+    // eslint-disable-next-line node/no-unsupported-features/es-syntax
+    const { default: HeatPumpDevice } = await import('../drivers/heatpump/device.js');
+    for (const [language, expected] of [['en', '40.5'], ['sv', '40.5'], ['fr', '40,5'], ['de', '40,5']] as const) {
+      let shown = '';
+      const device = Object.create(HeatPumpDevice.prototype) as Record<string, unknown>;
+      Object.defineProperty(device, 'units', { value: METRIC_UNITS });
+      Object.assign(device, {
+        homey: { __: (key: string) => key, i18n: { getLanguage: () => language } },
+        showOptional: async () => false,
+        show: async (_id: string, value: string) => {
+          shown = value;
+        },
+      });
+      const showCurve = device.showCurve as (...args: unknown[]) => Promise<void>;
+      await showCurve.call(device, 'csnet_curve', { type: 'fixed', fixed: 40.5, ecoOffset: 0 }, true);
+      assert.ok(shown.includes(expected), `${language}: ${shown}`);
+    }
+  });
+});

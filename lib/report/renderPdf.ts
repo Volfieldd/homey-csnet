@@ -5,7 +5,9 @@
  * goes on repeats its header. A section meant for one page gives way, in this order, on
  * the height of its charts, its writing lines, then the length of its findings.
  */
-import { layoutChart, offsetShapes } from './charts.js';
+import {
+  captionParts, layoutChart, offsetShapes, type ChartCaption,
+} from './charts.js';
 import { fitText, textWidth, wrapText } from './fonts.js';
 import { ITEM_FIELDS, THEME } from './model.js';
 import type {
@@ -177,7 +179,7 @@ function headingChunk(value: string, level: 1 | 2): Chunk {
   const height = lines.length * step;
   if (level === 1) shapes.push(rule(MARGIN, height + 2, MARGIN + CONTENT_WIDTH, THEME.blue, 1.2));
   return {
-    height: height + (level === 1 ? 6 : 1), shapes, gap: level === 1 ? 14 : 8, keepWithNext: true,
+    height: height + (level === 1 ? 6 : 1), shapes, gap: level === 1 ? 10 : 6, keepWithNext: true,
   };
 }
 
@@ -359,7 +361,7 @@ function tableChunks(table: Extract<Block, { kind: 'table' }>, model: ReportMode
     const anchors = { left: 'start', right: 'end', center: 'middle' } as const;
     const anchor = anchors[column.align ?? 'left'];
     const at = { start: column.x + 4, end: column.x + column.w - 4, middle: column.x + column.w / 2 }[anchor];
-    return block(lines, at, y, 8, 9.5, { ...options, anchor });
+    return block(lines, at, y, 8, 9, { ...options, anchor });
   };
   const heads = columns.map((column) => wrapText(column.label, column.w - 8, 8, true));
   const headHeight = Math.max(1, ...heads.map((lines) => lines.length)) * 9.5 + 5;
@@ -375,18 +377,18 @@ function tableChunks(table: Extract<Block, { kind: 'table' }>, model: ReportMode
 
   const chunks: Chunk[] = [{ ...header, gap: 6, keepWithNext: table.rows.length > 0 }];
   // A row taller than a page goes on in a row of its own.
-  const perChunk = Math.floor((maxHeight - continued.height - 5) / 9.5);
+  const perChunk = Math.floor((maxHeight - continued.height - 5) / 9);
   table.rows.forEach((row, index) => {
     const cells = columns.map((column, i) => wrapText(row[i] ?? model.labels.unknown, column.w - 8, 8));
     const count = Math.max(1, ...cells.map((lines) => lines.length));
     for (let from = 0; from < count; from += perChunk) {
-      const height = Math.min(perChunk, count - from) * 9.5 + 4.5;
+      const height = Math.min(perChunk, count - from) * 9 + 3;
       chunks.push({
         height,
         repeat: index > 0 || from > 0 ? continued : undefined,
         shapes: [
           ...(index % 2 === 1 ? [rect(MARGIN, 0, CONTENT_WIDTH, height, THEME.background)] : []),
-          ...columns.flatMap((column, i) => cell(column, cells[i]!.slice(from, from + perChunk), 9.5)),
+          ...columns.flatMap((column, i) => cell(column, cells[i]!.slice(from, from + perChunk), 8.5)),
           rule(MARGIN, height, MARGIN + CONTENT_WIDTH),
         ],
       });
@@ -523,10 +525,10 @@ function fitted(entry: ChartBlock, fit: Fit): ChartBlock['chart'] {
   return { ...chart, height: height - fit.shrink * (fit.shrink > 0 ? height - minHeight : height * CHART_GROWTH) };
 }
 
-/** A chart as one stack of shapes, its left edge at x. */
-function stacked(entry: ChartBlock, x: number, width: number, model: ReportModel, fit: Fit): Chunk {
+/** Slices as one stack of shapes, its left edge at x. */
+function stack(parts: ReturnType<typeof layoutChart>, x: number): Chunk {
   let height = 0;
-  const shapes = layoutChart(fitted(entry, fit), width, model).flatMap((part) => {
+  const shapes = parts.flatMap((part) => {
     const moved = offsetShapes(part.shapes, x, height);
     height += part.height;
     return moved;
@@ -534,10 +536,26 @@ function stacked(entry: ChartBlock, x: number, width: number, model: ReportModel
   return { height, shapes };
 }
 
+/** Two charts in two columns; what both say of their legend and data is printed once below. */
 function sideBySide(first: ChartBlock, second: ChartBlock, model: ReportModel, fit: Fit): Chunk {
-  const a = stacked(first, MARGIN, HALF_WIDTH, model, fit);
-  const b = stacked(second, MARGIN + HALF_WIDTH + COLUMN_SPACE, HALF_WIDTH, model, fit);
-  return { height: Math.max(a.height, b.height), shapes: [...a.shapes, ...b.shapes], gap: 11 };
+  const captions = [first, second].map((entry) => {
+    const caption: ChartCaption = { legend: new Map(), facts: [] };
+    layoutChart(fitted(entry, fit), HALF_WIDTH, model, undefined, caption);
+    return caption;
+  });
+  const [one, other] = captions as [ChartCaption, ChartCaption];
+  const common: ChartCaption = {
+    legend: new Map([...one.legend].filter(([label]) => other.legend.has(label))),
+    facts: one.facts.filter((fact) => other.facts.includes(fact)),
+  };
+  const without = new Set([...common.legend.keys(), ...common.facts]);
+  const a = stack(layoutChart(fitted(first, fit), HALF_WIDTH, model, without), MARGIN);
+  const b = stack(layoutChart(fitted(second, fit), HALF_WIDTH, model, without), MARGIN + HALF_WIDTH + COLUMN_SPACE);
+  const height = Math.max(a.height, b.height);
+  const below = stack(captionParts(common, CONTENT_WIDTH), MARGIN);
+  return {
+    height: height + below.height, shapes: [...a.shapes, ...b.shapes, ...offsetShapes(below.shapes, 0, height)], gap: 7,
+  };
 }
 
 function blockChunks(entry: Block, model: ReportModel, maxHeight: number, fit: Fit): Chunk[] {
@@ -570,7 +588,7 @@ function blockChunks(entry: Block, model: ReportModel, maxHeight: number, fit: F
       const height = parts.reduce((sum, part) => sum + part.height, 0);
       // In one piece when a page can hold it; else the plot, then its legend line by line.
       const chunks = parts.map((part, i) => ({ ...part, keepWithNext: i < parts.length - 1 && (height <= maxHeight || i === 0) }));
-      chunks[0]!.gap = 11;
+      chunks[0]!.gap = 7;
       return chunks;
     }
     case 'checklist':
@@ -637,9 +655,11 @@ function sectionChunks(section: ReportSection, model: ReportModel, maxHeight: nu
       i += 1;
     } else {
       const made = blockChunks(entry, model, maxHeight, fit);
-      // what introduces a table goes with it
+      // what introduces a table, or the whole section, goes with it
       const last = made.length - 1;
-      if (entry.kind === 'paragraph' && last >= 0 && blocks.slice(i + 1).find((after) => after.kind !== 'paragraph')?.kind === 'table') {
+      const introduces = blocks.slice(0, i).every((before) => before.kind === 'paragraph')
+        || blocks.slice(i + 1).find((after) => after.kind !== 'paragraph')?.kind === 'table';
+      if (entry.kind === 'paragraph' && last >= 0 && next && introduces) {
         made[last] = { ...made[last]!, keepWithNext: true };
       }
       chunks.push(...made);

@@ -290,7 +290,7 @@ const APPLICATION_REFERENCES: Reference[] = [
   application('app.pressure_trend.slope', 'Fall of the daily low pressure', PRESSURE_TREND.slope, 'bar/day', 'STATISTICAL_DEVIATION'),
   application('app.pressure_trend.fall', 'Total fitted fall needed', PRESSURE_TREND.minFall, 'bar', 'STATISTICAL_DEVIATION'),
   application('app.pressure_trend.horizon', 'Minimum would be reached within this long', PRESSURE_TREND.horizonDays, 'days', 'STATISTICAL_DEVIATION'),
-  application('app.flow_trend.drop', 'Flow at full pump speed under its own recent baseline by this much', percent(FLOW_TREND.drop), '%', 'STATISTICAL_DEVIATION'),
+  application('app.flow_trend.drop', 'Flow under that of earlier days at the same pump speed step by this much', percent(FLOW_TREND.drop), '%', 'STATISTICAL_DEVIATION'),
   application('app.cop_trend.drop', 'COP under its own baseline at comparable outdoor temperature by this much', percent(COP_TREND.drop), '%', 'STATISTICAL_DEVIATION'),
 ];
 

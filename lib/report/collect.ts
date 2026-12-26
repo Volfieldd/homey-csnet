@@ -244,7 +244,12 @@ function establishedFlow(series: Series, range: Limits['flowRange']): RangeAggre
 }
 
 /** The analysis' short cycle rule with the user's limits. */
-export const shortCyclingConfig = (chosen: ReportSources['shortCycling']) => ({ ...SHORT_CYCLING, ...chosen });
+export const shortCyclingConfig = (chosen: ReportSources['shortCycling']) => ({
+  ...SHORT_CYCLING,
+  ...chosen,
+  // as the monitoring: the complete runs needed follow the starts limit, 6 at 4 an hour
+  ...(chosen ? { runs: Math.round((chosen.startsPerHour * SHORT_CYCLING.runs) / SHORT_CYCLING.startsPerHour) } : {}),
+});
 
 /** The digest of a day as reports judge it. */
 export function reportDigest(samples: readonly Sample[], options: DigestOptions, limits: Limits, series = buildSeries(samples, options)): Digest {

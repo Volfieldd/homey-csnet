@@ -144,7 +144,7 @@
     },
     "flow_trend": {
       "title": "Durchfluss sinkt",
-      "message": "Bei gleicher Pumpendrehzahl lässt der Kreis __drop__ % weniger Wasser durch als in der Vorwoche (__flow__ bei voller Drehzahl, vorher __reference__). Filter oder Schlammabscheider des Heizkreises reinigen und entlüften."
+      "message": "Bei gleicher Pumpendrehzahl (__speed__ %) lässt der Kreis __drop__ % weniger Wasser durch als an früheren Tagen (__flow__, vorher __reference__). Filter oder Schlammabscheider des Heizkreises reinigen und entlüften."
     },
     "cop_trend": {
       "title": "Effizienz sinkt",
@@ -342,12 +342,13 @@
         "dates_order": "Das erste Datum darf nicht nach dem zweiten liegen.",
         "dates_future": "Der Zeitraum kann nicht in der Zukunft enden.",
         "too_long": "Ein Zeitraum umfasst höchstens __max__ Tage.",
-        "no_maintenance": "Datum der letzten Wartung unter Modell der Wärmepumpe angeben.",
+        "no_maintenance": "Datum der letzten Wartung unter Modell der Wärmepumpe angeben oder eine Jahreswartung erfassen.",
         "no_section": "Mindestens einen Abschnitt wählen.",
         "no_intervention": "Einen Eingriff für den Vergleich wählen.",
         "window": "Verglichene Tage: eine ganze Zahl von 1 bis __max__.",
         "speeds": "Zwei verschiedene Drehzahlen von 1 bis 100 angeben.",
         "intervention_date": "Ein Datum angeben, das nicht in der Zukunft liegt.",
+        "intervention_retention": "Aufbewahrung der Eingriffe: eine ganze Zahl von __min__ bis __max__ Tagen, oder leer.",
         "retention": "Aufbewahrte Tage: ganze Zahlen von __min__ bis __max__.",
         "changes": "Wählen Sie zwei Einstellungsänderungen an verschiedenen Tagen, beide vor heute."
       },
@@ -411,6 +412,7 @@
         "size": "__mb__ MB",
         "journal_days": "Tage mit Minutenwerten aufbewahren (7 bis 400)",
         "history_days": "Tage Langzeitverlauf aufbewahren (7 bis 400)",
+        "intervention_days": "Tage, die erfasste Eingriffe aufbewahrt werden (400 bis 3650; leer: alle bleiben)",
         "retention_hint": "Ältere Daten werden endgültig gelöscht. Ein kleinerer Wert entfernt die Tage darüber hinaus.",
         "save": "Aufbewahrung speichern",
         "delete": "Alle Wartungsdaten löschen",
@@ -1101,7 +1103,7 @@
           "one": "__n__ Tag nur mit Viertelstundenwerten: dafür keine Starts, Stopps oder Dauern gezählt",
           "other": "__n__ Tage nur mit Viertelstundenwerten: dafür keine Starts, Stopps oder Dauern gezählt"
         },
-        "journal_off": "Das Minutenprotokoll ist ausgeschaltet",
+        "journal_off": "Das Minutenprotokoll ist ausgeschaltet: Es wird nichts aufgezeichnet",
         "values": "Die Werte stammen von CSNet Manager; elektrische Leistung und Heizleistung sind Schätzungen der App, keine Messungen"
       },
       "hydraulic": {
@@ -1199,7 +1201,7 @@
       },
       "comparison": {
         "none": "Für diesen Bericht wurde kein Vergleich angefordert.",
-        "pump_speed": "Pumpenstufe __first__ (vorher) gegen __second__ (nachher) im Berichtszeitraum.",
+        "pump_speed": "Pumpenstufe __first__ (vorher) gegen __second__ (nachher) im Berichtszeitraum. Starts, Laufzeiten, Stillstände, Laufanteil, Energie, COP und Außentemperatur stammen aus den ganzen Tagen auf einer Stufe (mindestens 90 % ihres eingeschwungenen Heizbetriebs).",
         "intervention": "__type__ vom __date__: vorher (__before__) gegen nachher (__after__), der Tag selbst ausgenommen.",
         "periods": "Vorher: __before__. Nachher: __after__.",
         "samples": {
@@ -1295,7 +1297,7 @@
         "quarter": "Viertelstundenwerte"
       },
       "availability": {
-        "journal_off": "Das Protokoll ist aus: Neue Tage haben nur Viertelstundenwerte, ohne Taktzählung.",
+        "journal_off": "Das Protokoll ist aus: Es wird kein Messwert aufgezeichnet. Der Bericht enthält nur, was vorher aufgezeichnet wurde.",
         "no_data": "Keine Daten in diesem Zeitraum.",
         "summaries": "Manche Tage sind älter als das Protokoll: Die Grafiken nutzen Viertelstundenwerte.",
         "no_cycles": "Tage ohne gespeicherte Zusammenfassung haben keine gezählten Starts, Stopps oder Dauern.",
@@ -1514,8 +1516,8 @@
   "maintenance": {
     "alarm_title": "Alarm __code__",
     "suggestion": {
-      "probable": "Wahrscheinlich __name__: bitte auf dem Typenschild prüfen",
-      "series": "__series__: die Leistung laut Typenschild wählen"
+      "probable": "Wahrscheinlich __name__",
+      "series": "__series__, Leistung noch zu wählen"
     },
     "error": {
       "unit": "Wählen Sie eine Wärmepumpe dieser App.",

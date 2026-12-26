@@ -14,6 +14,7 @@ import { decodeCode, displayCode } from '../alarm.js';
 import {
   levelOf, type HealthCheck, type HealthIssue, type HealthResult,
 } from '../health.js';
+import { ALARM_CATALOG } from '../manufacturer/alarmCatalog.js';
 import type { Confidence, RuleOrigin } from '../manufacturer/types.js';
 import { median } from '../trends.js';
 
@@ -70,14 +71,16 @@ export interface MonitoringEvent {
   variant: string | null;
   firstSeen: number;
   lastSeen: number;
-  /** Time covered by readings that showed it; the calendar duration is longer. */
+  /** Time covered by readings that met the condition; the calendar duration is longer. */
   observedMs: number;
+  /** Whether the latest reading met it (absent: it did). */
+  lastMet?: boolean;
   occurrences: number;
   episodes: EventEpisode[];
   /** Whether the worst value is the lowest or the highest; null: nothing measured. */
   extremum: 'min' | 'max' | null;
   extreme: number | null;
-  /** Measured values, thinned out when full, for the median. */
+  /** Values of the readings that met the condition, thinned out when full, for the median. */
   samples: number[];
   context: EventContext;
   /** Translation keys. */
@@ -116,6 +119,11 @@ export interface Observation {
   nativeCode?: number | null;
   /** Not confirmed yet. */
   candidate?: boolean;
+  /**
+   * false: the record stays open but this reading does not meet the condition, so it
+   * counts neither in the observed duration nor in the values.
+   */
+  met?: boolean;
   value?: number | null;
   extremum?: 'min' | 'max' | null;
   context?: EventContext;
@@ -181,12 +189,22 @@ export function observeEvent(store: EventStore, observation: Observation): Event
   const {
     unit, code, time, level,
   } = observation;
-  const value = observation.value ?? null;
+  const met = observation.met !== false;
+  const value = met ? observation.value ?? null : null;
   const extremum = observation.extremum ?? null;
   const reopened = store.events
     .filter((event) => event.unit === unit && event.code === code && !isOpen(event) && time - (event.resolvedAt ?? event.lastSeen) < REOPEN_MS)
     .sort((a, b) => b.lastSeen - a.lastSeen)[0] ?? null;
-  const found = openEvent(store, unit, code) ?? reopened;
+  let base = store;
+  let open = openEvent(store, unit, code);
+  // confirmed, and it was here lately: it comes back to that record, not to the candidate
+  if (open?.state === 'CANDIDATE' && !observation.candidate && reopened) {
+    base = { version: 1, events: store.events.filter((event) => event.id !== open!.id) };
+    open = null;
+  }
+  // a candidate never touches a closed record, nor one already confirmed
+  if (observation.candidate && open && open.state !== 'CANDIDATE') return { store, change: 'none', event: open };
+  const found = open ?? (observation.candidate ? null : reopened);
 
   if (!found) {
     const event: MonitoringEvent = {
@@ -203,6 +221,7 @@ export function observeEvent(store: EventStore, observation: Observation): Event
       firstSeen: time,
       lastSeen: time,
       observedMs: 0,
+      lastMet: met,
       occurrences: 1,
       episodes: [{ start: time, end: null, extreme: value }],
       extremum,
@@ -219,7 +238,7 @@ export function observeEvent(store: EventStore, observation: Observation): Event
       notifiedAt: null,
       resolvedToldAt: null,
     };
-    return { store: replace(store, event), change: 'opened', event };
+    return { store: replace(base, event), change: 'opened', event };
   }
   if (time < found.lastSeen) return { store, change: 'none', event: found };
 
@@ -247,7 +266,9 @@ export function observeEvent(store: EventStore, observation: Observation): Event
     reference: observation.reference ?? found.reference,
     variant: observation.variant ?? found.variant,
     lastSeen: time,
-    observedMs: found.observedMs + (!again && !resumed && step <= (observation.maxGapMs ?? DEFAULT_GAP_MS) ? step : 0),
+    observedMs: found.observedMs + (met && found.lastMet !== false && !again && !resumed
+      && step <= (observation.maxGapMs ?? DEFAULT_GAP_MS) ? step : 0),
+    lastMet: met,
     occurrences: found.occurrences + (again ? 1 : 0),
     episodes,
     extremum: found.extremum ?? extremum,
@@ -261,9 +282,9 @@ export function observeEvent(store: EventStore, observation: Observation): Event
     notifiedLevel: renotify ? null : found.notifiedLevel,
   };
   let change: EventChange = 'updated';
-  if (again) change = 'opened';
+  if (again || (found.state === 'CANDIDATE' && !observation.candidate)) change = 'opened';
   else if (aggravated) change = 'aggravated';
-  return { store: replace(store, event), change, event };
+  return { store: replace(base, event), change, event };
 }
 
 function close(
@@ -424,6 +445,14 @@ export function applyHealth(
     }
   };
 
+  // a condition that did not last its confirmation delay leaves nothing
+  const pending = new Set<string>(result.candidates.map((issue) => issue.check));
+  next = {
+    version: 1,
+    events: next.events.filter((event) => event.unit !== unit || event.state !== 'CANDIDATE' || pending.has(event.code)
+      || Boolean(result.state.active[event.code as HealthCheck] ?? result.state.observations[event.code as HealthCheck])),
+  };
+
   for (const issue of [...result.resolved, ...result.observationsEnded]) {
     // an observation that ends under a problem still raised ends nothing
     if (result.state.active[issue.check] || result.state.observations[issue.check]) continue;
@@ -446,7 +475,13 @@ export function applyHealth(
     const latest = observation ?? active;
     if (!latest) continue;
     const level = Math.min(...[active, observation].flatMap((issue) => (issue ? [levelOf(issue)] : []))) as EventLevel;
-    note(observeEvent(next, fromIssue(unit, time, { ...latest, level }, options.context ?? {}, options.maxGapMs)));
+    note(observeEvent(next, {
+      ...fromIssue(unit, time, { ...latest, level }, options.context ?? {}, options.maxGapMs), met: result.met.includes(check),
+    }));
+  }
+  // not noted as a change: nothing is told, and nothing needs saving before it is confirmed
+  for (const issue of result.candidates) {
+    next = observeEvent(next, { ...fromIssue(unit, time, issue, options.context ?? {}, options.maxGapMs), candidate: true }).store;
   }
   if (!result.fresh) {
     const lastData = Math.max(0, ...next.events
@@ -463,8 +498,13 @@ export function applyHealth(
 
 /** The code CSNet records when the IoT module lost the cloud: about the data, not the unit. */
 const CLOUD_LOST_CODE = -1;
-/** Alarms the service manual describes as stopping the unit (as decoded values). */
-export const PROTECTION_STOP_CODES: ReadonlySet<number> = new Set([26, 70, 75, 76, 83, 84, 100, 238]);
+/**
+ * The alarms of level 1 (as decoded values): every code the catalogue says stops
+ * everything, and the two frost protections.
+ */
+export const PROTECTION_STOP_CODES: ReadonlySet<number> = new Set([
+  75, 76, ...ALARM_CATALOG.filter((entry) => entry.severity === 'critical').map((entry) => entry.code),
+]);
 
 /**
  * Take the unit's own alarm code into the history. 0: the unit reports none, which alone
@@ -558,13 +598,15 @@ export function acknowledgeEvent(store: EventStore, id: string): EventStore {
   return update(store, id, (event) => (event.state === 'ACTIVE' ? { ...event, state: 'ACKNOWLEDGED' } : event));
 }
 
-/** A user's text: no control characters or markup, bounded; null when nothing is left. */
+/**
+ * A user's text: no control or direction characters, bounded; null when nothing is left.
+ * '<' and '>' are kept ("< 1 bar"): every output escapes what it writes.
+ */
 export function sanitizeText(value: unknown, max = MAX_COMMENT): string | null {
   if (typeof value !== 'string') return null;
   const text = value
     // eslint-disable-next-line no-control-regex -- that is the point
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ')
-    .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max)
@@ -632,6 +674,7 @@ function storedEvent(value: unknown): MonitoringEvent | null {
     firstSeen,
     lastSeen,
     observedMs: Math.max(0, number(item.observedMs) ?? 0),
+    lastMet: item.lastMet !== false,
     occurrences: Math.max(1, number(item.occurrences) ?? 1),
     episodes: list(item.episodes).map(record).flatMap((episode): EventEpisode[] => (finite(episode.start)
       ? [{ start: episode.start, end: number(episode.end), extreme: number(episode.extreme) }] : [])).slice(-MAX_EPISODES),

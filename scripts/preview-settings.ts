@@ -107,7 +107,11 @@ const state = (): MaintenanceState => ({
   ],
   profiles: PROFILES.map(({ id, name }) => ({ id, name })),
   journalEnabled: settings.journal === true,
-  retention: { journalDays: Number(settings.retention_journal_days ?? 90), historyDays: Number(settings.retention_history_days ?? 400) },
+  retention: {
+    journalDays: Number(settings.retention_journal_days ?? 90),
+    historyDays: Number(settings.retention_history_days ?? 400),
+    interventionDays: Number(settings.retention_intervention_days) || null,
+  },
   storage: { used: 12_400_000, estimated: 88_000_000 },
   today: day(0),
 });

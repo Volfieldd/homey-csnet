@@ -144,7 +144,7 @@
     },
     "flow_trend": {
       "title": "Waterdebiet daalt",
-      "message": "Bij dezelfde pompsnelheid laat het circuit __drop__% minder water door dan de week ervoor (__flow__ op volle snelheid, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
+      "message": "Bij dezelfde pompsnelheid (__speed__%) laat het circuit __drop__% minder water door dan op eerdere dagen (__flow__, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
     },
     "cop_trend": {
       "title": "Rendement daalt",
@@ -342,12 +342,13 @@
         "dates_order": "De eerste datum mag niet na de tweede liggen.",
         "dates_future": "De periode kan niet in de toekomst eindigen.",
         "too_long": "Een periode telt hoogstens __max__ dagen.",
-        "no_maintenance": "Vul de datum van het laatste onderhoud in onder Model van de warmtepomp.",
+        "no_maintenance": "Vul de datum van het laatste onderhoud in onder Model van de warmtepomp, of geef een jaarlijks onderhoud op.",
         "no_section": "Kies minstens één onderdeel.",
         "no_intervention": "Kies een ingreep om rond te vergelijken.",
         "window": "Vergeleken dagen: een geheel getal van 1 tot __max__.",
         "speeds": "Geef twee verschillende snelheden van 1 tot 100.",
         "intervention_date": "Geef een datum die niet in de toekomst ligt.",
+        "intervention_retention": "Bewaartermijn van ingrepen: een geheel getal van __min__ tot __max__ dagen, of leeg.",
         "retention": "Bewaarde dagen: gehele getallen van __min__ tot __max__.",
         "changes": "Kies twee instellingswijzigingen op verschillende dagen, beide vóór vandaag."
       },
@@ -411,6 +412,7 @@
         "size": "__mb__ MB",
         "journal_days": "Dagen met metingen per minuut bewaren (7 tot 400)",
         "history_days": "Dagen lange geschiedenis bewaren (7 tot 400)",
+        "intervention_days": "Dagen dat opgegeven ingrepen bewaard worden (400 tot 3650; leeg: alles bewaard)",
         "retention_hint": "Oudere gegevens worden definitief gewist. Een lager getal verwijdert de dagen daarbuiten.",
         "save": "Bewaartermijnen opslaan",
         "delete": "Alle onderhoudsgegevens verwijderen",
@@ -1101,7 +1103,7 @@
           "one": "__n__ dag met alleen kwartiergemiddelden: daarvoor geen starts, stops of tijden geteld",
           "other": "__n__ dagen met alleen kwartiergemiddelden: daarvoor geen starts, stops of tijden geteld"
         },
-        "journal_off": "Het minutenlogboek staat uit",
+        "journal_off": "Het minutenlogboek staat uit: er worden geen metingen vastgelegd",
         "values": "De waarden komen van CSNet Manager; elektrisch en verwarmingsvermogen zijn schattingen van de app, geen metingen"
       },
       "hydraulic": {
@@ -1199,7 +1201,7 @@
       },
       "comparison": {
         "none": "Voor dit rapport is geen vergelijking gevraagd.",
-        "pump_speed": "Pompsnelheid __first__ (voor) tegenover __second__ (na), binnen de rapportperiode.",
+        "pump_speed": "Pompsnelheid __first__ (voor) tegenover __second__ (na), binnen de rapportperiode. Starts, draaiperiodes, stilstanden, bedrijfsgraad, energie, COP en buitentemperatuur komen van de hele dagen op één snelheid (90% of meer van hun stabiele verwarming).",
         "intervention": "__type__ op __date__: voor (__before__) tegenover na (__after__), de dag zelf niet meegeteld.",
         "periods": "Voor: __before__. Na: __after__.",
         "samples": {
@@ -1295,7 +1297,7 @@
         "quarter": "kwartiergemiddelden"
       },
       "availability": {
-        "journal_off": "Het logboek staat uit: recente dagen hebben alleen kwartiergemiddelden, zonder cyclustelling.",
+        "journal_off": "Het logboek staat uit: er wordt geen enkele meting vastgelegd. Het rapport bevat alleen wat eerder is vastgelegd.",
         "no_data": "Geen gegevens in deze periode.",
         "summaries": "Sommige dagen zijn ouder dan het logboek: hun grafieken gebruiken kwartiergemiddelden.",
         "no_cycles": "Dagen zonder opgeslagen overzicht hebben geen getelde starts, stops of tijden.",
@@ -1514,8 +1516,8 @@
   "maintenance": {
     "alarm_title": "Alarm __code__",
     "suggestion": {
-      "probable": "Waarschijnlijk __name__: controleer dit op het typeplaatje",
-      "series": "__series__: kies het vermogen op het typeplaatje"
+      "probable": "Waarschijnlijk __name__",
+      "series": "__series__, vermogen nog te kiezen"
     },
     "error": {
       "unit": "Kies een warmtepomp van deze app.",

@@ -144,7 +144,7 @@
     },
     "flow_trend": {
       "title": "Débit d’eau en baisse",
-      "message": "À vitesse de pompe égale, le circuit laisse passer __drop__ % d’eau de moins que la semaine d’avant (__flow__ à pleine vitesse, contre __reference__). Nettoyez le filtre ou le pot à boues du circuit de chauffage et purgez l’air."
+      "message": "À vitesse de pompe égale (__speed__ %), le circuit laisse passer __drop__ % d’eau de moins que les jours précédents (__flow__, contre __reference__). Nettoyez le filtre ou le pot à boues du circuit de chauffage et purgez l’air."
     },
     "cop_trend": {
       "title": "Rendement en baisse",
@@ -342,12 +342,13 @@
         "dates_order": "La première date ne doit pas être après la seconde.",
         "dates_future": "La période ne peut pas finir dans le futur.",
         "too_long": "Une période compte au plus __max__ jours.",
-        "no_maintenance": "Indiquez la date du dernier entretien dans Modèle de la pompe à chaleur.",
+        "no_maintenance": "Indiquez la date du dernier entretien dans Modèle de la pompe à chaleur, ou déclarez un entretien annuel.",
         "no_section": "Choisissez au moins une section.",
         "no_intervention": "Choisissez une intervention à comparer.",
         "window": "Jours comparés : un nombre entier de 1 à __max__.",
         "speeds": "Indiquez deux vitesses différentes, de 1 à 100.",
         "intervention_date": "Indiquez une date qui n’est pas dans le futur.",
+        "intervention_retention": "Conservation des interventions : un nombre entier de __min__ à __max__ jours, ou vide.",
         "retention": "Jours conservés : des nombres entiers de __min__ à __max__.",
         "changes": "Choisissez deux changements de réglage à des jours différents, tous deux avant aujourd’hui."
       },
@@ -411,6 +412,7 @@
         "size": "__mb__ Mo",
         "journal_days": "Jours de relevés par minute conservés (7 à 400)",
         "history_days": "Jours d’historique long conservés (7 à 400)",
+        "intervention_days": "Jours de conservation des interventions déclarées (400 à 3650 ; vide : toutes conservées)",
         "retention_hint": "Les données plus anciennes sont supprimées définitivement. Réduire un chiffre efface les jours qui dépassent.",
         "save": "Enregistrer les durées",
         "delete": "Supprimer toutes les données de maintenance",
@@ -1101,7 +1103,7 @@
           "one": "__n__ jour avec des moyennes de 15 minutes seulement : ni démarrages, ni arrêts, ni durées comptés pour lui",
           "other": "__n__ jours avec des moyennes de 15 minutes seulement : ni démarrages, ni arrêts, ni durées comptés pour eux"
         },
-        "journal_off": "Le journal minute par minute est désactivé",
+        "journal_off": "Le journal minute par minute est désactivé : aucun relevé n’est enregistré",
         "values": "Les valeurs sont celles que transmet CSNet Manager ; les puissances électrique et calorifique sont des estimations de l’application, pas des mesures"
       },
       "hydraulic": {
@@ -1199,7 +1201,7 @@
       },
       "comparison": {
         "none": "Aucune comparaison n’a été demandée pour ce rapport.",
-        "pump_speed": "Palier de pompe __first__ (avant) comparé au palier __second__ (après), sur la période du rapport.",
+        "pump_speed": "Palier de pompe __first__ (avant) comparé au palier __second__ (après), sur la période du rapport. Démarrages, marches, arrêts, taux de marche, énergie, COP et température extérieure viennent des journées entières tenues à un seul palier (90 % ou plus de leur chauffage établi).",
         "intervention": "__type__ du __date__ : avant (__before__) comparé à après (__after__), jour de l’intervention exclu.",
         "periods": "Avant : __before__. Après : __after__.",
         "samples": {
@@ -1295,7 +1297,7 @@
         "quarter": "moyennes de 15 minutes"
       },
       "availability": {
-        "journal_off": "Le journal est désactivé : les jours récents n’ont que des moyennes de 15 minutes, sans comptage des cycles.",
+        "journal_off": "Le journal est désactivé : aucun relevé n’est enregistré. Le rapport ne contient que ce qui a été enregistré auparavant.",
         "no_data": "Aucune donnée sur cette période.",
         "summaries": "Certains jours sont antérieurs au journal : leurs graphiques utilisent des moyennes de 15 minutes.",
         "no_cycles": "Les jours sans résumé enregistré n’ont ni démarrages, ni arrêts, ni durées comptés.",
@@ -1514,8 +1516,8 @@
   "maintenance": {
     "alarm_title": "Alarme __code__",
     "suggestion": {
-      "probable": "Probablement __name__ : à vérifier sur la plaque signalétique",
-      "series": "__series__ : choisissez la puissance indiquée sur la plaque signalétique"
+      "probable": "Probablement __name__",
+      "series": "__series__, puissance à choisir"
     },
     "error": {
       "unit": "Choisissez une pompe à chaleur de cette application.",

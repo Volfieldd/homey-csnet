@@ -22,6 +22,8 @@ import {
 import {
   emptyTrendState, recordTrend, storedTrends, type TrendState,
 } from '../../lib/trends.js';
+import { flowCards, storedFlowCards, type FlowCards } from '../../lib/monitoring/flowCards.js';
+import { decimalOf } from '../../lib/report/comments.js';
 import {
   alarmUnit, indoorUnitById, rawAlarmCode, tankProbe, unitLastContact, unitReadings,
   type UnitReadings, type HeatingCurve,
@@ -34,6 +36,8 @@ import {
 } from '../../lib/units.js';
 import { HEATPUMP_READINGS, OPTIONAL_CAPABILITIES, TEMPERATURE_READINGS } from './readings.js';
 
+/** Device store key of what the problem Flow cards have run. */
+const FLOWS_STORE = 'flow_cards';
 /** Device store key of the daily trends. */
 const TRENDS_STORE = 'trends';
 /** The day in progress is saved this often (a restart loses at most this much of it). */
@@ -92,6 +96,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   private health: HealthState = emptyHealthState();
   /** The warning shown on the device; undefined until the first poll sets or clears it. */
   private warning: string | null | undefined;
+  /** What the problem Flow cards have run, to keep a flapping problem quiet. */
+  private flowCards: FlowCards = {};
   /** The days summed up for the trends; kept in the store. */
   private trends: TrendState = emptyTrendState();
   private trendsSavedAt = 0;
@@ -126,6 +132,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       cycles: storedCycles(this.getStoreValue(CYCLES_STORE)),
     };
     this.trends = storedTrends(this.getStoreValue(TRENDS_STORE));
+    this.flowCards = storedFlowCards(this.getStoreValue(FLOWS_STORE));
   }
 
   /** The user deleted the maintenance data: the monitoring starts over. */
@@ -133,8 +140,9 @@ export default class HeatPumpDevice extends CsnetDevice {
     this.memoryGeneration += 1;
     this.health = emptyHealthState();
     this.trends = emptyTrendState();
+    this.flowCards = {};
     this.memoryKey = '';
-    for (const key of ['health', MEMORY_STORE, CYCLES_STORE, TRENDS_STORE]) {
+    for (const key of ['health', MEMORY_STORE, CYCLES_STORE, TRENDS_STORE, FLOWS_STORE]) {
       await this.unsetStoreValue(key).catch((err) => this.error('Could not delete the monitoring memory', err));
     }
   }
@@ -374,8 +382,16 @@ export default class HeatPumpDevice extends CsnetDevice {
       maintenance: settings.health_notify_maintenance === true,
     });
     // a problem that got worse runs the card again, with its new severity
-    for (const issue of [...raised, ...aggravated]) await this.reportHealth(issue, 'heatpump_health_problem');
-    for (const issue of resolved) await this.reportHealth(issue, 'heatpump_health_resolved');
+    // a value hovering around a threshold does not run them again and again
+    const flows = flowCards(this.flowCards, time, {
+      raised, aggravated, resolved, active: state.active, enabled: options.enabled,
+    });
+    if (JSON.stringify(flows.cards) !== JSON.stringify(this.flowCards)) {
+      this.flowCards = flows.cards;
+      await this.setStoreValue(FLOWS_STORE, flows.cards).catch((err) => this.error('Could not keep the Flow cards state', err));
+    }
+    for (const issue of flows.problems) await this.reportHealth(issue, 'heatpump_health_problem');
+    for (const issue of flows.over) await this.reportHealth(issue, 'heatpump_health_resolved');
     if (settings.health_notify !== false) {
       for (const notice of notices) await this.notify(notice);
     }
@@ -571,7 +587,9 @@ export default class HeatPumpDevice extends CsnetDevice {
   private async showCurve(capability: string, curve: HeatingCurve | null, circuit: boolean): Promise<void> {
     if (!curve || !circuit) return;
     const parts = [this.homey.__(`curve.${curve.type}`)];
-    const degrees = (value: number, quantity: Quantity) => formatValue(value, quantity, this.units, this.homey.i18n.getLanguage() === 'en' ? '.' : ',');
+    // as the report: English decimals for a language the app does not speak
+    const decimal = decimalOf(this.homey.i18n.getLanguage());
+    const degrees = (value: number, quantity: Quantity) => formatValue(value, quantity, this.units, decimal);
     if (curve.fixed !== null) parts.push(degrees(curve.fixed, 'temperature'));
     if (curve.ecoOffset) parts.push(this.homey.__('curve.eco', { offset: degrees(curve.ecoOffset, 'temperature_delta') }));
     await this.showOptional(capability, null, true, OPTIONAL_CAPABILITIES[capability] ?? null);

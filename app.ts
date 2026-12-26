@@ -11,7 +11,7 @@ import {
 import { HistoryStore } from './lib/history/store.js';
 import { Journal, type JournalRow } from './lib/journal.js';
 import {
-  Maintenance, SETTING_HISTORY_DAYS, SETTING_JOURNAL_DAYS, type UnitInfo,
+  Maintenance, SETTING_HISTORY_DAYS, SETTING_INTERVENTION_DAYS, SETTING_JOURNAL_DAYS, type UnitInfo,
 } from './lib/maintenance/maintenance.js';
 import { createReportService } from './lib/report/service.js';
 import { alarmUnit, indoorUnitById } from './lib/unit.js';
@@ -167,7 +167,7 @@ export default class CsnetApp extends Homey.App {
       .then(() => this.maintenance.importJournal())
       .catch((err) => this.error('Could not build the history from the journal', err));
     this.homey.settings.on('set', (key: string) => {
-      if (key !== SETTING_JOURNAL_DAYS && key !== SETTING_HISTORY_DAYS) return;
+      if (key !== SETTING_JOURNAL_DAYS && key !== SETTING_HISTORY_DAYS && key !== SETTING_INTERVENTION_DAYS) return;
       this.maintenance.applyRetention().catch((err) => this.error('Could not apply the retention', err));
     });
     this.homey.settings.on('set', (key: string) => {

@@ -361,7 +361,27 @@ export function pumpSpeedClasses(cells: Cells): { label: string; hours: number }
   return [...times].map(([label, ms]) => ({ label, hours: hoursOf(ms) }));
 }
 
-export function compareByPumpSpeed(cells: Cells, first: string, second: string): Comparison {
-  const only = (label: string): Cells => Object.fromEntries(Object.entries(cells).filter(([key]) => key.split('|')[2] === label));
-  return compareCells(only(first), only(second));
+/** A day was held at one speed step when this share of its established heating ran at it. */
+export const HELD_SHARE = 0.9;
+
+/** The speed step a day was held at, over two hours of established heating at least; or null. */
+function heldSpeed(cells: Cells): string | null {
+  const classes = pumpSpeedClasses(cells);
+  const total = Object.entries(cells).reduce((sum, [key, cell]) => (key === TOTALS_CELL ? sum : sum + cell.ms), 0);
+  if (total < MIN_USABLE_MS) return null;
+  return classes.find((item) => item.hours >= HELD_SHARE * hoursOf(total))?.label ?? null;
+}
+
+/**
+ * Between two pump speed steps, from the cells of each day. The matched classes take the
+ * readings at each step; the whole-day figures take the days held at that step, and only
+ * those.
+ */
+export function compareByPumpSpeed(days: readonly Cells[], first: string, second: string): Comparison {
+  const side = (label: string): Cells => days.reduce<Cells>((all, day) => {
+    const held = heldSpeed(day) === label;
+    return mergeCells(all, Object.fromEntries(Object.entries(day)
+      .filter(([key]) => (key === TOTALS_CELL ? held : key.split('|')[2] === label))));
+  }, {});
+  return compareCells(side(first), side(second));
 }

@@ -110,7 +110,7 @@ describe('event store', () => {
     let store = observeAll([seen(0)]);
     const { id } = store.events[0]!;
     store = commentEvent(store, id, `  <b>Refilled</b>\u0000\n today ${'x'.repeat(900)}`);
-    assert.ok(store.events[0]!.comment!.startsWith('bRefilled/b today x'));
+    assert.ok(store.events[0]!.comment!.startsWith('<b>Refilled</b> today x'));
     assert.equal(store.events[0]!.comment!.length, MAX_COMMENT);
     store = linkIntervention(linkIntervention(store, id, 'i1'), id, 'i1');
     assert.deepEqual(store.events[0]!.interventions, ['i1']);
@@ -206,7 +206,9 @@ describe('history of the monitoring', () => {
     let run = follow(0, 10, { pressure: 0.8 }, fresh());
     assert.deepEqual(run.changes, ['opened:pressure_low']);
     const event = run.store.events[0]!;
-    assert.equal(event.observedMs, 9 * MINUTE);
+    // from the first reading that showed it, confirmation included
+    assert.equal(event.observedMs, 10 * MINUTE);
+    assert.equal(event.firstSeen, START);
     assert.equal(event.extreme, 0.8);
     assert.equal(event.cause, 'monitoring.cause.pressure_low');
     assert.deepEqual(event.context, { mode: 'heating' });
@@ -268,7 +270,7 @@ describe('interventions', () => {
       unit: 1,
       type: 'refill',
       time: Date.parse('2026-12-10T12:00:00Z'),
-      description: 'Synthetic irefill/i',
+      description: 'Synthetic <i>refill</i>',
       oldValue: '1.2',
       newValue: '1.8 bar',
       comment: null,
@@ -367,5 +369,102 @@ describe('data coverage', () => {
     const result = bucketCoverage([bucket(0), bucket(1), bucket(3)], 'pressure', START, START + 4 * QUARTER_MS);
     assert.deepEqual([result.expected, result.valid, result.rating], [4, 3, 'partial']);
     assert.deepEqual(result.gaps, [{ from: START + 2 * QUARTER_MS, to: START + 3 * QUARTER_MS }]);
+  });
+});
+
+describe('what an event observed', () => {
+  const POLL = 95_000;
+
+  /** One poll a minute of the monitoring into the history. */
+  function poll(length: number, change: (minute: number) => Partial<HealthSample>, start = { state: emptyHealthState(), store: emptyEventStore() }, from = 0) {
+    let { state, store } = start;
+    for (let minute = from; minute < from + length; minute += 1) {
+      const time = START + minute * MINUTE;
+      const result = checkHealth(state, {
+        time,
+        lastContact: time,
+        pressure: 1.8,
+        flow: 18.3,
+        pumpRunning: true,
+        compressorRunning: false,
+        defrosting: false,
+        cooling: false,
+        waterOut: 39,
+        waterIn: 32,
+        waterTarget: 36,
+        maxGapMs: POLL,
+        ...change(minute),
+      }, DEFAULT_HEALTH_SETTINGS);
+      state = result.state;
+      store = applyHealth(store, 1, time, result, { maxGapMs: POLL }).store;
+    }
+    return { state, store };
+  }
+
+  it('leaves the clear delay out of the duration and the median', () => {
+    const { store } = poll(30, (minute) => ({ pressure: minute === 2 ? 3.2 : 1.8 }));
+    const event = store.events.find((item) => item.code === 'pressure_high')!;
+    assert.equal(event.state, 'RESOLVED');
+    assert.equal(event.observedMs, 0, 'one reading');
+    assert.equal(eventMedian(event), 3.2);
+    assert.equal(event.extreme, 3.2);
+  });
+
+  it('leaves the hysteresis out: only the readings under the minimum count', () => {
+    const { store } = poll(30, (minute) => ({ pressure: minute < 5 ? 0.8 : 1.02 }));
+    const event = openEvent(store, 1, 'pressure_low')!;
+    assert.equal(event.observedMs, 4 * MINUTE);
+    assert.equal(eventMedian(event), 0.8);
+  });
+
+  it('does not count the calm days of a rule over several days', () => {
+    let { state, store } = poll(1, () => ({}));
+    state = { ...state, cycleDays: ['2026-12-14', '2026-12-15', '2026-12-16'] };
+    ({ state, store } = poll(180, () => ({ today: '2026-12-16' }), { state, store }, 1));
+    const event = openEvent(store, 1, 'short_cycling')!;
+    assert.equal(event.variant, 'short_cycle_days');
+    assert.equal(event.observedMs, 0);
+    assert.equal(eventMedian(event), null);
+  });
+
+  it('records an anomaly in its confirmation delay as a candidate, dropped when it does not last', () => {
+    let run = poll(3, () => ({ flow: 2 }));
+    assert.deepEqual(run.store.events.map((event) => [event.code, event.state]), [['circulation', 'CANDIDATE']]);
+    run = poll(1, () => ({}), run, 3);
+    assert.deepEqual(run.store.events, []);
+  });
+
+  it('turns a confirmed candidate into the problem, from its first reading, and tells it once', () => {
+    const { state, store } = poll(5, () => ({ flow: 2 }));
+    const time = START + 5 * MINUTE;
+    const result = checkHealth(state, {
+      time, lastContact: time, pressure: 1.8, flow: 2, pumpRunning: true, compressorRunning: false, defrosting: false, cooling: false, waterOut: 39, waterIn: 32, waterTarget: 36, maxGapMs: POLL,
+    }, DEFAULT_HEALTH_SETTINGS);
+    const update = applyHealth(store, 1, time, result, { maxGapMs: POLL });
+    assert.deepEqual(update.changes.map((item) => [item.change, item.event.state]), [['opened', 'ACTIVE']]);
+    assert.equal(update.changes[0]!.event.firstSeen, START);
+    assert.equal(notificationFor('opened', update.changes[0]!.event), 'opened');
+  });
+
+  it('keeps a closed record when a candidate comes to nothing, and comes back to it when confirmed', () => {
+    let run = poll(10, () => ({ flow: 2 }));
+    run = poll(5, () => ({}), run, 10);
+    const closed = () => run.store.events.filter((event) => event.state === 'RESOLVED');
+    assert.equal(closed().length, 1);
+    run = poll(2, () => ({ flow: 2 }), run, 15);
+    run = poll(1, () => ({}), run, 17);
+    assert.equal(run.store.events.length, 1);
+    assert.equal(closed().length, 1);
+    run = poll(10, () => ({ flow: 2 }), run, 18);
+    assert.equal(run.store.events.length, 1);
+    assert.equal(run.store.events[0]!.occurrences, 2);
+    assert.equal(run.store.events[0]!.state, 'ACTIVE');
+  });
+
+  it('puts the protection trips of the catalogue at level 1', () => {
+    for (const code of [2, 45, 47, 48, 70, 72, 75, 76, 83]) {
+      assert.equal(applyAlarm(emptyEventStore(), 1, START, code).store.events[0]!.level, 1, `alarm ${code}`);
+    }
+    assert.equal(applyAlarm(emptyEventStore(), 1, START, 11).store.events[0]!.level, 2);
   });
 });

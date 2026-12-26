@@ -234,7 +234,7 @@ function legendParts(entries: readonly LegendEntry[], width: number): ChartPart[
   let x = 0;
   let lines = 1;
   const flush = () => {
-    if (shapes.length > 0) parts.push({ height: lines * 9.5 + 2.5, shapes });
+    if (shapes.length > 0) parts.push({ height: lines * 9 + 1.5, shapes });
     shapes = [];
     x = 0;
     lines = 1;
@@ -246,7 +246,7 @@ function legendParts(entries: readonly LegendEntry[], width: number): ChartPart[
     shapes.push(...entry.swatch(x, 1));
     for (const [i, line] of text.entries()) {
       shapes.push({
-        type: 'text', x: x + 24, y: 8 + i * 9.5, text: line, size: 8, colour: THEME.navy,
+        type: 'text', x: x + 24, y: 8 + i * 9, text: line, size: 8, colour: THEME.navy,
       });
     }
     lines = text.length;
@@ -272,7 +272,7 @@ function barShapes(style: { colour: string; pattern: Pattern }, x: number, y: nu
 
 function textParts(text: string, width: number, size: number, colour: string): ChartPart[] {
   return wrapText(text, width, size).map((line) => ({
-    height: size + 2.5,
+    height: size + 1.5,
     shapes: [{
       type: 'text', x: 0, y: size, text: line, size, colour,
     }],
@@ -292,8 +292,32 @@ function seriesValues(series: ChartSeries): number[] {
 const asSteps = (points: readonly Point[]): Point[] => points.flatMap(([x, y], i): Point[] => (
   i === 0 ? [[x, y]] : [[x, points[i - 1]![1]], [x, y]]));
 
-/** The chart in slices: the plot first, then the legend, the facts on the data and the note. */
-export function layoutChart(spec: ChartSpec, width: number, context: ChartContext): ChartPart[] {
+/** What two charts side by side may say once below them: legend entries and facts on the data. */
+export interface ChartCaption {
+  legend: Map<string, LegendEntry>;
+  facts: string[];
+}
+
+/** The lines of a caption over `width`. */
+export function captionParts(caption: ChartCaption, width: number): ChartPart[] {
+  return [
+    ...legendParts([...caption.legend.values()], width),
+    ...(caption.facts.length > 0 ? textParts(caption.facts.join('  ·  '), width, 7, THEME.grey) : []),
+  ];
+}
+
+/**
+ * The chart in slices: the plot first, then the legend, the facts on the data and the note.
+ * The legend labels and facts named in `without` are left to the caller to print; `caption`
+ * receives all of them.
+ */
+export function layoutChart(
+  spec: ChartSpec,
+  width: number,
+  context: ChartContext,
+  without: ReadonlySet<string> = new Set(),
+  caption?: ChartCaption,
+): ChartPart[] {
   const { labels, format } = context;
   const { x: axis } = spec;
   const plotHeight = spec.height ?? PLOT_HEIGHT;
@@ -677,11 +701,17 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     fact(labels.coverage, meta.coverage === null ? labels.unknown
       : `${Math.floor(meta.coverage * 100 + 1e-9)}${percentSign(format.language ?? 'en')}${meta.rating ? ` (${meta.rating})` : ''}`),
     fact(labels.exclusions, meta.exclusions.length > 0 ? meta.exclusions.join('; ') : labels.none),
-  ].join('  ·  ');
+  ];
+  if (caption) {
+    for (const [label, entry] of legend) caption.legend.set(label, entry);
+    caption.facts.push(...facts);
+  }
   return [
     { height: height + 4, shapes },
-    ...legendParts([...legend.values()], width),
-    ...textParts(facts, width, 7, THEME.grey),
+    ...captionParts({
+      legend: new Map([...legend].filter(([label]) => !without.has(label))),
+      facts: facts.filter((item) => !without.has(item)),
+    }, width),
     ...(spec.note ? textParts(spec.note, width, 7.5, THEME.navy) : []),
   ];
 }

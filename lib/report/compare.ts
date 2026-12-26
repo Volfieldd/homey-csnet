@@ -58,9 +58,10 @@ const cellsOf = (cells: ReadonlyMap<string, Cells>, days: readonly string[]): Ce
 
 export function runComparison(plan: ComparisonPlan, cells: ReadonlyMap<string, Cells>, periodDays: readonly string[]): Comparison {
   if (plan.mode === 'pump_speed') {
-    const all = cellsOf(cells, periodDays);
     // the same class twice is nothing to compare
-    return plan.first === plan.second ? compareCells({}, {}) : compareByPumpSpeed(all, plan.first, plan.second);
+    if (plan.first === plan.second) return compareCells({}, {});
+    const days = periodDays.map((day) => cells.get(day)).filter((day): day is Cells => day !== undefined);
+    return compareByPumpSpeed(days, plan.first, plan.second);
   }
   return compareCells(cellsOf(cells, plan.before), cellsOf(cells, plan.after));
 }
@@ -134,13 +135,13 @@ export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: C
   blocks.push({
     kind: 'table',
     columns: [
-      { label: tr('comparison.metric'), width: 26 },
-      { label: tr('comparison.before'), width: 12, align: 'right' },
-      { label: tr('comparison.after'), width: 12, align: 'right' },
-      { label: tr('comparison.difference'), width: 12, align: 'right' },
-      { label: tr('comparison.relative'), width: 12, align: 'right' },
+      { label: tr('comparison.metric'), width: 36 },
+      { label: tr('comparison.before'), width: 9, align: 'right' },
+      { label: tr('comparison.after'), width: 9, align: 'right' },
+      { label: tr('comparison.difference'), width: 10, align: 'right' },
+      { label: tr('comparison.relative'), width: 11, align: 'right' },
       { label: tr('comparison.size'), width: 14, align: 'right' },
-      { label: tr('comparison.confidence'), width: 14 },
+      { label: tr('comparison.confidence'), width: 11 },
     ],
     rows,
   });

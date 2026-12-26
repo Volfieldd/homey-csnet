@@ -13,7 +13,9 @@ import {
 } from '../manufacturer/profiles.js';
 import type { UnitProfile } from '../manufacturer/types.js';
 import { isOpen } from '../monitoring/events.js';
-import { parseIntervention, type Intervention, type ObservedChange } from '../monitoring/interventions.js';
+import {
+  INTERVENTION_RETENTION_DAYS, parseIntervention, type Intervention, type ObservedChange,
+} from '../monitoring/interventions.js';
 import type {
   Availability, EventView, JobStatus, MaintenanceState, ReportFile, ReportService, ReportSources,
 } from '../report/request.js';
@@ -34,10 +36,13 @@ import { eventTitle, type Translate } from './texts.js';
 export const SETTING_JOURNAL = 'journal';
 export const SETTING_JOURNAL_DAYS = 'retention_journal_days';
 export const SETTING_HISTORY_DAYS = 'retention_history_days';
+export const SETTING_INTERVENTION_DAYS = 'retention_intervention_days';
 /** The journal of an earlier version has been summed up into the history. */
 const SETTING_IMPORTED = 'history_imported';
 /** The last day of the journal summed up into its daily summary. */
 const SETTING_DIGESTED = 'digested_through';
+/** Observed settings changes listed by the settings page. */
+const CHANGES_SHOWN = 100;
 /** Report jobs remembered, to cancel them when the data is deleted. */
 const MAX_JOBS = 50;
 
@@ -117,6 +122,13 @@ export class Maintenance {
     });
   }
 
+  /** Days declared interventions are kept, or null: for good (the default). */
+  get interventionDays(): number | null {
+    const days = Number(this.host.settings.get(SETTING_INTERVENTION_DAYS));
+    const { min, max } = INTERVENTION_RETENTION_DAYS;
+    return Number.isFinite(days) && days > 0 ? Math.min(max, Math.max(min, Math.round(days))) : null;
+  }
+
   private get today(): string {
     return localDay(this.host.now(), this.host.timeZone());
   }
@@ -139,6 +151,7 @@ export class Maintenance {
     const { today } = this;
     if (this.upkeptOn === today) return this.upkeep;
     this.upkeptOn = today;
+    this.data.pruneInterventions(this.interventionDays);
     this.upkeep = this.upkeep
       .then(() => this.summariseDays(today))
       .catch((err) => this.host.error('Could not sum up the days', err))
@@ -274,7 +287,9 @@ export class Maintenance {
       }),
       profiles: PROFILES.map((item) => ({ id: item.id, name: item.generic ? t('manufacturer.profile.generic') : profileName(item, decimal) })),
       journalEnabled: this.journalEnabled,
-      retention: { journalDays: retention.journalDays, historyDays: retention.quarterDays },
+      retention: {
+        journalDays: retention.journalDays, historyDays: retention.quarterDays, interventionDays: this.interventionDays,
+      },
       storage: {
         used: await this.journal.size() + usage.total,
         estimated: Math.min(estimate.journal, retention.journalMaxBytes)
@@ -386,7 +401,8 @@ export class Maintenance {
     const unit = readUnit(record(query).unit, this.input());
     const { t } = this.host;
     const format = formatFor(this.host.language(), this.host.timeZone(), this.host.displayUnits(), t);
-    return this.data.observedChanges(unit).map(({
+    // the latest only: the report has them all
+    return this.data.observedChanges(unit).slice(-CHANGES_SHOWN).map(({
       time, kind, key, from, to,
     }) => {
       const show = (value: string | number) => {

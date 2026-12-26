@@ -24,8 +24,12 @@
   const MAX_COMMENT = 500;
   const MAX_WINDOW_DAYS = 200;
   const RETENTION = { min: 7, max: 400 };
+  /** Declared interventions are kept for good unless a number of days within these is given. */
+  const INTERVENTION_RETENTION = { min: 400, max: 3650 };
   /** App settings the retention is saved in. */
-  const RETENTION_SETTINGS = { journalDays: 'retention_journal_days', historyDays: 'retention_history_days' };
+  const RETENTION_SETTINGS = {
+    journalDays: 'retention_journal_days', historyDays: 'retention_history_days', interventionDays: 'retention_intervention_days',
+  };
   /** Interventions that change a setting, to compare what followed each. */
   const SETTING_CHANGES = ['pump_speed_change', 'water_law_change', 'balancing'];
   const PRESET_DAYS = {
@@ -44,6 +48,17 @@
     if (to > today) return { error: 'dates_future' };
     if (daysIn(from, to) > MAX_PERIOD_DAYS) return { error: 'too_long' };
     return { period: { from, to } };
+  }
+
+  /** The latest of the date given with the model and of the annual maintenances declared. */
+  function latestMaintenance(declared, interventions, today) {
+    return interventions.filter((entry) => entry.type === 'annual_maintenance')
+      // noon UTC for a date given alone: the same day anywhere in Europe
+      .map((entry) => new Date(entry.time).toISOString().slice(0, 10))
+      .concat(declared || [])
+      .filter((day) => isDay(day) && day <= today)
+      .sort()
+      .pop() || null;
   }
 
   /** The days of a preset. Days are whole: 24 h is yesterday and today. */
@@ -292,9 +307,11 @@
       return found ? localDay(found.time) : '';
     }
 
+    const lastDone = (item) => latestMaintenance(item.profile.lastMaintenance, interventions, state.today);
+
     function chosenPeriod() {
       const item = current();
-      return periodFor($('m-preset').value, state.today, item && item.profile.lastMaintenance, $('m-from').value, $('m-to').value);
+      return periodFor($('m-preset').value, state.today, item && lastDone(item), $('m-from').value, $('m-to').value);
     }
 
     function updateGenerate() {
@@ -508,7 +525,7 @@
     function generate() {
       const item = current();
       if (!item) return;
-      const built = buildRequest(readForm(), state.today, item.profile.lastMaintenance);
+      const built = buildRequest(readForm(), state.today, lastDone(item));
       if (built.error) {
         text('m-report-status', t(`problem.${built.error}`, { max: built.error === 'window' ? MAX_WINDOW_DAYS : MAX_PERIOD_DAYS }));
         return;
@@ -729,6 +746,8 @@
         interventions = err ? [] : result;
         renderComparisonChoices();
         renderInterventions();
+        // the period since the last maintenance follows the interventions
+        if ($('m-preset').value === 'maintenance') loadAvailability();
         if (err) {
           text('m-interventions-status', message(err));
           return;
@@ -825,13 +844,20 @@
       show('m-capped', state.storage.capped === true);
       $('m-journal-days').value = state.retention.journalDays;
       $('m-history-days').value = state.retention.historyDays;
+      $('m-intervention-days').value = state.retention.interventionDays || '';
     }
 
     function saveRetention() {
       const values = { journalDays: Number($('m-journal-days').value), historyDays: Number($('m-history-days').value) };
-      const valid = Object.values(values).every((n) => Number.isInteger(n) && n >= RETENTION.min && n <= RETENTION.max);
-      if (!valid) {
+      const within = (n, { min, max }) => Number.isInteger(n) && n >= min && n <= max;
+      if (!Object.values(values).every((n) => within(n, RETENTION))) {
         text('m-data-status', t('problem.retention', RETENTION));
+        return;
+      }
+      // empty: every intervention is kept (0)
+      const interventionDays = Number($('m-intervention-days').value);
+      if (interventionDays !== 0 && !within(interventionDays, INTERVENTION_RETENTION)) {
+        text('m-data-status', t('problem.intervention_retention', INTERVENTION_RETENTION));
         return;
       }
       text('m-data-status', t('saving'));
@@ -845,9 +871,18 @@
             text('m-data-status', message(error));
             return;
           }
-          state.retention = values;
-          // the estimate follows the new settings
-          load(false, () => text('m-data-status', t('saved')));
+          Homey.set(RETENTION_SETTINGS.interventionDays, interventionDays, (failed) => {
+            if (failed) {
+              text('m-data-status', message(failed));
+              return;
+            }
+            state.retention = { ...values, interventionDays: interventionDays || null };
+            // the estimate follows the new settings
+            load(false, () => {
+              loadInterventions();
+              text('m-data-status', t('saved'));
+            });
+          });
         });
       });
     }
@@ -1014,8 +1049,10 @@
     MAX_NOTE,
     MAX_COMMENT,
     RETENTION,
+    INTERVENTION_RETENTION,
     RETENTION_SETTINGS,
     periodFor,
+    latestMaintenance,
     buildRequest,
     statusFor,
     canShareFile,

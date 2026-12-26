@@ -432,6 +432,13 @@ export interface HealthResult {
   observationsEnded: HealthIssue[];
   /** The checks whose problem or observation had a reading this poll. */
   measured: HealthCheck[];
+  /**
+   * The checks whose condition this reading met: not a clear delay, a hysteresis, or a
+   * problem held for its repetition over several days.
+   */
+  met: HealthCheck[];
+  /** Conditions met and still in their confirmation delay: not raised, not observed. */
+  candidates: HealthIssue[];
   /** false: this poll carried no fresh reading of the unit. */
   fresh: boolean;
 }
@@ -457,6 +464,8 @@ interface Tier {
   reference?: string;
   variant?: string;
   resolution?: HealthResolution;
+  /** Whether this reading met the condition, when `hit` holds for longer than it. */
+  met?: boolean;
 }
 
 /** `issue`: the problem (levels 1 to 3); `watch`: the observation (level 4). */
@@ -870,11 +879,12 @@ function shortCycling(state: HealthState, sample: HealthSample, settings: Health
   let ok: boolean | null = null;
   if (starts > limit || byDays) ok = false;
   else if (counted) ok = calm;
+  const watch = shortRuns(state, sample, settings);
   return {
     issue: rule('short_cycling', 3, {
-      ...tier, hit, ok, values, reference, ...(variant ? { variant } : {}),
+      ...tier, hit, ok, values, reference, ...(variant ? { variant } : {}), met: starts > limit || watch.hit === true,
     }),
-    watch: shortRuns(state, sample, settings),
+    watch,
   };
 }
 
@@ -1100,6 +1110,8 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
   const observed: HealthIssue[] = [];
   const observationsEnded: HealthIssue[] = [];
   const measured: HealthCheck[] = [];
+  const met: HealthCheck[] = [];
+  const candidates: HealthIssue[] = [];
 
   // a fall raised before the episodes were kept goes on as one
   const stored = active.pressure_drop;
@@ -1158,7 +1170,10 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
     defrost_frequent: () => defrostFrequent(state, sample),
     backup_heater: () => backupHeater(sample, settings),
     pressure_trend: () => trend('pressure_trend', sample, (history, day) => pressureTrend(history, day, settings.pressureMin)),
-    flow_trend: () => trend('flow_trend', sample, (history, day) => flowTrend(history, day, active.flow_trend?.values.reference)),
+    flow_trend: () => trend('flow_trend', sample, (history, day) => {
+      const { reference, speed } = active.flow_trend?.values ?? {};
+      return flowTrend(history, day, reference === undefined || speed === undefined ? undefined : { reference, speed });
+    }),
     cop_trend: () => trend('cop_trend', sample, (history, day) => {
       const { reference, outdoor } = active.cop_trend?.values ?? {};
       return copTrend(history, day, reference === undefined || outdoor === undefined ? undefined : { reference, outdoor });
@@ -1268,6 +1283,8 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
       delete observations[check];
       delete timers[`ok:${check}`];
     }
+    const confirming = !active[check] && !observations[check] && timers[check]?.last === time && tier?.level !== undefined
+      ? issueFrom(check, tier, tier.level) : null;
 
     const { watch } = verdict;
     const observation = observations[check];
@@ -1292,8 +1309,17 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
       }
     }
 
+    if (confirming && !observations[check]) candidates.push(confirming);
+    else if (watch && !active[check] && !observations[check] && timers[`watch:${check}`]?.last === time) {
+      candidates.push(issueFrom(check, watch, 4));
+    }
+
     const open = observations[check] ?? (recurring() ? undefined : active[check]);
     if (open && [verdict.issue, verdict.watch].some((part) => part && Object.keys(part.values).length > 0)) measured.push(check);
+    const meets = (part: Tier | undefined) => part !== undefined && (part.met ?? part.hit === true);
+    // an open problem is met by its own tier; a fall is still one once no longer sudden
+    const own = active[check] && !recurring() && !observations[check] && check !== 'pressure_drop';
+    if (meets(verdict.issue) || (!own && meets(watch))) met.push(check);
 
     if (needed === undefined) continue;
     // an episode lasts while the condition does; for the flow, only the stretches under the
@@ -1344,6 +1370,8 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
     observed,
     observationsEnded,
     measured,
+    met,
+    candidates,
     fresh,
   };
 }
@@ -1378,6 +1406,8 @@ export function storedIssues(value: unknown): HealthState['active'] {
     } = item;
     if (!finite(since)) continue;
     const kept = Object.fromEntries(Object.entries(record(values)).filter(([, number]) => finite(number))) as Record<string, number>;
+    // an earlier version took the flow as proportional to the pump speed: its verdict is dropped
+    if (check === 'flow_trend' && kept.speed === undefined) continue;
     const known = level === 1 || level === 2 || level === 3 || level === 4;
     active[check] = {
       check,

@@ -6,7 +6,7 @@ import {
   analyseRuns, classifyStops, detectShortCycling, summariseRuns,
 } from '../lib/analytics/compressor.js';
 import {
-  compareAround, compareByPumpSpeed, compareCells, establishedCells,
+  compareAround, compareByPumpSpeed, compareCells, establishedCells, totalsCell,
 } from '../lib/analytics/comparison.js';
 import {
   digestDay, mergeDigests, summarise, type Digest,
@@ -365,7 +365,25 @@ describe('comparison', () => {
 
   it('compares two observed pump speeds', () => {
     const cells = establishedCells(heating(600, (m) => ({ pumpSpeed: m < 300 ? 45 : 75, flow: m < 300 ? 18 : 24 })));
-    const result = compareByPumpSpeed(cells, '40..50', '70..80');
+    const result = compareByPumpSpeed([cells], '40..50', '70..80');
     assert.equal(result.metrics.find((m) => m.metric === 'flow')!.difference, 6);
+  });
+
+  it('takes the whole-day figures from the days held at one pump speed only', () => {
+    const cellsOfDay = (n: number, speed: (minute: number) => number) => {
+      const series = buildSeries(Array.from({ length: 720 }, (_, m) => synthetic(n * 1440 + m, {
+        pumpSpeed: speed(m), compressorRunning: m % 60 >= 10,
+      })));
+      return { ...establishedCells(series), ...totalsCell(series, analyseRuns(series, 'heating').aggregate, analyseEnergy('2030-01-01', series)) };
+    };
+    const days = [cellsOfDay(0, () => 55), cellsOfDay(1, () => 75), cellsOfDay(2, (m) => (m < 360 ? 55 : 75))];
+    const result = compareByPumpSpeed(days, '50..60', '70..80');
+    const metric = (id: string) => result.metrics.find((m) => m.metric === id)!;
+    assert.ok(metric('startsPerHour').before! > 0 && metric('startsPerHour').after! > 0);
+    assert.ok(metric('medianRunMinutes').before! > 0);
+    // one whole day a side: the day split between the two belongs to neither
+    assert.deepEqual([metric('outdoor').nBefore, metric('outdoor').nAfter], [1, 1]);
+    const mixed = compareByPumpSpeed([days[2]!], '50..60', '70..80');
+    assert.equal(mixed.metrics.find((m) => m.metric === 'startsPerHour')!.before, null);
   });
 });

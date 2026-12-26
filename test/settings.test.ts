@@ -38,6 +38,7 @@ interface Page {
   periodFor(preset: string, today: string, last: string | null, from?: string, to?: string):
   { period?: { from: string; to: string }; error?: string; clamped?: boolean };
   buildRequest(form: Form, today: string, last: string | null): { request?: ReportRequest; error?: string };
+  latestMaintenance(declared: string | null, interventions: { type: string; time: number }[], today: string): string | null;
   statusFor(profileId: string, checked: boolean, stored: { profileId: string; status: string } | null): string;
   canShareFile(nav: unknown, file: unknown): boolean;
 }
@@ -189,6 +190,14 @@ describe('settings page', () => {
     const long = page.periodFor('maintenance', TODAY, '2020-01-01');
     assert.equal(long.clamped, true);
     assert.equal((Date.parse(long.period!.to) - Date.parse(long.period!.from)) / 86_400_000 + 1, MAX_PERIOD_DAYS);
+  });
+
+  it('counts the annual maintenances declared as the last maintenance', () => {
+    const done = (date: string, type = 'annual_maintenance') => ({ type, time: Date.parse(`${date}T12:00:00Z`) });
+    assert.equal(page.latestMaintenance(null, [done('2026-01-10')], TODAY), '2026-01-10');
+    assert.equal(page.latestMaintenance('2025-06-01', [done('2026-01-10'), done('2026-02-01', 'refill')], TODAY), '2026-01-10');
+    assert.equal(page.latestMaintenance('2026-02-01', [done('2026-01-10'), done('2026-09-01')], TODAY), '2026-02-01');
+    assert.equal(page.latestMaintenance(null, [], TODAY), null);
   });
 
   it('refuses custom dates that are missing, reversed, ahead or too far apart', () => {

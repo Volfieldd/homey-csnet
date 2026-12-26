@@ -18,6 +18,8 @@ export const INTERVENTION_TYPES = [
 export type InterventionType = typeof INTERVENTION_TYPES[number];
 
 export const MAX_INTERVENTIONS = 1000;
+/** The days a retention of the interventions can be set to; without one they are kept. */
+export const INTERVENTION_RETENTION_DAYS = { min: 400, max: 3650 } as const;
 const MAX_DESCRIPTION = 500;
 const MAX_VALUE = 80;
 const MAX_LINKS = 20;

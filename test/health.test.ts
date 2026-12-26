@@ -42,7 +42,7 @@ function run(
 ): HealthResult {
   let current = state;
   const all: Omit<HealthResult, 'state'> = {
-    raised: [], resolved: [], aggravated: [], observed: [], observationsEnded: [], measured: [], fresh: true,
+    raised: [], resolved: [], aggravated: [], observed: [], observationsEnded: [], measured: [], met: [], candidates: [], fresh: true,
   };
   for (let minute = from; minute <= to; minute += step) {
     const result = checkHealth(current, sample(minute, typeof change === 'function' ? change(minute) : change), settings);
@@ -53,6 +53,8 @@ function run(
     all.observed.push(...result.observed);
     all.observationsEnded.push(...result.observationsEnded);
     all.measured = result.measured;
+    all.met = result.met;
+    all.candidates = result.candidates;
     all.fresh = result.fresh;
   }
   return { state: current, ...all };
@@ -446,7 +448,7 @@ describe('checkHealth: compressor, defrosts, backup heater', () => {
     const history = Array.from({ length: 10 }, (_, index) => ({
       day: `2026-12-${String(6 + index).padStart(2, '0')}`,
       pressureLow: 1.6 - index * 0.03,
-      flowAtFullSpeed: null,
+      flows: [],
       outdoor: null,
       compressorMinutes: 0,
       starts: 0,
@@ -506,7 +508,7 @@ describe('defects of the first monitoring rules (audit)', () => {
     const days = (count: number) => Array.from({ length: count }, (_, index) => ({
       day: new Date(Date.UTC(2026, 11, 1 + index)).toISOString().slice(0, 10),
       pressureLow: null,
-      flowAtFullSpeed: index < 7 ? 30 : 22,
+      flows: [{ speed: 75, flow: index < 7 ? 30 : 22, readings: 600 }],
       outdoor: null,
       compressorMinutes: 0,
       starts: 0,
@@ -586,7 +588,7 @@ describe('required hydraulic cases', () => {
     const history = Array.from({ length: 10 }, (_, index) => ({
       day: `2026-12-${String(6 + index).padStart(2, '0')}`,
       pressureLow: 1.8 - index * 0.04,
-      flowAtFullSpeed: null,
+      flows: [],
       outdoor: null,
       compressorMinutes: 0,
       starts: 0,

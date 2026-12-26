@@ -144,7 +144,7 @@
     },
     "flow_trend": {
       "title": "Water flow falling",
-      "message": "At the same pump speed, the circuit lets __drop__% less water through than the week before (__flow__ at full speed, was __reference__). Clean the filter or the strainer of the heating circuit and bleed the air."
+      "message": "At the same pump speed (__speed__%), the circuit lets __drop__% less water through than on earlier days (__flow__, was __reference__). Clean the filter or the strainer of the heating circuit and bleed the air."
     },
     "cop_trend": {
       "title": "Efficiency falling",
@@ -342,12 +342,13 @@
         "dates_order": "The first date must not be after the second.",
         "dates_future": "The period cannot end in the future.",
         "too_long": "A period holds at most __max__ days.",
-        "no_maintenance": "Give the date of the last maintenance under Model of the heat pump.",
+        "no_maintenance": "Give the date of the last maintenance under Model of the heat pump, or declare an annual maintenance.",
         "no_section": "Choose at least one section.",
         "no_intervention": "Choose an intervention to compare around.",
         "window": "Days compared: a whole number from 1 to __max__.",
         "speeds": "Give two different speeds from 1 to 100.",
         "intervention_date": "Give a date that is not in the future.",
+        "intervention_retention": "Days interventions are kept: a whole number from __min__ to __max__, or empty.",
         "retention": "Days kept: whole numbers from __min__ to __max__.",
         "changes": "Choose two setting changes on different days, both before today."
       },
@@ -411,6 +412,7 @@
         "size": "__mb__ MB",
         "journal_days": "Days of minute readings kept (7 to 400)",
         "history_days": "Days of long history kept (7 to 400)",
+        "intervention_days": "Days declared interventions are kept (400 to 3650; empty: all kept)",
         "retention_hint": "Older data is deleted for good. Lowering a figure removes the days beyond it.",
         "save": "Save the durations",
         "delete": "Delete all maintenance data",
@@ -1101,7 +1103,7 @@
           "one": "__n__ day with 15 minute means only: no starts, stops or times counted for it",
           "other": "__n__ days with 15 minute means only: no starts, stops or times counted for them"
         },
-        "journal_off": "The minute journal is switched off",
+        "journal_off": "The minute journal is switched off: no reading is being recorded",
         "values": "Values are those CSNet Manager reports; electric power and heat output are estimates of the app, not measurements"
       },
       "hydraulic": {
@@ -1199,7 +1201,7 @@
       },
       "comparison": {
         "none": "No comparison was asked for this report.",
-        "pump_speed": "Pump speed step __first__ (before) against step __second__ (after), within the report period.",
+        "pump_speed": "Pump speed step __first__ (before) against step __second__ (after), within the report period. Starts, runs, stops, duty, energy, COP and outdoor temperature come from the whole days held at one step (90% or more of their established heating).",
         "intervention": "__type__ of __date__: before (__before__) against after (__after__), the day itself left out.",
         "periods": "Before: __before__. After: __after__.",
         "samples": {
@@ -1295,7 +1297,7 @@
         "quarter": "15 minute means"
       },
       "availability": {
-        "journal_off": "The minute journal is off: recent days only have 15 minute means, without cycle counts.",
+        "journal_off": "The minute journal is off: no reading is recorded. The report only holds what was recorded before.",
         "no_data": "No data over this period.",
         "summaries": "Some days are older than the minute journal: their charts use 15 minute means.",
         "no_cycles": "Days without a stored summary have no starts, stops or times counted.",
@@ -1514,8 +1516,8 @@
   "maintenance": {
     "alarm_title": "Alarm __code__",
     "suggestion": {
-      "probable": "Probably __name__: check it on the nameplate",
-      "series": "__series__: choose the size on the nameplate"
+      "probable": "Probably __name__",
+      "series": "__series__, size to be chosen"
     },
     "error": {
       "unit": "Choose a heat pump of this app.",

@@ -63,8 +63,8 @@ const MAX_PRIORITIES = 5;
 const CHECKLIST_LINES = 5;
 /** Plot heights (points): the two front pages may lower theirs to hold, the annexes are fixed. */
 const FRONT_CHART = { height: 100, minHeight: 72 };
-const ANNEX_CHART = 96;
-const HALF_CHART = 84;
+const ANNEX_CHART = 80;
+const HALF_CHART = 70;
 /** The compressor's window: short enough to see each cycle. */
 const CYCLE_WINDOW = 6 * HOUR;
 /** Beyond this, flow and speed are drawn one value a day, so that the speed steps read. */
@@ -1693,7 +1693,7 @@ function dhwSection(context: Context): ReportSection {
     title,
     unit: format.symbol('temperature'),
     lines: (['dhw', 'dhwTop', 'dhwBottom', 'dhwTarget'] as const).map((metric) => ({ metric, label: tr(`series.${metric}`) })),
-  }), noData(context, title)));
+  }), noData(context, title), true));
   const style = data.days.length <= 31 ? 'bars' : 'line';
   const made = tr('chart.dhw_daily');
   if (data.days.some((day) => (day.dhwTankMinutes ?? 0) + (day.boostMinutes ?? 0) + (day.legionellaMinutes ?? 0) > 0)) {
@@ -1702,7 +1702,7 @@ function dhwSection(context: Context): ReportSection {
       { label: tr('dhw.boost'), value: (day) => day.boostMinutes, style },
       { label: tr('dhw.legionella'), value: (day) => day.legionellaMinutes, style },
       { label: tr('dhw.heater'), value: (day) => day.dhwHeaterMinutes, style },
-    ]), noData(context, made)));
+    ]), noData(context, made), true));
   }
   const dhw = summary?.dhw;
   if (dhw && (dhw.tank.n > 0 || dhw.dhwMinutes > 0)) {
@@ -1802,12 +1802,12 @@ async function eventsSection(context: Context): Promise<ReportSection> {
   blocks.push({
     kind: 'table',
     columns: [
-      { label: tr('events.when'), width: 17 },
-      { label: tr('events.code'), width: 14 },
-      { label: tr('events.description'), width: 24 },
+      { label: tr('events.when'), width: 18 },
+      { label: tr('events.code'), width: 15 },
+      { label: tr('events.description'), width: 19 },
       { label: tr('events.value'), width: 15 },
       { label: tr('events.state'), width: 13 },
-      { label: tr('events.check'), width: 17 },
+      { label: tr('events.check'), width: 20 },
     ],
     rows: groups.slice(0, EVENT_ROWS).map((group) => {
       const event = group.latest;

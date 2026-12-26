@@ -130,7 +130,8 @@ export interface MaintenanceState {
   units: MaintenanceUnit[];
   profiles: Pick<ModelProfile, 'id' | 'name'>[];
   journalEnabled: boolean;
-  retention: { journalDays: number; historyDays: number };
+  /** interventionDays null: declared interventions are kept for good. */
+  retention: { journalDays: number; historyDays: number; interventionDays: number | null };
   /** Bytes used on Homey now, and the estimate at these settings. */
   storage: { used: number; estimated: number; capped?: boolean };
   /** Today, in Homey's time zone. */
