@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  Widget previews of the Store (widgets/<id>/preview-{light,dark}.png): each widget drawn
+  with shapes only, without any text, on a transparent background (App Store guidelines 1.10).
+  scripts/render-images.sh opens it as widget-shapes.html?widget=<id>&mode=light|dark.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    html, body { margin: 0; background: transparent; }
+    svg { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <svg id="preview" viewBox="0 0 1024 1024"></svg>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const widget = params.get('widget') || 'heating';
+    const dark = params.get('mode') === 'dark';
+
+    const card = dark ? '#2b2c36' : '#ffffff';
+    const strong = dark ? '#e9e9ee' : '#2b2c36';
+    const soft = dark ? '#5a5b68' : '#d5d5dd';
+    const blue = '#2b7de9';
+    const green = '#27ae60';
+    const orange = '#f39c12';
+    const red = '#e74c3c';
+
+    const rect = (x, y, w, h, fill, r = h / 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+    const circle = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+    const line = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const background = (y, h) => `<rect x="80" y="${y}" width="864" height="${h}" rx="56" fill="${card}" filter="url(#shadow)"/>`;
+    const power = (cx, cy) => circle(cx, cy, 48, green) + line(`M${cx} ${cy - 22}V${cy}M${cx - 14} ${cy - 14}a22 22 0 1 0 28 0`, '#fff', 8);
+    const stepper = (y) => [648, 872].map((x) => circle(x, y, 42, soft)).join('')
+      + line(`M634 ${y}h28`, strong, 8) + line(`M858 ${y}h28M872 ${y - 14}v28`, strong, 8)
+      + rect(718, y - 20, 84, 40, strong);
+    // the target slider, coloured by range: segments as [colour, end]
+    const slider = (y, segments, knob) => `<clipPath id="track">${rect(144, y - 14, 736, 28, '#000')}</clipPath><g clip-path="url(#track)">${
+      segments.map(([colour, end], i) => rect(i ? segments[i - 1][1] : 144, y - 14, end - (i ? segments[i - 1][1] : 144), 28, colour, 0)).join('')
+    }</g><circle cx="${knob}" cy="${y}" r="34" fill="#fff" stroke="${green}" stroke-width="12"/>`;
+
+    const drawings = {
+      heating: background(282, 460)
+        + rect(144, 350, 190, 64, strong, 20)
+        + rect(144, 448, 30, 30, orange) + rect(190, 452, 190, 22, soft)
+        + rect(588, 352, 224, 72, soft) + rect(588, 352, 128, 72, strong)
+        + power(848, 388)
+        + rect(144, 520, 150, 34, soft) + stepper(537)
+        + slider(624, [[blue, 476], [green, 580], [orange, 660], [red, 880]], 540)
+        + circle(160, 694, 14, green) + rect(196, 682, 380, 24, soft),
+      'dhw-temperature': background(300, 424)
+        + rect(144, 368, 130, 64, strong, 20) + rect(296, 402, 150, 24, soft)
+        + rect(648, 370, 150, 64, soft) + line('M728 384l-18 22h26l-18 22', strong, 8)
+        + power(848, 402)
+        + rect(144, 504, 150, 34, soft) + stepper(521)
+        + slider(608, [[blue, 512], [green, 732], [orange, 880]], 660)
+        + circle(160, 678, 14, green) + rect(196, 666, 300, 24, soft),
+      'heatpump-health': background(240, 544)
+        + circle(196, 356, 58, red) + line('M162 356h18l12-26 20 52 12-26h16', '#fff', 8)
+        + rect(286, 318, 210, 40, red) + rect(286, 378, 150, 24, soft)
+        + circle(156, 476, 14, red) + rect(192, 462, 360, 28, strong) + rect(192, 514, 660, 22, soft) + rect(192, 552, 500, 22, soft)
+        + circle(156, 618, 14, orange) + rect(192, 604, 260, 28, strong) + rect(192, 656, 620, 22, soft) + rect(192, 694, 420, 22, soft),
+    };
+
+    document.getElementById('preview').innerHTML = `<defs><filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
+        <feDropShadow dx="0" dy="12" stdDeviation="24" flood-color="#000" flood-opacity="${dark ? 0.35 : 0.1}"/>
+      </filter></defs>${drawings[widget]}`;
+  </script>
+</body>
+</html>

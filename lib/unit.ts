@@ -19,6 +19,14 @@ import type { CsnetZone, JsonObject } from './csnet/types.js';
 /** CSNet sends -127 or -67 for a temperature probe the unit does not have. */
 export const MISSING_PROBE_BELOW = -60;
 
+/** CSNet sends 255 for a tank probe it does not have (besides -67 and -127). */
+export const TANK_PROBE_ABSENT = 255;
+
+/** A tank temperature, or null when the value is one of the markers of an absent probe. */
+export function tankProbe(value: number | null): number | null {
+  return value === null || value <= MISSING_PROBE_BELOW || value === TANK_PROBE_ABSENT ? null : value;
+}
+
 /** Bits of heatingStatus.systemStatus2Flags (from the CSNet web app). */
 export const STATUS_FLAG_BITS = {
   waterPump1: 2,
@@ -38,6 +46,18 @@ export const WATER_KW_PER_LMIN_K = 4.186 / 60;
 
 /** heatingStatus.unitModel */
 export const UNIT_MODELS: readonly string[] = ['Yutaki S', 'Yutaki SC', 'Yutaki S80', 'Yutaki M', 'Yutaki SC Lite', 'Yutampo'];
+
+/** CSNet's `otcTypeHeatC1/C2`: how the unit works out the water temperature. */
+const CURVE_TYPES = ['none', 'points', 'gradient', 'fixed'] as const;
+export type CurveType = typeof CURVE_TYPES[number];
+
+export interface HeatingCurve {
+  type: CurveType;
+  /** °C, the water temperature of a fixed curve; null with another type. */
+  fixed: number | null;
+  /** °C taken off in eco. */
+  ecoOffset: number | null;
+}
 
 export interface UnitReadings {
   outdoorTemperature: number | null;
@@ -75,6 +95,10 @@ export interface UnitReadings {
   liquidTemperature: number | null;
   /** A, as the unit reports it (whole amps, truncated). */
   compressorCurrent: number | null;
+  /** kW, estimated (see electricPower). */
+  electricPower: number | null;
+  curveC1: HeatingCurve | null;
+  curveC2: HeatingCurve | null;
   /** bar, high side. */
   dischargePressure: number | null;
   /** bar, low side; null on units without the sensor. */
@@ -176,6 +200,87 @@ export function heatOutput(
   return Math.round(Math.max(0, rise) * flow * WATER_KW_PER_LMIN_K * 100) / 100;
 }
 
+/** The heating curve of circuit 1 or 2, or null when the unit does not report it. */
+export function heatingCurve(status: JsonObject, circuit: 1 | 2): HeatingCurve | null {
+  const type = CURVE_TYPES[num(status[`otcTypeHeatC${circuit}`]) ?? -1];
+  if (!type) return null;
+  return {
+    type,
+    fixed: type === 'fixed' ? temperature(status[`fixTempHeatC${circuit}`]) : null,
+    ecoOffset: temperature(status[`ecoOffsetTempHeatC${circuit}`]),
+  };
+}
+
+/** Outdoor capacity codes that only exist with a three-phase supply (8 and 10 HP). */
+const THREE_PHASE_CAPACITIES = [64, 80];
+const WATTS_PER_AMP_SINGLE = 220;
+const WATTS_PER_AMP_THREE = 400 * Math.sqrt(3) * 0.95;
+
+/**
+ * Electric power drawn (kW), estimated: CSNet measures none. Ported from the model of
+ * mmornati/home-assistant-csnet-home (see NOTICE), without its self-calibration:
+ * compressor frequency x pressure difference, kept inside the range of the current the
+ * unit reports (whole Amps), plus fan, pump and electronics. The backup and tank heaters
+ * are not counted. null when a value it needs is missing.
+ */
+export function electricPower(status: JsonObject): number | null {
+  const hz = notNegative(status.ouHz);
+  if (hz === null) return null;
+  const speed = Math.min(notNegative(status.pumpSpeed) ?? 0, 100);
+  const flowing = (notNegative(status.waterFlow) ?? 0) > 0 || hz > 0;
+  const auxiliary = 15 + (flowing ? 47 * (speed / 100) ** 2 : 0);
+  if (hz === 0) return Math.round(auxiliary / 10) / 100;
+
+  const amps = notNegative(status.ouCurrent);
+  if (amps === null) return null;
+  const capacity = num(status.ouCapacityCode);
+  // eslint-disable-next-line no-bitwise
+  const threePhase = capacity !== null && THREE_PHASE_CAPACITIES.includes(capacity & 0x7f);
+  const perAmp = threePhase ? WATTS_PER_AMP_THREE : WATTS_PER_AMP_SINGLE;
+  const rpm = notNegative(status.fanRPM);
+  const defrosting = (num(status.defrosting) ?? 0) >= 1;
+  let fan = defrosting ? 0 : 40;
+  if (rpm !== null) fan = 90 * Math.min(1, rpm / 900) ** 3;
+  const base = 35 + fan;
+
+  const high = num(status.ouDischargePress);
+  const low = num(status.ouSuctionPress);
+  const usesPressures = !defrosting && high !== null && low !== null && low !== SUCTION_PRESSURE_ABSENT && high > low;
+  let outdoor = base + hz * 15;
+  if (usesPressures) {
+    const discharge = signedTemperature(status.ouDischargeTemperature) ?? 0;
+    outdoor = base + hz * (high - low)
+      * (hz > 115 ? 1 - (hz - 115) * 0.008 : 1)
+      * (discharge > 90 ? 1 - (discharge - 90) * 0.025 : 1);
+  }
+  // a single-phase unit over-reads at low speed: there the current only caps
+  const floor = hz >= 40 || !(!threePhase && usesPressures);
+  outdoor = Math.min((amps + 0.99) * perAmp, Math.max(floor ? amps * perAmp : 0, outdoor));
+  return Math.round((outdoor + auxiliary) / 10) / 100;
+}
+
+/** The alarm codes of an indoor unit and of its zones, as CSNet gives them. */
+function alarmCodesOf(indoor: JsonObject, zones: readonly CsnetZone[]): number[] {
+  const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
+  const indoorId = num(indoor.id);
+  return [
+    num(indoor.alarmCode),
+    num(status.alarmNumber),
+    ...zones.filter((zone) => indoorId === null || zone.parentId === indoorId).map((zone) => zone.alarmCode),
+  ].filter((code): code is number => code !== null);
+}
+
+/**
+ * The alarm code as CSNet gives it, for the event log: a unit's alarm first, else the
+ * negative code of CSNet itself (-1: cloud connection lost), else 0; null when not known.
+ * The readings show 0 for the negative ones.
+ */
+export function rawAlarmCode(indoor: JsonObject, zones: readonly CsnetZone[] = []): number | null {
+  const codes = alarmCodesOf(indoor, zones);
+  if (codes.length === 0) return null;
+  return codes.find((code) => code > 0) ?? codes.find((code) => code < 0) ?? 0;
+}
+
 export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = []): UnitReadings {
   const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
   const flags = num(status.systemStatus2Flags);
@@ -189,12 +294,7 @@ export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = [
 
   const defrost = num(status.defrosting);
   const mode = num(status.mode);
-  const indoorId = num(indoor.id);
-  const alarmCodes = [
-    num(indoor.alarmCode),
-    num(status.alarmNumber),
-    ...zones.filter((zone) => indoorId === null || zone.parentId === indoorId).map((zone) => zone.alarmCode),
-  ].filter((code): code is number => code !== null);
+  const alarmCodes = alarmCodesOf(indoor, zones);
 
   // tenths of m³/h to L/min (x 100 / 60), one decimal
   const waterFlow = flow === null ? null : Math.round((flow * 50) / 3) / 10;
@@ -235,6 +335,9 @@ export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = [
     backupHeater: space === null && boiler === null ? null : space === true || boiler === true,
     dhwHeater: flag(flags, STATUS_FLAG_BITS.dhwHeater),
     // the heat pump's own heat: at its exchanger outlet, before a backup heater
+    electricPower: electricPower(status),
+    curveC1: heatingCurve(status, 1),
+    curveC2: heatingCurve(status, 2),
     heatOutput: heatOutput(waterFlow, exchangerOutletTemperature ?? waterOutletTemperature, waterInletTemperature, pumpRunning, cooling),
   };
 }

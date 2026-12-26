@@ -4,6 +4,90 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for the thresholds, their origin and the rollback. Nothing here changes a setting of the heat pump.
+
+### Added
+
+- App settings, **Maintenance and diagnosis**: a maintenance report (short or detailed) as PDF, built on Homey from the recorded readings, with a preview and CSV exports of the events and the data.
+- **Model profiles** (Yutaki S and S Combi, R410A) with sourced figures, applied only once you have confirmed the model; an alarm catalogue with the manual's page for each code.
+- An **event log** with four levels, states, occurrences, comments and the interventions linked to it.
+- **Interventions** (refill, filter, pump speed, water law…), shown on the charts, and a before / after comparison.
+- **Longer history**: more columns in the daily journal, 15 minute summaries and daily summaries for 400 days.
+- Device settings: notifications for maintenance items, and the limits of the short cycle rule.
+
+### Changed
+
+- Monitoring messages are graded. Observations are kept in the log without a warning or a Flow; items for the next visit do not notify unless you ask.
+- Water pressure above your maximum is noted, and raised as a problem from 3 bar. A silent unit is noted after 30 minutes and raised after 2 hours.
+- A pressure drop is judged against the median of comparable earlier readings.
+- An alarm of the unit now writes a timeline notification.
+- The flow trend compares the flow at the same pump speed step on earlier days, in space heating only; it no longer assumes that the flow follows the pump speed. It starts afresh after the update, closing a warning in progress, and closes one whose speed step is no longer used.
+- Short cycling no longer counts cooling.
+- Report: beyond 10 days, the technical charts show one value a day, from the readings where the measure means something; the refrigerant measures have a chart each.
+- Report: a day whose energy counters were not read up to its end, today included, is left out of the energy totals.
+- Report: more on alarms (unit concerned, severity, trigger, consequence), cycles by week or month, times the electric heaters switched on, how far under target the tank ends, latest pressure, flow and compressor values, more lines on the intervention sheet.
+- A candidate event takes no comment or intervention until it is confirmed.
+- Every alarm the catalogue rates critical is a level 1 event.
+- A problem Flow card no longer runs again for a value hovering around its limit, and the card telling its end waits 15 minutes.
+- Settings changes seen are kept 400 days; how long interventions are kept can be chosen.
+- The detailed report is shorter: tighter layout, and what two charts side by side share is printed once.
+
+### Fixed
+
+- A single high pressure reading could leave a pressure drop alert that never cleared.
+- A new pressure drop while a repeated one awaited the next visit ran no Flow card and sent no notification.
+- A value missing or a defrost during a confirmation delay could lose when an anomaly had first been seen.
+- A warning carried over from 0.3.0 could stay without the values and duration of what was still happening.
+- Report: counts of short cycles were off by one or more; a few among many read as 0 %.
+- The observed duration and median of an event no longer count the readings after the anomaly had gone; an anomaly in its confirmation delay is kept as a candidate.
+- With the recording off, the report no longer says that 15 minute means are kept.
+- The model suggestion asks to check the nameplate once.
+- **Since the last maintenance** also counts the annual maintenances declared as interventions.
+- The comparison of two pump speeds gives whole day figures (starts, run time) from the days held at one speed.
+- `<` and `>` typed in notes and comments are kept.
+- The heating curve text uses a decimal point for languages the app does not speak.
+- The report's short cycle rule follows the chosen number of starts, as the monitoring does.
+- Short cycle alerts could raise and resolve again and again.
+- A compressor start seen with the running flag on at 0 Hz was not counted.
+- The weekly anti-legionella follow-up used the values of absent tank probes.
+- Heat pump: on an already added device, a reading could stop partway while applying the units, so that the values after the water flow (estimated electric power, heating curve, monitoring) were no longer updated.
+- Heat pump: the reading Flow cards now run when the **compressor starts per hour** or the **compressor run length** change (they were evaluated before the new figures were computed).
+
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Hot water: the app can turn the **boost off** by itself, once the tank reaches its target and / or after a longest duration (device settings, both off by default).
+- Heat pump: **compressor starts per hour** and **compressor run length** (median) over the last 24 hours, also in the reading Flow cards.
+- App settings: keep a **reading a minute** of the heat pump on Homey for 90 days (off by default), export a day as CSV, delete everything.
+- Heat pump: a **hot water not reaching its target** warning (the tank 8 °C or more under its target for 6 hours, without a weekly schedule); it can be turned off.
+- Heat pump: **electric power (estimated)**, from the compressor, pump and fan readings, without the backup heaters; also in the reading Flow cards. It is not counted in Homey Energy.
+- Heat pump: each circuit's **heating curve** (type, fixed water temperature, eco offset), read only.
+- App settings: the **browser announced** to CSNet Manager (user agent) can be changed, should it start refusing the app.
+- **Units** in the app's settings: temperature in °C or °F, water pressure in bar, psi or kPa, water flow in L/min, US gal/min or m³/h; by default, those of the Homey's unit system. They apply to the widgets, the heat pump's pressure and flow, the monitoring's texts and notifications and the Flow cards of the readings.
+
+### Changed
+
+- The **short cycles** check no longer counts restarts made for hot water or around a defrost, or across a gap in the readings, and needs the compressor's status and frequency to agree. Under the limit, the problem now ends only after 45 counted minutes in the last hour.
+
+### Fixed
+
+- Comfort / eco, or a new target, given right after a mode change or switching a circuit off (in one Flow, or from the widget) no longer undoes that change, and a target set right after switching to cooling goes to the cooling setpoint.
+- Switching the hot water on and starting a boost in the same Flow no longer drops the boost.
+- Closing the pairing without adding a device no longer leaves the CSNet user name and password on the Homey, nor the app polling CSNet.
+- After CSNet refused the password three times, the 6-hour pause now lasts across restarts; pairing asks for the credentials again instead of failing.
+- When CSNet accepts the login but keeps refusing the session, the app now waits longer each time (up to 30 minutes) instead of signing in every minute or two.
+- Widgets show at once that a device became unavailable or available again; a new hot water maximum applies at once.
+- Hardening: a refused order no longer copies CSNet's error page into the logs, and alarm texts with stray `<` are cleaned in linear time.
+
+## [0.2.1] - 2026-12-22
+
+### Changed
+
+- App Store certification: the app is named **CSNet Home** (the readme still says it is not affiliated with Hitachi), and the widget previews are drawn with shapes only, without text, and the app and device images are Hitachi product photos.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

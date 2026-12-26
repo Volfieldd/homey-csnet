@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "io.github.volfieldd.csnet",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -9,10 +9,10 @@
     "local"
   ],
   "name": {
-    "en": "CSNet Home (unofficial)",
-    "fr": "CSNet Home (non officielle)",
-    "nl": "CSNet Home (onofficieel)",
-    "de": "CSNet Home (inoffiziell)"
+    "en": "CSNet Home",
+    "fr": "CSNet Home",
+    "nl": "CSNet Home",
+    "de": "CSNet Home"
   },
   "description": {
     "en": "Warm rooms and hot water, on your terms",
@@ -49,6 +49,32 @@
       "Hitachi",
       "énergie",
       "COP"
+    ],
+    "nl": [
+      "warmtepomp",
+      "warm water",
+      "verwarming",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energie",
+      "COP"
+    ],
+    "de": [
+      "Wärmepumpe",
+      "Warmwasser",
+      "Heizung",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "Energie",
+      "COP"
     ]
   },
   "brandColor": "#1F4E79",
@@ -81,6 +107,84 @@
   },
   "source": "https://github.com/Volfieldd/homey-csnet",
   "license": "Apache-2.0",
+  "api": {
+    "getJournalDays": {
+      "method": "GET",
+      "path": "/journal"
+    },
+    "getJournalDay": {
+      "method": "GET",
+      "path": "/journal/day"
+    },
+    "deleteJournal": {
+      "method": "DELETE",
+      "path": "/journal"
+    },
+    "getMaintenance": {
+      "method": "GET",
+      "path": "/maintenance"
+    },
+    "putMaintenanceProfile": {
+      "method": "PUT",
+      "path": "/maintenance/profile"
+    },
+    "getReportAvailability": {
+      "method": "GET",
+      "path": "/report/availability"
+    },
+    "postReport": {
+      "method": "POST",
+      "path": "/report"
+    },
+    "getReportStatus": {
+      "method": "GET",
+      "path": "/report/status"
+    },
+    "getReportPreview": {
+      "method": "GET",
+      "path": "/report/preview"
+    },
+    "getReportFile": {
+      "method": "GET",
+      "path": "/report/file"
+    },
+    "deleteReport": {
+      "method": "DELETE",
+      "path": "/report"
+    },
+    "getEvents": {
+      "method": "GET",
+      "path": "/events"
+    },
+    "postEventAcknowledge": {
+      "method": "POST",
+      "path": "/events/acknowledge"
+    },
+    "postEventComment": {
+      "method": "POST",
+      "path": "/events/comment"
+    },
+    "getChanges": {
+      "method": "GET",
+      "path": "/changes"
+    },
+    "getInterventions": {
+      "method": "GET",
+      "path": "/interventions"
+    },
+    "postIntervention": {
+      "method": "POST",
+      "path": "/interventions"
+    },
+    "deleteIntervention": {
+      "method": "DELETE",
+      "path": "/interventions"
+    },
+    "deleteData": {
+      "method": "DELETE",
+      "path": "/data"
+    }
+  },
   "esm": true,
   "flow": {
     "triggers": [
@@ -103,10 +207,10 @@
             "name": "target",
             "type": "number",
             "title": {
-              "en": "Setting (°C)",
-              "fr": "Consigne (°C)",
-              "nl": "Instelling (°C)",
-              "de": "Sollwert (°C)"
+              "en": "Setting",
+              "fr": "Consigne",
+              "nl": "Instelling",
+              "de": "Sollwert"
             },
             "example": 55
           }
@@ -149,10 +253,10 @@
             "name": "temperature",
             "type": "number",
             "title": {
-              "en": "Temperature reached (°C)",
-              "fr": "Température atteinte (°C)",
-              "nl": "Bereikte temperatuur (°C)",
-              "de": "Erreichte Temperatur (°C)"
+              "en": "Temperature reached",
+              "fr": "Température atteinte",
+              "nl": "Bereikte temperatuur",
+              "de": "Erreichte Temperatur"
             },
             "example": 55
           },
@@ -160,10 +264,10 @@
             "name": "target",
             "type": "number",
             "title": {
-              "en": "Setting (°C)",
-              "fr": "Consigne (°C)",
-              "nl": "Instelling (°C)",
-              "de": "Sollwert (°C)"
+              "en": "Setting",
+              "fr": "Consigne",
+              "nl": "Instelling",
+              "de": "Sollwert"
             },
             "example": 55
           },
@@ -752,6 +856,33 @@
                   "nl": "warmtevermogen (geschat)",
                   "de": "Heizleistung (geschätzt)"
                 }
+              },
+              {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
+                "id": "starts_per_hour",
+                "title": {
+                  "en": "the compressor starts per hour",
+                  "fr": "les démarrages du compresseur par heure",
+                  "nl": "de compressorstarts per uur",
+                  "de": "die Verdichterstarts pro Stunde"
+                }
+              },
+              {
+                "id": "run_duration",
+                "title": {
+                  "en": "the compressor run length (min)",
+                  "fr": "la durée de marche du compresseur (min)",
+                  "nl": "de looptijd van de compressor (min)",
+                  "de": "die Verdichter-Laufzeit (min)"
+                }
               }
             ]
           }
@@ -926,6 +1057,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -1166,6 +1306,15 @@
                 }
               },
               {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
+                }
+              },
+              {
                 "id": "short_cycling",
                 "title": {
                   "en": "short cycles",
@@ -1265,10 +1414,10 @@
           "de": "[[reading]] ist unter [[value]] gefallen"
         },
         "hint": {
-          "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
-          "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
-          "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
-          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+          "en": "Runs when the reading goes from the value or above to under it, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh).",
+          "fr": "Se déclenche quand la mesure passe de la valeur ou plus à moins, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh).",
+          "nl": "Wordt uitgevoerd als de meting van de waarde of hoger naar eronder gaat, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh).",
+          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darüber darunter fällt, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh)."
         },
         "tokens": [
           {
@@ -1496,6 +1645,33 @@
                   "nl": "warmtevermogen (geschat)",
                   "de": "Heizleistung (geschätzt)"
                 }
+              },
+              {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
+                "id": "starts_per_hour",
+                "title": {
+                  "en": "the compressor starts per hour",
+                  "fr": "les démarrages du compresseur par heure",
+                  "nl": "de compressorstarts per uur",
+                  "de": "die Verdichterstarts pro Stunde"
+                }
+              },
+              {
+                "id": "run_duration",
+                "title": {
+                  "en": "the compressor run length (min)",
+                  "fr": "la durée de marche du compresseur (min)",
+                  "nl": "de looptijd van de compressor (min)",
+                  "de": "die Verdichter-Laufzeit (min)"
+                }
               }
             ]
           },
@@ -1533,10 +1709,10 @@
           "de": "[[reading]] ist über [[value]] gestiegen"
         },
         "hint": {
-          "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (°C, L/min, bar, %, Hz, kWh).",
-          "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh).",
-          "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh).",
-          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh)."
+          "en": "Runs when the reading goes from the value or under to above it, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh).",
+          "fr": "Se déclenche quand la mesure passe de la valeur ou moins à plus, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh).",
+          "nl": "Wordt uitgevoerd als de meting van de waarde of lager naar erboven gaat, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh).",
+          "de": "Wird ausgelöst, wenn der Messwert vom Wert oder darunter darüber steigt, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh)."
         },
         "tokens": [
           {
@@ -1763,6 +1939,33 @@
                   "fr": "la puissance thermique (estimée)",
                   "nl": "warmtevermogen (geschat)",
                   "de": "Heizleistung (geschätzt)"
+                }
+              },
+              {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
+                "id": "starts_per_hour",
+                "title": {
+                  "en": "the compressor starts per hour",
+                  "fr": "les démarrages du compresseur par heure",
+                  "nl": "de compressorstarts per uur",
+                  "de": "die Verdichterstarts pro Stunde"
+                }
+              },
+              {
+                "id": "run_duration",
+                "title": {
+                  "en": "the compressor run length (min)",
+                  "fr": "la durée de marche du compresseur (min)",
+                  "nl": "de looptijd van de compressor (min)",
+                  "de": "die Verdichter-Laufzeit (min)"
                 }
               }
             ]
@@ -2017,10 +2220,10 @@
           "de": "[[reading]] ist !{{|nicht}} über [[value]]"
         },
         "hint": {
-          "en": "Compares the last reading with a value, in the reading's unit (°C, L/min, bar, %, Hz, kWh). False when the unit does not report it.",
-          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (°C, L/min, bar, %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
-          "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (°C, L/min, bar, %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
-          "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (°C, L/min, bar, %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
+          "en": "Compares the last reading with a value, in the reading's unit (temperature, pressure and flow as chosen in the app's settings; %, Hz, kWh). False when the unit does not report it.",
+          "fr": "Compare la dernière mesure à une valeur, dans l'unité de la mesure (température, pression et débit comme choisis dans les réglages de l'app ; %, Hz, kWh). Faux quand l'unité ne la fournit pas.",
+          "nl": "Vergelijkt de laatste meting met een waarde, in de eenheid van de meting (temperatuur, druk en debiet zoals gekozen in de instellingen van de app; %, Hz, kWh). Onwaar als het toestel de meting niet doorgeeft.",
+          "de": "Vergleicht den letzten Messwert mit einem Wert, in der Einheit des Messwerts (Temperatur, Druck und Durchfluss wie in den Einstellungen der App gewählt; %, Hz, kWh). Falsch, wenn das Gerät ihn nicht meldet."
         },
         "args": [
           {
@@ -2235,6 +2438,33 @@
                   "nl": "warmtevermogen (geschat)",
                   "de": "Heizleistung (geschätzt)"
                 }
+              },
+              {
+                "id": "electric_power",
+                "title": {
+                  "en": "electric power, estimated (kW)",
+                  "fr": "puissance électrique estimée (kW)",
+                  "nl": "elektrisch vermogen, geschat (kW)",
+                  "de": "elektrische Leistung, geschätzt (kW)"
+                }
+              },
+              {
+                "id": "starts_per_hour",
+                "title": {
+                  "en": "the compressor starts per hour",
+                  "fr": "les démarrages du compresseur par heure",
+                  "nl": "de compressorstarts per uur",
+                  "de": "die Verdichterstarts pro Stunde"
+                }
+              },
+              {
+                "id": "run_duration",
+                "title": {
+                  "en": "the compressor run length (min)",
+                  "fr": "la durée de marche du compresseur (min)",
+                  "nl": "de looptijd van de compressor (min)",
+                  "de": "die Verdichter-Laufzeit (min)"
+                }
               }
             ]
           },
@@ -2357,6 +2587,15 @@
                   "fr": "eau qui n'atteint pas sa consigne",
                   "nl": "water haalt doel niet",
                   "de": "Wasser erreicht Sollwert nicht"
+                }
+              },
+              {
+                "id": "dhw_cold",
+                "title": {
+                  "en": "hot water under its target",
+                  "fr": "ballon sous sa consigne",
+                  "nl": "boiler onder zijn doel",
+                  "de": "Speicher unter Sollwert"
                 }
               },
               {
@@ -2698,6 +2937,45 @@
             "fr": "Consigne la plus haute proposée par l'app (60 °C par défaut). Une limite plus basse indiquée par l'unité reste appliquée. Réglez-la sur ce que permettent votre ballon et votre pompe à chaleur.",
             "nl": "Hoogste doeltemperatuur die de app aanbiedt (standaard 60 °C). Een lagere grens van het toestel blijft gelden. Stel in wat je boiler en warmtepomp toelaten.",
             "de": "Höchste Solltemperatur, die die App anbietet (standardmäßig 60 °C). Eine niedrigere Grenze des Geräts gilt weiterhin. Stellen Sie ein, was Ihr Speicher und Ihre Wärmepumpe erlauben."
+          }
+        },
+        {
+          "id": "boost_off_when_hot",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Turn boost off once the water is hot",
+            "fr": "Arrêter le boost quand l'eau est chaude",
+            "nl": "Boost uitschakelen zodra het water warm is",
+            "de": "Boost ausschalten, sobald das Wasser warm ist"
+          },
+          "hint": {
+            "en": "The app turns the boost off when the tank reaches its target, even a boost started from CSNet Manager. Checked at each reading of the unit.",
+            "fr": "L'app arrête le boost quand le ballon atteint sa consigne, même un boost lancé depuis CSNet Manager. Vérifié à chaque lecture de l'unité.",
+            "nl": "De app schakelt de boost uit als de boiler zijn doeltemperatuur bereikt, ook een boost gestart vanuit CSNet Manager. Gecontroleerd bij elke uitlezing van het toestel.",
+            "de": "Die App schaltet den Boost aus, wenn der Speicher seinen Sollwert erreicht, auch einen aus CSNet Manager gestarteten. Bei jedem Auslesen des Geräts geprüft."
+          }
+        },
+        {
+          "id": "boost_max_minutes",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 720,
+          "units": {
+            "en": "min"
+          },
+          "label": {
+            "en": "Longest boost",
+            "fr": "Durée maximale du boost",
+            "nl": "Langste boost",
+            "de": "Längster Boost"
+          },
+          "hint": {
+            "en": "The app turns the boost off after this time, even if the water is not hot yet. 0: no limit. Precise to the reading interval.",
+            "fr": "L'app arrête le boost après cette durée, même si l'eau n'est pas encore chaude. 0 : sans limite. Précis à l'intervalle de lecture près.",
+            "nl": "De app schakelt de boost na deze tijd uit, ook als het water nog niet warm is. 0: geen limiet. Nauwkeurig tot op het uitleesinterval.",
+            "de": "Die App schaltet den Boost nach dieser Zeit aus, auch wenn das Wasser noch nicht warm ist. 0: keine Begrenzung. Genau bis auf das Ausleseintervall."
           }
         }
       ],
@@ -3052,6 +3330,23 @@
               }
             },
             {
+              "id": "health_notify_maintenance",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Also notify points for the next maintenance visit",
+                "fr": "Notifier aussi les points pour le prochain entretien",
+                "nl": "Ook punten voor de volgende onderhoudsbeurt melden",
+                "de": "Auch Punkte für die nächste Wartung melden"
+              },
+              "hint": {
+                "en": "The timeline always gets what needs checking now, while notifications are on. This adds what can wait for the next maintenance visit (short cycles, slow heating, trends).",
+                "fr": "La timeline reçoit toujours ce qui est à vérifier maintenant, tant que les notifications sont activées. Cette option ajoute ce qui peut attendre le prochain entretien (cycles courts, chauffe lente, tendances).",
+                "nl": "De tijdlijn krijgt altijd wat nu gecontroleerd moet worden, zolang meldingen aan staan. Dit voegt toe wat tot de volgende onderhoudsbeurt kan wachten (korte cycli, traag opwarmen, trends).",
+                "de": "Die Zeitleiste erhält immer, was jetzt zu prüfen ist, solange die Meldungen aktiv sind. Dies ergänzt, was bis zur nächsten Wartung warten kann (kurze Takte, langsames Aufheizen, Trends)."
+              }
+            },
+            {
               "id": "health_pressure",
               "type": "checkbox",
               "value": true,
@@ -3212,6 +3507,23 @@
               }
             },
             {
+              "id": "health_dhw_cold",
+              "type": "checkbox",
+              "value": true,
+              "label": {
+                "en": "Watch the hot water tank",
+                "fr": "Surveiller le ballon",
+                "nl": "Boiler bewaken",
+                "de": "Speicher überwachen"
+              },
+              "hint": {
+                "en": "A warning when the tank stays 8 °C or more under its target for 6 hours while hot water is on and no weekly schedule drives it.",
+                "fr": "Un avertissement quand le ballon reste 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire.",
+                "nl": "Een waarschuwing als de boiler 6 uur lang 8 °C of meer onder zijn doel blijft, terwijl warm water aan staat en geen weekprogramma actief is.",
+                "de": "Eine Warnung, wenn der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert bleibt, bei eingeschaltetem Warmwasser ohne Wochenprogramm."
+              }
+            },
+            {
               "id": "health_starts_per_hour",
               "type": "number",
               "value": 6,
@@ -3229,6 +3541,66 @@
                 "fr": "Un avertissement est signalé au-delà de ce nombre de démarrages du compresseur en une heure.",
                 "nl": "Boven dit aantal compressorstarts binnen een uur wordt een waarschuwing gemeld.",
                 "de": "Über dieser Zahl von Verdichterstarts innerhalb einer Stunde wird eine Warnung gemeldet."
+              }
+            },
+            {
+              "id": "health_cycles_starts",
+              "type": "number",
+              "value": 4,
+              "min": 2,
+              "max": 20,
+              "step": 1,
+              "label": {
+                "en": "Short runs: starts per hour",
+                "fr": "Cycles courts : démarrages par heure",
+                "nl": "Korte cycli: starts per uur",
+                "de": "Kurze Takte: Starts pro Stunde"
+              },
+              "hint": {
+                "en": "Starts in each of two hours in a row, with short runs, that are noted. A rule of the app, not of Hitachi.",
+                "fr": "Démarrages dans chacune de deux heures consécutives, avec des marches courtes, qui sont notés. Règle de l’application, pas de Hitachi.",
+                "nl": "Starts in elk van twee opeenvolgende uren, met korte looptijden, die worden genoteerd. Een regel van de app, niet van Hitachi.",
+                "de": "Starts in jeder von zwei aufeinanderfolgenden Stunden mit kurzen Laufzeiten, die vermerkt werden. Eine Regel der App, nicht von Hitachi."
+              }
+            },
+            {
+              "id": "health_cycles_minutes",
+              "type": "number",
+              "value": 10,
+              "min": 1,
+              "max": 60,
+              "step": 1,
+              "label": {
+                "en": "Short runs: median run (minutes)",
+                "fr": "Cycles courts : durée médiane de marche (minutes)",
+                "nl": "Korte cycli: mediane looptijd (minuten)",
+                "de": "Kurze Takte: mittlere Laufzeit (Median, Minuten)"
+              },
+              "hint": {
+                "en": "A median run of this length or less counts as short.",
+                "fr": "Une durée médiane de marche inférieure ou égale à cette valeur est courte.",
+                "nl": "Een mediane looptijd van deze duur of minder telt als kort.",
+                "de": "Eine mittlere Laufzeit bis zu diesem Wert gilt als kurz."
+              }
+            },
+            {
+              "id": "health_cycles_days",
+              "type": "number",
+              "value": 3,
+              "min": 1,
+              "max": 14,
+              "step": 1,
+              "label": {
+                "en": "Short runs: days before a warning",
+                "fr": "Cycles courts : jours avant un avertissement",
+                "nl": "Korte cycli: dagen voor een waarschuwing",
+                "de": "Kurze Takte: Tage bis zu einer Warnung"
+              },
+              "hint": {
+                "en": "Short runs seen on this many days within 14 are reported for the next maintenance.",
+                "fr": "Des marches courtes vues ce nombre de jours sur 14 sont signalées pour la prochaine maintenance.",
+                "nl": "Korte looptijden op dit aantal dagen binnen 14 worden voor het volgende onderhoud gemeld.",
+                "de": "Kurze Laufzeiten an so vielen Tagen innerhalb von 14 werden für die nächste Wartung gemeldet."
               }
             },
             {
@@ -3819,6 +4191,24 @@
         "en": "bar"
       }
     },
+    "csnet_electric_power": {
+      "type": "number",
+      "title": {
+        "en": "Electric power (estimated)",
+        "fr": "Puissance électrique (estimée)",
+        "nl": "Elektrisch vermogen (geschat)",
+        "de": "Elektrische Leistung (geschätzt)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_electric_power.svg",
+      "insights": true,
+      "decimals": 2,
+      "units": {
+        "en": "kW"
+      }
+    },
     "csnet_electricity_month": {
       "type": "number",
       "title": {
@@ -3963,6 +4353,19 @@
       "units": {
         "en": "kWh"
       }
+    },
+    "csnet_heating_curve": {
+      "type": "string",
+      "title": {
+        "en": "Heating curve",
+        "fr": "Loi d'eau",
+        "nl": "Stooklijn",
+        "de": "Heizkurve"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_heating_curve.svg"
     },
     "csnet_meter_heat": {
       "type": "number",
@@ -4174,6 +4577,24 @@
         "en": "%"
       }
     },
+    "csnet_run_duration": {
+      "type": "number",
+      "title": {
+        "en": "Compressor run length",
+        "fr": "Durée de marche du compresseur",
+        "nl": "Looptijd compressor",
+        "de": "Verdichter-Laufzeit"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_compressor.svg",
+      "insights": true,
+      "decimals": 1,
+      "units": {
+        "en": "min"
+      }
+    },
     "csnet_schedule": {
       "type": "boolean",
       "title": {
@@ -4199,6 +4620,21 @@
         "nl": "Weekprogramma uit",
         "de": "Wochenprogramm aus"
       }
+    },
+    "csnet_starts_per_hour": {
+      "type": "number",
+      "title": {
+        "en": "Compressor starts per hour",
+        "fr": "Démarrages du compresseur par heure",
+        "nl": "Compressorstarts per uur",
+        "de": "Verdichterstarts pro Stunde"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/csnet_compressor.svg",
+      "insights": true,
+      "decimals": 1
     },
     "csnet_suction_pressure": {
       "type": "number",

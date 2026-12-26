@@ -70,6 +70,9 @@ describe('unitReadings', () => {
       mixingValve: 81,
       backupHeater: false,
       dhwHeater: false,
+      electricPower: 1.34,
+      curveC1: { type: 'points', fixed: null, ecoOffset: 3 },
+      curveC2: { type: 'gradient', fixed: null, ecoOffset: 3 },
       heatOutput: 11.64, // 41.7 L/min x 4 °C across the exchanger
     });
   });

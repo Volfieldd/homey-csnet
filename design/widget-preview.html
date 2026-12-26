@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Preview of a widget, for widgets/<id>/preview-{light,dark}.png. Renders the real widget
-  page with a stand-in for the Homey object and Homey's widget styles.
-  scripts/render-images.sh opens it as widget-preview.html?widget=<id>&mode=light|dark.
+  A widget outside Homey: renders the real widget page with a stand-in for the Homey object
+  and Homey's widget styles. Used by the forum images (design/forum/widgets.html); the Store
+  previews are drawn by widget-shapes.html. Open as widget-preview.html?widget=<id>&mode=light|dark.
 -->
 <html>
 <head>
@@ -58,7 +58,7 @@
     const states = {
       'dhw-temperature': {
         name: 'Hot water', available: true, message: null, current: 52, target: 50,
-        min: 30, max: 60, step: 1, on: true, boost: false, legionella: false, legionellaTarget: 55,
+        min: 30, max: 60, step: 1, on: true, boost: false, legionella: false, legionellaTarget: 55, temperatureUnit: 'celsius',
         zones: [
           { id: 'eco', from: 30, to: 45 },
           { id: 'comfort', from: 45, to: 55 },
@@ -68,7 +68,7 @@
       },
       heating: {
         name: 'Living room', available: true, message: null, water: false, current: 19.5, target: 20,
-        min: 11, max: 30, step: 0.5, mode: 'heat', preset: 'comfort', operation: params.get('operation') || 'Heating', running: true,
+        min: 11, max: 30, step: 0.5, mode: 'heat', preset: 'comfort', operation: params.get('operation') || 'Heating', running: true, temperatureUnit: 'celsius',
         zones: [
           { id: 'eco', from: 11, to: 19 },
           { id: 'comfort', from: 19, to: 21 },
@@ -78,7 +78,7 @@
         zone: 'comfort',
       },
       'heatpump-health': {
-        name: 'Yutaki SC', available: true, message: null, status: 'problem', alarm: null, pressure: 0.86, flow: 18.3,
+        name: 'Yutaki SC', available: true, message: null, status: 'problem', alarm: null, pressure: 0.86, pressureUnit: 'bar', flow: 18.3, flowUnit: 'L/min',
         issues: [
           {
             check: 'pressure_low', severity: 'problem', since: Date.now() - 42 * 60_000,
@@ -100,6 +100,8 @@
     // ?legionella shows the unit's anti-legionella cycle running
     if (params.has('legionella')) Object.assign(state, { legionella: true, legionellaTarget: 55, current: 54 });
     if (params.has('off')) Object.assign(state, { on: false, mode: 'off', running: false, operation: 'Off' });
+    // ?imperial shows °F, psi and gal/min (the device converts pressure and flow, the widget the temperatures)
+    if (params.has('imperial')) Object.assign(state, { temperatureUnit: 'fahrenheit', pressure: 12.5, pressureUnit: 'psi', flow: 4.83, flowUnit: 'gal/min' });
 
     const iframe = document.getElementById('widget');
     iframe.src = `../widgets/${widget}/public/index.html`;

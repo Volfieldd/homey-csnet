@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/large.png" alt="A house on a winter evening, heated by its heat pump" width="420">
+  <img src="assets/images/large.png" alt="A Hitachi Yutaki heat pump in a laundry room" width="420">
 </p>
 
 <h1 align="center">CSNet Home for Homey</h1>
@@ -37,7 +37,7 @@ The app talks to **CSNet Manager**, the Hitachi cloud behind the CSNET Home phon
 
 | Heat pump | Heating zone | Hot water |
 | :---: | :---: | :---: |
-| <img src="drivers/heatpump/assets/images/large.png" width="160" alt="Outdoor unit"> | <img src="drivers/heating-zone/assets/images/large.png" width="160" alt="Room thermostat"> | <img src="drivers/dhw/assets/images/large.png" width="160" alt="Hot water tank"> |
+| <img src="drivers/heatpump/assets/images/large.png" width="160" alt="Indoor and outdoor units"> | <img src="drivers/heating-zone/assets/images/large.png" width="160" alt="Wired controller"> | <img src="drivers/dhw/assets/images/large.png" width="160" alt="Indoor unit with its tank"> |
 | Temperatures, water flow and pressure, compressor, defrost, alarms, energy and COP | Target temperature, heat / off, comfort / eco, what the circuit is doing | Target temperature, on / off, boost, anti-legionella cycle |
 
 ## Dashboard widgets
@@ -62,7 +62,7 @@ The colour ranges can be changed in each widget's settings.
 - Target temperature within the unit's own limits; heat / off, plus cool and auto on units that have them; comfort / eco.
 
 **Hot water**
-- Target temperature with an adjustable maximum, on / off, boost (forced heating).
+- Target temperature with an adjustable maximum, on / off, boost (forced heating), optionally turned off once the water is hot or after a set time.
 - The unit's anti-legionella cycle: when it starts, and at the end how long it ran and how hot the tank got.
 
 **Heat pump**
@@ -77,13 +77,19 @@ The colour ranges can be changed in each widget's settings.
 - Warns about low, high or falling water pressure (a possible leak), poor circulation, a compressor that runs without heating, short cycles and a unit that stops reporting.
 - A *Health* status, Flow cards and a timeline notification; every threshold is a device setting.
 
+**Maintenance and diagnosis**
+- A maintenance report for the technician, short or detailed, as a PDF built on Homey from the recorded readings, with a preview and CSV exports. In the Homey's language; no AI service, nothing sent elsewhere.
+- Anomalies graded on four levels, with a history, comments, the interventions on the installation and a before / after comparison.
+- Manufacturer figures and alarm codes with their manual page, for Yutaki S and S Combi (R410A) once you confirm your model.
+- The curves need the reading journal, off by default: turn it on in the app's settings.
+
 **Flow cards**
 - *A reading changed*, *fell below*, *rose above* and *is above* for every heat pump reading.
 - *Problem detected*, *Problem over* and *A problem is in progress* for the monitoring.
 - Alarm raised (code, text, origin, what to check), compressor, defrosting, operation changed, comfort / eco, anti-legionella cycle.
 - Homey adds its own cards for the thermostat, on / off, boost and alarm.
 
-**Languages**: English, French, Dutch and German. The user guide is in English and French.
+**Languages**: English, French, Dutch and German. The user guide is in the same four languages.
 
 ## Getting started
 
@@ -126,6 +132,8 @@ Tried it on another setup? [Tell us how it went](https://github.com/Volfieldd/ho
 | Document | Contents |
 | --- | --- |
 | [User guide](docs/user-guide.md) · [Guide utilisateur](docs/guide-utilisateur.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md) · [Gebruikershandleiding](docs/gebruikershandleiding.md) | Pairing, devices, widgets, Flow cards, energy, account protection, troubleshooting |
+| [Maintenance and diagnosis](docs/maintenance.md) | Alerts, thresholds, journal, PDF report, migration and rollback (French) |
+| [Maintenance references](docs/manufacturer-references.md) | The manufacturer figures used and their pages (French) |
 | [Development](docs/development.md) | Architecture, the CSNet Manager API, tests, images, releases |
 | [Publishing](docs/publishing.md) | How the app gets to the Homey App Store |
 | [Roadmap](docs/roadmap.md) | What comes next (French) |

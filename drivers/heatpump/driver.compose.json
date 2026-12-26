@@ -214,6 +214,23 @@
           }
         },
         {
+          "id": "health_notify_maintenance",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Also notify points for the next maintenance visit",
+            "fr": "Notifier aussi les points pour le prochain entretien",
+            "nl": "Ook punten voor de volgende onderhoudsbeurt melden",
+            "de": "Auch Punkte für die nächste Wartung melden"
+          },
+          "hint": {
+            "en": "The timeline always gets what needs checking now, while notifications are on. This adds what can wait for the next maintenance visit (short cycles, slow heating, trends).",
+            "fr": "La timeline reçoit toujours ce qui est à vérifier maintenant, tant que les notifications sont activées. Cette option ajoute ce qui peut attendre le prochain entretien (cycles courts, chauffe lente, tendances).",
+            "nl": "De tijdlijn krijgt altijd wat nu gecontroleerd moet worden, zolang meldingen aan staan. Dit voegt toe wat tot de volgende onderhoudsbeurt kan wachten (korte cycli, traag opwarmen, trends).",
+            "de": "Die Zeitleiste erhält immer, was jetzt zu prüfen ist, solange die Meldungen aktiv sind. Dies ergänzt, was bis zur nächsten Wartung warten kann (kurze Takte, langsames Aufheizen, Trends)."
+          }
+        },
+        {
           "id": "health_pressure",
           "type": "checkbox",
           "value": true,
@@ -374,6 +391,23 @@
           }
         },
         {
+          "id": "health_dhw_cold",
+          "type": "checkbox",
+          "value": true,
+          "label": {
+            "en": "Watch the hot water tank",
+            "fr": "Surveiller le ballon",
+            "nl": "Boiler bewaken",
+            "de": "Speicher überwachen"
+          },
+          "hint": {
+            "en": "A warning when the tank stays 8 °C or more under its target for 6 hours while hot water is on and no weekly schedule drives it.",
+            "fr": "Un avertissement quand le ballon reste 8 °C ou plus sous sa consigne pendant 6 heures, eau chaude activée et sans programme horaire.",
+            "nl": "Een waarschuwing als de boiler 6 uur lang 8 °C of meer onder zijn doel blijft, terwijl warm water aan staat en geen weekprogramma actief is.",
+            "de": "Eine Warnung, wenn der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert bleibt, bei eingeschaltetem Warmwasser ohne Wochenprogramm."
+          }
+        },
+        {
           "id": "health_starts_per_hour",
           "type": "number",
           "value": 6,
@@ -391,6 +425,66 @@
             "fr": "Un avertissement est signalé au-delà de ce nombre de démarrages du compresseur en une heure.",
             "nl": "Boven dit aantal compressorstarts binnen een uur wordt een waarschuwing gemeld.",
             "de": "Über dieser Zahl von Verdichterstarts innerhalb einer Stunde wird eine Warnung gemeldet."
+          }
+        },
+        {
+          "id": "health_cycles_starts",
+          "type": "number",
+          "value": 4,
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "label": {
+            "en": "Short runs: starts per hour",
+            "fr": "Cycles courts : démarrages par heure",
+            "nl": "Korte cycli: starts per uur",
+            "de": "Kurze Takte: Starts pro Stunde"
+          },
+          "hint": {
+            "en": "Starts in each of two hours in a row, with short runs, that are noted. A rule of the app, not of Hitachi.",
+            "fr": "Démarrages dans chacune de deux heures consécutives, avec des marches courtes, qui sont notés. Règle de l’application, pas de Hitachi.",
+            "nl": "Starts in elk van twee opeenvolgende uren, met korte looptijden, die worden genoteerd. Een regel van de app, niet van Hitachi.",
+            "de": "Starts in jeder von zwei aufeinanderfolgenden Stunden mit kurzen Laufzeiten, die vermerkt werden. Eine Regel der App, nicht von Hitachi."
+          }
+        },
+        {
+          "id": "health_cycles_minutes",
+          "type": "number",
+          "value": 10,
+          "min": 1,
+          "max": 60,
+          "step": 1,
+          "label": {
+            "en": "Short runs: median run (minutes)",
+            "fr": "Cycles courts : durée médiane de marche (minutes)",
+            "nl": "Korte cycli: mediane looptijd (minuten)",
+            "de": "Kurze Takte: mittlere Laufzeit (Median, Minuten)"
+          },
+          "hint": {
+            "en": "A median run of this length or less counts as short.",
+            "fr": "Une durée médiane de marche inférieure ou égale à cette valeur est courte.",
+            "nl": "Een mediane looptijd van deze duur of minder telt als kort.",
+            "de": "Eine mittlere Laufzeit bis zu diesem Wert gilt als kurz."
+          }
+        },
+        {
+          "id": "health_cycles_days",
+          "type": "number",
+          "value": 3,
+          "min": 1,
+          "max": 14,
+          "step": 1,
+          "label": {
+            "en": "Short runs: days before a warning",
+            "fr": "Cycles courts : jours avant un avertissement",
+            "nl": "Korte cycli: dagen voor een waarschuwing",
+            "de": "Kurze Takte: Tage bis zu einer Warnung"
+          },
+          "hint": {
+            "en": "Short runs seen on this many days within 14 are reported for the next maintenance.",
+            "fr": "Des marches courtes vues ce nombre de jours sur 14 sont signalées pour la prochaine maintenance.",
+            "nl": "Korte looptijden op dit aantal dagen binnen 14 worden voor het volgende onderhoud gemeld.",
+            "de": "Kurze Laufzeiten an so vielen Tagen innerhalb von 14 werden für die nächste Wartung gemeldet."
           }
         },
         {

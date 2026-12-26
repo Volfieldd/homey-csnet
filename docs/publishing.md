@@ -30,6 +30,8 @@ flowchart LR
 - [ ] The app works on a real installation, including after an update with `homey app install` (devices kept).
 - [ ] Optionally, `homey app review`: an AI check against the guidelines (needs an OpenAI or Anthropic API key).
 
+What is left for each version, and the texts to post, are in [releases/](releases/).
+
 ## Publishing
 
 ```bash
@@ -47,7 +49,7 @@ Athom reviews within about two weeks, faster when everything meets the guideline
 
 ## Points the reviewers will look at
 
-- **Name**: short, at most four words, no "Homey"/"Athom", no protocol names. The guidelines prefer the brand name. This app is unofficial: its name says so, its images show no Hitachi logo, and the readme states it is not affiliated with Hitachi.
+- **Name**: short, at most four words, no "Homey"/"Athom", no protocol names. The guidelines prefer the brand name. This app is unofficial: the readme states it is not affiliated with Hitachi. The name carries no qualifier such as "(unofficial)": certification refused it (December 2026).
 - **Description**: a one-liner that does not repeat the name and does not say "adds support for…".
 - **Images**: app image lively and not a flat icon; driver images on white showing the device; no Homey logo anywhere.
 - **Icons**: line drawings, transparent background, full 960 × 960 canvas, a different icon for each driver.

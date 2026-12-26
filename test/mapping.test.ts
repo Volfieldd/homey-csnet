@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ZoneType, parseElements } from '../lib/csnet/index.js';
+import { Mode, ZoneType, parseElements } from '../lib/csnet/index.js';
 import type { CsnetZone } from '../lib/csnet/types.js';
 import {
   antiLegionellaRunning, antiLegionellaSetting, availableThermostatModes, boundTarget, dhwTankTemperatures, dhwTargetRange, hasPreset,
-  heatingTargetRange, operationStatusId, preset, thermostatMode,
+  heatingTargetRange, operationStatusId, preset, thermostatMode, zoneStateFor,
 } from '../lib/mapping.js';
 import { first, fixture } from './helpers/fakeCsnet.js';
 
@@ -51,6 +51,19 @@ describe('heating zone mapping', () => {
     assert.equal(operationStatusId(8), 'dhw_on');
     assert.equal(operationStatusId(42), null);
     assert.equal(operationStatusId(null), null);
+  });
+});
+
+describe('state a circuit will have', () => {
+  const zone = { onOff: 1, mode: Mode.HEAT };
+  it('follows the mode just ordered, not the last reading', () => {
+    assert.deepEqual(zoneStateFor('off', zone), { mode: Mode.HEAT, onOff: 0 });
+    assert.deepEqual(zoneStateFor('cool', zone), { mode: Mode.COOL, onOff: 1 });
+    assert.deepEqual(zoneStateFor('auto', { onOff: 0, mode: Mode.HEAT }), { mode: Mode.AUTO, onOff: 1 });
+    assert.deepEqual(zoneStateFor('heat', { onOff: 0, mode: Mode.COOL }), { mode: Mode.HEAT, onOff: 1 });
+  });
+  it('falls back to the reading without a mode', () => {
+    assert.deepEqual(zoneStateFor(null, { onOff: 0, mode: Mode.COOL }), { mode: Mode.COOL, onOff: 0 });
   });
 });
 

@@ -11,14 +11,13 @@
   .right { width: 400px; flex: none; }
   .states { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; font-size: 14px; color: var(--ink-soft); }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 8px 10px 3px 0; border-bottom: 1px solid var(--line); }
+  th { text-align: left; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 7px 10px 3px 0; border-bottom: 1px solid var(--line); }
   tr:first-child th { padding-top: 0; }
-  td { padding: 3.5px 10px 3.5px 0; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.25; }
+  td { padding: 3px 10px 3px 0; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.25; }
   td:last-child { padding-right: 0; text-align: right; }
   td.check { font-weight: 600; white-space: nowrap; }
   td.when { color: var(--ink-soft); font-size: 12.5px; }
   td .pill { font-size: 11.5px; padding: 2px 8px; }
-  .new { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #E4EEF8; color: #1F4E79; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 1px; }
   .lab { color: var(--ink-soft); font-weight: 400; font-size: 12px; }
   .phone {
     background: linear-gradient(160deg, #1F4E79, #0B2140 70%); border-radius: 30px; padding: 22px 16px 18px; height: 486px;
@@ -41,30 +40,31 @@
 <div class="frame">
   <div class="eyebrow">Health monitoring</div>
   <h1 class="title">Warned before the unit raises an alarm</h1>
-  <p class="lead">Sixteen checks on every reading, and trends over the days for slow faults: a small leak, a clogging filter.</p>
+  <p class="lead">Seventeen checks on every reading, and trends over the days for slow faults: a small leak, a clogging filter.</p>
 
   <div class="wrap">
     <div class="left">
       <table>
         <tr><th colspan="3">Water circuit</th></tr>
-        <tr><td class="check">Low water pressure</td><td class="when">Under the lowest pressure (1 bar) for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
-        <tr><td class="check">Water pressure drop</td><td class="when">−0.2 bar within 3 h, at a comparable water temperature</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Low water pressure</td><td class="when">Under the lowest pressure (1 bar) for 1 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Water pressure drop</td><td class="when">−0.5 bar within an hour, under comparable conditions</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Poor water circulation</td><td class="when">Pump running, flow under 5 L/min for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
-        <tr><td class="check">High water pressure</td><td class="when">Over the highest pressure (2.5 bar) for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Pressure near the safety valve</td><td class="when">3 bar or more</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Water not reaching its target</td><td class="when">More than 5 °C under its target for 2 h of running</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Hot water not reaching its target</td><td class="when">8 °C under its target for 6 h</td><td><span class="pill warn">To watch</span></td></tr>
         <tr><th colspan="3">Compressor and outdoor unit</th></tr>
-        <tr><td class="check">Unit not reporting</td><td class="when">CSNet has not heard from the unit for 30 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Unit not reporting</td><td class="when">Noted after 30 min without news, raised after 2 h</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">No heat produced</td><td class="when">Compressor on 45 min, water warmed by under 1 °C</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Short cycles</td><td class="when">More than 6 compressor starts in an hour</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Compressor discharge too hot<span class="new">New</span></td><td class="when">Over 100 °C for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Defrost too long<span class="new">New</span></td><td class="when">A defrost lasting over 15 min</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Defrosts too frequent<span class="new">New</span></td><td class="when">More than 4 defrosts in 2 h</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Backup heater in mild weather<span class="new">New</span></td><td class="when">Running for an hour above 5 °C outside</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Refrigerant shortage<span class="new">New</span></td><td class="when">Hot discharge, cold outdoor coil for 1 h <span class="lab">· off by default</span></td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Compressor discharge too hot</td><td class="when">Over 100 °C for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Defrost too long</td><td class="when">A defrost lasting over 15 min</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Defrosts too frequent</td><td class="when">More than 4 defrosts in 2 h</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Backup heater in mild weather</td><td class="when">Running for an hour above 5 °C outside</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Refrigerant shortage</td><td class="when">Hot discharge, cold outdoor coil for 1 h <span class="lab">· off by default</span></td><td><span class="pill warn">To watch</span></td></tr>
         <tr><th colspan="3">Trends over the days</th></tr>
-        <tr><td class="check">Water pressure slowly falling<span class="new">New</span></td><td class="when">The lowest daily pressure falls, minimum within 60 days</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Water flow falling<span class="new">New</span></td><td class="when">20 % less water at the same pump speed than last week</td><td><span class="pill warn">To watch</span></td></tr>
-        <tr><td class="check">Efficiency falling<span class="new">New</span></td><td class="when">COP 20 % under days at the same outdoor temperature</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Water pressure slowly falling</td><td class="when">The lowest daily pressure falls, minimum within 60 days</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Water flow falling</td><td class="when">20 % less water at the same pump speed than last week</td><td><span class="pill warn">To watch</span></td></tr>
+        <tr><td class="check">Efficiency falling</td><td class="when">COP 20 % under days at the same outdoor temperature</td><td><span class="pill warn">To watch</span></td></tr>
       </table>
     </div>
 

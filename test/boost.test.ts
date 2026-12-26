@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { endBoost, startBoost } from '../lib/boost.js';
+import { dhwBoostStop, endBoost, startBoost } from '../lib/boost.js';
 
 const ROOM = { min: 5, max: 30, step: 0.5 };
 const WATER = { min: 20, max: 55, step: 1 };
@@ -48,5 +48,29 @@ describe('heating boost', () => {
 
   it('keeps no floating point noise', () => {
     assert.deepEqual(startBoost(20.1, null, 0.2, { min: 5, max: 30, step: 0.1 }), { target: 20.3, applied: 0.2 });
+  });
+});
+
+describe('hot water boost auto-off', () => {
+  const cold = { current: 45, target: 54 };
+  const hot = { current: 54, target: 54 };
+
+  it('never stops with both rules off', () => {
+    assert.equal(dhwBoostStop({ whenHot: false, maxMinutes: 0 }, hot, 1000), null);
+  });
+
+  it('stops once the tank is at its target', () => {
+    assert.equal(dhwBoostStop({ whenHot: true, maxMinutes: 0 }, cold, 10), null);
+    assert.equal(dhwBoostStop({ whenHot: true, maxMinutes: 0 }, hot, 10), 'hot');
+  });
+
+  it('stops after the maximum duration, hot or not', () => {
+    assert.equal(dhwBoostStop({ whenHot: true, maxMinutes: 60 }, cold, 59), null);
+    assert.equal(dhwBoostStop({ whenHot: true, maxMinutes: 60 }, cold, 60), 'timeout');
+  });
+
+  it('does not call the water hot without both temperatures', () => {
+    assert.equal(dhwBoostStop({ whenHot: true, maxMinutes: 0 }, { current: null, target: 54 }, 10), null);
+    assert.equal(dhwBoostStop({ whenHot: true, maxMinutes: 0 }, { current: 54, target: null }, 10), null);
   });
 });

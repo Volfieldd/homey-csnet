@@ -1,6 +1,7 @@
 import Homey from 'homey';
 import type CsnetApp from '../app.js';
 import type { CsnetFailure, CsnetSnapshot } from './CsnetService.js';
+import type { Units } from './units.js';
 
 /** Polls in a row without readings before the device shows as unavailable. */
 const FAILURES_BEFORE_UNAVAILABLE = 3;
@@ -28,11 +29,15 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.serially(() => this.handleFailure(failure)).catch((err) => this.error('Failure handling failed', err));
   };
 
+  private readonly onUnits = () => {
+    this.serially(() => this.unitsChanged()).catch((err) => this.error('Could not show the new units', err));
+  };
+
   /**
    * Run a task after the ones before it. Without this, a reading could start while the
    * previous one waits (alarm texts) and both would run the same Flow card.
    */
-  private serially(task: () => Promise<void>): Promise<void> {
+  protected serially(task: () => Promise<void>): Promise<void> {
     const run = this.queue.then(task);
     this.queue = run.catch(() => undefined);
     return run;
@@ -42,13 +47,25 @@ export default abstract class CsnetDevice extends Homey.Device {
     return this.homey.app as CsnetApp;
   }
 
+  /** The units the user wants values shown in. */
+  protected get units(): Units {
+    return this.app.units;
+  }
+
+  /** The user picked other units: show the values again in them, running no Flow card. */
+  protected async unitsChanged(): Promise<void> {
+    // nothing by default
+  }
+
   override async onInit(): Promise<void> {
     await this.registerListeners();
     this.app.events.on('update', this.onUpdate);
     this.app.events.on('failure', this.onFailure);
+    this.app.events.on('units', this.onUnits);
     const snapshot = this.app.hasCredentials ? this.app.getService().snapshot : null;
     if (snapshot) {
-      await this.serially(() => this.handleUpdate(snapshot));
+      // a failure here must not fail the device's start: the next poll tries again
+      await this.serially(() => this.handleUpdate(snapshot)).catch((err) => this.error('First update failed', err));
     } else if (!this.app.hasCredentials) {
       await this.markUnavailable(this.homey.__('errors.no_account'));
     }
@@ -57,6 +74,7 @@ export default abstract class CsnetDevice extends Homey.Device {
   override async onUninit(): Promise<void> {
     this.app.events.off('update', this.onUpdate);
     this.app.events.off('failure', this.onFailure);
+    this.app.events.off('units', this.onUnits);
   }
 
   override async onDeleted(): Promise<void> {
@@ -77,20 +95,36 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.snapshot = snapshot;
     const problem = await this.applySnapshot(snapshot);
     if (problem !== null) {
+      await this.readingsMissed();
       await this.markUnavailable(problem);
       return;
     }
-    if (!this.getAvailable()) await this.setAvailable();
     this.unavailableMessage = null;
+    if (!this.getAvailable()) {
+      await this.setAvailable();
+      await this.availabilityChanged();
+    }
   }
 
   private async markUnavailable(message: string): Promise<void> {
     if (!this.getAvailable() && this.unavailableMessage === message) return;
     this.unavailableMessage = message;
     await this.setUnavailable(message);
+    await this.availabilityChanged();
+  }
+
+  /** The device became available or unavailable: subclasses tell their widgets. */
+  protected async availabilityChanged(): Promise<void> {
+    // nothing by default
+  }
+
+  /** A poll without readings of this device (failure, unit or zone missing): subclasses note the outage. */
+  protected async readingsMissed(): Promise<void> {
+    // nothing by default
   }
 
   private async handleFailure(failure: CsnetFailure): Promise<void> {
+    await this.readingsMissed();
     if (failure.authFailed) {
       await this.markUnavailable(this.homey.__('errors.auth_failed'));
     } else if (failure.consecutiveFailures >= FAILURES_BEFORE_UNAVAILABLE) {
@@ -170,10 +204,22 @@ export default abstract class CsnetDevice extends Homey.Device {
     return true;
   }
 
+  /**
+   * A capability's options, empty when none were ever set: Homey then throws rather
+   * than answering, which would stop the rest of a reading.
+   */
+  protected optionsOf(capability: string): Record<string, unknown> {
+    try {
+      return (this.getCapabilityOptions(capability) ?? {}) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+
   /** Change capability options only when they differ (the call rebuilds the device UI). */
   protected async ensureOptions(capability: string, options: Record<string, unknown>): Promise<void> {
     if (!this.hasCapability(capability)) return;
-    const current = this.getCapabilityOptions(capability) as Record<string, unknown>;
+    const current = this.optionsOf(capability);
     const changed = Object.entries(options).some(([key, value]) => JSON.stringify(current[key]) !== JSON.stringify(value));
     if (changed) await this.setCapabilityOptions(capability, { ...current, ...options });
   }
@@ -183,11 +229,29 @@ export default abstract class CsnetDevice extends Homey.Device {
    * undo them in the UI, and read again a little later.
    */
   protected async order(send: () => Promise<boolean>, expected: Record<string, unknown> = {}): Promise<void> {
-    const ok = await send();
-    if (!ok) throw new Error(this.homey.__('errors.order_failed'));
+    // expected from now on, so that an order given meanwhile (a Flow running several
+    // cards at once) builds on it rather than on the last reading
     const until = Date.now() + PENDING_MS;
     for (const [capability, value] of Object.entries(expected)) this.pending.set(capability, { value, until });
+    let ok = false;
+    try {
+      ok = await send();
+    } finally {
+      if (!ok) {
+        for (const capability of Object.keys(expected)) {
+          if (this.pending.get(capability)?.until === until) this.pending.delete(capability);
+        }
+      }
+    }
+    if (!ok) throw new Error(this.homey.__('errors.order_failed'));
     this.app.getService().refreshSoon();
+  }
+
+  /** A capability's value as the orders given will leave it: a pending order first, else the device's value. */
+  protected expectedValue<T>(capability: string): T | null {
+    const pending = this.pending.get(capability);
+    if (pending && Date.now() < pending.until) return pending.value as T;
+    return this.currentValue<T>(capability);
   }
 
 }

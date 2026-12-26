@@ -1,8 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <link rel="stylesheet" href="maintenance.css">
 </head>
 <body>
   <header class="homey-header">
@@ -21,15 +23,454 @@
       </select>
       <p class="homey-form-hint" data-i18n="settings.poll_interval_hint"></p>
     </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="user_agent" data-i18n="settings.user_agent"></label>
+      <input class="homey-form-input" type="text" id="user_agent" autocomplete="off" spellcheck="false" maxlength="300">
+      <p class="homey-form-hint" data-i18n="settings.user_agent_hint"></p>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-checkbox">
+        <input class="homey-form-checkbox-input" type="checkbox" id="journal">
+        <span class="homey-form-checkbox-checkmark"></span>
+        <span class="homey-form-checkbox-text" data-i18n="settings.maintenance.journal_label"></span>
+      </label>
+      <p class="homey-form-hint" data-i18n="settings.maintenance.journal_label_hint"></p>
+    </div>
   </fieldset>
 
   <button id="save" class="homey-button-primary-full" data-i18n="settings.save"></button>
   <p id="status" class="homey-form-hint"></p>
 
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" data-i18n="settings.units"></legend>
+    <p class="homey-form-hint" data-i18n="settings.intro"></p>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="temperature" data-i18n="settings.temperature"></label>
+      <select class="homey-form-select" id="temperature" data-setting="unit_temperature">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="celsius" data-i18n="settings.celsius"></option>
+        <option value="fahrenheit" data-i18n="settings.fahrenheit"></option>
+      </select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="pressure" data-i18n="settings.pressure"></label>
+      <select class="homey-form-select" id="pressure" data-setting="unit_pressure">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="bar" data-i18n="settings.bar"></option>
+        <option value="psi" data-i18n="settings.psi"></option>
+        <option value="kpa" data-i18n="settings.kpa"></option>
+      </select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="flow" data-i18n="settings.flow"></label>
+      <select class="homey-form-select" id="flow" data-setting="unit_flow">
+        <option value="auto" data-i18n="settings.auto"></option>
+        <option value="lpm" data-i18n="settings.lpm"></option>
+        <option value="gpm" data-i18n="settings.gpm"></option>
+        <option value="m3h" data-i18n="settings.m3h"></option>
+      </select>
+    </div>
+  </fieldset>
+
+  <p class="homey-form-hint" data-i18n="settings.tiles"></p>
+  <p class="homey-form-hint" data-i18n="settings.thresholds"></p>
+  <p class="homey-form-hint" id="unitStatus" role="status"></p>
+
+
+  <fieldset class="homey-form-fieldset">
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="day" data-i18n="settings.journal_day"></label>
+      <select class="homey-form-select" id="day"></select>
+    </div>
+  </fieldset>
+  <button id="show" class="homey-button-secondary-full" data-i18n="settings.journal_show"></button>
+  <div id="export" hidden>
+    <textarea id="csv" class="homey-form-input" rows="8" readonly wrap="off"></textarea>
+    <button id="copy" class="homey-button-secondary-full" data-i18n="settings.journal_copy"></button>
+    <p><a id="download" data-i18n="settings.journal_download"></a></p>
+  </div>
+  <button id="delete" class="homey-button-danger-full" data-i18n="settings.journal_delete"></button>
+  <p id="journalStatus" class="homey-form-hint"></p>
+
+  <section class="maintenance" aria-labelledby="m-title">
+    <h2 id="m-title" data-i18n="settings.maintenance.title"></h2>
+    <p class="homey-form-hint" data-i18n="settings.maintenance.intro"></p>
+    <p id="m-status" class="m-message" role="status"></p>
+    <button type="button" id="m-retry" class="homey-button-secondary-full" data-i18n="settings.maintenance.retry" hidden></button>
+
+    <div id="m-body" hidden>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="m-unit" data-i18n="settings.maintenance.unit"></label>
+        <select class="homey-form-select" id="m-unit"></select>
+      </div>
+
+      <details open>
+        <summary data-i18n="settings.maintenance.profile.title"></summary>
+        <p id="m-profile-state"></p>
+        <p id="m-profile-source" class="homey-form-hint"></p>
+        <p id="m-suggestion"></p>
+        <button type="button" id="m-use-suggestion" class="homey-button-secondary-full" data-i18n="settings.maintenance.profile.use_suggestion" hidden></button>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-model" data-i18n="settings.maintenance.profile.model"></label>
+          <select class="homey-form-select" id="m-model"></select>
+        </div>
+        <label class="m-check">
+          <input type="checkbox" id="m-confirmed">
+          <span data-i18n="settings.maintenance.profile.confirmed"></span>
+        </label>
+        <p class="homey-form-hint" data-i18n="settings.maintenance.profile.confirmed_hint"></p>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-indoor" data-i18n="settings.maintenance.profile.indoor"></label>
+          <input class="homey-form-input" type="text" id="m-indoor" maxlength="40" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-outdoor" data-i18n="settings.maintenance.profile.outdoor"></label>
+          <input class="homey-form-input" type="text" id="m-outdoor" maxlength="40" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-last" data-i18n="settings.maintenance.profile.last_maintenance"></label>
+          <input class="homey-form-input" type="date" id="m-last">
+        </div>
+        <button type="button" id="m-profile-save" class="homey-button-primary-full" data-i18n="settings.maintenance.profile.save"></button>
+        <p id="m-profile-status" class="m-message" role="status"></p>
+      </details>
+
+      <details open>
+        <summary data-i18n="settings.maintenance.report.title"></summary>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-preset" data-i18n="settings.maintenance.report.period"></label>
+          <select class="homey-form-select" id="m-preset">
+            <option value="24h" data-i18n="settings.maintenance.preset.h24"></option>
+            <option value="7" data-i18n="settings.maintenance.preset.d7"></option>
+            <option value="30" data-i18n="settings.maintenance.preset.d30" selected></option>
+            <option value="90" data-i18n="settings.maintenance.preset.d90"></option>
+            <option value="12m" data-i18n="settings.maintenance.preset.m12"></option>
+            <option value="maintenance" data-i18n="settings.maintenance.preset.maintenance"></option>
+            <option value="custom" data-i18n="settings.maintenance.preset.custom"></option>
+          </select>
+        </div>
+        <div id="m-custom" hidden>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-from" data-i18n="settings.maintenance.report.from"></label>
+            <input class="homey-form-input" type="date" id="m-from">
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-to" data-i18n="settings.maintenance.report.to"></label>
+            <input class="homey-form-input" type="date" id="m-to">
+          </div>
+        </div>
+        <p id="m-period-status" class="m-message" role="status"></p>
+
+        <div id="m-journal-off" class="m-box" hidden>
+          <h3 data-i18n="settings.maintenance.report.journal_off_title"></h3>
+          <p data-i18n="settings.maintenance.report.journal_off"></p>
+          <button type="button" id="m-journal-on" class="homey-button-secondary-full" data-i18n="settings.maintenance.report.journal_on"></button>
+        </div>
+        <p id="m-journal-status" class="m-message" role="status"></p>
+
+        <h3 id="m-availability-title" data-i18n="settings.maintenance.availability.title"></h3>
+        <p id="m-availability-status" class="m-message" role="status"></p>
+        <dl id="m-availability-list" aria-labelledby="m-availability-title"></dl>
+        <ul id="m-availability-notes"></ul>
+
+        <fieldset>
+          <legend data-i18n="settings.maintenance.report.kind"></legend>
+          <label class="m-check">
+            <input type="radio" name="m-kind" id="m-kind-summary" checked>
+            <span data-i18n="settings.maintenance.report.summary"></span>
+          </label>
+          <label class="m-check">
+            <input type="radio" name="m-kind" id="m-kind-detailed">
+            <span data-i18n="settings.maintenance.report.detailed"></span>
+          </label>
+        </fieldset>
+        <fieldset id="m-sections" hidden>
+          <legend data-i18n="settings.maintenance.report.sections"></legend>
+          <div id="m-section-list"></div>
+        </fieldset>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-note" data-i18n="settings.maintenance.report.note"></label>
+          <textarea class="homey-form-input" id="m-note" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-technician" data-i18n="settings.maintenance.report.technician_note"></label>
+          <textarea class="homey-form-input" id="m-technician" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div id="m-compare-box" hidden>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-comparison" data-i18n="settings.maintenance.comparison.title"></label>
+          <select class="homey-form-select" id="m-comparison">
+            <option value="none" data-i18n="settings.maintenance.comparison.none"></option>
+            <option value="periods" data-i18n="settings.maintenance.comparison.periods"></option>
+            <option value="intervention" data-i18n="settings.maintenance.comparison.intervention"></option>
+            <option value="pump_speed" data-i18n="settings.maintenance.comparison.pump_speed"></option>
+            <option value="changes" data-i18n="settings.maintenance.comparison.changes"></option>
+          </select>
+        </div>
+        <fieldset id="m-compare-periods" hidden>
+          <legend data-i18n="settings.maintenance.comparison.periods"></legend>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-before-from" data-i18n="settings.maintenance.comparison.before_from"></label>
+            <input class="homey-form-input" type="date" id="m-before-from">
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-before-to" data-i18n="settings.maintenance.comparison.before_to"></label>
+            <input class="homey-form-input" type="date" id="m-before-to">
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-after-from" data-i18n="settings.maintenance.comparison.after_from"></label>
+            <input class="homey-form-input" type="date" id="m-after-from">
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-after-to" data-i18n="settings.maintenance.comparison.after_to"></label>
+            <input class="homey-form-input" type="date" id="m-after-to">
+          </div>
+        </fieldset>
+        <fieldset id="m-compare-intervention" hidden>
+          <legend data-i18n="settings.maintenance.comparison.intervention"></legend>
+          <p id="m-no-intervention" class="m-message" data-i18n="settings.maintenance.comparison.no_intervention" hidden></p>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-comparison-intervention" data-i18n="settings.maintenance.comparison.which"></label>
+            <select class="homey-form-select" id="m-comparison-intervention"></select>
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-window" data-i18n="settings.maintenance.comparison.window"></label>
+            <input class="homey-form-input" type="number" id="m-window" min="1" max="200" step="1" value="14" inputmode="numeric">
+          </div>
+        </fieldset>
+        <fieldset id="m-compare-speeds" hidden>
+          <legend data-i18n="settings.maintenance.comparison.pump_speed"></legend>
+          <p class="homey-form-hint" data-i18n="settings.maintenance.comparison.speed_hint"></p>
+          <p id="m-observed-speeds" class="homey-form-hint"></p>
+          <datalist id="m-speeds"></datalist>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-first" data-i18n="settings.maintenance.comparison.first"></label>
+            <input class="homey-form-input" type="number" id="m-first" min="1" max="100" step="1" inputmode="numeric" list="m-speeds">
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-second" data-i18n="settings.maintenance.comparison.second"></label>
+            <input class="homey-form-input" type="number" id="m-second" min="1" max="100" step="1" inputmode="numeric" list="m-speeds">
+          </div>
+        </fieldset>
+        <fieldset id="m-compare-changes" hidden>
+          <legend data-i18n="settings.maintenance.comparison.changes"></legend>
+          <p id="m-no-changes" class="m-message" data-i18n="settings.maintenance.comparison.no_changes" hidden></p>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-change-first" data-i18n="settings.maintenance.comparison.first_change"></label>
+            <select class="homey-form-select" id="m-change-first"></select>
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-change-second" data-i18n="settings.maintenance.comparison.second_change"></label>
+            <select class="homey-form-select" id="m-change-second"></select>
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-changes-window" data-i18n="settings.maintenance.comparison.window"></label>
+            <input class="homey-form-input" type="number" id="m-changes-window" min="1" max="200" step="1" value="14" inputmode="numeric">
+          </div>
+        </fieldset>
+        </div>
+
+        <button type="button" id="m-generate" class="homey-button-primary-full" data-i18n="settings.maintenance.report.generate" disabled></button>
+        <div id="m-progress-box" hidden>
+          <div class="m-progress">
+            <progress id="m-progress" max="1" value="0" aria-labelledby="m-report-status"></progress>
+            <span id="m-progress-text"></span>
+          </div>
+          <button type="button" id="m-cancel" class="homey-button-secondary-full" data-i18n="settings.maintenance.report.cancel"></button>
+        </div>
+        <p id="m-report-status" class="m-message" role="status"></p>
+
+        <div id="m-result" hidden>
+          <div id="m-preview-box">
+            <h3 data-i18n="settings.maintenance.report.preview"></h3>
+            <div class="m-preview">
+              <iframe id="m-preview" sandbox=""></iframe>
+            </div>
+          </div>
+          <h3 data-i18n="settings.maintenance.file.title"></h3>
+          <button type="button" id="m-get-pdf" class="homey-button-secondary-full" data-i18n="settings.maintenance.file.pdf"></button>
+          <button type="button" id="m-get-events" class="homey-button-secondary-full" data-i18n="settings.maintenance.file.events_csv"></button>
+          <button type="button" id="m-get-data" class="homey-button-secondary-full" data-i18n="settings.maintenance.file.data_csv"></button>
+          <p id="m-file-status" class="m-message" role="status"></p>
+          <div id="m-file" class="m-box" hidden>
+            <button type="button" id="m-share" class="homey-button-primary-full" data-i18n="settings.maintenance.file.share" hidden></button>
+            <a id="m-file-link" class="m-download" data-i18n="settings.maintenance.file.save"></a>
+          </div>
+        </div>
+        <p class="homey-form-hint" data-i18n="settings.maintenance.file.explain"></p>
+      </details>
+
+      <details>
+        <summary><span data-i18n="settings.maintenance.events.title"></span> <span id="m-events-count"></span></summary>
+        <p id="m-events-status" class="m-message" role="status"></p>
+        <ul id="m-events" class="m-list"></ul>
+      </details>
+
+      <details>
+        <summary><span data-i18n="settings.maintenance.interventions.title"></span> <span id="m-interventions-count"></span></summary>
+        <p class="homey-form-hint" data-i18n="settings.maintenance.interventions.hint"></p>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-type" data-i18n="settings.maintenance.interventions.type"></label>
+          <select class="homey-form-select" id="m-i-type"></select>
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-date" data-i18n="settings.maintenance.interventions.date"></label>
+          <input class="homey-form-input" type="date" id="m-i-date">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-time" data-i18n="settings.maintenance.interventions.time"></label>
+          <input class="homey-form-input" type="time" id="m-i-time">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-description" data-i18n="settings.maintenance.interventions.description"></label>
+          <textarea class="homey-form-input" id="m-i-description" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-old" data-i18n="settings.maintenance.interventions.old_value"></label>
+          <input class="homey-form-input" type="text" id="m-i-old" maxlength="80">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-new" data-i18n="settings.maintenance.interventions.new_value"></label>
+          <input class="homey-form-input" type="text" id="m-i-new" maxlength="80">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-i-comment" data-i18n="settings.maintenance.interventions.comment"></label>
+          <textarea class="homey-form-input" id="m-i-comment" rows="3" maxlength="500"></textarea>
+        </div>
+        <fieldset>
+          <legend data-i18n="settings.maintenance.interventions.events"></legend>
+          <p id="m-i-no-events" class="homey-form-hint" data-i18n="settings.maintenance.interventions.no_events" hidden></p>
+          <div id="m-i-events"></div>
+        </fieldset>
+        <button type="button" id="m-i-add" class="homey-button-primary-full" data-i18n="settings.maintenance.interventions.add"></button>
+        <button type="button" id="m-i-cancel" class="homey-button-secondary-full" data-i18n="settings.maintenance.interventions.cancel_edit" hidden></button>
+        <p id="m-interventions-status" class="m-message" role="status"></p>
+        <ul id="m-interventions" class="m-list"></ul>
+        <h3 data-i18n="settings.maintenance.changes.title"></h3>
+        <p id="m-changes-status" class="m-message" role="status"></p>
+        <ul id="m-changes"></ul>
+      </details>
+
+      <details>
+        <summary data-i18n="settings.maintenance.data.title"></summary>
+        <dl>
+          <dt data-i18n="settings.maintenance.data.used"></dt>
+          <dd id="m-used"></dd>
+          <dt data-i18n="settings.maintenance.data.estimated"></dt>
+          <dd id="m-estimated"></dd>
+        </dl>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-journal-days" data-i18n="settings.maintenance.data.journal_days"></label>
+          <input class="homey-form-input" type="number" id="m-journal-days" min="7" max="400" step="1" inputmode="numeric">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-history-days" data-i18n="settings.maintenance.data.history_days"></label>
+          <input class="homey-form-input" type="number" id="m-history-days" min="7" max="400" step="1" inputmode="numeric">
+        </div>
+        <div class="homey-form-group">
+          <label class="homey-form-label" for="m-intervention-days" data-i18n="settings.maintenance.data.intervention_days"></label>
+          <input class="homey-form-input" type="number" id="m-intervention-days" min="400" max="3650" step="1" inputmode="numeric">
+        </div>
+        <p id="m-capped" class="m-message" data-i18n="settings.maintenance.data.capped" hidden></p>
+        <p class="homey-form-hint" data-i18n="settings.maintenance.data.retention_hint"></p>
+        <button type="button" id="m-retention-save" class="homey-button-secondary-full" data-i18n="settings.maintenance.data.save"></button>
+        <button type="button" id="m-delete-data" class="homey-button-danger-full" data-i18n="settings.maintenance.data.delete"></button>
+        <p id="m-data-status" class="m-message" role="status"></p>
+      </details>
+    </div>
+  </section>
+
+  <script type="text/javascript" src="maintenance.js"></script>
+
   <script type="text/javascript">
     function onHomeyReady(Homey) {
       var select = document.getElementById('poll_interval');
       var status = document.getElementById('status');
+      var journal = document.getElementById('journal');
+      var day = document.getElementById('day');
+      var area = document.getElementById('csv');
+      var panel = document.getElementById('export');
+      var link = document.getElementById('download');
+      var journalStatus = document.getElementById('journalStatus');
+      var say = function (err) { journalStatus.textContent = err ? err.message || String(err) : ''; };
+
+      function listDays() {
+        Homey.api('GET', '/journal', null, function (err, days) {
+          say(err);
+          day.textContent = '';
+          (days || []).forEach(function (value) {
+            var option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            day.appendChild(option);
+          });
+          document.getElementById('show').disabled = !day.value;
+          document.getElementById('delete').disabled = !day.value;
+        });
+      }
+
+      Homey.get('journal', function (err, value) {
+        if (!err) journal.checked = value === true;
+      });
+      listDays();
+
+      var maintenance = window.CsnetMaintenance.init(Homey, {
+        onDataDeleted: function () {
+          area.value = '';
+          panel.hidden = true;
+          listDays();
+        }
+      });
+
+      var agent = document.getElementById('user_agent');
+      var savedAgent = '';
+      Homey.get('user_agent', function (err, value) {
+        if (!err && typeof value === 'string') { agent.value = value; savedAgent = value; }
+      });
+
+      document.getElementById('show').addEventListener('click', function () {
+        Homey.api('GET', '/journal/day?day=' + encodeURIComponent(day.value), null, function (err, result) {
+          say(err);
+          if (err) return;
+          area.value = result.csv;
+          link.href = URL.createObjectURL(new Blob([result.csv], { type: 'text/csv' }));
+          link.download = 'csnet-' + day.value + '.csv';
+          panel.hidden = false;
+        });
+      });
+      document.getElementById('copy').addEventListener('click', function () {
+        area.select();
+        var done = document.execCommand('copy');
+        journalStatus.textContent = done ? Homey.__('settings.journal_copied') : '';
+      });
+      document.getElementById('delete').addEventListener('click', function () {
+        Homey.confirm(Homey.__('settings.journal_delete_confirm'), 'warning', function (err, yes) {
+          if (err || !yes) return;
+          Homey.api('DELETE', '/journal', null, function (error) {
+            say(error);
+            if (error) return;
+            area.value = '';
+            panel.hidden = true;
+            listDays();
+            journalStatus.textContent = Homey.__('settings.journal_deleted');
+            maintenance.refresh();
+          });
+        });
+      });
+      var unitStatus = document.getElementById('unitStatus');
+      document.querySelectorAll('select[data-setting]').forEach(function (choice) {
+        var key = choice.dataset.setting;
+        Homey.get(key, function (err, value) {
+          var known = Array.prototype.some.call(choice.options, function (option) { return option.value === value; });
+          if (!err && known) choice.value = value;
+        });
+        choice.addEventListener('change', function () {
+          unitStatus.textContent = '';
+          Homey.set(key, choice.value, function (err) {
+            unitStatus.textContent = err ? err.message || String(err) : Homey.__('settings.saved');
+          });
+        });
+      });
       Homey.get('poll_interval', function (err, value) {
         if (!err && value) select.value = String(value);
         if (!select.value) select.value = '1';
@@ -37,7 +478,21 @@
       });
       document.getElementById('save').addEventListener('click', function () {
         Homey.set('poll_interval', Number(select.value), function (err) {
-          status.textContent = err ? err.message || String(err) : Homey.__('settings.saved');
+          if (err) {
+            status.textContent = err.message || String(err);
+            return;
+          }
+          Homey.set('journal', journal.checked, function (error) {
+            status.textContent = error ? error.message || String(error) : Homey.__('settings.saved');
+            if (!error) maintenance.refresh();
+            // written only when changed: it makes the app sign in again
+            var value = agent.value.trim();
+            if (error || value === savedAgent) return;
+            Homey.set('user_agent', value, function (failed) {
+              if (failed) status.textContent = failed.message || String(failed);
+              else savedAgent = value;
+            });
+          });
         });
       });
     }

@@ -1,6 +1,6 @@
 {
   "id": "io.github.volfieldd.csnet",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -8,10 +8,10 @@
     "local"
   ],
   "name": {
-    "en": "CSNet Home (unofficial)",
-    "fr": "CSNet Home (non officielle)",
-    "nl": "CSNet Home (onofficieel)",
-    "de": "CSNet Home (inoffiziell)"
+    "en": "CSNet Home",
+    "fr": "CSNet Home",
+    "nl": "CSNet Home",
+    "de": "CSNet Home"
   },
   "description": {
     "en": "Warm rooms and hot water, on your terms",
@@ -48,6 +48,32 @@
       "Hitachi",
       "énergie",
       "COP"
+    ],
+    "nl": [
+      "warmtepomp",
+      "warm water",
+      "verwarming",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "energie",
+      "COP"
+    ],
+    "de": [
+      "Wärmepumpe",
+      "Warmwasser",
+      "Heizung",
+      "CSNet",
+      "CSNet Manager",
+      "ATW-IOT-01",
+      "Yutaki",
+      "Yutampo",
+      "Hitachi",
+      "Energie",
+      "COP"
     ]
   },
   "brandColor": "#1F4E79",
@@ -79,5 +105,83 @@
     "url": "https://github.com/Volfieldd/homey-csnet/issues"
   },
   "source": "https://github.com/Volfieldd/homey-csnet",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "api": {
+    "getJournalDays": {
+      "method": "GET",
+      "path": "/journal"
+    },
+    "getJournalDay": {
+      "method": "GET",
+      "path": "/journal/day"
+    },
+    "deleteJournal": {
+      "method": "DELETE",
+      "path": "/journal"
+    },
+    "getMaintenance": {
+      "method": "GET",
+      "path": "/maintenance"
+    },
+    "putMaintenanceProfile": {
+      "method": "PUT",
+      "path": "/maintenance/profile"
+    },
+    "getReportAvailability": {
+      "method": "GET",
+      "path": "/report/availability"
+    },
+    "postReport": {
+      "method": "POST",
+      "path": "/report"
+    },
+    "getReportStatus": {
+      "method": "GET",
+      "path": "/report/status"
+    },
+    "getReportPreview": {
+      "method": "GET",
+      "path": "/report/preview"
+    },
+    "getReportFile": {
+      "method": "GET",
+      "path": "/report/file"
+    },
+    "deleteReport": {
+      "method": "DELETE",
+      "path": "/report"
+    },
+    "getEvents": {
+      "method": "GET",
+      "path": "/events"
+    },
+    "postEventAcknowledge": {
+      "method": "POST",
+      "path": "/events/acknowledge"
+    },
+    "postEventComment": {
+      "method": "POST",
+      "path": "/events/comment"
+    },
+    "getChanges": {
+      "method": "GET",
+      "path": "/changes"
+    },
+    "getInterventions": {
+      "method": "GET",
+      "path": "/interventions"
+    },
+    "postIntervention": {
+      "method": "POST",
+      "path": "/interventions"
+    },
+    "deleteIntervention": {
+      "method": "DELETE",
+      "path": "/interventions"
+    },
+    "deleteData": {
+      "method": "DELETE",
+      "path": "/data"
+    }
+  }
 }

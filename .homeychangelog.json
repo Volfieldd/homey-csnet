@@ -1,4 +1,10 @@
 {
+  "0.3.0": {
+    "en": "Hot water boost can turn itself off (tank at target or longest duration). Compressor starts per hour and run length. Optional journal of a reading a minute, with CSV export. More reliable short cycles check. Choice of units. Warning when the hot water tank stays cold, estimated electric power, heating curve shown.",
+    "fr": "Le boost eau chaude peut s'arrêter tout seul (ballon à la consigne ou durée maximale). Démarrages du compresseur par heure et durée de marche. Journal optionnel d'un relevé par minute, avec export CSV. Détection des cycles courts plus fiable. Choix des unités. Alerte si le ballon reste froid, puissance électrique estimée, loi d'eau affichée.",
+    "nl": "De warmwaterboost kan zichzelf uitschakelen (boiler op doeltemperatuur of maximale duur). Compressorstarts per uur en looptijd. Optioneel logboek met één meting per minuut, met CSV-export. Betrouwbaardere controle op korte cycli. Keuze van eenheden. Waarschuwing als de boiler koud blijft, geschat elektrisch vermogen, stooklijn zichtbaar.",
+    "de": "Der Warmwasser-Boost kann sich selbst abschalten (Speicher auf Sollwert oder maximale Dauer). Verdichterstarts pro Stunde und Laufzeit. Optionales Protokoll mit einem Messwert pro Minute, mit CSV-Export. Zuverlässigere Erkennung kurzer Takte. Wahl der Einheiten. Warnung, wenn der Speicher kalt bleibt, geschätzte elektrische Leistung, Anzeige der Heizkurve."
+  },
   "0.2.0": {
     "en": "Heat pump health: realtime checks (compressor discharge, defrosts, backup heater in mild weather) and trends over the days that warn before a fault (slow pressure loss, flow and COP falling), with a dashboard widget. More readings: refrigerant circuit, compressor current, backup and tank heaters, estimated heat output, tank top and bottom. Heating zone boost, weekly schedule status, readings every 1 to 10 minutes.",
     "fr": "Santé de la pompe à chaleur : contrôles en temps réel (refoulement, dégivrages, appoint par temps doux) et tendances sur plusieurs jours qui préviennent avant la panne (baisse lente de pression, débit et COP en baisse), avec un widget. Plus de mesures : circuit frigorifique, courant compresseur, appoints, puissance thermique estimée, haut et bas du ballon. Boost des zones de chauffage, programme horaire, relevés toutes les 1 à 10 minutes.",
@@ -10,5 +16,17 @@
     "fr": "Première version : zones de chauffage et eau chaude avec widgets de tableau de bord, mesures, alarmes expliquées et énergie de la pompe à chaleur, cartes Flow pour chaque mesure et le cycle anti-légionelle. La pompe à chaleur est surveillée : pression (fuites), circulation, production de chaleur, cycles courts et connexion, avec alertes.",
     "nl": "Eerste versie: verwarmingszones en warm water met dashboardwidgets, metingen, uitgelegde alarmen en energie van de warmtepomp, Flow-kaarten voor elke meting en de anti-legionellacyclus. De warmtepomp wordt bewaakt: druk (lekken), circulatie, warmteproductie, korte cycli en verbinding, met meldingen.",
     "de": "Erste Version: Heizzonen und Warmwasser mit Dashboard-Widgets, Messwerte, erklärte Alarme und Energie der Wärmepumpe, Flow-Karten für jeden Messwert und den Legionellenschutz. Die Wärmepumpe wird überwacht: Druck (Lecks), Umlauf, Wärmeerzeugung, kurze Takte und Verbindung, mit Meldungen."
+  },
+  "0.2.1": {
+    "en": "New app and device images and widget previews. The app is now named CSNet Home.",
+    "fr": "Nouvelles images de l'app et des appareils, et nouveaux aperçus des widgets. L'app s'appelle désormais CSNet Home.",
+    "nl": "Nieuwe afbeeldingen van de app en de apparaten en nieuwe widgetvoorbeelden. De app heet nu CSNet Home.",
+    "de": "Neue Bilder der App und der Geräte sowie neue Widget-Vorschauen. Die App heißt jetzt CSNet Home."
+  },
+  "0.4.0": {
+    "en": "Maintenance report in PDF for your technician, with the recorded curves (turn on the reading journal in the app settings). Graded anomalies with a history, interventions and before/after comparison. Fewer false pressure and short cycle alerts: some are now only logged.",
+    "fr": "Rapport de maintenance en PDF pour votre technicien, avec les courbes enregistrées (activez le journal des relevés dans les réglages de l'app). Anomalies classées et historisées, interventions et comparaison avant/après. Moins de fausses alertes de pression et de cycles : certaines sont seulement notées.",
+    "nl": "Onderhoudsrapport in PDF voor je monteur, met de vastgelegde grafieken (zet het meetlogboek aan in de app-instellingen). Ingedeelde afwijkingen met historie, ingrepen en een vergelijking voor/na. Minder valse meldingen over druk en korte cycli: sommige worden alleen nog genoteerd.",
+    "de": "Wartungsbericht als PDF für Ihren Techniker, mit den aufgezeichneten Kurven (dazu das Messprotokoll in den App-Einstellungen einschalten). Eingestufte Auffälligkeiten mit Verlauf, Eingriffe und Vorher-Nachher-Vergleich. Weniger Fehlalarme bei Druck und Takten: manche werden nur noch vermerkt."
   }
 }
