@@ -50,6 +50,11 @@ function run(
 
 const checks = (issues: HealthResult['raised']) => issues.map((issue) => issue.check);
 
+/** The tank being heated: the heating circuit's outlet probe stands in idle, cold water. */
+const hotWater = {
+  dhw: true, toTank: true, waterOut: 24, waterIn: 52, waterTarget: 55,
+};
+
 describe('checkHealth', () => {
   it('finds nothing wrong with a healthy unit', () => {
     const result = run(emptyHealthState(), 0, 240);
@@ -156,6 +161,34 @@ describe('checkHealth', () => {
     assert.deepEqual(result.raised[0]?.values, { temperature: 28, target: 36, hours: 2 });
     result = run(result.state, 121, 121, { waterOut: 35, waterIn: 30, waterTarget: 36 });
     assert.deepEqual(checks(result.resolved), ['slow_heating']);
+  });
+
+  it('does not take a long hot water run for a lack of heat', () => {
+    assert.deepEqual(run(emptyHealthState(), 0, 200, hotWater).raised, []);
+  });
+
+  it('starts the delays again after hot water', () => {
+    // a moment without heat, an hour of hot water, then a few minutes with the outlet probe still cold
+    const moments = (minute: number) => {
+      if (minute < 2) return { waterOut: 32.5, waterIn: 32 };
+      if (minute < 62) return hotWater;
+      return minute < 65 ? { waterOut: 24, waterIn: 45 } : {};
+    };
+    assert.deepEqual(run(emptyHealthState(), 0, 100, moments).raised, []);
+    // under the target before and after two hours of hot water: not two hours of it in a row
+    const underTarget = (minute: number) => (minute > 10 && minute <= 130 ? hotWater : { waterOut: 28, waterIn: 25 });
+    assert.deepEqual(run(emptyHealthState(), 0, 200, underTarget).raised, []);
+  });
+
+  it('keeps a problem of the heating circuit through hot water', () => {
+    // as on a unit whose outlet probe reads the hot water
+    const warmProbe = { ...hotWater, waterOut: 57 };
+    let result = run(emptyHealthState(), 0, 45, { waterOut: 32.5, waterIn: 32 });
+    assert.deepEqual(checks(result.raised), ['no_heat']);
+    result = run(result.state, 46, 90, warmProbe);
+    assert.deepEqual(result.resolved, []);
+    result = run(result.state, 91, 91);
+    assert.deepEqual(checks(result.resolved), ['no_heat']);
   });
 
   it('starts the 2 hours again after the compressor stops', () => {
@@ -341,6 +374,15 @@ describe('checkHealth: compressor, defrosts, backup heater', () => {
       discharge: 70, waterOut: 38, outdoor: 5, evaporator: -1,
     }, asked);
     assert.deepEqual(checks(result.resolved), ['refrigerant']);
+  });
+
+  it('does not look for a refrigerant shortage while the tank is heated', () => {
+    const asked: HealthSettings = { ...DEFAULT_HEALTH_SETTINGS, enabled: { ...DEFAULT_HEALTH_SETTINGS.enabled, refrigerant: true } };
+    // a cold day: the coil well under the air, the gas hot for the cold probe
+    const cold = {
+      ...hotWater, discharge: 80, outdoor: -2, evaporator: -18,
+    };
+    assert.deepEqual(run(emptyHealthState(), 0, 200, cold, asked).raised, []);
   });
 
   it('does not take a healthy run for a refrigerant shortage', () => {

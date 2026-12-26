@@ -146,14 +146,17 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showOptionalReadings(readings, snapshot.elements.zones.filter((zone) => zone.parentId === indoorId));
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy, indoorId);
-    const dhw = readings.dhwHeater === true || snapshot.elements.zones
+    // the tank zone says it is being heated: the water goes to the tank
+    const toTank = snapshot.elements.zones
       .some((zone) => zone.parentId === indoorId && operationStatusId(zone.operationStatus) === 'dhw_on');
+    // the tank's own electric heater makes hot water too, without the water going there
+    const dhw = readings.dhwHeater === true || toTank;
     const lastContact = unitLastContact(snapshot.devices, indoorId);
     const zone = snapshot.elements.zones.find((item) => item.parentId === indoorId && item.zoneType === ZoneType.DHW);
     const tank = zone ? {
       on: zone.onOff === 1, scheduled: zone.timerRunning === true, temperature: zone.currentTemperature, target: zone.settingTemperature,
     } : null;
-    await this.watchHealth(readings, lastContact, dhw, tank);
+    await this.watchHealth(readings, lastContact, { dhw, toTank }, tank);
     // after watchHealth, which computes the cycle readings
     await this.triggerReadingChanges(before);
     await this.app.record(journalRow(indoorId, lastContact, dhw, readings, snapshot.elements.zones));
@@ -222,7 +225,12 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   /** Look for signs of trouble in this poll, show the result and report what changed. */
-  private async watchHealth(readings: UnitReadings, lastContact: number | null, dhw: boolean, tank: HealthSample['tank']): Promise<void> {
+  private async watchHealth(
+    readings: UnitReadings,
+    lastContact: number | null,
+    hotWater: Pick<HealthSample, 'dhw' | 'toTank'>,
+    tank: HealthSample['tank'],
+  ): Promise<void> {
     const settings = this.getSettings() as Record<string, unknown>;
     const before = this.health.active;
     const time = Date.now();
@@ -238,7 +246,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       pumpRunning: readings.pumpRunning,
       compressorRunning: readings.compressorRunning,
       compressorFrequency: readings.compressorFrequency,
-      dhw,
+      ...hotWater,
       // a missed poll or two breaks the series, whatever the reading interval
       maxGapMs: Math.max(DEFAULT_MAX_GAP_MS, this.app.getService().pollInterval * 1.5 + 5_000),
       defrosting: readings.defrosting,
