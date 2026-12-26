@@ -95,7 +95,7 @@
     },
     "pressure_drop": {
       "title": "Chute de pression",
-      "message": "La pression d'eau a baissé de __drop__ (de __reference__ à __pressure__) à température d'eau comparable. Cherchez une fuite ou une soupape de sécurité qui goutte."
+      "message": "La pression d'eau a baissé de __drop__ (de __reference__ à __pressure__) dans des conditions comparables. Vérifiez le manomètre, l'écoulement de la soupape de sécurité, le vase d'expansion et les raccords."
     },
     "pressure_high": {
       "title": "Pression d'eau haute",
@@ -201,5 +201,327 @@
     "gradient": "Courbe par pente",
     "fixed": "Température d'eau fixe",
     "eco": "éco -__offset__"
+  },
+  "analytics": {
+    "phase": {
+      "heating": "Chauffage",
+      "cooling": "Rafraîchissement",
+      "dhw": "Eau chaude sanitaire",
+      "dhw_boost": "Boost eau chaude",
+      "legionella": "Cycle anti-légionelles",
+      "defrost": "Dégivrage",
+      "standby": "En veille",
+      "transition": "Transition",
+      "unknown": "Inconnu",
+      "offline": "Sans données récentes"
+    },
+    "stop_cause": {
+      "native_alarm": {
+        "label": "Alarme de l’appareil",
+        "hypothesis": "L’arrêt peut être lié à l’alarme levée par l’appareil."
+      },
+      "defrost": {
+        "label": "Dégivrage",
+        "hypothesis": "La marche s’est terminée par un dégivrage."
+      },
+      "dhw_transition": {
+        "label": "Passage à l’eau chaude",
+        "hypothesis": "Le chauffage a laissé place à la production d’eau chaude."
+      },
+      "user_action": {
+        "label": "Changement de réglage",
+        "hypothesis": "Un changement de mode ou de réglage peut expliquer l’arrêt."
+      },
+      "min_power_above_demand": {
+        "label": "Puissance minimale supérieure au besoin",
+        "hypothesis": "Compatible avec une puissance minimale supérieure à ce qu’absorbe la maison ; non démontré."
+      },
+      "water_target_reached": {
+        "label": "Consigne d’eau atteinte",
+        "hypothesis": "L’appareil s’est peut-être arrêté parce que l’eau était assez chaude."
+      },
+      "room_demand_satisfied": {
+        "label": "Demande de la pièce satisfaite",
+        "hypothesis": "L’arrêt peut faire suite à la fin de la demande de la pièce."
+      },
+      "insufficient_flow_possible": {
+        "label": "Débit possiblement insuffisant",
+        "hypothesis": "Une baisse du débit a précédé l’arrêt ; à vérifier."
+      },
+      "undetermined": {
+        "label": "Indéterminée",
+        "hypothesis": "Les relevés ne désignent aucune cause."
+      }
+    },
+    "fact": {
+      "alarm_appeared": "L’alarme __code__ est apparue autour de l’arrêt.",
+      "defrost_at_stop": "Un dégivrage a eu lieu à la fin de la marche.",
+      "hot_water_at_stop": "Une production d’eau chaude a eu lieu à la fin de la marche.",
+      "mode_changed": "Le mode de fonctionnement a changé.",
+      "circuit_turned_off": "Le circuit __circuit__ a été coupé.",
+      "target_lowered": "La consigne du circuit __circuit__ a été abaissée.",
+      "water_over_target": "L’eau de départ était à la consigne ou au-dessus (écart __delta__ K).",
+      "frequency_at_floor": "Le compresseur tournait à __hz__ Hz ; le minimum observé ce jour-là est de __min__ Hz.",
+      "demand_off": "Le circuit __circuit__ n’a plus signalé de demande.",
+      "room_at_target": "La pièce du circuit __circuit__ était à sa consigne.",
+      "flow_fell": "Le débit est tombé à __flow__ L/min (habituel : __usual__ L/min)."
+    },
+    "missing": {
+      "stop_code": "CSNet Manager ne fournit aucun code d’arrêt du compresseur.",
+      "who_changed": "Qui ou quoi a fait le changement (personne, programmation, automatisation).",
+      "min_frequency": "La fréquence minimale de cet appareil n’est pas connue.",
+      "water_outlet": "Température de départ d’eau ou consigne absente.",
+      "room_temperature": "Température ambiante absente.",
+      "flow": "Aucune mesure de débit.",
+      "flow_switch": "L’état du contrôleur de débit n’est pas communiqué."
+    },
+    "confidence": {
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible",
+      "none": "Données insuffisantes"
+    },
+    "energy_excluded": {
+      "no_data": "Compteur non lu",
+      "reset": "Compteur revenu en arrière",
+      "heat_without_electricity": "Chaleur sans électricité",
+      "implausible_ratio": "Rapport invraisemblable",
+      "desynchronised": "Compteurs désynchronisés",
+      "stale": "Compteur non mis à jour"
+    },
+    "metric": {
+      "compressorHz": "Fréquence du compresseur",
+      "flow": "Débit d’eau",
+      "pumpSpeed": "Vitesse de la pompe",
+      "pressure": "Pression d’eau",
+      "exchangerRise": "Élévation de température dans l’échangeur",
+      "outletRise": "Élévation de température retour-départ",
+      "estimatedHeatKw": "Puissance thermique (estimation)",
+      "waterAboveTarget": "Écart entre départ d’eau et consigne"
+    }
+  },
+  "manufacturer": {
+    "profile": {
+      "generic": "Générique (sans limites de modèle)"
+    },
+    "severity": {
+      "critical": "Arrêt de l’appareil",
+      "major": "Arrêt partiel",
+      "minor": "Régulation de repli",
+      "unspecified": "Conséquence non documentée"
+    },
+    "origin": {
+      "indoor": "Unité intérieure",
+      "outdoor": "Groupe extérieur",
+      "controller": "Télécommande de l’unité",
+      "communication": "Communication",
+      "system": "Système"
+    }
+  },
+  "monitoring": {
+    "level": {
+      "1": "Intervention rapide",
+      "2": "Anomalie à vérifier",
+      "3": "Pour le prochain entretien",
+      "4": "Observation"
+    },
+    "origin": {
+      "MANUFACTURER_ALARM": "Alarme de l'unité",
+      "MANUFACTURER_PROTECTION": "Seuil de protection du fabricant",
+      "MANUFACTURER_OPERATING_RANGE": "Plage de fonctionnement du fabricant",
+      "INSTALLER_SETTING": "Réglage de l'installateur",
+      "APPLICATION_HEURISTIC": "Règle de l'application",
+      "STATISTICAL_DEVIATION": "Écart par rapport aux valeurs habituelles de l'installation",
+      "DATA_QUALITY": "Qualité des données"
+    },
+    "confidence": {
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible"
+    },
+    "state": {
+      "CANDIDATE": "À confirmer",
+      "ACTIVE": "En cours",
+      "ACKNOWLEDGED": "Prise en compte",
+      "RESOLVED": "Résolue",
+      "INCONCLUSIVE": "Sans conclusion"
+    },
+    "resolution": {
+      "recovered": "Retour à la normale",
+      "stabilised": "Stabilisée",
+      "quiet": "Aucune répétition depuis 7 jours",
+      "alarm_cleared": "L'unité ne signale plus l'alarme",
+      "manual": "Clôturée par l'utilisateur",
+      "data_loss": "Données perdues",
+      "disabled": "Contrôle désactivé"
+    },
+    "cause": {
+      "unit_silent": "Coupure de courant, Wi-Fi ou CSNet Manager indisponible",
+      "pressure_low": "Manque d'eau ou de pression dans le circuit de chauffage",
+      "pressure_drop": "Purge, soupape de sécurité, vase d'expansion ou perte d'eau : les mesures ne permettent pas de trancher",
+      "pressure_high": "Vase d'expansion ou circuit trop rempli",
+      "circulation": "Filtre encrassé, air, vannes fermées ou pompe",
+      "flow_high": "Débit au-dessus de la plage du modèle : vitesse de pompe ou bipasse",
+      "no_heat": "Compresseur ou circuit frigorifique sans production de chaleur",
+      "slow_heating": "Besoin supérieur à la puissance, ou un réglage",
+      "dhw_cold": "Production d'eau chaude bloquée ou gros puisage",
+      "short_cycling": "Puissance supérieure au besoin, faible volume d'eau ou débit, réglages",
+      "discharge_high": "Température d'eau élevée, batterie extérieure encrassée ou fluide",
+      "refrigerant": "Manque de fluide possible (expérimental)",
+      "defrost_long": "Glace, évacuation, ventilateur extérieur ou sonde",
+      "defrost_frequent": "Temps humide, batterie extérieure encrassée ou sonde",
+      "backup_heater": "Pompe à chaleur insuffisante ou appoint trop précoce",
+      "pressure_trend": "Perte d'eau lente ou vase d'expansion qui se dégonfle",
+      "flow_trend": "Filtre ou pot à boues qui s'encrasse, air, boues ou circuits fermés",
+      "cop_trend": "Batterie extérieure encrassée, réglages modifiés ou pièce qui s'use"
+    },
+    "check": {
+      "unit_silent": {
+        "1": "Vérifiez l'alimentation de la pompe à chaleur",
+        "2": "Vérifiez le Wi-Fi du module ATW-IOT-01"
+      },
+      "pressure_low": {
+        "1": "Relevez le manomètre du circuit",
+        "2": "Cherchez des traces d'humidité aux raccords, radiateurs et vannes",
+        "3": "Regardez l'écoulement de la soupape de sécurité"
+      },
+      "pressure_drop": {
+        "1": "Relevez le manomètre du circuit",
+        "2": "Regardez l'écoulement de la soupape de sécurité",
+        "3": "Faites vérifier le gonflage du vase d'expansion"
+      },
+      "pressure_high": {
+        "1": "Faites vérifier le gonflage du vase d'expansion",
+        "2": "Regardez l'écoulement de la soupape de sécurité"
+      },
+      "circulation": {
+        "1": "Faites nettoyer le filtre ou le pot à boues",
+        "2": "Purgez l'air du circuit",
+        "3": "Vérifiez que les vannes du circuit sont ouvertes"
+      },
+      "no_heat": {
+        "1": "Demandez à votre installateur de contrôler l'unité",
+        "2": "Faites vérifier les réglages de température et de régulation"
+      },
+      "slow_heating": {
+        "1": "Faites vérifier les réglages de température et de régulation",
+        "2": "Demandez à votre installateur de contrôler l'unité"
+      },
+      "dhw_cold": {
+        "1": "Faites vérifier les réglages de température et de régulation",
+        "2": "Demandez à votre installateur de contrôler l'unité"
+      },
+      "short_cycling": {
+        "1": "Faites vérifier les réglages de température et de régulation",
+        "2": "Vérifiez que les vannes du circuit sont ouvertes"
+      },
+      "discharge_high": {
+        "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
+        "2": "Demandez à votre installateur de contrôler l'unité"
+      },
+      "refrigerant": {
+        "1": "Faites contrôler le circuit par un frigoriste"
+      },
+      "defrost_long": {
+        "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
+        "2": "Vérifiez que les condensats s'évacuent"
+      },
+      "defrost_frequent": {
+        "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
+        "2": "Demandez à votre installateur de contrôler l'unité"
+      },
+      "backup_heater": {
+        "1": "Faites vérifier les réglages de température et de régulation",
+        "2": "Demandez à votre installateur de contrôler l'unité"
+      },
+      "pressure_trend": {
+        "1": "Relevez le manomètre du circuit",
+        "2": "Regardez l'écoulement de la soupape de sécurité",
+        "3": "Faites vérifier le gonflage du vase d'expansion"
+      },
+      "flow_trend": {
+        "1": "Faites nettoyer le filtre ou le pot à boues",
+        "2": "Purgez l'air du circuit",
+        "3": "Vérifiez que les vannes du circuit sont ouvertes"
+      },
+      "cop_trend": {
+        "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
+        "2": "Demandez à votre installateur de contrôler l'unité"
+      }
+    },
+    "message": {
+      "short_cycle_days": "De nombreux cycles courts du compresseur ont été observés sur __days__ jours en 14 jours : faites vérifier les réglages au prochain entretien.",
+      "flow_high": "Débit de __flow__ au-dessus du maximum du modèle (__max__).",
+      "flow_below_min": "Débit de __flow__ sous le minimum du modèle (__min__).",
+      "zero_flow": "Débit nul alors que la circulation est demandée.",
+      "recurrence": "Constaté __recurrence__ fois en 7 jours."
+    },
+    "coverage": {
+      "high": "Élevée",
+      "partial": "Partielle",
+      "insufficient": "Insuffisante",
+      "unavailable": "Indisponible"
+    },
+    "observed": {
+      "pump_speed": "Palier de vitesse de pompe observé",
+      "heating_curve": "Changement de loi d'eau observé",
+      "app_threshold": "Seuil modifié dans l'application"
+    }
+  },
+  "interventions": {
+    "type": {
+      "refill": "Appoint en eau",
+      "bleed": "Purge d'air",
+      "expansion_vessel": "Vase d'expansion",
+      "filter_cleaning": "Nettoyage du filtre",
+      "pump_speed_change": "Changement de vitesse de pompe",
+      "water_law_change": "Changement de loi d'eau",
+      "balancing": "Équilibrage hydraulique",
+      "radiator_change": "Changement de radiateur",
+      "annual_maintenance": "Entretien annuel",
+      "part_replacement": "Remplacement de pièce",
+      "power_cut": "Coupure de courant",
+      "hydraulic_incident": "Incident hydraulique",
+      "other": "Autre"
+    },
+    "error": {
+      "unit": "Choisissez une pompe à chaleur.",
+      "type": "Choisissez le type d'intervention.",
+      "date": "Indiquez une date valide, non future."
+    }
+  },
+  "report": {
+    "render": {
+      "page": "Page {page} sur {pages}",
+      "continued": "(suite)",
+      "colon": " : ",
+      "unknown": "inconnu",
+      "none": "aucune",
+      "checkPoint": "Point à contrôler",
+      "conform": "Conforme",
+      "toFix": "À corriger",
+      "notChecked": "Non vérifié",
+      "fact": "Constat",
+      "date": "Date",
+      "duration": "Durée",
+      "value": "Valeur",
+      "reference": "Référence",
+      "state": "État",
+      "hypothesis": "Hypothèse",
+      "check": "À vérifier",
+      "priorityHigh": "Priorité 1 : agir",
+      "priorityMedium": "Priorité 2 : surveiller",
+      "priorityLow": "Priorité 3 : au prochain entretien",
+      "priorityInfo": "Pour information",
+      "source": "Source",
+      "period": "Période",
+      "resolution": "Résolution",
+      "points": "Points exploitables",
+      "coverage": "Couverture",
+      "exclusions": "Exclusions",
+      "noData": "Aucune donnée exploitable",
+      "missingData": "Données manquantes",
+      "minMax": "Minimum à maximum"
+    }
   }
 }

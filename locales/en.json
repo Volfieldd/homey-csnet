@@ -95,7 +95,7 @@
     },
     "pressure_drop": {
       "title": "Water pressure drop",
-      "message": "Water pressure fell by __drop__ (from __reference__ to __pressure__) at the same water temperature. Look for a leak or a dripping safety valve."
+      "message": "Water pressure fell by __drop__ (from __reference__ to __pressure__) under comparable conditions. Check the pressure gauge, the safety valve drain, the expansion vessel and the joints."
     },
     "pressure_high": {
       "title": "High water pressure",
@@ -201,5 +201,327 @@
     "gradient": "Curve by gradient",
     "fixed": "Fixed water temperature",
     "eco": "eco -__offset__"
+  },
+  "analytics": {
+    "phase": {
+      "heating": "Heating",
+      "cooling": "Cooling",
+      "dhw": "Hot water",
+      "dhw_boost": "Hot water boost",
+      "legionella": "Anti-legionella cycle",
+      "defrost": "Defrost",
+      "standby": "Standby",
+      "transition": "Transition",
+      "unknown": "Unknown",
+      "offline": "No recent data"
+    },
+    "stop_cause": {
+      "native_alarm": {
+        "label": "Unit alarm",
+        "hypothesis": "The stop may be linked to the alarm raised by the unit."
+      },
+      "defrost": {
+        "label": "Defrost",
+        "hypothesis": "The run ended with a defrost."
+      },
+      "dhw_transition": {
+        "label": "Switch to hot water",
+        "hypothesis": "Heating gave way to hot water production."
+      },
+      "user_action": {
+        "label": "Change of setting",
+        "hypothesis": "A change of mode or setting may explain the stop."
+      },
+      "min_power_above_demand": {
+        "label": "Minimum power above demand",
+        "hypothesis": "Compatible with a minimum power above what the house takes; not proven."
+      },
+      "water_target_reached": {
+        "label": "Water target reached",
+        "hypothesis": "The unit may have stopped because the water was warm enough."
+      },
+      "room_demand_satisfied": {
+        "label": "Room demand satisfied",
+        "hypothesis": "The stop may follow the end of the room demand."
+      },
+      "insufficient_flow_possible": {
+        "label": "Possibly insufficient flow",
+        "hypothesis": "A fall in flow preceded the stop; to be checked."
+      },
+      "undetermined": {
+        "label": "Undetermined",
+        "hypothesis": "The readings do not point to a cause."
+      }
+    },
+    "fact": {
+      "alarm_appeared": "Alarm __code__ appeared around the stop.",
+      "defrost_at_stop": "A defrost took place at the end of the run.",
+      "hot_water_at_stop": "Hot water production took place at the end of the run.",
+      "mode_changed": "The operating mode changed.",
+      "circuit_turned_off": "Circuit __circuit__ was turned off.",
+      "target_lowered": "The target of circuit __circuit__ was lowered.",
+      "water_over_target": "Outlet water was __delta__ K at or above its target.",
+      "frequency_at_floor": "The compressor was at __hz__ Hz; the lowest seen that day is __min__ Hz.",
+      "demand_off": "Circuit __circuit__ reported no more demand.",
+      "room_at_target": "The room of circuit __circuit__ was at its target.",
+      "flow_fell": "Flow fell to __flow__ L/min (usual: __usual__ L/min)."
+    },
+    "missing": {
+      "stop_code": "CSNet Manager gives no compressor stop code.",
+      "who_changed": "Who or what made the change (person, schedule, automation).",
+      "min_frequency": "The minimum frequency of this unit is not known.",
+      "water_outlet": "No outlet water temperature or target.",
+      "room_temperature": "No room temperature.",
+      "flow": "No flow reading.",
+      "flow_switch": "The state of the flow switch is not reported."
+    },
+    "confidence": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "none": "Not enough data"
+    },
+    "energy_excluded": {
+      "no_data": "No counter reading",
+      "reset": "Counter went backwards",
+      "heat_without_electricity": "Heat without electricity",
+      "implausible_ratio": "Implausible ratio",
+      "desynchronised": "Counters out of step",
+      "stale": "Counter not updated"
+    },
+    "metric": {
+      "compressorHz": "Compressor frequency",
+      "flow": "Water flow",
+      "pumpSpeed": "Pump speed",
+      "pressure": "Water pressure",
+      "exchangerRise": "Temperature rise across the exchanger",
+      "outletRise": "Temperature rise return to outlet",
+      "estimatedHeatKw": "Heat output (estimate)",
+      "waterAboveTarget": "Outlet water above target"
+    }
+  },
+  "manufacturer": {
+    "profile": {
+      "generic": "Generic (no model limits)"
+    },
+    "severity": {
+      "critical": "Unit stops",
+      "major": "Partial stop",
+      "minor": "Fallback control",
+      "unspecified": "Consequence not documented"
+    },
+    "origin": {
+      "indoor": "Indoor unit",
+      "outdoor": "Outdoor unit",
+      "controller": "Unit controller",
+      "communication": "Communication",
+      "system": "System"
+    }
+  },
+  "monitoring": {
+    "level": {
+      "1": "Intervention soon",
+      "2": "Anomaly to check",
+      "3": "For the next maintenance visit",
+      "4": "Observation"
+    },
+    "origin": {
+      "MANUFACTURER_ALARM": "Alarm of the unit",
+      "MANUFACTURER_PROTECTION": "Manufacturer protection figure",
+      "MANUFACTURER_OPERATING_RANGE": "Manufacturer operating range",
+      "INSTALLER_SETTING": "Installer setting",
+      "APPLICATION_HEURISTIC": "Rule of this app",
+      "STATISTICAL_DEVIATION": "Deviation from this installation's usual values",
+      "DATA_QUALITY": "Data quality"
+    },
+    "confidence": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "state": {
+      "CANDIDATE": "To be confirmed",
+      "ACTIVE": "In progress",
+      "ACKNOWLEDGED": "Acknowledged",
+      "RESOLVED": "Resolved",
+      "INCONCLUSIVE": "Inconclusive"
+    },
+    "resolution": {
+      "recovered": "Back to normal",
+      "stabilised": "Stabilised",
+      "quiet": "Not repeated for 7 days",
+      "alarm_cleared": "The unit no longer reports the alarm",
+      "manual": "Closed by the user",
+      "data_loss": "Data lost",
+      "disabled": "Check turned off"
+    },
+    "cause": {
+      "unit_silent": "Power cut, Wi-Fi or CSNet Manager unavailable",
+      "pressure_low": "Not enough water or pressure in the heating circuit",
+      "pressure_drop": "Bleeding, safety valve, expansion vessel or water loss: the readings cannot tell which",
+      "pressure_high": "Expansion vessel or overfilled circuit",
+      "circulation": "Clogged filter, air, closed valves or pump",
+      "flow_high": "Flow above the model's range: pump speed or bypass",
+      "no_heat": "Compressor or refrigerant circuit not delivering heat",
+      "slow_heating": "Heat demand above output, or a setting",
+      "dhw_cold": "Hot water production blocked or heavy draw",
+      "short_cycling": "Output above the need, little water volume or flow, settings",
+      "discharge_high": "High water temperature, dirty outdoor coil or refrigerant",
+      "refrigerant": "Possible refrigerant shortage (experimental)",
+      "defrost_long": "Ice, drainage, outdoor fan or sensor",
+      "defrost_frequent": "Humid weather, dirty outdoor coil or sensor",
+      "backup_heater": "Heat pump not coping or backup starting early",
+      "pressure_trend": "Slow water loss or expansion vessel losing its charge",
+      "flow_trend": "Filter or strainer clogging, air, sludge or closed circuits",
+      "cop_trend": "Dirty outdoor coil, changed settings or a part wearing"
+    },
+    "check": {
+      "unit_silent": {
+        "1": "Check the power supply of the heat pump",
+        "2": "Check the Wi-Fi of the ATW-IOT-01 module"
+      },
+      "pressure_low": {
+        "1": "Read the pressure gauge of the circuit",
+        "2": "Look for moisture at joints, radiators and valves",
+        "3": "Look at the drain of the safety valve"
+      },
+      "pressure_drop": {
+        "1": "Read the pressure gauge of the circuit",
+        "2": "Look at the drain of the safety valve",
+        "3": "Have the charge of the expansion vessel checked"
+      },
+      "pressure_high": {
+        "1": "Have the charge of the expansion vessel checked",
+        "2": "Look at the drain of the safety valve"
+      },
+      "circulation": {
+        "1": "Have the filter or strainer cleaned",
+        "2": "Bleed the air from the circuit",
+        "3": "Check that the circuit valves are open"
+      },
+      "no_heat": {
+        "1": "Ask your installer to check the unit",
+        "2": "Have the temperature and control settings checked"
+      },
+      "slow_heating": {
+        "1": "Have the temperature and control settings checked",
+        "2": "Ask your installer to check the unit"
+      },
+      "dhw_cold": {
+        "1": "Have the temperature and control settings checked",
+        "2": "Ask your installer to check the unit"
+      },
+      "short_cycling": {
+        "1": "Have the temperature and control settings checked",
+        "2": "Check that the circuit valves are open"
+      },
+      "discharge_high": {
+        "1": "Check the outdoor coil and fan for dirt and ice",
+        "2": "Ask your installer to check the unit"
+      },
+      "refrigerant": {
+        "1": "Have the circuit checked by a refrigeration technician"
+      },
+      "defrost_long": {
+        "1": "Check the outdoor coil and fan for dirt and ice",
+        "2": "Check that the condensate can drain away"
+      },
+      "defrost_frequent": {
+        "1": "Check the outdoor coil and fan for dirt and ice",
+        "2": "Ask your installer to check the unit"
+      },
+      "backup_heater": {
+        "1": "Have the temperature and control settings checked",
+        "2": "Ask your installer to check the unit"
+      },
+      "pressure_trend": {
+        "1": "Read the pressure gauge of the circuit",
+        "2": "Look at the drain of the safety valve",
+        "3": "Have the charge of the expansion vessel checked"
+      },
+      "flow_trend": {
+        "1": "Have the filter or strainer cleaned",
+        "2": "Bleed the air from the circuit",
+        "3": "Check that the circuit valves are open"
+      },
+      "cop_trend": {
+        "1": "Check the outdoor coil and fan for dirt and ice",
+        "2": "Ask your installer to check the unit"
+      }
+    },
+    "message": {
+      "short_cycle_days": "Many short compressor runs were seen on __days__ days within 14 days: have the settings checked at the next maintenance.",
+      "flow_high": "Flow __flow__ above the model's maximum __max__.",
+      "flow_below_min": "Flow __flow__ under the model's minimum __min__.",
+      "zero_flow": "No flow while circulation is asked for.",
+      "recurrence": "Seen __recurrence__ times within 7 days."
+    },
+    "coverage": {
+      "high": "High",
+      "partial": "Partial",
+      "insufficient": "Insufficient",
+      "unavailable": "Unavailable"
+    },
+    "observed": {
+      "pump_speed": "Observed pump speed level",
+      "heating_curve": "Observed heating curve change",
+      "app_threshold": "Threshold changed in the app"
+    }
+  },
+  "interventions": {
+    "type": {
+      "refill": "Water refill",
+      "bleed": "Air bleeding",
+      "expansion_vessel": "Expansion vessel",
+      "filter_cleaning": "Filter cleaning",
+      "pump_speed_change": "Pump speed change",
+      "water_law_change": "Heating curve change",
+      "balancing": "Hydraulic balancing",
+      "radiator_change": "Radiator change",
+      "annual_maintenance": "Annual maintenance",
+      "part_replacement": "Part replacement",
+      "power_cut": "Power cut",
+      "hydraulic_incident": "Hydraulic incident",
+      "other": "Other"
+    },
+    "error": {
+      "unit": "Choose a heat pump.",
+      "type": "Choose the kind of intervention.",
+      "date": "Give a valid date, not in the future."
+    }
+  },
+  "report": {
+    "render": {
+      "page": "Page {page} of {pages}",
+      "continued": "(continued)",
+      "colon": ": ",
+      "unknown": "unknown",
+      "none": "none",
+      "checkPoint": "Point to check",
+      "conform": "Conform",
+      "toFix": "To fix",
+      "notChecked": "Not checked",
+      "fact": "Observed",
+      "date": "Date",
+      "duration": "Duration",
+      "value": "Value",
+      "reference": "Reference",
+      "state": "State",
+      "hypothesis": "Possible cause",
+      "check": "To verify",
+      "priorityHigh": "Priority 1: act",
+      "priorityMedium": "Priority 2: keep watch",
+      "priorityLow": "Priority 3: at the next service",
+      "priorityInfo": "For information",
+      "source": "Source",
+      "period": "Period",
+      "resolution": "Resolution",
+      "points": "Usable points",
+      "coverage": "Coverage",
+      "exclusions": "Excluded",
+      "noData": "No usable data",
+      "missingData": "Missing data",
+      "minMax": "Minimum to maximum"
+    }
   }
 }

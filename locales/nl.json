@@ -95,7 +95,7 @@
     },
     "pressure_drop": {
       "title": "Daling van de waterdruk",
-      "message": "De waterdruk is __drop__ gedaald (van __reference__ naar __pressure__) bij dezelfde watertemperatuur. Zoek een lek of een druppelend overdrukventiel."
+      "message": "De waterdruk is met __drop__ gedaald (van __reference__ naar __pressure__) onder vergelijkbare omstandigheden. Controleer de manometer, de afvoer van de veiligheidsklep, het expansievat en de koppelingen."
     },
     "pressure_high": {
       "title": "Hoge waterdruk",
@@ -201,5 +201,327 @@
     "gradient": "Stooklijn met helling",
     "fixed": "Vaste watertemperatuur",
     "eco": "eco -__offset__"
+  },
+  "analytics": {
+    "phase": {
+      "heating": "Verwarming",
+      "cooling": "Koeling",
+      "dhw": "Warm water",
+      "dhw_boost": "Warmwaterboost",
+      "legionella": "Legionellacyclus",
+      "defrost": "Ontdooien",
+      "standby": "Stand-by",
+      "transition": "Overgang",
+      "unknown": "Onbekend",
+      "offline": "Geen recente gegevens"
+    },
+    "stop_cause": {
+      "native_alarm": {
+        "label": "Alarm van het toestel",
+        "hypothesis": "De stop kan verband houden met het alarm van het toestel."
+      },
+      "defrost": {
+        "label": "Ontdooiing",
+        "hypothesis": "De draaiperiode eindigde met een ontdooiing."
+      },
+      "dhw_transition": {
+        "label": "Overschakeling naar warm water",
+        "hypothesis": "Verwarming maakte plaats voor warmwaterbereiding."
+      },
+      "user_action": {
+        "label": "Gewijzigde instelling",
+        "hypothesis": "Een wijziging van modus of instelling kan de stop verklaren."
+      },
+      "min_power_above_demand": {
+        "label": "Minimumvermogen hoger dan de vraag",
+        "hypothesis": "Past bij een minimumvermogen hoger dan wat de woning afneemt; niet bewezen."
+      },
+      "water_target_reached": {
+        "label": "Gewenste watertemperatuur bereikt",
+        "hypothesis": "Het toestel is mogelijk gestopt omdat het water warm genoeg was."
+      },
+      "room_demand_satisfied": {
+        "label": "Warmtevraag van de ruimte vervuld",
+        "hypothesis": "De stop kan volgen op het einde van de warmtevraag."
+      },
+      "insufficient_flow_possible": {
+        "label": "Mogelijk onvoldoende debiet",
+        "hypothesis": "Een daling van het debiet ging aan de stop vooraf; te controleren."
+      },
+      "undetermined": {
+        "label": "Onbepaald",
+        "hypothesis": "De metingen wijzen geen oorzaak aan."
+      }
+    },
+    "fact": {
+      "alarm_appeared": "Alarm __code__ verscheen rond de stop.",
+      "defrost_at_stop": "Aan het einde van de draaiperiode vond een ontdooiing plaats.",
+      "hot_water_at_stop": "Aan het einde van de draaiperiode werd warm water gemaakt.",
+      "mode_changed": "De bedrijfsmodus is gewijzigd.",
+      "circuit_turned_off": "Circuit __circuit__ werd uitgeschakeld.",
+      "target_lowered": "De gewenste waarde van circuit __circuit__ is verlaagd.",
+      "water_over_target": "Het vertrekwater lag __delta__ K op of boven de gewenste waarde.",
+      "frequency_at_floor": "De compressor draaide op __hz__ Hz; het laagste van die dag is __min__ Hz.",
+      "demand_off": "Circuit __circuit__ meldde geen warmtevraag meer.",
+      "room_at_target": "De ruimte van circuit __circuit__ was op temperatuur.",
+      "flow_fell": "Het debiet daalde tot __flow__ L/min (gebruikelijk: __usual__ L/min)."
+    },
+    "missing": {
+      "stop_code": "CSNet Manager geeft geen stopcode van de compressor.",
+      "who_changed": "Wie of wat de wijziging heeft gedaan (persoon, programma, automatisering).",
+      "min_frequency": "De minimumfrequentie van dit toestel is niet bekend.",
+      "water_outlet": "Geen vertrekwatertemperatuur of gewenste waarde.",
+      "room_temperature": "Geen ruimtetemperatuur.",
+      "flow": "Geen debietmeting.",
+      "flow_switch": "De stand van de flowschakelaar wordt niet gemeld."
+    },
+    "confidence": {
+      "high": "Hoog",
+      "medium": "Gemiddeld",
+      "low": "Laag",
+      "none": "Onvoldoende gegevens"
+    },
+    "energy_excluded": {
+      "no_data": "Geen tellerstand",
+      "reset": "Teller liep terug",
+      "heat_without_electricity": "Warmte zonder elektriciteit",
+      "implausible_ratio": "Onwaarschijnlijke verhouding",
+      "desynchronised": "Tellers niet gelijklopend",
+      "stale": "Teller niet bijgewerkt"
+    },
+    "metric": {
+      "compressorHz": "Compressorfrequentie",
+      "flow": "Waterdebiet",
+      "pumpSpeed": "Pompsnelheid",
+      "pressure": "Waterdruk",
+      "exchangerRise": "Temperatuurstijging over de wisselaar",
+      "outletRise": "Temperatuurstijging retour-vertrek",
+      "estimatedHeatKw": "Warmtevermogen (schatting)",
+      "waterAboveTarget": "Vertrekwater boven gewenste waarde"
+    }
+  },
+  "manufacturer": {
+    "profile": {
+      "generic": "Algemeen (geen modelgrenzen)"
+    },
+    "severity": {
+      "critical": "Toestel stopt",
+      "major": "Gedeeltelijke stop",
+      "minor": "Noodregeling",
+      "unspecified": "Gevolg niet gedocumenteerd"
+    },
+    "origin": {
+      "indoor": "Binnenunit",
+      "outdoor": "Buitenunit",
+      "controller": "Bediening",
+      "communication": "Communicatie",
+      "system": "Systeem"
+    }
+  },
+  "monitoring": {
+    "level": {
+      "1": "Spoedig ingrijpen",
+      "2": "Afwijking om te controleren",
+      "3": "Voor het volgende onderhoud",
+      "4": "Waarneming"
+    },
+    "origin": {
+      "MANUFACTURER_ALARM": "Alarm van de unit",
+      "MANUFACTURER_PROTECTION": "Beveiligingswaarde van de fabrikant",
+      "MANUFACTURER_OPERATING_RANGE": "Werkingsbereik van de fabrikant",
+      "INSTALLER_SETTING": "Instelling van de installateur",
+      "APPLICATION_HEURISTIC": "Regel van deze app",
+      "STATISTICAL_DEVIATION": "Afwijking van de gebruikelijke waarden van deze installatie",
+      "DATA_QUALITY": "Gegevenskwaliteit"
+    },
+    "confidence": {
+      "high": "Hoog",
+      "medium": "Gemiddeld",
+      "low": "Laag"
+    },
+    "state": {
+      "CANDIDATE": "Te bevestigen",
+      "ACTIVE": "Bezig",
+      "ACKNOWLEDGED": "Bevestigd",
+      "RESOLVED": "Opgelost",
+      "INCONCLUSIVE": "Geen uitsluitsel"
+    },
+    "resolution": {
+      "recovered": "Weer normaal",
+      "stabilised": "Gestabiliseerd",
+      "quiet": "7 dagen niet herhaald",
+      "alarm_cleared": "De unit meldt het alarm niet meer",
+      "manual": "Door de gebruiker afgesloten",
+      "data_loss": "Gegevens verloren",
+      "disabled": "Controle uitgeschakeld"
+    },
+    "cause": {
+      "unit_silent": "Stroomuitval, wifi of CSNet Manager niet beschikbaar",
+      "pressure_low": "Te weinig water of druk in het verwarmingscircuit",
+      "pressure_drop": "Ontluchten, veiligheidsklep, expansievat of waterverlies: de metingen kunnen niet zeggen welke",
+      "pressure_high": "Expansievat of te vol circuit",
+      "circulation": "Verstopt filter, lucht, gesloten kranen of pomp",
+      "flow_high": "Debiet boven het bereik van het model: pompsnelheid of bypass",
+      "no_heat": "Compressor of koelcircuit levert geen warmte",
+      "slow_heating": "Warmtevraag hoger dan het vermogen, of een instelling",
+      "dhw_cold": "Warmwaterproductie geblokkeerd of veel afname",
+      "short_cycling": "Vermogen hoger dan de vraag, weinig waterinhoud of debiet, instellingen",
+      "discharge_high": "Hoge watertemperatuur, vuile buitenbatterij of koudemiddel",
+      "refrigerant": "Mogelijk tekort aan koudemiddel (experimenteel)",
+      "defrost_long": "IJs, afvoer, buitenventilator of sensor",
+      "defrost_frequent": "Vochtig weer, vuile buitenbatterij of sensor",
+      "backup_heater": "Warmtepomp kan het niet aan of bijverwarming start te vroeg",
+      "pressure_trend": "Langzaam waterverlies of expansievat dat druk verliest",
+      "flow_trend": "Filter raakt verstopt, lucht, slib of gesloten groepen",
+      "cop_trend": "Vuile buitenbatterij, gewijzigde instellingen of slijtage"
+    },
+    "check": {
+      "unit_silent": {
+        "1": "Controleer de voeding van de warmtepomp",
+        "2": "Controleer de wifi van de ATW-IOT-01-module"
+      },
+      "pressure_low": {
+        "1": "Lees de manometer van het circuit af",
+        "2": "Zoek vochtsporen bij koppelingen, radiatoren en kranen",
+        "3": "Bekijk de afvoer van de veiligheidsklep"
+      },
+      "pressure_drop": {
+        "1": "Lees de manometer van het circuit af",
+        "2": "Bekijk de afvoer van de veiligheidsklep",
+        "3": "Laat de voordruk van het expansievat controleren"
+      },
+      "pressure_high": {
+        "1": "Laat de voordruk van het expansievat controleren",
+        "2": "Bekijk de afvoer van de veiligheidsklep"
+      },
+      "circulation": {
+        "1": "Laat het filter of de vuilvanger reinigen",
+        "2": "Ontlucht het circuit",
+        "3": "Controleer of de kranen van het circuit open staan"
+      },
+      "no_heat": {
+        "1": "Vraag uw installateur de unit te controleren",
+        "2": "Laat de temperatuur- en regelinstellingen controleren"
+      },
+      "slow_heating": {
+        "1": "Laat de temperatuur- en regelinstellingen controleren",
+        "2": "Vraag uw installateur de unit te controleren"
+      },
+      "dhw_cold": {
+        "1": "Laat de temperatuur- en regelinstellingen controleren",
+        "2": "Vraag uw installateur de unit te controleren"
+      },
+      "short_cycling": {
+        "1": "Laat de temperatuur- en regelinstellingen controleren",
+        "2": "Controleer of de kranen van het circuit open staan"
+      },
+      "discharge_high": {
+        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "2": "Vraag uw installateur de unit te controleren"
+      },
+      "refrigerant": {
+        "1": "Laat het circuit door een koeltechnicus controleren"
+      },
+      "defrost_long": {
+        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "2": "Controleer of het condenswater kan weglopen"
+      },
+      "defrost_frequent": {
+        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "2": "Vraag uw installateur de unit te controleren"
+      },
+      "backup_heater": {
+        "1": "Laat de temperatuur- en regelinstellingen controleren",
+        "2": "Vraag uw installateur de unit te controleren"
+      },
+      "pressure_trend": {
+        "1": "Lees de manometer van het circuit af",
+        "2": "Bekijk de afvoer van de veiligheidsklep",
+        "3": "Laat de voordruk van het expansievat controleren"
+      },
+      "flow_trend": {
+        "1": "Laat het filter of de vuilvanger reinigen",
+        "2": "Ontlucht het circuit",
+        "3": "Controleer of de kranen van het circuit open staan"
+      },
+      "cop_trend": {
+        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "2": "Vraag uw installateur de unit te controleren"
+      }
+    },
+    "message": {
+      "short_cycle_days": "Op __days__ dagen binnen 14 dagen zijn veel korte compressorcycli gezien: laat de instellingen bij het volgende onderhoud controleren.",
+      "flow_high": "Debiet __flow__ boven het maximum van het model (__max__).",
+      "flow_below_min": "Debiet __flow__ onder het minimum van het model (__min__).",
+      "zero_flow": "Geen debiet terwijl circulatie gevraagd wordt.",
+      "recurrence": "__recurrence__ keer gezien binnen 7 dagen."
+    },
+    "coverage": {
+      "high": "Hoog",
+      "partial": "Gedeeltelijk",
+      "insufficient": "Onvoldoende",
+      "unavailable": "Niet beschikbaar"
+    },
+    "observed": {
+      "pump_speed": "Waargenomen pompsnelheidsniveau",
+      "heating_curve": "Waargenomen wijziging van de stooklijn",
+      "app_threshold": "Drempel gewijzigd in de app"
+    }
+  },
+  "interventions": {
+    "type": {
+      "refill": "Water bijgevuld",
+      "bleed": "Ontluchting",
+      "expansion_vessel": "Expansievat",
+      "filter_cleaning": "Filterreiniging",
+      "pump_speed_change": "Pompsnelheid gewijzigd",
+      "water_law_change": "Stooklijn gewijzigd",
+      "balancing": "Waterzijdig inregelen",
+      "radiator_change": "Radiator vervangen",
+      "annual_maintenance": "Jaarlijks onderhoud",
+      "part_replacement": "Onderdeel vervangen",
+      "power_cut": "Stroomonderbreking",
+      "hydraulic_incident": "Hydraulisch incident",
+      "other": "Overig"
+    },
+    "error": {
+      "unit": "Kies een warmtepomp.",
+      "type": "Kies het soort ingreep.",
+      "date": "Geef een geldige datum op, niet in de toekomst."
+    }
+  },
+  "report": {
+    "render": {
+      "page": "Pagina {page} van {pages}",
+      "continued": "(vervolg)",
+      "colon": ": ",
+      "unknown": "onbekend",
+      "none": "geen",
+      "checkPoint": "Te controleren punt",
+      "conform": "In orde",
+      "toFix": "Te herstellen",
+      "notChecked": "Niet gecontroleerd",
+      "fact": "Vaststelling",
+      "date": "Datum",
+      "duration": "Duur",
+      "value": "Waarde",
+      "reference": "Referentie",
+      "state": "Toestand",
+      "hypothesis": "Mogelijke oorzaak",
+      "check": "Te controleren",
+      "priorityHigh": "Prioriteit 1: ingrijpen",
+      "priorityMedium": "Prioriteit 2: opvolgen",
+      "priorityLow": "Prioriteit 3: bij het volgende onderhoud",
+      "priorityInfo": "Ter informatie",
+      "source": "Bron",
+      "period": "Periode",
+      "resolution": "Resolutie",
+      "points": "Bruikbare meetpunten",
+      "coverage": "Dekking",
+      "exclusions": "Uitgesloten",
+      "noData": "Geen bruikbare gegevens",
+      "missingData": "Ontbrekende gegevens",
+      "minMax": "Minimum tot maximum"
+    }
   }
 }

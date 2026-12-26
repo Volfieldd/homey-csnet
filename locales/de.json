@@ -95,7 +95,7 @@
     },
     "pressure_drop": {
       "title": "Abfall des Wasserdrucks",
-      "message": "Der Wasserdruck ist um __drop__ gefallen (von __reference__ auf __pressure__) bei gleicher Wassertemperatur. Suchen Sie ein Leck oder ein tropfendes Sicherheitsventil."
+      "message": "Der Wasserdruck ist um __drop__ gefallen (von __reference__ auf __pressure__) unter vergleichbaren Bedingungen. Prüfen Sie das Manometer, den Ablauf des Sicherheitsventils, das Ausdehnungsgefäß und die Verbindungen."
     },
     "pressure_high": {
       "title": "Hoher Wasserdruck",
@@ -201,5 +201,327 @@
     "gradient": "Kurve über Steigung",
     "fixed": "Feste Wassertemperatur",
     "eco": "Eco -__offset__"
+  },
+  "analytics": {
+    "phase": {
+      "heating": "Heizen",
+      "cooling": "Kühlen",
+      "dhw": "Warmwasser",
+      "dhw_boost": "Warmwasser-Boost",
+      "legionella": "Legionellenschaltung",
+      "defrost": "Abtauen",
+      "standby": "Bereitschaft",
+      "transition": "Übergang",
+      "unknown": "Unbekannt",
+      "offline": "Keine aktuellen Daten"
+    },
+    "stop_cause": {
+      "native_alarm": {
+        "label": "Gerätealarm",
+        "hypothesis": "Der Stopp kann mit dem Gerätealarm zusammenhängen."
+      },
+      "defrost": {
+        "label": "Abtauung",
+        "hypothesis": "Der Lauf endete mit einer Abtauung."
+      },
+      "dhw_transition": {
+        "label": "Wechsel zu Warmwasser",
+        "hypothesis": "Das Heizen wich der Warmwasserbereitung."
+      },
+      "user_action": {
+        "label": "Geänderte Einstellung",
+        "hypothesis": "Eine Änderung von Betriebsart oder Einstellung kann den Stopp erklären."
+      },
+      "min_power_above_demand": {
+        "label": "Mindestleistung über dem Bedarf",
+        "hypothesis": "Vereinbar mit einer Mindestleistung über der Abnahme des Hauses; nicht belegt."
+      },
+      "water_target_reached": {
+        "label": "Wassersollwert erreicht",
+        "hypothesis": "Das Gerät hat möglicherweise gestoppt, weil das Wasser warm genug war."
+      },
+      "room_demand_satisfied": {
+        "label": "Raumanforderung erfüllt",
+        "hypothesis": "Der Stopp kann dem Ende der Raumanforderung folgen."
+      },
+      "insufficient_flow_possible": {
+        "label": "Möglicherweise zu geringer Durchfluss",
+        "hypothesis": "Vor dem Stopp fiel der Durchfluss; zu prüfen."
+      },
+      "undetermined": {
+        "label": "Unbestimmt",
+        "hypothesis": "Die Messwerte weisen auf keine Ursache hin."
+      }
+    },
+    "fact": {
+      "alarm_appeared": "Alarm __code__ trat um den Stopp herum auf.",
+      "defrost_at_stop": "Am Ende des Laufs fand eine Abtauung statt.",
+      "hot_water_at_stop": "Am Ende des Laufs wurde Warmwasser bereitet.",
+      "mode_changed": "Die Betriebsart wurde geändert.",
+      "circuit_turned_off": "Kreis __circuit__ wurde ausgeschaltet.",
+      "target_lowered": "Der Sollwert von Kreis __circuit__ wurde gesenkt.",
+      "water_over_target": "Das Vorlaufwasser lag __delta__ K auf oder über dem Sollwert.",
+      "frequency_at_floor": "Der Verdichter lief mit __hz__ Hz; der niedrigste Wert des Tages ist __min__ Hz.",
+      "demand_off": "Kreis __circuit__ meldete keine Anforderung mehr.",
+      "room_at_target": "Der Raum von Kreis __circuit__ hatte den Sollwert erreicht.",
+      "flow_fell": "Der Durchfluss fiel auf __flow__ L/min (üblich: __usual__ L/min)."
+    },
+    "missing": {
+      "stop_code": "CSNet Manager liefert keinen Stoppcode des Verdichters.",
+      "who_changed": "Wer oder was die Änderung vorgenommen hat (Person, Zeitprogramm, Automation).",
+      "min_frequency": "Die Mindestfrequenz dieses Geräts ist nicht bekannt.",
+      "water_outlet": "Keine Vorlauftemperatur oder kein Sollwert.",
+      "room_temperature": "Keine Raumtemperatur.",
+      "flow": "Kein Durchflusswert.",
+      "flow_switch": "Der Zustand des Strömungswächters wird nicht gemeldet."
+    },
+    "confidence": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig",
+      "none": "Zu wenig Daten"
+    },
+    "energy_excluded": {
+      "no_data": "Kein Zählerstand",
+      "reset": "Zähler lief zurück",
+      "heat_without_electricity": "Wärme ohne Strom",
+      "implausible_ratio": "Unplausibles Verhältnis",
+      "desynchronised": "Zähler nicht synchron",
+      "stale": "Zähler nicht aktualisiert"
+    },
+    "metric": {
+      "compressorHz": "Verdichterfrequenz",
+      "flow": "Wasserdurchfluss",
+      "pumpSpeed": "Pumpendrehzahl",
+      "pressure": "Wasserdruck",
+      "exchangerRise": "Temperaturerhöhung im Wärmetauscher",
+      "outletRise": "Temperaturerhöhung Rücklauf-Vorlauf",
+      "estimatedHeatKw": "Wärmeleistung (Schätzung)",
+      "waterAboveTarget": "Vorlauf über dem Sollwert"
+    }
+  },
+  "manufacturer": {
+    "profile": {
+      "generic": "Allgemein (ohne Modellgrenzen)"
+    },
+    "severity": {
+      "critical": "Gerät stoppt",
+      "major": "Teilabschaltung",
+      "minor": "Ersatzregelung",
+      "unspecified": "Folge nicht dokumentiert"
+    },
+    "origin": {
+      "indoor": "Innengerät",
+      "outdoor": "Außengerät",
+      "controller": "Regler",
+      "communication": "Kommunikation",
+      "system": "System"
+    }
+  },
+  "monitoring": {
+    "level": {
+      "1": "Baldiger Eingriff",
+      "2": "Auffälligkeit prüfen",
+      "3": "Für die nächste Wartung",
+      "4": "Beobachtung"
+    },
+    "origin": {
+      "MANUFACTURER_ALARM": "Alarm des Geräts",
+      "MANUFACTURER_PROTECTION": "Schutzwert des Herstellers",
+      "MANUFACTURER_OPERATING_RANGE": "Betriebsbereich des Herstellers",
+      "INSTALLER_SETTING": "Einstellung des Installateurs",
+      "APPLICATION_HEURISTIC": "Regel dieser App",
+      "STATISTICAL_DEVIATION": "Abweichung von den üblichen Werten dieser Anlage",
+      "DATA_QUALITY": "Datenqualität"
+    },
+    "confidence": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "state": {
+      "CANDIDATE": "Zu bestätigen",
+      "ACTIVE": "Aktiv",
+      "ACKNOWLEDGED": "Zur Kenntnis genommen",
+      "RESOLVED": "Behoben",
+      "INCONCLUSIVE": "Ohne Ergebnis"
+    },
+    "resolution": {
+      "recovered": "Wieder normal",
+      "stabilised": "Stabilisiert",
+      "quiet": "7 Tage nicht wiederholt",
+      "alarm_cleared": "Das Gerät meldet den Alarm nicht mehr",
+      "manual": "Vom Benutzer geschlossen",
+      "data_loss": "Daten verloren",
+      "disabled": "Prüfung deaktiviert"
+    },
+    "cause": {
+      "unit_silent": "Stromausfall, WLAN oder CSNet Manager nicht erreichbar",
+      "pressure_low": "Zu wenig Wasser oder Druck im Heizkreis",
+      "pressure_drop": "Entlüften, Sicherheitsventil, Ausdehnungsgefäß oder Wasserverlust: Die Messwerte lassen keine Unterscheidung zu",
+      "pressure_high": "Ausdehnungsgefäß oder überfüllter Kreis",
+      "circulation": "Verschmutzter Filter, Luft, geschlossene Ventile oder Pumpe",
+      "flow_high": "Durchfluss über dem Bereich des Modells: Pumpendrehzahl oder Bypass",
+      "no_heat": "Verdichter oder Kältekreis liefert keine Wärme",
+      "slow_heating": "Wärmebedarf über der Leistung oder eine Einstellung",
+      "dhw_cold": "Warmwasserbereitung blockiert oder hohe Entnahme",
+      "short_cycling": "Leistung über dem Bedarf, wenig Wasservolumen oder Durchfluss, Einstellungen",
+      "discharge_high": "Hohe Wassertemperatur, verschmutzter Außenwärmetauscher oder Kältemittel",
+      "refrigerant": "Möglicher Kältemittelmangel (experimentell)",
+      "defrost_long": "Eis, Ablauf, Außenventilator oder Fühler",
+      "defrost_frequent": "Feuchtes Wetter, verschmutzter Außenwärmetauscher oder Fühler",
+      "backup_heater": "Wärmepumpe reicht nicht oder Zuheizer startet zu früh",
+      "pressure_trend": "Langsamer Wasserverlust oder Ausdehnungsgefäß verliert Vordruck",
+      "flow_trend": "Filter setzt sich zu, Luft, Schlamm oder geschlossene Kreise",
+      "cop_trend": "Verschmutzter Außenwärmetauscher, geänderte Einstellungen oder Verschleiß"
+    },
+    "check": {
+      "unit_silent": {
+        "1": "Prüfen Sie die Stromversorgung der Wärmepumpe",
+        "2": "Prüfen Sie das WLAN des ATW-IOT-01-Moduls"
+      },
+      "pressure_low": {
+        "1": "Lesen Sie das Manometer des Kreises ab",
+        "2": "Suchen Sie nach Feuchtigkeit an Verbindungen, Heizkörpern und Ventilen",
+        "3": "Prüfen Sie den Ablauf des Sicherheitsventils"
+      },
+      "pressure_drop": {
+        "1": "Lesen Sie das Manometer des Kreises ab",
+        "2": "Prüfen Sie den Ablauf des Sicherheitsventils",
+        "3": "Lassen Sie den Vordruck des Ausdehnungsgefäßes prüfen"
+      },
+      "pressure_high": {
+        "1": "Lassen Sie den Vordruck des Ausdehnungsgefäßes prüfen",
+        "2": "Prüfen Sie den Ablauf des Sicherheitsventils"
+      },
+      "circulation": {
+        "1": "Lassen Sie den Filter oder Schmutzfänger reinigen",
+        "2": "Entlüften Sie den Kreis",
+        "3": "Prüfen Sie, ob die Ventile des Kreises offen sind"
+      },
+      "no_heat": {
+        "1": "Lassen Sie das Gerät vom Installateur prüfen",
+        "2": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen"
+      },
+      "slow_heating": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "dhw_cold": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "short_cycling": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Prüfen Sie, ob die Ventile des Kreises offen sind"
+      },
+      "discharge_high": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "refrigerant": {
+        "1": "Lassen Sie den Kreis von einem Kältetechniker prüfen"
+      },
+      "defrost_long": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Prüfen Sie, ob das Kondensat abfließen kann"
+      },
+      "defrost_frequent": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "backup_heater": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "pressure_trend": {
+        "1": "Lesen Sie das Manometer des Kreises ab",
+        "2": "Prüfen Sie den Ablauf des Sicherheitsventils",
+        "3": "Lassen Sie den Vordruck des Ausdehnungsgefäßes prüfen"
+      },
+      "flow_trend": {
+        "1": "Lassen Sie den Filter oder Schmutzfänger reinigen",
+        "2": "Entlüften Sie den Kreis",
+        "3": "Prüfen Sie, ob die Ventile des Kreises offen sind"
+      },
+      "cop_trend": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      }
+    },
+    "message": {
+      "short_cycle_days": "An __days__ Tagen innerhalb von 14 Tagen wurden viele kurze Verdichterläufe beobachtet: Lassen Sie die Einstellungen bei der nächsten Wartung prüfen.",
+      "flow_high": "Durchfluss __flow__ über dem Höchstwert des Modells (__max__).",
+      "flow_below_min": "Durchfluss __flow__ unter dem Mindestwert des Modells (__min__).",
+      "zero_flow": "Kein Durchfluss, obwohl Umwälzung angefordert ist.",
+      "recurrence": "__recurrence__ Mal innerhalb von 7 Tagen festgestellt."
+    },
+    "coverage": {
+      "high": "Hoch",
+      "partial": "Teilweise",
+      "insufficient": "Unzureichend",
+      "unavailable": "Nicht verfügbar"
+    },
+    "observed": {
+      "pump_speed": "Beobachtetes Drehzahlniveau der Pumpe",
+      "heating_curve": "Beobachtete Änderung der Heizkurve",
+      "app_threshold": "Schwellenwert in der App geändert"
+    }
+  },
+  "interventions": {
+    "type": {
+      "refill": "Wasser nachgefüllt",
+      "bleed": "Entlüftung",
+      "expansion_vessel": "Ausdehnungsgefäß",
+      "filter_cleaning": "Filterreinigung",
+      "pump_speed_change": "Pumpendrehzahl geändert",
+      "water_law_change": "Heizkurve geändert",
+      "balancing": "Hydraulischer Abgleich",
+      "radiator_change": "Heizkörper getauscht",
+      "annual_maintenance": "Jahreswartung",
+      "part_replacement": "Teiletausch",
+      "power_cut": "Stromausfall",
+      "hydraulic_incident": "Hydraulikstörung",
+      "other": "Sonstiges"
+    },
+    "error": {
+      "unit": "Wählen Sie eine Wärmepumpe.",
+      "type": "Wählen Sie die Art des Eingriffs.",
+      "date": "Geben Sie ein gültiges Datum an, nicht in der Zukunft."
+    }
+  },
+  "report": {
+    "render": {
+      "page": "Seite {page} von {pages}",
+      "continued": "(Fortsetzung)",
+      "colon": ": ",
+      "unknown": "unbekannt",
+      "none": "keine",
+      "checkPoint": "Prüfpunkt",
+      "conform": "In Ordnung",
+      "toFix": "Zu beheben",
+      "notChecked": "Nicht geprüft",
+      "fact": "Befund",
+      "date": "Datum",
+      "duration": "Dauer",
+      "value": "Wert",
+      "reference": "Referenz",
+      "state": "Zustand",
+      "hypothesis": "Mögliche Ursache",
+      "check": "Zu prüfen",
+      "priorityHigh": "Priorität 1: handeln",
+      "priorityMedium": "Priorität 2: beobachten",
+      "priorityLow": "Priorität 3: bei der nächsten Wartung",
+      "priorityInfo": "Zur Information",
+      "source": "Quelle",
+      "period": "Zeitraum",
+      "resolution": "Auflösung",
+      "points": "Nutzbare Messpunkte",
+      "coverage": "Abdeckung",
+      "exclusions": "Ausgeschlossen",
+      "noData": "Keine nutzbaren Daten",
+      "missingData": "Fehlende Daten",
+      "minMax": "Minimum bis Maximum"
+    }
   }
 }
