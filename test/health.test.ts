@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   activeIssues, checkHealth, DEFAULT_HEALTH_SETTINGS, emptyHealthState, healthSettings, healthStatus,
-  pressureReference, storedIssues,
+  pressureReference, storedIssues, RULE_REFERENCES, HEALTH_CHECKS, healthMemory, isUnitSilent,
+  observableStartsPerHour, storedHealthMemory,
   type HealthResult, type HealthSample, type HealthSettings, type HealthState,
 } from '../lib/health.js';
+import { referenceById } from '../lib/manufacturer/references.js';
+import type { ModelProfile } from '../lib/manufacturer/types.js';
 
 const MINUTE = 60_000;
 const START = Date.UTC(2026, 11, 16, 8, 0);
@@ -35,20 +38,29 @@ function run(
   to: number,
   change: Partial<HealthSample> | ((minute: number) => Partial<HealthSample>) = {},
   settings: HealthSettings = DEFAULT_HEALTH_SETTINGS,
+  step = 1,
 ): HealthResult {
   let current = state;
-  const raised: HealthResult['raised'] = [];
-  const resolved: HealthResult['resolved'] = [];
-  for (let minute = from; minute <= to; minute += 1) {
+  const all: Omit<HealthResult, 'state'> = {
+    raised: [], resolved: [], aggravated: [], observed: [], observationsEnded: [], measured: [], fresh: true,
+  };
+  for (let minute = from; minute <= to; minute += step) {
     const result = checkHealth(current, sample(minute, typeof change === 'function' ? change(minute) : change), settings);
     current = result.state;
-    raised.push(...result.raised);
-    resolved.push(...result.resolved);
+    all.raised.push(...result.raised);
+    all.resolved.push(...result.resolved);
+    all.aggravated.push(...result.aggravated);
+    all.observed.push(...result.observed);
+    all.observationsEnded.push(...result.observationsEnded);
+    all.measured = result.measured;
+    all.fresh = result.fresh;
   }
-  return { state: current, raised, resolved };
+  return { state: current, ...all };
 }
 
 const checks = (issues: HealthResult['raised']) => issues.map((issue) => issue.check);
+/** Every check raised or observed. */
+const seenChecks = (result: HealthResult) => checks([...result.raised, ...result.observed]);
 
 describe('checkHealth', () => {
   it('finds nothing wrong with a healthy unit', () => {
@@ -57,49 +69,83 @@ describe('checkHealth', () => {
     assert.equal(healthStatus(result.state.active), 'ok');
   });
 
-  it('raises a low pressure after 5 minutes, and ends it once refilled', () => {
-    let result = run(emptyHealthState(), 0, 4, { pressure: 0.8 });
-    assert.deepEqual(result.raised, [], 'not before 5 minutes');
-    result = run(result.state, 5, 5, { pressure: 0.8 });
+  it('raises a low pressure on two readings a minute apart, and ends it once refilled for 5 minutes', () => {
+    let result = run(emptyHealthState(), 0, 0, { pressure: 0.8 });
+    assert.deepEqual(result.raised, [], 'not on one reading');
+    result = run(result.state, 1, 1, { pressure: 0.8 });
     assert.deepEqual(checks(result.raised), ['pressure_low']);
     assert.deepEqual(result.raised[0]?.values, { pressure: 0.8, min: 1 });
     assert.equal(result.raised[0]?.severity, 'problem');
+    assert.equal(result.raised[0]?.level, 2);
     assert.equal(healthStatus(result.state.active), 'problem');
 
     result = run(result.state, 6, 10, { pressure: 1.02 });
     assert.deepEqual(result.resolved, [], 'just above the minimum is not enough');
-    result = run(result.state, 11, 11, { pressure: 1.4 });
+    result = run(result.state, 11, 15, { pressure: 1.4 });
+    assert.deepEqual(result.resolved, [], 'back for 5 minutes first');
+    result = run(result.state, 16, 16, { pressure: 1.4 });
     assert.deepEqual(checks(result.resolved), ['pressure_low']);
     assert.equal(healthStatus(result.state.active), 'ok');
   });
 
   it('forgets an anomaly that does not last', () => {
-    let result = run(emptyHealthState(), 0, 3, { pressure: 0.8 });
-    result = run(result.state, 4, 4);
-    result = run(result.state, 5, 9, { pressure: 0.8 });
-    assert.deepEqual(result.raised, [], 'the 5 minutes start again');
+    let result = run(emptyHealthState(), 0, 0, { pressure: 0.8 });
+    result = run(result.state, 1, 1);
+    result = run(result.state, 2, 2, { pressure: 0.8 });
+    assert.deepEqual(result.raised, [], 'the confirmation starts again');
   });
 
-  it('raises a high pressure as a warning', () => {
-    const result = run(emptyHealthState(), 0, 10, { pressure: 2.8 });
+  it('keeps a pressure over the maximum of the settings as an observation', () => {
+    let result = run(emptyHealthState(), 0, 9, { pressure: 2.8 });
+    assert.deepEqual(result.observed, []);
+    result = run(result.state, 10, 10, { pressure: 2.8 });
+    assert.deepEqual(checks(result.observed), ['pressure_high']);
+    assert.equal(result.observed[0]?.level, 4);
+    assert.deepEqual(result.raised, []);
+    assert.equal(healthStatus(result.state.active), 'ok');
+    result = run(result.state, 11, 21, { pressure: 2.2 });
+    assert.deepEqual(checks(result.observationsEnded), ['pressure_high']);
+  });
+
+  it('signals 3 bar at once, confirms it a minute later, with hysteresis and a return duration', () => {
+    let result = run(emptyHealthState(), 0, 0, { pressure: 3 });
     assert.deepEqual(checks(result.raised), ['pressure_high']);
-    assert.equal(result.raised[0]?.severity, 'warning');
-    assert.equal(healthStatus(result.state.active), 'warning');
+    assert.equal(result.raised[0]?.level, 2);
+    assert.equal(result.raised[0]?.confidence, 'medium');
+    result = run(result.state, 1, 1, { pressure: 3.02 });
+    assert.equal(result.state.active.pressure_high?.confidence, 'high');
+    assert.equal(result.state.active.pressure_high?.values.confirmed, 1);
+    result = run(result.state, 2, 30, { pressure: 2.96 });
+    assert.deepEqual(result.resolved, [], 'within the hysteresis');
+    result = run(result.state, 31, 40, { pressure: 2.8 });
+    assert.deepEqual(result.resolved, []);
+    result = run(result.state, 41, 41, { pressure: 2.8 });
+    assert.deepEqual(checks(result.resolved), ['pressure_high']);
   });
 
-  it('raises a fast pressure drop at the same water temperature, until the pressure is back', () => {
+  it('observes a fall of 0.2 bar, and closes it as stabilised after an hour of still pressure', () => {
     let result = run(emptyHealthState(), 0, 90);
-    result = run(result.state, 91, 99, { pressure: 1.1 });
-    assert.deepEqual(result.raised, [], 'not before 10 minutes');
-    result = run(result.state, 100, 101, { pressure: 1.1 });
-    assert.deepEqual(checks(result.raised), ['pressure_drop']);
-    assert.deepEqual(result.raised[0]?.values, { pressure: 1.1, reference: 1.32, drop: 0.22 });
+    result = run(result.state, 91, 94, { pressure: 1.1 });
+    assert.deepEqual(result.observed, [], 'the median of 10 minutes has not fallen yet');
+    result = run(result.state, 95, 100, { pressure: 1.1 });
+    assert.deepEqual(checks(result.observed), ['pressure_drop']);
+    assert.deepEqual(result.observed[0]?.values, { pressure: 1.1, reference: 1.32, drop: 0.22 });
+    assert.deepEqual(result.raised, [], 'level 4 is history only');
 
-    result = run(result.state, 102, 400, { pressure: 1.1 });
-    assert.deepEqual(result.resolved, [], 'still low hours later');
-    assert.equal(result.state.active.pressure_drop?.values.reference, 1.32);
-    result = run(result.state, 401, 401, { pressure: 1.3 });
-    assert.deepEqual(checks(result.resolved), ['pressure_drop']);
+    result = run(result.state, 101, 150, { pressure: 1.1 });
+    assert.deepEqual(result.observationsEnded, []);
+    result = run(result.state, 151, 151, { pressure: 1.1 });
+    assert.equal(result.observationsEnded[0]?.resolution, 'stabilised');
+    assert.equal(result.state.episodes.pressure_drop?.length, 1, 'kept in the history');
+    result = run(result.state, 152, 400, { pressure: 1.1 });
+    assert.deepEqual(result.observed, [], 'the reference was rebuilt');
+  });
+
+  it('closes a fall as recovered when the pressure comes back', () => {
+    let result = run(emptyHealthState(), 0, 90);
+    result = run(result.state, 91, 100, { pressure: 1.1 });
+    result = run(result.state, 101, 112, { pressure: 1.3 });
+    assert.equal(result.observationsEnded[0]?.resolution, 'recovered');
   });
 
   it('does not take water cooling down for a leak', () => {
@@ -113,7 +159,7 @@ describe('checkHealth', () => {
     const { state } = run(emptyHealthState(), 0, 30);
     assert.equal(pressureReference(state, sample(31)), null);
     const result = run(state, 31, 45, { pressure: 0.9 });
-    assert.deepEqual(checks(result.raised), ['pressure_low'], 'only the low pressure');
+    assert.deepEqual(seenChecks(result), ['pressure_low'], 'only the low pressure');
   });
 
   it('raises poor circulation while the pump runs, not when it stops', () => {
@@ -140,12 +186,12 @@ describe('checkHealth', () => {
 
   it('does not count defrosting or cooling as heating', () => {
     let result = run(emptyHealthState(), 0, 120, { waterOut: 30, waterIn: 32, defrosting: true });
-    // two hours of defrost is a fault of its own, but not "no heat"
-    assert.deepEqual(checks(result.raised), ['defrost_long']);
+    // two hours of defrost is worth noting, but is not "no heat"
+    assert.deepEqual(seenChecks(result), ['defrost_long']);
     result = run(emptyHealthState(), 0, 200, {
       cooling: true, waterOut: 12, waterIn: 15, waterTarget: 18,
     });
-    assert.deepEqual(result.raised, []);
+    assert.deepEqual(seenChecks(result), []);
   });
 
   it('warns when the water stays far below its target for 2 hours', () => {
@@ -200,12 +246,20 @@ describe('checkHealth', () => {
     assert.ok(!checks(run(emptyHealthState(), 0, 120, defrost).raised).includes('short_cycling'));
   });
 
-  it('raises a silent unit and judges nothing else on its old values', () => {
+  it('observes a silent unit at 30 minutes, raises the loss at 2 hours, judges nothing on old values', () => {
     // CSNet last heard from the unit 31 minutes before the first poll; its pressure looks low
-    const result = run(emptyHealthState(), 0, 20, { lastContact: START - 31 * MINUTE, pressure: 0.5 });
+    const silent = { lastContact: START - 31 * MINUTE, pressure: 0.5 };
+    let result = run(emptyHealthState(), 0, 20, silent);
+    assert.deepEqual(checks(result.observed), ['unit_silent']);
+    assert.deepEqual(result.raised, []);
+    assert.equal(isUnitSilent(result.state), true);
+    assert.equal(result.fresh, false);
+    result = run(result.state, 21, 89, silent);
     assert.deepEqual(checks(result.raised), ['unit_silent']);
-    assert.ok((result.raised[0]?.values.minutes ?? 0) >= 31);
-    const back = run(result.state, 21, 21);
+    assert.equal(result.raised[0]?.level, 2);
+    assert.equal(result.raised[0]?.values.minutes, 120);
+    assert.equal(result.state.observations.unit_silent, undefined);
+    const back = run(result.state, 90, 90);
     assert.deepEqual(checks(back.resolved), ['unit_silent']);
   });
 
@@ -216,6 +270,7 @@ describe('checkHealth', () => {
     };
     let result = run(emptyHealthState(), 0, 10, { pressure: 0.8 }, off);
     assert.deepEqual(result.raised, []);
+    assert.equal(result.state.active.pressure_low, undefined);
     result = run(emptyHealthState(), 0, 10, { pressure: 0.8 });
     result = run(result.state, 11, 11, { pressure: 0.8 }, off);
     assert.deepEqual(result.resolved, []);
@@ -233,8 +288,8 @@ describe('checkHealth', () => {
 
 describe('health summary', () => {
   it('lists problems before warnings', () => {
-    const result = run(emptyHealthState(), 0, 10, { pressure: 2.8, flow: 0 });
-    assert.deepEqual(activeIssues(result.state.active).map((issue) => issue.check), ['circulation', 'pressure_high']);
+    const result = run(emptyHealthState(), 0, 120, { flow: 0, waterOut: 28, waterIn: 25 });
+    assert.deepEqual(activeIssues(result.state.active).map((issue) => issue.check), ['circulation', 'slow_heating']);
     assert.equal(healthStatus(result.state.active), 'problem');
   });
 
@@ -273,43 +328,68 @@ describe('health summary', () => {
 });
 
 describe('checkHealth: compressor, defrosts, backup heater', () => {
-  it('warns when the discharge stays over its limit for 10 minutes, and ends 5 °C under it', () => {
+  it('observes a discharge over its limit for 10 minutes, and ends it 5 °C under', () => {
     let result = run(emptyHealthState(), 0, 9, { discharge: 104 });
-    assert.deepEqual(result.raised, []);
+    assert.deepEqual(result.observed, []);
     result = run(result.state, 10, 10, { discharge: 104 });
-    assert.deepEqual(checks(result.raised), ['discharge_high']);
-    assert.deepEqual(result.raised[0]?.values, { temperature: 104, max: 100 });
+    assert.deepEqual(checks(result.observed), ['discharge_high']);
+    assert.deepEqual(result.observed[0]?.values, { temperature: 104, max: 100 });
+    assert.deepEqual(result.raised, []);
     result = run(result.state, 11, 20, { discharge: 97 });
-    assert.deepEqual(result.resolved, []);
+    assert.deepEqual(result.observationsEnded, []);
     result = run(result.state, 21, 21, { discharge: 94 });
-    assert.deepEqual(checks(result.resolved), ['discharge_high']);
+    assert.deepEqual(checks(result.observationsEnded), ['discharge_high']);
   });
 
-  it('warns about a defrost longer than 15 minutes, once', () => {
+  it('makes a level 3 problem of a third high discharge in 7 days, and ends it 7 days later', () => {
+    let result = run(emptyHealthState(), 0, 10, { discharge: 104 });
+    for (const from of [200, 400]) {
+      result = run(result.state, from - 100, from - 100, { discharge: 90 });
+      result = run(result.state, from, from + 10, { discharge: 104 });
+    }
+    assert.deepEqual(checks(result.raised), ['discharge_high']);
+    assert.equal(result.raised[0]?.level, 3);
+    assert.equal(result.raised[0]?.values.recurrence, 3);
+    result = run(result.state, 500, 500, { discharge: 80 });
+    assert.deepEqual(result.resolved, [], 'the repetition is still there');
+    result = run(result.state, 420 + 7 * 1440, 420 + 7 * 1440, { discharge: null });
+    assert.deepEqual(result.resolved, [], 'missing data ends nothing');
+    result = run(result.state, 421 + 7 * 1440, 421 + 7 * 1440, { discharge: 80 });
+    assert.equal(result.resolved[0]?.resolution, 'quiet');
+  });
+
+  it('observes a defrost longer than 15 minutes, once', () => {
     let result = run(emptyHealthState(), 0, 30);
     result = run(result.state, 31, 46, { defrosting: true });
-    assert.deepEqual(result.raised, [], '15 minutes is still fine');
+    assert.deepEqual(result.observed, [], '15 minutes is still fine');
     result = run(result.state, 47, 47, { defrosting: true });
-    assert.deepEqual(checks(result.raised), ['defrost_long']);
+    assert.deepEqual(checks(result.observed), ['defrost_long']);
     result = run(result.state, 48, 60, { defrosting: true });
-    assert.deepEqual(result.raised, []);
+    assert.deepEqual(result.observed, []);
     // over once no long defrost has been seen for 3 hours
     result = run(result.state, 61, 200);
-    assert.deepEqual(result.resolved, []);
+    assert.deepEqual(result.observationsEnded, []);
     result = run(result.state, 201, 250);
-    assert.deepEqual(checks(result.resolved), ['defrost_long']);
+    assert.deepEqual(checks(result.observationsEnded), ['defrost_long']);
   });
 
-  it('accepts normal defrosts, warns when they come too often', () => {
+  it('accepts normal defrosts, observes when they come too often', () => {
     // a 5-minute defrost every 40 minutes: 3 in 2 hours
     let result = run(emptyHealthState(), 0, 240, (minute) => ({ defrosting: minute % 40 >= 35 }));
-    assert.deepEqual(result.raised, []);
+    assert.deepEqual(seenChecks(result), []);
     // one every 20 minutes: 6 in 2 hours
     result = run(result.state, 241, 400, (minute) => ({ defrosting: minute % 20 >= 17 }));
-    assert.deepEqual(checks(result.raised), ['defrost_frequent']);
-    assert.equal(result.raised[0]?.values.limit, 4);
+    assert.deepEqual(checks(result.observed), ['defrost_frequent']);
+    assert.equal(result.observed[0]?.values.limit, 4);
     result = run(result.state, 401, 600);
-    assert.deepEqual(checks(result.resolved), ['defrost_frequent']);
+    assert.deepEqual(checks(result.observationsEnded), ['defrost_frequent']);
+  });
+
+  it('does not report a defrost open across a hole as a long one', () => {
+    const poll = { maxGapMs: 95_000 };
+    let result = run(emptyHealthState(), 0, 0, { ...poll, defrosting: true });
+    result = run(result.state, 60, 65, { ...poll, defrosting: true });
+    assert.deepEqual(result.observed, []);
   });
 
   it('warns when the backup heater runs an hour in mild weather only', () => {
@@ -381,5 +461,371 @@ describe('checkHealth: compressor, defrosts, backup heater', () => {
     assert.equal(result.raised[0]?.values.perWeek, 0.21);
     // 1.33 bar now, 0.03 bar a day: 1 bar in 11 days
     assert.equal(result.raised[0]?.values.days, 11);
+  });
+});
+
+describe('defects of the first monitoring rules (audit)', () => {
+  const POLL = { maxGapMs: 95_000 };
+
+  it('detects an exact 0.20 bar fall despite floating point', () => {
+    // 1.32 - 1.12 is 0.19999999999999996
+    let result = run(emptyHealthState(), 0, 90, POLL);
+    result = run(result.state, 91, 110, { ...POLL, pressure: 1.12 });
+    assert.ok(seenChecks(result).includes('pressure_drop'));
+  });
+
+  it('is not fooled by one high reading', () => {
+    let result = run(emptyHealthState(), 0, 70, POLL);
+    result = run(result.state, 71, 71, { ...POLL, pressure: 1.9 });
+    result = run(result.state, 72, 500, POLL);
+    assert.deepEqual(seenChecks(result), []);
+    assert.equal(result.state.active.pressure_drop, undefined);
+  });
+
+  it('does not flap when the starts hover around the limit', () => {
+    // one start every 9 minutes: 6 or 7 in the last hour
+    const result = run(emptyHealthState(), 0, 240, (minute) => ({ ...POLL, compressorRunning: minute % 9 < 5 }));
+    assert.equal(checks(result.raised).filter((check) => check === 'short_cycling').length, 1);
+    assert.deepEqual(checks(result.resolved), []);
+  });
+
+  it('does not let a confirmation timer survive a data gap', () => {
+    let result = run(emptyHealthState(), 0, 0, { ...POLL, pressure: 0.8 });
+    result = run(result.state, 300, 300, { ...POLL, pressure: 0.8 });
+    assert.deepEqual(result.raised, []);
+  });
+
+  it('does not end a long defrost problem only because the defrosts were forgotten', () => {
+    let result = run(emptyHealthState(), 0, 5);
+    const active = storedIssues({ defrost_long: { since: START, values: { minutes: 25, limit: 15 } } });
+    result = run({ ...emptyHealthState(), active }, 6, 8);
+    assert.deepEqual(result.resolved, []);
+  });
+
+  it('does not end a flow trend because the fault became the usual flow', () => {
+    const days = (count: number) => Array.from({ length: count }, (_, index) => ({
+      day: new Date(Date.UTC(2026, 11, 1 + index)).toISOString().slice(0, 10),
+      pressureLow: null,
+      flowAtFullSpeed: index < 7 ? 30 : 22,
+      outdoor: null,
+      compressorMinutes: 0,
+      starts: 0,
+      defrosts: 0,
+      defrostMinutes: 0,
+      backupMinutes: 0,
+      heat: null,
+      electricity: null,
+    }));
+    let result = run(emptyHealthState(), 0, 0, { history: days(9), today: '2026-12-10' });
+    assert.deepEqual(checks(result.raised), ['flow_trend']);
+    result = run(result.state, 1, 1, { history: days(20), today: '2026-12-21' });
+    assert.deepEqual(checks(result.resolved), []);
+  });
+});
+
+const PROFILE: ModelProfile = {
+  id: 'synthetic-test',
+  name: 'Synthetic test profile',
+  series: null,
+  refrigerant: null,
+  hp: 5,
+  nominalKw: null,
+  indoorRefs: [],
+  outdoorRefs: [],
+  generic: false,
+  limits: {
+    pressureMinBar: 1,
+    pressureMaxBar: 3,
+    pressureSwitchOpenBar: null,
+    pressureSwitchCloseBar: null,
+    safetyValveBar: 3,
+    flowMinLpm: 18.3,
+    flowNominalLpm: 40,
+    flowMaxLpm: 46.7,
+    flowProtectionLpm: 12,
+    minWaterVolumeL: null,
+  },
+  references: { flowMinLpm: 'synthetic.flow_min', flowProtectionLpm: 'synthetic.flow_protection', flowMaxLpm: 'synthetic.flow_max' },
+  version: 'test',
+};
+
+const CONFIRMED: HealthSettings = { ...DEFAULT_HEALTH_SETTINGS, profile: PROFILE, identification: 'confirmed' };
+const POLLED = { maxGapMs: 95_000 };
+
+describe('required hydraulic cases', () => {
+  /** A run at one pressure per poll, with the device's gap rule. */
+  const pressures = (state: HealthState, from: number, to: number, pressure: number | ((minute: number) => number), more: Partial<HealthSample> = {}) => (
+    run(state, from, to, (minute) => ({ ...POLLED, ...more, pressure: typeof pressure === 'number' ? pressure : pressure(minute) })));
+  const nothing = (result: HealthResult) => {
+    assert.deepEqual(seenChecks(result), []);
+    assert.deepEqual(result.state.active, {});
+  };
+
+  it('stable 1.8 bar: nothing', () => {
+    nothing(pressures(emptyHealthState(), 0, 600, (minute) => 1.8 + (minute % 2) * 0.02));
+  });
+
+  it('an isolated 2.8 spike back to 2.0 leaves nothing', () => {
+    for (const length of [1, 8]) {
+      nothing(pressures(emptyHealthState(), 0, 400, (minute) => (minute >= 120 && minute < 120 + length ? 2.8 : 2)));
+    }
+  });
+
+  it('stabilises after an intervention without going back to the old maximum', () => {
+    let result = pressures(emptyHealthState(), 0, 90, 2.2);
+    result = pressures(result.state, 91, 250, 1.6);
+    assert.equal(result.raised[0]?.level, 2);
+    assert.equal(result.resolved[0]?.resolution, 'stabilised');
+    assert.equal(result.resolved.length, 1);
+    nothing(pressures(result.state, 251, 500, 1.6));
+  });
+
+  it('a slow fall over days is not a sudden one: the daily trend reports it', () => {
+    const result = pressures(emptyHealthState(), 0, 3 * 1440, (minute) => Math.round((1.8 - minute * 0.00007) * 50) / 50);
+    nothing(result);
+    const history = Array.from({ length: 10 }, (_, index) => ({
+      day: `2026-12-${String(6 + index).padStart(2, '0')}`,
+      pressureLow: 1.8 - index * 0.04,
+      flowAtFullSpeed: null,
+      outdoor: null,
+      compressorMinutes: 0,
+      starts: 0,
+      defrosts: 0,
+      defrostMinutes: 0,
+      backupMinutes: 0,
+      heat: null,
+      electricity: null,
+    }));
+    const trend = run(emptyHealthState(), 0, 0, { history, today: '2026-12-16' });
+    assert.equal(trend.raised[0]?.check, 'pressure_trend');
+    assert.equal(trend.raised[0]?.level, 3);
+  });
+
+  it('a sudden fall of 0.6 bar is an anomaly to check now', () => {
+    let result = pressures(emptyHealthState(), 0, 120, 1.8);
+    result = pressures(result.state, 121, 135, 1.2);
+    assert.deepEqual(checks(result.raised), ['pressure_drop']);
+    assert.equal(result.raised[0]?.level, 2);
+    assert.equal(result.raised[0]?.severity, 'problem');
+    assert.equal(result.raised[0]?.origin, 'STATISTICAL_DEVIATION');
+  });
+
+  it('two falls in 7 days make a level 3 problem, ended once a week has passed', () => {
+    let result = pressures(emptyHealthState(), 0, 90, 1.8);
+    result = pressures(result.state, 91, 200, 1.54);
+    assert.deepEqual(result.raised, []);
+    result = pressures(result.state, 201, 290, 1.54);
+    result = pressures(result.state, 291, 320, 1.3);
+    assert.deepEqual(checks(result.raised), ['pressure_drop']);
+    assert.equal(result.raised[0]?.level, 3);
+    assert.equal(result.raised[0]?.values.recurrence, 2);
+    result = pressures(result.state, 321, 420, 1.3);
+    assert.deepEqual(result.resolved, []);
+    result = pressures(result.state, 8 * 1440, 8 * 1440 + 1, 1.3);
+    assert.deepEqual(result.resolved, [], 'two readings after a week cannot tell');
+    result = pressures(result.state, 8 * 1440 + 2, 8 * 1440 + 90, 1.3);
+    assert.equal(result.resolved[0]?.resolution, 'quiet');
+  });
+
+  it('a recurring fall that becomes large is reported as aggravated, not as new', () => {
+    let result = pressures(emptyHealthState(), 0, 90, 2.4);
+    result = pressures(result.state, 91, 290, 2.14);
+    result = pressures(result.state, 291, 298, 1.9);
+    assert.equal(result.state.active.pressure_drop?.level, 3);
+    result = pressures(result.state, 299, 320, 1.4);
+    assert.deepEqual(checks(result.aggravated), ['pressure_drop']);
+    assert.equal(result.state.active.pressure_drop?.level, 2);
+    assert.deepEqual(result.raised, []);
+  });
+
+  it('below 1 bar and above 3 bar', () => {
+    assert.equal(pressures(emptyHealthState(), 0, 1, 0.9).state.active.pressure_low?.level, 2);
+    assert.equal(pressures(emptyHealthState(), 0, 1, 3.1).state.active.pressure_high?.level, 2);
+  });
+
+  it('a pressure frozen during an outage neither raises nor ends anything', () => {
+    let result = pressures(emptyHealthState(), 0, 120, 1.8);
+    result = pressures(result.state, 121, 140, 1.2);
+    const lost = START + 140 * MINUTE;
+    result = run(result.state, 141, 500, { ...POLLED, pressure: 1.2, lastContact: lost });
+    assert.equal(result.state.active.pressure_drop?.level, 2);
+    assert.deepEqual(result.resolved, [], 'an hour of frozen values is not a stabilisation');
+    assert.equal(result.state.pressures.every((item) => item.time <= lost + 10 * MINUTE), true);
+    const carried = run(emptyHealthState(), 0, 30, { ...POLLED, pressure: 0.8, dataQuality: 'carried_over' });
+    nothing(carried);
+    assert.deepEqual(carried.state.pressures, []);
+  });
+
+  it('without a return temperature, falls are still seen, with low confidence', () => {
+    let result = pressures(emptyHealthState(), 0, 90, 1.8, { waterIn: null });
+    result = pressures(result.state, 91, 110, 1.5, { waterIn: null });
+    assert.equal(result.observed[0]?.confidence, 'low');
+    // one missing reading among known ones compares with nothing
+    let some = pressures(emptyHealthState(), 0, 90, 1.8);
+    some = pressures(some.state, 91, 110, 1.5, { waterIn: null });
+    assert.deepEqual(some.observed, []);
+  });
+
+  it('a pump speed change is not a fall', () => {
+    let result = pressures(emptyHealthState(), 0, 90, 1.8, { pumpSpeed: 40 });
+    result = pressures(result.state, 91, 130, 1.55, { pumpSpeed: 80 });
+    nothing(result);
+  });
+
+  it('keeps a problem raised when the data stops', () => {
+    let result = pressures(emptyHealthState(), 0, 5, 0.8);
+    result = run(result.state, 6, 600, { ...POLLED, pressure: null });
+    assert.deepEqual(result.resolved, []);
+    assert.ok(result.state.active.pressure_low);
+  });
+});
+
+describe('water flow', () => {
+  const at = (flow: number, settings: HealthSettings = CONFIRMED, more: Partial<HealthSample> = {}) => (
+    run(emptyHealthState(), 0, 15, { ...POLLED, ...more, flow }, settings));
+
+  it('with a confirmed profile: 0, 13, 16, 21.7, 25, 28.3 and 47 L/min', () => {
+    const zero = run(emptyHealthState(), 0, 0, { flow: 0 }, CONFIRMED);
+    assert.equal(zero.observed[0]?.variant, 'zero_flow', 'observed at once');
+    const confirmed = run(zero.state, 1, 1, { flow: 0 }, CONFIRMED);
+    assert.equal(confirmed.raised[0]?.level, 2);
+    assert.equal(confirmed.state.observations.circulation, undefined);
+
+    for (const flow of [13, 16]) {
+      const result = at(flow);
+      assert.deepEqual(result.raised, [], String(flow));
+      assert.equal(result.observed[0]?.variant, 'flow_below_min');
+      assert.equal(result.observed[0]?.origin, 'MANUFACTURER_OPERATING_RANGE');
+      assert.equal(result.observed[0]?.reference, 'synthetic.flow_min');
+    }
+    for (const flow of [21.7, 25, 28.3]) assert.deepEqual(seenChecks(at(flow)), [], String(flow));
+    const high = at(47);
+    assert.equal(high.observed[0]?.variant, 'flow_high');
+    assert.deepEqual(high.raised, []);
+  });
+
+  it('under the protection figure: level 2, never an alarm code', () => {
+    const result = at(10);
+    assert.equal(result.raised[0]?.level, 2);
+    assert.equal(result.raised[0]?.origin, 'MANUFACTURER_PROTECTION');
+    assert.equal(result.raised[0]?.reference, 'synthetic.flow_protection');
+    // above the setting but still under the protection figure: not over
+    const later = run(result.state, 16, 17, { ...POLLED, flow: 11 }, CONFIRMED);
+    assert.deepEqual(later.resolved, []);
+    assert.deepEqual(checks(run(later.state, 18, 18, { ...POLLED, flow: 25 }, CONFIRMED).resolved), ['circulation']);
+  });
+
+  it('applies the profile figures neither to hot water nor before heating is established', () => {
+    assert.deepEqual(seenChecks(at(13, CONFIRMED, { dhw: true })), []);
+    assert.deepEqual(seenChecks(run(emptyHealthState(), 0, 8, { flow: 13 }, CONFIRMED)), []);
+  });
+
+  it('without a confirmed profile: only the minimum of the settings', () => {
+    for (const settings of [DEFAULT_HEALTH_SETTINGS, { ...CONFIRMED, identification: 'probable' as const }]) {
+      for (const flow of [13, 16, 21.7, 25, 28.3, 47]) assert.deepEqual(seenChecks(at(flow, settings)), []);
+      assert.deepEqual(checks(at(0, settings).raised), ['circulation']);
+      assert.deepEqual(checks(at(3.3, settings).raised), ['circulation']);
+    }
+  });
+
+  it('three episodes under the technical minimum in 7 days: level 3', () => {
+    let result = run(emptyHealthState(), 0, 15, { flow: 16 }, CONFIRMED);
+    for (const from of [200, 400]) {
+      result = run(result.state, from - 100, from - 90, { flow: 25 }, CONFIRMED);
+      result = run(result.state, from, from + 15, { flow: 16 }, CONFIRMED);
+    }
+    assert.equal(result.raised[0]?.level, 3);
+    assert.equal(result.raised[0]?.values.recurrence, 3);
+  });
+
+  it('a flow hovering around the minimum is one episode, not three', () => {
+    const result = run(emptyHealthState(), 0, 200, (minute) => ({ flow: minute % 30 < 20 ? 16 : 25 }), CONFIRMED);
+    assert.deepEqual(result.raised, []);
+    assert.equal(result.state.episodes.circulation?.length, 1);
+  });
+});
+
+describe('short cycles over two hours', () => {
+  /** 5 minutes on, 5 off. */
+  const cycling = (more: Partial<HealthSample>) => (minute: number) => ({ ...more, compressorRunning: minute % 10 >= 5 });
+  const generous: HealthSettings = { ...DEFAULT_HEALTH_SETTINGS, startsPerHour: 8 };
+
+  it('observes 4 starts an hour for 2 hours with short runs', () => {
+    const result = run(emptyHealthState(), 0, 180, cycling(POLLED), generous);
+    assert.deepEqual(checks(result.observed), ['short_cycling']);
+    assert.equal(result.observed[0]?.variant, 'short_runs');
+    assert.deepEqual(result.raised, []);
+    assert.equal(result.state.cycleDays.length, 1);
+  });
+
+  it('works with a reading every 5 minutes, with low confidence', () => {
+    const poll = { maxGapMs: 455_000 };
+    const result = run(emptyHealthState(), 0, 240, cycling(poll), generous, 5);
+    assert.equal(result.observed[0]?.variant, 'short_runs');
+    assert.equal(result.observed[0]?.confidence, 'low');
+  });
+
+  it('cannot tell with a reading every 10 minutes, and ends nothing', () => {
+    const poll = { maxGapMs: 905_000 };
+    assert.equal(observableStartsPerHour(600_000), 3);
+    const active = storedIssues({ short_cycling: { since: START, values: { starts: 9, limit: 6 } } });
+    const result = run({ ...emptyHealthState(), active }, 0, 600, (minute) => ({ ...poll, compressorRunning: minute % 20 >= 10 }), DEFAULT_HEALTH_SETTINGS, 10);
+    assert.deepEqual(result.observed, []);
+    assert.deepEqual(result.resolved, []);
+  });
+
+  it('makes a level 3 problem of 3 days out of 14', () => {
+    let state = emptyHealthState();
+    const results: HealthResult[] = [];
+    for (let day = 0; day < 3; day += 1) {
+      const result = run(state, day * 1440, day * 1440 + 180, cycling(POLLED), generous);
+      results.push(result);
+      state = result.state;
+    }
+    assert.deepEqual(results[1]!.raised, []);
+    assert.equal(results[2]!.raised[0]?.level, 3);
+    assert.equal(results[2]!.raised[0]?.variant, 'short_cycle_days');
+    assert.equal(results[2]!.raised[0]?.values.days, 3);
+    const quiet = run(state, 20 * 1440, 20 * 1440 + 90, {}, generous);
+    assert.deepEqual(checks(quiet.resolved), ['short_cycling']);
+  });
+});
+
+describe('what is kept', () => {
+  it('reads levels back, and the memory needed after a restart', () => {
+    let result = run(emptyHealthState(), 0, 90, POLLED);
+    result = run(result.state, 91, 100, { ...POLLED, pressure: 1.1 });
+    const memory = storedHealthMemory(JSON.parse(JSON.stringify(healthMemory(result.state))));
+    assert.deepEqual(memory.observations.pressure_drop, result.state.observations.pressure_drop);
+    assert.deepEqual(memory.episodes, result.state.episodes);
+    assert.deepEqual(memory.pressures, result.state.pressures);
+    assert.deepEqual(storedHealthMemory('nonsense').pressures, []);
+
+    const active = storedIssues(JSON.parse(JSON.stringify(run(emptyHealthState(), 0, 1, { pressure: 0.8 }).state.active)));
+    assert.equal(active.pressure_low?.level, 2);
+    assert.equal(active.pressure_low?.origin, 'APPLICATION_HEURISTIC');
+  });
+
+  it('ends a fall stored by the previous version once the pressure is back', () => {
+    const active = storedIssues({ pressure_drop: { since: START, values: { reference: 1.8, pressure: 1.5, drop: 0.3 } } });
+    let result = run({ ...emptyHealthState(), active }, 0, 30, { ...POLLED, pressure: 1.5 });
+    assert.deepEqual(result.resolved, []);
+    result = run(result.state, 31, 45, { ...POLLED, pressure: 1.78 });
+    assert.equal(result.resolved[0]?.resolution, 'recovered');
+  });
+
+  it('ends a warning of the previous version on a check that now only observes', () => {
+    const active = storedIssues({ discharge_high: { since: START, values: { temperature: 110, max: 100 } } });
+    const result = run({ ...emptyHealthState(), active }, 0, 0, { discharge: 80 });
+    assert.deepEqual(checks(result.resolved), ['discharge_high']);
+    const high = storedIssues({ pressure_high: { since: START, values: { pressure: 2.8, max: 2.5 } } });
+    assert.deepEqual(run({ ...emptyHealthState(), active: high }, 0, 20, { pressure: 2.8 }).resolved, []);
+  });
+
+  it('has a reference that exists for every check', () => {
+    for (const check of HEALTH_CHECKS) assert.ok(referenceById(RULE_REFERENCES[check]), check);
+    for (const id of ['app.unit_silent.loss', 'app.pressure_fall.drop', 'app.pressure_high.signal', 'app.short_cycling.repeated_starts']) {
+      assert.ok(referenceById(id), id);
+    }
   });
 });

@@ -169,6 +169,16 @@ describe('flowTrend', () => {
     assert.deepEqual(verdict.values, { flow: 23, reference: 30, drop: 23 });
   });
 
+  it('keeps the frozen reference instead of absorbing the fault into the week before', () => {
+    // 30 L/min, then 22 for good: two weeks later the week before is 22 too
+    const history = days(20, (index) => ({ flowAtFullSpeed: index < 7 ? 30 : 22 }));
+    assert.equal(flowTrend(history, TODAY).ok, true, 'without it the fault hides itself');
+    const verdict = flowTrend(history, TODAY, 30);
+    assert.equal(verdict.ok, false);
+    assert.equal(verdict.hit, true);
+    assert.equal(flowTrend(days(20, () => ({ flowAtFullSpeed: 29 })), TODAY, 30).ok, true);
+  });
+
   it('accepts small changes and needs a week to compare with', () => {
     assert.equal(flowTrend(days(9, (index) => ({ flowAtFullSpeed: index < 7 ? 30 : 28 })), TODAY).hit, false);
     assert.equal(flowTrend(days(5, (index) => ({ flowAtFullSpeed: index < 3 ? 30 : 20 })), TODAY).hit, null);
@@ -188,6 +198,15 @@ describe('copTrend', () => {
     assert.deepEqual(verdict.values, {
       cop: 2.5, reference: 3.5, drop: 29, outdoor: 4,
     });
+  });
+
+  it('keeps the frozen reference and cannot tell at another outdoor temperature', () => {
+    const history = days(20, () => ({ outdoor: 5, heat: 50, electricity: 20 })); // COP 2.5 for good
+    assert.equal(copTrend(history, TODAY).ok, true, 'without it the fault hides itself');
+    const verdict = copTrend(history, TODAY, { reference: 3.5, outdoor: 4 });
+    assert.equal(verdict.ok, false);
+    assert.equal(verdict.values.outdoor, 4);
+    assert.equal(copTrend(history, TODAY, { reference: 3.5, outdoor: -6 }).ok, null);
   });
 
   it('does not blame the cold for a lower COP', () => {

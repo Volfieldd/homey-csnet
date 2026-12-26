@@ -267,15 +267,19 @@ export function pressureTrend(history: readonly DaySummary[], today: string, pre
 /**
  * The circuit lets less water through at the same pump speed than the week before: a
  * filter or a strainer clogging up, air, sludge.
+ *
+ * `frozen`: the reference of a problem already raised. It is compared with instead of the
+ * week before, which would otherwise absorb the fault and end the warning by itself.
  */
-export function flowTrend(history: readonly DaySummary[], today: string): TrendVerdict {
+export function flowTrend(history: readonly DaySummary[], today: string, frozen?: number): TrendVerdict {
   const days = recent(history, today).filter((item) => item.flowAtFullSpeed !== null);
   const last = days.slice(-FLOW_TREND.recentDays);
   const before = days.slice(-FLOW_TREND.recentDays - FLOW_TREND.baselineDays, -FLOW_TREND.recentDays);
-  if (last.length < FLOW_TREND.recentDays || before.length < FLOW_TREND.minBaseline) return NONE;
+  if (last.length < FLOW_TREND.recentDays) return NONE;
+  if (frozen === undefined && before.length < FLOW_TREND.minBaseline) return NONE;
   if (daysBetween(last[last.length - 1]!.day, today) > STALE_AFTER_DAYS) return NONE;
   const now = median(last.map((item) => item.flowAtFullSpeed!))!;
-  const reference = median(before.map((item) => item.flowAtFullSpeed!))!;
+  const reference = frozen ?? median(before.map((item) => item.flowAtFullSpeed!))!;
   if (reference <= 0) return NONE;
   const drop = 1 - now / reference;
   return {
@@ -295,8 +299,11 @@ export function dayCop(day: DaySummary): number | null {
  * The heat pump makes less heat per kWh than on earlier days at a comparable outdoor
  * temperature: dirty outdoor coil, refrigerant short, a fan or a valve failing, or new
  * settings (a higher water temperature).
+ *
+ * `frozen`: the reference and outdoor temperature of a problem already raised, so that the
+ * low days never become the reference. Away from that temperature it cannot tell.
  */
-export function copTrend(history: readonly DaySummary[], today: string): TrendVerdict {
+export function copTrend(history: readonly DaySummary[], today: string, frozen?: { reference: number; outdoor: number }): TrendVerdict {
   const days = recent(history, today).filter((item) => dayCop(item) !== null && item.outdoor !== null);
   const last = days.slice(-COP_TREND.recentDays)
     .filter((item) => daysBetween(item.day, today) <= COP_TREND.recentDays + 1);
@@ -304,16 +311,22 @@ export function copTrend(history: readonly DaySummary[], today: string): TrendVe
   const outdoor = last.reduce((sum, item) => sum + item.outdoor!, 0) / last.length;
   const cop = last.reduce((sum, item) => sum + dayCop(item)!, 0) / last.length;
   const lastDays = new Set(last.map((item) => item.day));
-  const comparable = days.filter((item) => !lastDays.has(item.day) && Math.abs(item.outdoor! - outdoor) <= COP_TREND.sameOutdoor);
-  if (comparable.length < COP_TREND.minBaseline) return NONE;
-  const reference = median(comparable.map((item) => dayCop(item)!))!;
+  let reference: number;
+  if (frozen) {
+    if (Math.abs(frozen.outdoor - outdoor) > COP_TREND.sameOutdoor) return NONE;
+    reference = frozen.reference;
+  } else {
+    const comparable = days.filter((item) => !lastDays.has(item.day) && Math.abs(item.outdoor! - outdoor) <= COP_TREND.sameOutdoor);
+    if (comparable.length < COP_TREND.minBaseline) return NONE;
+    reference = median(comparable.map((item) => dayCop(item)!))!;
+  }
   if (reference <= 0) return NONE;
   const drop = 1 - cop / reference;
   return {
     hit: drop >= COP_TREND.drop,
     ok: drop < COP_TREND.okDrop,
     values: {
-      cop: round(cop, 1), reference: round(reference, 1), drop: Math.round(drop * 100), outdoor: round(outdoor, 0),
+      cop: round(cop, 1), reference: round(reference, 1), drop: Math.round(drop * 100), outdoor: round(frozen?.outdoor ?? outdoor, 0),
     },
   };
 }
