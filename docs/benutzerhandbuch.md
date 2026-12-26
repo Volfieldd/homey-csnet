@@ -204,19 +204,20 @@ Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nic
 
 | Prüfung | Wann die App sie meldet | Schweregrad | Mögliche Ursache |
 | --- | --- | --- | --- |
-| Gerät meldet sich nicht | CSNet Manager hat seit 30 min nichts vom Gerät gehört | Problem | Stromausfall, WLAN, Modul ATW-IOT-01. Die anderen Prüfungen pausieren: Die Werte sind nicht mehr aktuell. |
-| Niedriger Wasserdruck | 5 min lang unter dem niedrigsten Druck | Problem | Druck muss nachgefüllt werden, Leck |
-| Abfall des Wasserdrucks | Ein Abfall um 0,2 bar oder mehr innerhalb von 3 h, bei vergleichbarer Wassertemperatur, 10 min lang | Problem | Leck, tropfendes Sicherheitsventil |
-| Hoher Wasserdruck | 10 min lang über dem höchsten Druck | Beobachten | Ausdehnungsgefäß ohne Vordruck, Kreis überfüllt |
-| Schlechter Wasserumlauf | Die Pumpe läuft, aber der Durchfluss bleibt 5 min lang unter dem Minimum | Problem | Verstopfter Filter, Luft im Kreis, geschlossenes Ventil |
+| Gerät meldet sich nicht | CSNet Manager hat seit 2 h nichts vom Gerät gehört (ab 30 min nur vermerkt) | Problem | Stromausfall, WLAN, Modul ATW-IOT-01. Die anderen Prüfungen pausieren: Die Werte sind nicht mehr aktuell. |
+| Niedriger Wasserdruck | Bei zwei Messwerten im Abstand von einer Minute unter dem niedrigsten Druck | Problem | Druck muss nachgefüllt werden, Leck |
+| Abfall des Wasserdrucks | Ein Abfall um 0,5 bar innerhalb einer Stunde. Ein kleinerer (0,2 bar oder mehr unter dem üblichen Druck der letzten 3 h) wird nur vermerkt; zweimal in 7 Tagen: *Beobachten* | Problem oder Beobachten | Leck, tropfendes Sicherheitsventil, Entlüften |
+| Hoher Wasserdruck | 3 bar oder mehr, dort öffnet das Sicherheitsventil. 10 min über dem höchsten Druck (2,5 bar) wird nur vermerkt | Problem | Ausdehnungsgefäß ohne Vordruck, Kreis überfüllt |
+| Schlechter Wasserumlauf | Die Pumpe läuft, aber der Durchfluss bleibt 5 min lang unter dem Minimum. Mit bestätigtem Modell: auch unter dem Schutzwert von Hitachi (13,3 L/min bei 4 bis 6 PS), sobald 5 min geheizt wird, und gar kein Durchfluss ab dem zweiten Messwert | Problem | Verstopfter Filter, Luft im Kreis, geschlossenes Ventil |
+| Durchfluss außerhalb des Modellbereichs (bestätigtes Modell) | 5 min stabiles Heizen unter oder über dem Bereich: nur vermerkt; dreimal in 7 Tagen darunter: *Beobachten* | Beobachten | Wasserkreis prüfen |
 | Keine Wärme erzeugt | Verdichter läuft 45 min mit weniger als 1 °C zwischen Vor- und Rücklauf | Problem | Die Wärmepumpe läuft, ohne zu heizen |
 | Wasser erreicht Sollwert nicht | Vorlauf nach 2 h Betrieb mehr als 5 °C unter dem Sollwert | Beobachten | Zu wenig Leistung, Einstellungen prüfen |
-| Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6), ohne Warmwasser und Abtauen | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
+| Kurze Takte | Mehr Verdichterstarts in einer Stunde als die Grenze (6), ohne Warmwasser und Abtauen. Auch wiederholte kurze Läufe: zwei Stunden in Folge mit mindestens 4 Starts pro Stunde und einer mittleren Laufzeit (Median) von höchstens 10 min werden nur vermerkt; an 3 von 14 Tagen: *Beobachten* | Beobachten | Verschleiß des Verdichters, Einstellungen prüfen |
 | Speicher unter Sollwert | Der Speicher 6 Stunden lang 8 °C oder mehr unter dem Sollwert, Warmwasser an und ohne Wochenprogramm | Beobachten | Gesperrte Warmwasserbereitung, Dreiwegeventil oder Heizstab |
-| Heißgas des Verdichters zu heiß | Heißgas über seiner Grenze (100 °C) für 10 min | Beobachten | Kältemittelmangel, verschmutztes Außenregister, zu hohe Wassertemperatur |
+| Heißgas des Verdichters zu heiß | 10 min Heißgas über seiner Grenze (100 °C): nur vermerkt; dreimal in 7 Tagen: *Beobachten* | Beobachten | Kältemittelmangel, verschmutztes Außenregister, zu hohe Wassertemperatur |
 | Anzeichen von Kältemittelmangel (experimentell, standardmäßig aus) | Bei einer Stunde stabilem Lauf: Heißgas über 50 °C über dem Wasser **und** Außenregister über 14 °C unter der Luft | Beobachten | Kältemittelleck: einen Kältetechniker rufen |
-| Abtauung zu lang | Eine Abtauung über 15 min | Beobachten | Außengerät vereist oder eingeschneit, Kondensat fließt nicht ab |
-| Zu häufiges Abtauen | Mehr als 4 Abtauungen in 2 h | Beobachten | Verschmutztes oder vereistes Außenregister, Lüfter, Abtaufühler |
+| Abtauung zu lang | Eine Abtauung über 15 min wird nur vermerkt; dreimal in 7 Tagen: *Beobachten* | Beobachten | Außengerät vereist oder eingeschneit, Kondensat fließt nicht ab |
+| Zu häufiges Abtauen | Mehr als 4 Abtauungen in 2 h werden nur vermerkt; dreimal in 7 Tagen: *Beobachten* | Beobachten | Verschmutztes oder vereistes Außenregister, Lüfter, Abtaufühler |
 | Zuheizer bei mildem Wetter | Zuheizer eine Stunde an, während die Außentemperatur über einer Grenze liegt (5 °C) | Beobachten | Wärmepumpe schafft es nicht, Zuheizer zu früh eingestellt |
 | Wasserdruck sinkt langsam | Der niedrigste Druck jedes Tages sinkt stetig (0,07 bar pro Woche oder mehr) und würde in weniger als 60 Tagen den niedrigsten Druck erreichen | Beobachten | Kleines Leck, tropfendes Sicherheitsventil, Ausdehnungsgefäß nachfüllen |
 | Durchfluss sinkt | 20 % weniger Wasser bei gleicher Pumpendrehzahl als in der Vorwoche | Beobachten | Filter oder Schlammabscheider setzt sich zu, Luft, Schlamm |
@@ -225,22 +226,24 @@ Die App prüft die Wärmepumpe bei jedem Auslesen und meldet Ihnen, wenn sie nic
 So funktioniert es:
 
 - **Kein Alarm bei einem kurzen Ausreißer.** Jede Abweichung muss die angegebene Zeit anhalten, bevor sie gemeldet wird. Ein Problem wird einmal gemeldet, bis es vorbei ist.
-- **Ausdehnung ist kein Leck.** Warmes Wasser erhöht den Druck: Der Druckabfall vergleicht nur Messwerte bei ähnlicher Wassertemperatur (höchstens 3 °C Unterschied). Er braucht nach dem Start der App eine Stunde Messwerte.
+- **Nur vermerkt.** Was *nur vermerkt* wird, steht bei den Ereignissen unter [Wartung und Diagnose](#wartung-und-diagnose). Der **Zustand** ändert sich nicht, es erscheint keine Warnung, keine Flow-Karte läuft und nichts wird in die Zeitleiste geschrieben.
+- **Ausdehnung ist kein Leck.** Warmes Wasser erhöht den Druck: Der Druckabfall vergleicht nur Messwerte bei ähnlicher Wassertemperatur (höchstens 3 °C Unterschied), in derselben Betriebsart, mit der Pumpe im selben Zustand und bei ähnlicher Drehzahl. Er braucht eine Stunde solcher Messwerte.
 - **Abtauen und Kühlen** zählen nicht als Heizen.
-- **Wann ein Problem endet.** Der Druck muss etwas über das Minimum steigen (0,05 bar). Nach einem Abfall muss er wieder in die Nähe seines Werts vor dem Abfall kommen. Beim Heizen müssen wieder mindestens 2 °C zwischen Vor- und Rücklauf liegen.
+- **Wann ein Problem endet.** Ein niedriger Druck muss 5 min lang etwas über dem Minimum liegen (0,05 bar). Nach einem Abfall muss der Druck wieder in die Nähe seines Werts vor dem Abfall kommen oder eine Stunde stabil zwischen den beiden Grenzen bleiben. Beim Heizen müssen wieder mindestens 2 °C zwischen Vor- und Rücklauf liegen. Was gemeldet wird, weil es sich wiederholt hat, bleibt bestehen, bis 7 Tage ohne neues Auftreten vergangen sind. Ein fehlender oder veralteter Messwert beendet nichts.
+- **Nach Arbeiten an der Anlage.** Erfassen Sie sie unter Wartung und Diagnose: Was mit der Vergangenheit verglichen wird (Druck, Durchfluss oder COP, je nach Arbeit), beginnt neu.
 - Aktuelle Probleme bleiben beim Neustart der App erhalten: Sie werden nicht ein zweites Mal gemeldet.
 - **Trends über mehrere Tage.** Um Mitternacht fasst die App den Tag zusammen: den niedrigsten Wasserdruck (beim kältesten Wasser, damit die Ausdehnung kein Leck verdeckt), den Durchfluss, den die Pumpe bei voller Drehzahl hätte, den COP des Tages, die mittlere Außentemperatur, die Laufzeit, die Abtauungen und die Minuten des Zuheizers. 45 Tage werden auf dem Homey gespeichert. Der Drucktrend braucht 5 Tage, der Durchflusstrend 6 Tage, der COP-Trend 2 neue Tage und 4 frühere Tage bei vergleichbarer Außentemperatur: diese Prüfungen beginnen nach den ersten Tagen. Der Drucktrend sagt, in wie vielen Tagen der Druck beim jetzigen Tempo den niedrigsten Druck erreicht.
 - **Die Werte des Kältekreises sind grob.** Die Prüfung auf Kältemittelmangel nutzt einfache Temperaturabstände, die auch vom Wetter und der Wassertemperatur abhängen: sie ist standardmäßig aus; schalten Sie sie zum Ausprobieren ein und sagen Sie uns, was Sie beobachten.
 
 **Benachrichtigt werden**
 
-- Die Funktion **Zustand** wechselt auf *Beobachten* oder *Problem*, und **Zustandsdetails** sagt, was zu prüfen ist.
+- Die Funktion **Zustand** wechselt auf *Beobachten* oder *Problem*, und **Zustandsdetails** sagt, was zu prüfen ist. Was nur vermerkt wird, ändert sie nicht.
 - Der Alarm **Problem erkannt** (der *Problem*-Alarm von Homey) wird bei einem *Problem* (nicht bei *Beobachten*) eingeschaltet und wenn das Gerät selbst einen Alarm meldet. Stellen Sie die Statusanzeige des Geräts auf diesen Alarm ein: Die Kachel der Wärmepumpe zeigt dann „Problem“. Die Farbe der Kachel wählt Homey. Dieser Alarm bringt auch die Flow-Karten von Homey *Ein Problem wird erkannt*, *Das Problem ist gelöst* und *Es gibt ein Problem* mit.
 - Solange ein Problem oder ein Punkt *Beobachten* aktiv ist, zeigt das Gerät eine Homey-**Warnung** mit den Details. Sie verschwindet, sobald alles wieder normal ist.
 - **Dashboard-Widget: Zustand der Wärmepumpe.** Fügen Sie es einem Dashboard hinzu und wählen Sie Ihre Wärmepumpe. Es zeigt ein grünes (*Alles in Ordnung*), oranges (*Beobachten*) oder rotes (*Problem*) Abzeichen, jedes aktuelle Problem mit Beginn und dem, was zu prüfen ist, den eigenen Alarm des Geräts, wenn es einen meldet, sowie Wasserdruck und Durchfluss.
 
   ![Widget Zustand der Wärmepumpe](images/widget-heatpump-health.png)
-- Jedes Problem und sein Ende werden in die Homey-**Zeitleiste** geschrieben (abschaltbar in den Einstellungen des Geräts).
+- Jedes *Problem* und sein Ende werden in die Homey-**Zeitleiste** geschrieben, ebenso die Alarme des Geräts. Punkte *Beobachten* stehen dort nur, wenn **Auch Punkte für die nächste Wartung melden** eingeschaltet ist. **In der Zeitleiste melden** schaltet alles ab.
 - Flow-Karten, um eine Push-Benachrichtigung oder eine Nachricht zu senden oder ein Licht einzuschalten:
 
 | Karte | Art |
@@ -248,6 +251,8 @@ So funktioniert es:
 | Problem erkannt: *beliebiges Problem* oder ein bestimmtes (Tokens: Problem, Details, Schweregrad) | Wenn |
 | Problem vorbei: *beliebiges Problem* oder ein bestimmtes (gleiche Tokens) | Wenn |
 | Ein Problem ist (nicht) aktiv | Und |
+
+**Problem erkannt** läuft bei *Problemen* und bei Punkten *Beobachten* (siehe Token *Schweregrad*) und erneut, wenn aus einem Punkt ein *Problem* wird.
 
 Zum Beispiel: *Wenn* ein Problem erkannt wurde (*beliebiges Problem*), *dann* eine Push-Benachrichtigung mit den Tokens *Problem* und *Details* senden.
 
@@ -257,11 +262,11 @@ Nicht jedes Problem verdient denselben Alarm. Ein Leck oder eine Wärmepumpe, di
 
 | Flow | Wenn | Und | Dann |
 | --- | --- | --- | --- |
-| **1. Dringend: Leck oder Heizung ausgefallen** | Problem erkannt: *Abfall des Wasserdrucks*, *niedriger Wasserdruck*, *schlechter Wasserumlauf*, *keine Wärme erzeugt* (ein Flow pro Problem oder ein Flow mit mehreren *Wenn*-Karten) | | Push-Benachrichtigung an alle Benutzer: *Problem* und *Details*; ein Licht rot schalten |
-| **2. Frostgefahr** | Problem erkannt: *Gerät meldet sich nicht* | Die Außentemperatur ist nicht über 3 | Dringende Push-Benachrichtigung: „Die Wärmepumpe antwortet nicht mehr und es friert: Prüfen Sie die Sicherung und das WLAN-Modul“ |
+| **1. Dringend: Leck oder Heizung ausgefallen** | Problem erkannt: *Abfall des Wasserdrucks*, *niedriger Wasserdruck*, *hoher Wasserdruck*, *schlechter Wasserumlauf*, *keine Wärme erzeugt* (ein Flow pro Problem oder ein Flow mit mehreren *Wenn*-Karten) | | Push-Benachrichtigung an alle Benutzer: *Problem* und *Details*; ein Licht rot schalten |
+| **2. Frostgefahr** | Problem erkannt: *Gerät meldet sich nicht* (nach 2 h Funkstille) | Die Außentemperatur ist nicht über 3 | Dringende Push-Benachrichtigung: „Die Wärmepumpe antwortet nicht mehr und es friert: Prüfen Sie die Sicherung und das WLAN-Modul“ |
 | **3. Alarm des Geräts** | Ein Alarm wurde ausgelöst | | Push-Benachrichtigung mit *Alarmcode*, *Beschreibung* und *Zu prüfen* |
 | **4. Bald Druck nachfüllen** | Der Wasserdruck ist unter 1,2 gefallen | | Einfache Benachrichtigung: „Heizkreis bald nachfüllen“ (vor der Schwelle von 1 bar) |
-| **5. Beobachten** | Problem erkannt: *hoher Wasserdruck*, *Wasser erreicht Sollwert nicht*, *kurze Takte* | | Einfache Benachrichtigung oder nur ein Eintrag in der Zeitleiste |
+| **5. Beobachten** | Problem erkannt: *Wasser erreicht Sollwert nicht*, *kurze Takte*, *Speicher unter Sollwert* | | Einfache Benachrichtigung oder nur ein Eintrag in der Zeitleiste |
 | **6. Wieder normal** | Problem vorbei: *beliebiges Problem* | | Einfache Benachrichtigung: *Problem* „vorbei“; das rote Licht ausschalten |
 | **7. Tägliche Erinnerung** | Jeden Tag um 9:00 Uhr | Ein Problem ist aktiv | Einfache Benachrichtigung mit den *Zustandsdetails* der Wärmepumpe |
 
@@ -276,16 +281,20 @@ Tipps:
 
 | Einstellung | Standard | |
 | --- | --- | --- |
-| In der Zeitleiste melden | ja | |
+| In der Zeitleiste melden | ja | Probleme und Alarme des Geräts |
+| Auch Punkte für die nächste Wartung melden | nein | Auch Punkte *Beobachten* in der Zeitleiste |
 | Wasserdruck überwachen | ja | Niedrig, hoch und Abfall |
 | Niedrigster Druck | 1 bar | Der Wert Ihres Installateurs ist am besten: Er steht oft auf dem Manometer oder im Wartungsheft. |
-| Höchster Druck | 2,5 bar | Das Sicherheitsventil öffnet meist bei 3 bar. |
-| Druckabfall | 0,2 bar | Innerhalb von 3 Stunden. |
+| Höchster Druck | 2,5 bar | Darüber wird nur vermerkt. Ein *Problem* wird bei 3 bar gemeldet, dort öffnet das Sicherheitsventil. |
+| Druckabfall | 0,2 bar | Unter dem üblichen Druck der letzten 3 Stunden: nur vermerkt. |
 | Wasserumlauf überwachen | ja | |
-| Niedrigster Durchfluss | 5 L/min | Ihr Gerät meldet den Durchfluss in Schritten von etwa 1,7 L/min. |
+| Niedrigster Durchfluss | 5 L/min | Ihr Gerät meldet den Durchfluss in Schritten von etwa 1,7 L/min. Ein bestätigtes Modell ergänzt den Schutzwert von Hitachi. |
 | Wärmeerzeugung überwachen | ja | Keine Wärme erzeugt, Wasser erreicht Sollwert nicht |
 | Kurze Takte überwachen | ja | |
 | Höchstens Starts pro Stunde | 6 | |
+| Kurze Takte: Starts pro Stunde | 4 | In jeder von zwei Stunden in Folge |
+| Kurze Takte: mittlere Laufzeit (Median, Minuten) | 10 | |
+| Kurze Takte: Tage bis zu einer Warnung | 3 | Von 14 Tagen |
 | Verbindung des Geräts überwachen | ja | |
 | Verdichter und Abtauen überwachen | ja | Heißgas zu heiß, Abtauung zu lang oder zu häufig |
 | Höchste Heißgastemperatur | 100 °C | |
@@ -294,24 +303,24 @@ Tipps:
 | Zuheizer unnötig über | 5 °C | Ihr Installateur hat vielleicht einen tieferen Punkt eingestellt (oft -5 bis 0 °C). |
 | Trends über mehrere Tage überwachen | ja | Sinkender Druck, Durchfluss und COP |
 
-Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, keine Hitachi-Werte. Sehen Sie sich nach ein oder zwei Wochen die üblichen Werte Ihrer Anlage (Wasserdruck, Durchfluss) im Verlauf von Homey an und passen Sie die Schwellen bei Bedarf an. Bei einem Messwert pro Minute bleibt ein Verdichterstart, der kürzer als eine Minute dauert, unbemerkt.
+Die Standardschwellen sind übliche Werte für eine Luft-Wasser-Wärmepumpe, keine Hitachi-Werte; nur ein bestätigtes Modell ergänzt die Zahlen von Hitachi. Sehen Sie sich nach ein oder zwei Wochen die üblichen Werte Ihrer Anlage (Wasserdruck, Durchfluss) im Verlauf von Homey an und passen Sie die Schwellen bei Bedarf an. Bei einem Messwert pro Minute bleibt ein Verdichterstart, der kürzer als eine Minute dauert, unbemerkt.
 
 **Seltener lesen.** In den Einstellungen der App (Homey-App → Mehr → Apps → CSNet Home → Einstellungen) kann CSNet Manager alle 1, 2, 5 oder 10 Minuten gelesen werden. Jede Minute ergibt die genaueste Überwachung; bei 5 oder 10 Minuten können kurze Takte und kurze Abtauungen unbemerkt bleiben, und Probleme werden einen Messwert später gemeldet. Die Trends leiden nicht darunter.
 
 **Wenn CSNet Manager die App abweist.** In den App-Einstellungen lässt sich der gemeldete Browser (User-Agent) ändern. Sonst leer lassen.
 
-**Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage.
+**Ein Messwert pro Minute.** In denselben Einstellungen speichert *Jede Minute einen Messwert speichern* die Messwerte der Wärmepumpe auf Ihrem Homey, eine CSV-Datei pro Tag, um die Taktzählung zu prüfen oder zwei Einstellungen zu vergleichen. Standardmäßig aus. Tag wählen, dann **Diesen Tag exportieren**: Text kopieren oder Datei herunterladen (in der Mobil-App funktioniert das Herunterladen eventuell nicht). Zeiten in UTC, Werte durch Semikolons getrennt mit Dezimalpunkt, Unbekanntes bleibt leer. Die Dateinamen sind nicht zu erraten, aber Homey verlangt für Dateien einer App keine Anmeldung: exportieren Sie über die Einstellungen und geben Sie keine Dateiadresse weiter. **Alle Aufzeichnungen löschen** entfernt alle Tage und auch den daraus zusammengefassten Langzeitverlauf.
 
 ## Wartung und Diagnose
 
-In den Einstellungen der App. Dieser Teil liest nur die Aufzeichnungen: keine Einstellung der Wärmepumpe wird geändert.
+In den Einstellungen der App. Dieser Teil liest nur: Keine Einstellung der Wärmepumpe wird geändert. Die Berichte beruhen auf den Minutenwerten: Schalten Sie zuerst **Jede Minute einen Messwert speichern** ein; was nicht aufgezeichnet wurde, kann nicht gezeigt werden.
 
-- **Modell der Wärmepumpe.** Wählen Sie es und bestätigen Sie das Typenschild nur, wenn Sie es geprüft haben: nur ein bestätigtes Modell verwendet die Grenzwerte von Hitachi.
-- **Wartungsbericht.** Zeitraum sowie Zusammenfassung (2 Seiten) oder ausführlichen Bericht wählen, Vorschau ansehen, dann PDF oder CSV laden. Der ausführliche Bericht kann zwei Zeiträume, die Tage um einen Eingriff, zwei beobachtete Pumpendrehzahlen oder zwei erfasste Einstellungsänderungen vergleichen.
-- **Ereignisse und Eingriffe.** Ereignisse quittieren und kommentieren; festhalten, was getan wurde, mit Ereignissen verknüpfen und später ändern.
-- **Gespeicherte Daten.** Tage mit Minutenwerten (Standard 90) und mit Langzeitverlauf (400), belegter Platz und eine Schaltfläche, um alles zu löschen.
+- **Modell der Wärmepumpe.** Wählen Sie es und setzen Sie den Haken bei **Ich habe das Typenschild geprüft** nur, wenn Sie das getan haben: Nur ein bestätigtes Modell verwendet die Grenzwerte von Hitachi. Die Profile decken Yutaki S und S Combi mit R410A ab.
+- **Wartungsbericht.** Zeitraum und **Kurzfassung** (2 Seiten, 3 bei langen Notizen) oder **Ausführlich** (meist 11 bis 13 Seiten) wählen, Notizen ergänzen, Vorschau ansehen, dann das PDF, die CSV der Ereignisse oder die CSV der Daten laden. Der ausführliche Bericht kann zwei Zeiträume, die Tage um einen Eingriff, zwei beobachtete Pumpendrehzahlen oder zwei erfasste Einstellungsänderungen vergleichen. Falls das Herunterladen in der Mobil-App nicht geht, öffnen Sie die Einstellungen auf my.homey.app.
+- **Ereignisse und Eingriffe.** Ereignisse sind nach Stufen geordnet: 1 ein Alarm, der das Gerät stoppt; 2 ein Problem oder ein anderer Alarm; 3 ein Punkt für die nächste Wartung; 4 nur vermerkt. Quittieren und kommentieren Sie sie. Halten Sie fest, was getan wurde (Nachfüllen, Filter reinigen, neue Pumpendrehzahl…), verknüpfen Sie es mit Ereignissen und ändern Sie es später.
+- **Auf Homey gespeicherte Daten.** Wie lange die Minutenwerte (Standard 90 Tage) und der Langzeitverlauf (400 Tage) aufbewahrt werden, der belegte Platz und **Alle Wartungsdaten löschen**: Messwerte, Verlauf, Ereignisse und Eingriffe aller Wärmepumpen.
 
-Der Bericht enthält weder Konto noch Gerätenamen; Ihre Notizen werden wie geschrieben gedruckt. Alle Schwellen und bekannten Grenzen stehen in [maintenance.md](maintenance.md) (Französisch).
+Der Bericht enthält weder Konto noch Gerätenamen; Ihre Notizen werden wie geschrieben gedruckt. Alles, mit jeder Schwelle und den bekannten Grenzen, steht in [maintenance.md](maintenance.md) (Französisch).
 
 ## Energie und COP
 

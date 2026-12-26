@@ -37,6 +37,7 @@ Aucune copie officielle hébergée par Hitachi n’a été obtenue.
 | Débit minimal / nominal / maximal | 1,1 / 2,4 / 2,8 m³/h (18,3 / 40 / 46,7 L/min) | TC p.128 et p.66 |
 | Protection bas débit | 0,8 m³/h (13,3 L/min) pendant 60 s | SM p.39 et p.724 |
 | Volume d’eau minimal | 46 L (différentiel marche/arrêt de 4 K) | TC p.128-129 |
+| Puissance calorifique nominale (air 7/6 °C, eau 30/35 °C) | 14 kW | TC p.36 |
 
 ### Autres tailles
 
@@ -48,6 +49,7 @@ Aucune copie officielle hébergée par Hitachi n’a été obtenue.
 | Débit maximal, S Combi (m³/h) | 2,7 | 2,8 | 2,8 | - | - | TC p.128 |
 | Volume d’eau minimal (L) | 38 | 46 | 55 | 76 | 79 | TC p.128 |
 | Protection bas débit (m³/h) | 0,8 | 0,8 | 0,8 | inconnue | inconnue | SM p.724 |
+| Puissance calorifique nominale (kW) | 11 | 14 | 16 | 20 | 24 | TC p.36 |
 
 Pour le Yutaki S, le seuil bas de pression retenu (0,5 bar) est celui de l’alarme 83 (IOM p.155) ; aucune valeur de réarmement n’est retenue, faute d’attribution claire dans le manuel de service (p.38). Soupape : 3 bar (TC p.76).
 
@@ -77,14 +79,16 @@ Identifiants `app.…`, sans document, confiance « low ».
 | Règle | Seuil | Nature |
 |---|---|---|
 | Unité muette | 30 min sans nouvelles (perte après 2 h) ; mesure non jugée si elle a plus de 10 min | qualité des données |
-| Série de mesures interrompue | plus de 95 s entre deux lectures | qualité des données |
-| Pression basse / haute | 1,0 / 2,5 bar (réglables), deux lectures à 1 min / 10 min ; signal près de 3 bar | heuristique |
+| Série de mesures interrompue | plus de 95 s entre deux lectures à 1 min ; au-delà, 1,5 intervalle + 5 s | qualité des données |
+| Pression basse | sous 1,0 bar (réglable), deux lectures à 60 s au moins | heuristique |
+| Pression haute | au-dessus de 2,5 bar (réglable) 10 min : observation ; à 3 bar : signalée aussitôt (avec un modèle confirmé, la soupape constructeur est citée) | heuristique |
 | Chute de pression | médiane de 10 min sous les lectures comparables des 3 h (eau à 3 K, pompe à 15 points), 60 min de données, écart de 0,2 bar ; chute rapide de 0,5 bar en 60 min | heuristique et écart statistique |
-| Absence de circulation | moins de 5 L/min pompe en marche, 5 min | heuristique |
+| Absence de circulation | moins de 5 L/min (réglable) pompe en marche, 5 min ; avec un modèle confirmé, débit nul observé aussitôt et signalé à la lecture suivante | heuristique |
 | Pas de chaleur produite | écart sortie-retour sous 1 K, 45 min | heuristique |
 | Chauffe lente | 5 K sous la consigne, 120 min | heuristique |
 | Ballon froid | 8 K sous la consigne pendant 6 h (rétabli à 3 K) | heuristique |
-| Cycles courts | plus de 6 démarrages par heure (réglable), ou 4 par heure pendant deux heures avec des marches de 10 min au plus | heuristique |
+| Cycles courts | plus de 6 démarrages par heure (réglable) | heuristique |
+| Cycles courts répétés | 4 démarrages ou plus par heure deux heures de suite, au moins 6 marches de durée médiane 10 min au plus ; point d’entretien après 3 jours sur 14 (réglables) | heuristique |
 | Refoulement chaud | plus de 100 °C (réglable), 10 min | heuristique |
 | Manque de fluide (expérimental) | 50 K et 14 K, 60 min | heuristique |
 | Dégivrage long / fréquent | 15 min / plus de 4 en 2 h | heuristique |
@@ -92,7 +96,7 @@ Identifiants `app.…`, sans document, confiance « low ».
 | Tendance de pression | -0,01 bar/jour, 0,1 bar de chute, minimum atteint sous 60 jours | écart statistique |
 | Tendances de débit et de COP | 20 % sous la référence de l’installation | écart statistique |
 
-À noter : le seuil d’application « 5 L/min » est bien plus bas que la protection documentée d’un 4 à 6 CV (13,3 L/min). L’unité s’arrête donc probablement avant que cette règle ne se déclenche. De même, 2,5 bar est plus strict que le maximum admissible de 3 bar.
+À noter : le seuil d’application « 5 L/min » est bien plus bas que la protection documentée d’un 4 à 6 CV (13,3 L/min). Sans modèle confirmé, seul ce seuil s’applique et l’unité s’arrête probablement avant qu’il ne serve. Avec un modèle 4 à 6 CV confirmé, le seuil devient 13,3 L/min en chauffage établi depuis 5 min ; en dehors (eau chaude, démarrage), il reste à 5 L/min. De même, 2,5 bar est plus strict que le maximum admissible de 3 bar : ce n’est qu’une observation.
 
 ## Contradictions et incertitudes
 
