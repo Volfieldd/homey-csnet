@@ -4,7 +4,7 @@
  *
  *   node --import tsx scripts/render-examples.ts <folder> [translation-fragments-folder]
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { buildReport } from '../lib/report/build.js';
@@ -34,6 +34,8 @@ async function example(name: string, language: string, days: number, extra: Part
   const sources = syntheticSources({
     from, to, language, fragments, journalDays, settingsChanges: true,
   });
+  // the examples carry the version they were made with
+  sources.appVersion = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
   const asked = request(from, to, extra);
   if (asked.comparison?.mode === 'intervention') {
     const changed = sources.interventions().find((item) => item.type === 'pump_speed_change');

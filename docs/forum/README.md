@@ -18,6 +18,10 @@ The announcement of the app on the [Homey Community forum](https://community.hom
 3. Paste `post.md` into a new topic and check the preview on the right before posting.
 4. Once the app is live in the App Store, edit the *Install* section and the title (Homey App Store link instead of the test link).
 
+## New versions
+
+Reply in the same topic with the version's post, such as [release-0.4.0.md](release-0.4.0.md), once that version can be installed. If the topic is not open yet, post.md already covers it.
+
 ## Images
 
 The sources are the pages in [design/forum/](../../design/forum/); the widgets image renders the real widget pages through `design/widget-preview.html`. After a change:
@@ -27,4 +31,4 @@ sh scripts/render-forum-images.sh            # every image
 sh scripts/render-forum-images.sh flows      # one image
 ```
 
-The heat pump values and the notification in the images are examples, and say so.
+The heat pump values and the notification in the images are examples, and say so. `report.png` is the English example report, from synthetic data (needs `pdftoppm`).

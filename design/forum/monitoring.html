@@ -36,7 +36,7 @@
 <div class="frame">
   <div class="eyebrow">Health monitoring</div>
   <h1 class="title">Told about a leak before the unit raises an alarm</h1>
-  <p class="lead">The app checks every reading and waits for an anomaly to last before it tells you, once, until it is over. Every threshold is a device setting.</p>
+  <p class="lead">The app checks every reading and waits for an anomaly to last before it tells you, once, until it is over. Smaller variations are only written to the event log.</p>
 
   <div class="wrap">
     <div class="left">
@@ -47,12 +47,12 @@
       </div>
       <table>
         <tr><th>Check</th><th>Raised when</th><th></th></tr>
-        <tr><td class="check">Unit not reporting</td><td class="when">CSNet has not heard from the unit for 30 min</td><td><span class="pill problem">Problem</span></td></tr>
-        <tr><td class="check">Low water pressure</td><td class="when">Under the lowest pressure (1 bar) for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
-        <tr><td class="check">Water pressure drop</td><td class="when">−0.2 bar within 3 h, at a comparable water temperature</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Unit not reporting</td><td class="when">Noted after 30 min without news, raised after 2 h</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Low water pressure</td><td class="when">Under the lowest pressure (1 bar) for 1 min</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Fast pressure drop</td><td class="when">−0.5 bar within an hour, under comparable conditions</td><td><span class="pill problem">Problem</span></td></tr>
+        <tr><td class="check">Pressure near the safety valve</td><td class="when">3 bar or more</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">Poor water circulation</td><td class="when">Pump running, flow under 5 L/min for 5 min</td><td><span class="pill problem">Problem</span></td></tr>
         <tr><td class="check">No heat produced</td><td class="when">Compressor on for 45 min, under 1 °C between out and return</td><td><span class="pill problem">Problem</span></td></tr>
-        <tr><td class="check">High water pressure</td><td class="when">Over the highest pressure (2.5 bar) for 10 min</td><td><span class="pill warn">To watch</span></td></tr>
         <tr><td class="check">Water not reaching its target</td><td class="when">More than 5 °C under its target for 2 h of running</td><td><span class="pill warn">To watch</span></td></tr>
         <tr><td class="check">Short cycles</td><td class="when">More than 6 compressor starts in an hour</td><td><span class="pill warn">To watch</span></td></tr>
       </table>
@@ -65,11 +65,11 @@
         <div class="notif">
           <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Flow</span><span>now</span></div>
           <div class="t">Heat pump: water pressure drop</div>
-          <div class="b">Water pressure fell by 0.24 bar (from 1.45 to 1.21 bar) at the same water temperature. Look for a leak or a dripping safety valve.</div>
+          <div class="b">Water pressure fell by 0.55 bar (from 1.75 to 1.20 bar) under comparable conditions. Check the pressure gauge, the safety valve drain, the expansion vessel and the joints.</div>
         </div>
         <div class="notif">
           <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Timeline</span><span>now</span></div>
-          <div class="b"><b>Heat pump</b>: Water pressure drop. Water pressure fell by 0.24 bar (from 1.45 to 1.21 bar)…</div>
+          <div class="b"><b>Heat pump</b>: Water pressure drop. Water pressure fell by 0.55 bar (from 1.75 to 1.20 bar)…</div>
         </div>
         <div class="notif faded">
           <div class="h"><span class="ic"><img src="../../assets/icon.svg" alt=""></span><span>Homey · Timeline</span><span>yesterday</span></div>
