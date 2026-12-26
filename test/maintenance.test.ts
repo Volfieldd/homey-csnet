@@ -386,6 +386,17 @@ describe('the settings page\'s routes', () => {
     assert.equal(state.today, '2026-01-15');
   });
 
+  it('takes no comment nor intervention on a candidate, which may still be dropped', async (context) => {
+    const { maintenance } = await setup(context);
+    watch(maintenance.data, [0]);
+    const [event] = maintenance.data.eventsOf(UNIT);
+    event!.state = 'CANDIDATE';
+    assert.throws(() => maintenance.comment({ unit: UNIT, id: event!.id, comment: 'seen' }), /maintenance.error.event/);
+    assert.deepEqual(maintenance.postIntervention({
+      unit: UNIT, type: 'refill', date: '2026-01-15', events: [event!.id],
+    }).events, []);
+  });
+
   it('adds, changes and deletes interventions, linked to their events', async (context) => {
     const { maintenance } = await setup(context);
     watch(maintenance.data, [0, 1, 2]);

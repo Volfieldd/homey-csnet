@@ -66,6 +66,8 @@ export interface Digest {
 export interface DigestOptions extends SeriesOptions, ThermalOptions, HydraulicOptions {
   /** The local day of the samples. */
   day: string;
+  /** The instant that day ends: its energy counts only when read up to then. */
+  dayEnd?: number;
   shortCycling?: ShortCyclingConfig;
   flowMinLpm?: number | null;
   /** kWh of the day from a dedicated meter. */
@@ -90,7 +92,7 @@ function stopDigest(events: readonly StopEvent[]): StopDigest {
 export function digestDay(samples: readonly Sample[], options: DigestOptions): Digest {
   const series = buildSeries(samples, options);
   const heating = analyseRuns(series, 'heating');
-  const energy = analyseEnergy(options.day, series, options.meterKwh ?? null);
+  const energy = analyseEnergy(options.day, series, options.meterKwh ?? null, options.dayEnd ?? null);
   return {
     version: DIGEST_VERSION,
     unit: samples[0]?.unit ?? 0,

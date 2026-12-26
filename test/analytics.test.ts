@@ -262,6 +262,12 @@ describe('energy', () => {
     assert.equal(counters(Array.from({ length: 150 }, () => [0, 0])).excluded, 'stale');
   });
 
+  it('leaves out a day whose counters were not read up to its end', () => {
+    const series = buildSeries(day(120, (m) => ({ electricityToday: 2, heatToday: 6 + Math.floor(m / 60) })));
+    assert.equal(analyseEnergy('2030-01-01', series, null, DAY0 + 150 * MIN).excluded, null);
+    assert.equal(analyseEnergy('2030-01-01', series, null, DAY0 + 24 * 60 * MIN).excluded, 'incomplete');
+  });
+
   it('keeps the meter and the estimates apart', () => {
     const series = buildSeries(day(61, () => ({ electricKw: 1, heatKw: 3 })));
     const energy = analyseEnergy('2030-01-01', series, 1.4);
@@ -297,9 +303,9 @@ describe('digest', () => {
     assert.equal(summary.hydraulic.flowByPumpSpeed[0]!.label, '50..60');
     assert.equal(summary.dhw.cycles, 1);
     assert.equal(summary.dhw.reheatMinutes.median, 10);
-    assert.deepEqual(summary.dhw.dhwHeater, { minutes: 10, kwh: 0.5 });
+    assert.deepEqual(summary.dhw.dhwHeater, { minutes: 10, starts: 1, kwh: 0.5 });
     assert.deepEqual(summary.dhw.backupHeater, {
-      minutes: 10, minutesAbove5: 10, minutesUnknownOutdoor: 0, kwh: null,
+      minutes: 10, starts: 1, minutesAbove5: 10, minutesUnknownOutdoor: 0, kwh: null,
     });
     assert.equal(summary.thermal.exchangerRise.median, 4);
     assert.equal(summary.thermal.estimatedHeatKw.exchanger.median, 5.6);
@@ -385,5 +391,17 @@ describe('comparison', () => {
     assert.deepEqual([metric('outdoor').nBefore, metric('outdoor').nAfter], [1, 1]);
     const mixed = compareByPumpSpeed([days[2]!], '50..60', '70..80');
     assert.equal(mixed.metrics.find((m) => m.metric === 'startsPerHour')!.before, null);
+  });
+});
+
+describe('counts behind the shares', () => {
+  it('counts the short runs themselves, which a rounded share cannot give back', () => {
+    const { aggregate } = analyseRuns(buildSeries(day(10)), 'heating');
+    aggregate.runs = Array.from({ length: 1500 }, (_, i) => ({
+      start: DAY0, minutes: i === 0 ? 3 : 20, outdoor: null, waterTarget: null, pumpSpeed: null,
+    }));
+    const summary = summariseRuns(aggregate);
+    assert.equal(summary.shortShare.under5, 0.001);
+    assert.deepEqual(summary.shortCount, { under5: 1, under10: 1, under15: 1 });
   });
 });

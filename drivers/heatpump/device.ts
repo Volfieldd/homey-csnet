@@ -158,7 +158,7 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   /** Count this poll in today's summary; save it at a new day and every TRENDS_SAVE_MS. */
-  private async recordTrends(readings: UnitReadings, time: number, today: string): Promise<void> {
+  private async recordTrends(readings: UnitReadings, time: number, today: string, dhw: boolean): Promise<void> {
     const days = this.trends.history.length;
     this.trends = recordTrend(this.trends, {
       time,
@@ -167,6 +167,8 @@ export default class HeatPumpDevice extends CsnetDevice {
       flow: readings.waterFlow,
       pumpSpeed: readings.pumpSpeed,
       pumpRunning: readings.pumpRunning,
+      dhw,
+      cooling: readings.cooling === true,
       outdoor: readings.outdoorTemperature,
       compressorRunning: readings.compressorRunning,
       defrosting: readings.defrosting,
@@ -342,7 +344,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       state, raised, resolved, aggravated,
     } = result;
     // a silent or unread unit sends old values: they would skew the days
-    if (result.fresh && !isUnitSilent(state)) await this.recordTrends(readings, time, today);
+    if (result.fresh && !isUnitSilent(state)) await this.recordTrends(readings, time, today, dhw);
     if (memoryGeneration !== this.memoryGeneration) return;
     const counted = this.health.cycles;
     this.health = state;

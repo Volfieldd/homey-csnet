@@ -520,7 +520,8 @@
       "heat_without_electricity": "Chaleur sans électricité",
       "implausible_ratio": "Rapport invraisemblable",
       "desynchronised": "Compteurs désynchronisés",
-      "stale": "Compteur non mis à jour"
+      "stale": "Compteur non mis à jour",
+      "incomplete": "journée non relevée jusqu’à sa fin (aujourd’hui compris)"
     },
     "metric": {
       "compressorHz": "Fréquence du compresseur",
@@ -796,8 +797,8 @@
         "user_note": "Note de l’utilisateur",
         "technician_note": "Note pour le technicien",
         "energy": "Énergie",
-        "temperatures_at": "Températures au dernier relevé valide (__date__)",
-        "temperatures": "Dernières températures connues",
+        "temperatures_at": "Valeurs au dernier relevé valide (__date__)",
+        "temperatures": "Dernières valeurs connues",
         "reservations": "Réserves sur les données",
         "references": "Références documentaires",
         "stops": "Motifs d’arrêt du compresseur (hypothèses)",
@@ -971,7 +972,18 @@
         "defrost_count": "Dégivrages par jour",
         "defrost_minutes": "Durée de dégivrage par jour",
         "compressor_current": "Intensité du compresseur",
-        "refrigerant_frequency": "Fréquence du compresseur sur la période"
+        "refrigerant_frequency": "Fréquence du compresseur sur la période",
+        "note_running": "Seuls les relevés avec compresseur en marche.",
+        "note_water": "Seuls les relevés avec compresseur en marche, hors eau chaude et dégivrage.",
+        "note_established": "Chauffage établi seulement : compresseur en marche stable, ni eau chaude ni dégivrage.",
+        "note_not_dhw": "Production d’eau chaude exclue.",
+        "mark_start": "début de l’événement",
+        "mark_end": "fin de l’événement",
+        "mark_setting": "changement de réglage observé",
+        "markers_omitted": {
+          "one": "__n__ intervention plus ancienne n’est pas repérée ici.",
+          "other": "__n__ interventions plus anciennes ne sont pas repérées ici."
+        }
       },
       "axis": {
         "pump": "Vitesse de pompe relevée (%)"
@@ -1020,7 +1032,9 @@
         "quarter": "15 minutes",
         "mixed": "chaque relevé, et moyennes de 15 minutes pour les jours anciens",
         "readings": "chaque relevé",
-        "period": "ensemble de la période"
+        "period": "ensemble de la période",
+        "day_median": "une valeur par jour (médiane)",
+        "day_total": "une valeur par jour"
       },
       "exclusion": {
         "stale": {
@@ -1121,13 +1135,14 @@
       },
       "stops": {
         "cause": "Motif probable",
-        "count": "Arrêts",
+        "count": "Fins de marche",
         "confidence": "Confiance",
         "meaning": "Ce que cela signifie",
         "caution": "CSNet ne donne pas de code d’arrêt : ces motifs sont déduits des relevés autour de chaque arrêt.",
         "facts": "observé",
         "missing": "Éléments manquants pour en dire plus",
-        "no_fact": "rien de particulier dans les relevés."
+        "no_fact": "rien de particulier dans les relevés.",
+        "endings": "Chaque fin de marche est comptée, y compris quand l’eau chaude ou un dégivrage a pris le relais : le total peut dépasser le nombre d’arrêts."
       },
       "cycle": {
         "none": "Aucun cycle complet ne peut être montré à partir des relevés minute par minute.",
@@ -1151,7 +1166,14 @@
         "boost": "Dont relance forcée (boost)",
         "reheat": "Durée médiane d’une chauffe",
         "legionella": "Durée anti-légionelle",
-        "heater": "Durée de la résistance du ballon"
+        "heater": "Durée de la résistance du ballon",
+        "shortfall": "Écart sous la consigne en fin de chauffe (médiane)",
+        "shortfall_value": {
+          "one": "__median__ sur __n__ chauffe",
+          "other": "__median__ sur __n__ chauffes"
+        },
+        "heater_starts": "Mises en route de la résistance du ballon",
+        "backup_starts": "Mises en route de l’appoint (tous modes)"
       },
       "defrost": {
         "summary": {
@@ -1171,7 +1193,8 @@
         "recovery_value": {
           "one": "médiane __median__ min sur __n__ dégivrage",
           "other": "médiane __median__ min sur __n__ dégivrages"
-        }
+        },
+        "hours_all": "Heures de marche (tous modes)"
       },
       "refrigerant": {
         "note": "Ces températures ne mesurent pas la charge en fluide. Seul un frigoriste qualifié peut contrôler le circuit.",
@@ -1197,7 +1220,8 @@
           "one": "__n__ autre code figure dans l’export CSV des événements.",
           "other": "__n__ autres codes figurent dans l’export CSV des événements."
         },
-        "none": "Aucun événement ni alarme enregistré sur la période. Cela ne démontre pas l’absence de défaut."
+        "none": "Aucun événement ni alarme enregistré sur la période. Cela ne démontre pas l’absence de défaut.",
+        "documents": "Alarmes du fabricant : ce que disent les documents"
       },
       "comparison": {
         "none": "Aucune comparaison n’a été demandée pour ce rapport.",
@@ -1215,9 +1239,13 @@
         "after": "Après",
         "difference": "Écart",
         "relative": "Écart relatif",
-        "size": "Relevés avant / après",
+        "size": "Effectif avant / après",
         "confidence": "Confiance",
-        "caution": "Un écart n’est pas une amélioration, et rien ici n’en indique la cause."
+        "caution": "Un écart n’est pas une amélioration, et rien ici n’en indique la cause.",
+        "unit_readings": "relevés",
+        "unit_runs": "marches",
+        "unit_stops": "arrêts",
+        "unit_days": "jours"
       },
       "sheet": {
         "documented": "Contrôles périodiques documentés par Hitachi",
@@ -1245,16 +1273,17 @@
         "outdoor_drain": "Extérieur : carrosserie, isolation et évacuation des condensats",
         "suggested": "Contrôles complémentaires suggérés par l’application",
         "suggested_source": "Tirés des constats de ce rapport. Ce ne sont pas des exigences du fabricant.",
-        "app_readings": "Comparer la pression, le débit et les températures relevés sur place avec ceux de l’application",
-        "app_events": "Consulter l’historique des alarmes sur la télécommande",
-        "app_expansion": "Contrôler le prégonflage du vase d’expansion",
+        "app_readings": "Pression à froid et à chaud, débit, températures et sondes, face à l’application",
+        "app_events": "Historique des alarmes à la télécommande ; références des unités",
+        "app_expansion": "Prégonflage du vase d’expansion",
         "observations": "Observations",
         "work": "Travaux réalisés",
         "settings": "Réglages modifiés",
         "recommendations": "Recommandations",
         "date": "Date d’intervention",
         "next": "Prochaine visite",
-        "signature": "Signature"
+        "signature": "Signature",
+        "app_law": "Appoints électriques, régulation et loi d’eau"
       },
       "csv": {
         "first": "Première observation",
@@ -1362,7 +1391,10 @@
         "coverage_partial": "Seuls __coverage__ des relevés attendus sont présents : les chiffres décrivent ce qui a été observé, pas toute la période.",
         "flow_dhw": "Pendant la production d’eau chaude, le débit médian était de __flow__ : la plage de débit du chauffage ne s’y applique pas, il n’est donc pas jugé.",
         "range_in_partial": "Aucun relevé hors de la plage documentée __range__ sur les jours jugés relevé par relevé (__judged__ sur __days__) ; les autres jours ne sont connus que par des résumés de 15 minutes.",
-        "range_out_summaries": "Dans les résumés de 15 minutes des jours anciens, la pression est restée hors de la plage documentée __range__ sur des quarts d’heure entiers, soit __duration__ au total."
+        "range_out_summaries": "Dans les résumés de 15 minutes des jours anciens, la pression est restée hors de la plage documentée __range__ sur des quarts d’heure entiers, soit __duration__ au total.",
+        "short_runs": "__count__ des __total__ marches complètes (__share__) ont duré moins de 10 minutes.",
+        "short_runs_class": "La part la plus élevée est dans la classe de température extérieure __class__ : __share__ de __total__ marches.",
+        "short_cycling_check": "Les données n’en donnent pas la cause. À vérifier : __check__."
       },
       "stats": {
         "title": "Marches, arrêts et fréquence",
@@ -1395,7 +1427,10 @@
         "by_waterTarget": "Selon la consigne d’eau",
         "by_pumpSpeed": "Selon la vitesse de pompe",
         "class": "Classe",
-        "starts": "Démarrages"
+        "starts": "Démarrages",
+        "by_month": "Cycles par mois (durées médianes)",
+        "by_week": "Cycles par semaine (durées médianes)",
+        "week": "Semaine du"
       },
       "detail": {
         "first": "Première observation",
@@ -1414,7 +1449,12 @@
         "reference": "Référence",
         "resolution": "Motif de clôture",
         "interventions": "Interventions liées",
-        "comment": "Commentaire"
+        "comment": "Commentaire",
+        "unit": "Unité concernée",
+        "severity": "Gravité selon les documents",
+        "trigger": "Se déclenche quand",
+        "consequence": "Ce que fait la PAC",
+        "reported": "Libellé CSNet"
       },
       "data_basis": {
         "reading": "relevé",
@@ -1510,6 +1550,19 @@
           "1": "Vérifier la batterie et le ventilateur extérieurs (saleté, glace)",
           "2": "Contrôler l’unité"
         }
+      },
+      "alarm_origin": {
+        "indoor": "unité intérieure",
+        "outdoor": "unité extérieure",
+        "controller": "télécommande",
+        "communication": "communication entre unités",
+        "system": "installation"
+      },
+      "alarm_severity": {
+        "critical": "critique : tout s’arrête",
+        "major": "majeure : arrêt, le circulateur peut continuer ou un circuit est coupé",
+        "minor": "mineure : la régulation continue en mode de repli",
+        "unspecified": "conséquence non documentée"
       }
     }
   },

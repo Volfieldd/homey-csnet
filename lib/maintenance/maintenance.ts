@@ -167,6 +167,7 @@ export class Maintenance {
     await digestJournalDays({
       journal: this.journal,
       history: this.history,
+      timeZone: this.host.timeZone(),
       profileOf: (unit) => this.data.profileOf(unit),
       shortCyclingOf: (unit) => this.host.units().find((item) => item.id === unit)?.shortCycling,
       keep: () => generation === this.generation,
@@ -389,7 +390,9 @@ export class Maintenance {
   comment(body: unknown): true {
     const context = this.input();
     const id = this.knownEvent(body, context);
-    const { comment } = record(body);
+    const { unit, comment } = record(body);
+    // a candidate may still be dropped, and what is written on it with it
+    if (this.data.event(readUnit(unit, context), id)?.state === 'CANDIDATE') throw new Error(context.t('maintenance.error.event'));
     // an empty one removes the comment; a longer one than is kept is cut
     if (typeof comment !== 'string' || comment.length > 2000) throw new Error(context.t('maintenance.error.note'));
     this.data.comment(id, comment);
@@ -432,7 +435,7 @@ export class Maintenance {
     if (!parsed.ok) throw new Error(parsed.errors.map((key) => context.t(key)).join(' '));
     const intervention: Intervention = {
       ...parsed.intervention,
-      events: parsed.intervention.events.filter((id) => this.data.event(unit, id) !== null),
+      events: parsed.intervention.events.filter((id) => (this.data.event(unit, id)?.state ?? 'CANDIDATE') !== 'CANDIDATE'),
       createdAt: existing?.createdAt ?? parsed.intervention.createdAt,
     };
     if (!this.data.saveIntervention(intervention)) throw new Error(context.t('maintenance.error.full'));

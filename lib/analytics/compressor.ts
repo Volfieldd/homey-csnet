@@ -209,6 +209,8 @@ export interface ClassRow {
   startsPerObservableHour: number | null;
   completeRuns: number;
   medianRunMinutes: number | null;
+  /** Complete runs shorter than 10 minutes. */
+  shortRuns: number;
 }
 
 export interface RunSummary {
@@ -227,13 +229,16 @@ export interface RunSummary {
   hz: Summary;
   /** Share 0..1 of the complete runs shorter than this many minutes. */
   shortShare: { under5: number | null; under10: number | null; under15: number | null };
+  /** And how many they are: a share rounded to a thousandth cannot give the count back. */
+  shortCount: { under5: number; under10: number; under15: number };
   runHistogram: Record<typeof RUN_BINS[number], number>;
   byClass: Record<ClassKind, ClassRow[]>;
 }
 
 export function summariseRuns(aggregate: RunAggregate): RunSummary {
   const minutes = aggregate.runs.map((run) => run.minutes);
-  const share = (limit: number) => ratio(minutes.filter((value) => value < limit).length, minutes.length);
+  const count = (limit: number) => minutes.filter((value) => value < limit).length;
+  const share = (limit: number) => ratio(count(limit), minutes.length);
   const runHistogram = Object.fromEntries(RUN_BINS.map((bin) => [bin, 0])) as RunSummary['runHistogram'];
   for (const value of minutes) {
     const above = RUN_BOUNDS.findIndex((bound) => value < bound);
@@ -252,6 +257,7 @@ export function summariseRuns(aggregate: RunAggregate): RunSummary {
       startsPerObservableHour: ratio(time.starts, time.observableMs / HOUR_MS, 2),
       completeRuns: runs.length,
       medianRunMinutes: middle === null ? null : round(middle, 1),
+      shortRuns: runs.filter((run) => run.minutes < 10).length,
     }];
   })])) as RunSummary['byClass'];
   return {
@@ -267,6 +273,7 @@ export function summariseRuns(aggregate: RunAggregate): RunSummary {
     stopMinutes: summaryOf(aggregate.stops),
     hz: histogramSummary(aggregate.hz),
     shortShare: { under5: share(5), under10: share(10), under15: share(15) },
+    shortCount: { under5: count(5), under10: count(10), under15: count(15) },
     runHistogram,
     byClass,
   };

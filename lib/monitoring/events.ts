@@ -124,6 +124,8 @@ export interface Observation {
    * counts neither in the observed duration nor in the values.
    */
   met?: boolean;
+  /** Health says it is worse than what it held, though the record may already be at that level. */
+  worse?: boolean;
   value?: number | null;
   extremum?: 'min' | 'max' | null;
   context?: EventContext;
@@ -184,6 +186,21 @@ function addSample(samples: number[], value: number): number[] {
 const replace = (store: EventStore, event: MonitoringEvent): EventStore => (
   { version: 1, events: [...store.events.filter((item) => item.id !== event.id), event] });
 
+/** A record that comes back takes over what its candidate had read, and what was written on it. */
+function withCandidate(event: MonitoringEvent, candidate: MonitoringEvent): MonitoringEvent {
+  const episode = event.episodes[event.episodes.length - 1]!;
+  const extreme = worst(event.extremum, candidate.extreme, episode.extreme);
+  return {
+    ...event,
+    observedMs: event.observedMs + candidate.observedMs,
+    episodes: [...event.episodes.slice(0, -1), { ...episode, start: candidate.firstSeen, extreme }],
+    extreme: worst(event.extremum, event.extreme, candidate.extreme),
+    samples: candidate.samples.reduce(addSample, event.samples),
+    comment: event.comment ?? candidate.comment,
+    interventions: [...new Set([...event.interventions, ...candidate.interventions])].slice(-MAX_EPISODES),
+  };
+}
+
 /** Take one reading of something seen into its record. */
 export function observeEvent(store: EventStore, observation: Observation): EventUpdate {
   const {
@@ -197,9 +214,11 @@ export function observeEvent(store: EventStore, observation: Observation): Event
     .sort((a, b) => b.lastSeen - a.lastSeen)[0] ?? null;
   let base = store;
   let open = openEvent(store, unit, code);
+  let merged: MonitoringEvent | null = null;
   // confirmed, and it was here lately: it comes back to that record, not to the candidate
   if (open?.state === 'CANDIDATE' && !observation.candidate && reopened) {
-    base = { version: 1, events: store.events.filter((event) => event.id !== open!.id) };
+    merged = open;
+    base = { version: 1, events: store.events.filter((event) => event.id !== merged!.id) };
     open = null;
   }
   // a candidate never touches a closed record, nor one already confirmed
@@ -253,6 +272,10 @@ export function observeEvent(store: EventStore, observation: Observation): Event
   const aggravated = !again && level < found.level;
   // back soon after the last notice, it stays notified; a protection stop said over is news
   const renotify = again && (found.notifiedAt === null || time - found.notifiedAt >= RENOTIFY_MS || (level === 1 && endTold(found)));
+  // worse than the repetition it had fallen to (kept for the next visit), at a level already
+  // told a day ago or more: a new episode, to tell again
+  const escalated = !again && observation.worse === true && found.notifiedLevel !== null && level >= found.notifiedLevel
+    && found.notifiedAt !== null && time - found.notifiedAt >= RENOTIFY_MS;
   let { state } = found;
   if (again || resumed || state === 'CANDIDATE') state = observation.candidate ? 'CANDIDATE' : 'ACTIVE';
   // a worse level wants to be seen again
@@ -279,12 +302,13 @@ export function observeEvent(store: EventStore, observation: Observation): Event
     checks: observation.checks ?? found.checks,
     resolvedAt: null,
     resolution: null,
-    notifiedLevel: renotify ? null : found.notifiedLevel,
+    notifiedLevel: renotify || escalated ? null : found.notifiedLevel,
   };
+  const kept = merged ? withCandidate(event, merged) : event;
   let change: EventChange = 'updated';
   if (again || (found.state === 'CANDIDATE' && !observation.candidate)) change = 'opened';
-  else if (aggravated) change = 'aggravated';
-  return { store: replace(base, event), change, event };
+  else if (aggravated || escalated) change = 'aggravated';
+  return { store: replace(base, kept), change, event: kept };
 }
 
 function close(
@@ -445,8 +469,9 @@ export function applyHealth(
     }
   };
 
-  // a condition that did not last its confirmation delay leaves nothing
-  const pending = new Set<string>(result.candidates.map((issue) => issue.check));
+  // a condition that did not last its confirmation delay leaves nothing; while its timer runs
+  // (a defrost or a missing value pauses it), its candidate stays
+  const pending = new Set<string>([...result.pending, ...result.candidates.map((issue) => issue.check)]);
   next = {
     version: 1,
     events: next.events.filter((event) => event.unit !== unit || event.state !== 'CANDIDATE' || pending.has(event.code)
@@ -476,7 +501,9 @@ export function applyHealth(
     if (!latest) continue;
     const level = Math.min(...[active, observation].flatMap((issue) => (issue ? [levelOf(issue)] : []))) as EventLevel;
     note(observeEvent(next, {
-      ...fromIssue(unit, time, { ...latest, level }, options.context ?? {}, options.maxGapMs), met: result.met.includes(check),
+      ...fromIssue(unit, time, { ...latest, level }, options.context ?? {}, options.maxGapMs),
+      met: result.met.includes(check),
+      worse: result.aggravated.some((issue) => issue.check === check),
     }));
   }
   // not noted as a change: nothing is told, and nothing needs saving before it is confirmed

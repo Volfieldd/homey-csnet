@@ -520,7 +520,8 @@
       "heat_without_electricity": "Heat without electricity",
       "implausible_ratio": "Implausible ratio",
       "desynchronised": "Counters out of step",
-      "stale": "Counter not updated"
+      "stale": "Counter not updated",
+      "incomplete": "day not read to its end (today included)"
     },
     "metric": {
       "compressorHz": "Compressor frequency",
@@ -796,8 +797,8 @@
         "user_note": "Note from the user",
         "technician_note": "Note for the technician",
         "energy": "Energy",
-        "temperatures_at": "Temperatures at the last valid reading (__date__)",
-        "temperatures": "Latest temperatures",
+        "temperatures_at": "Values at the last valid reading (__date__)",
+        "temperatures": "Latest values",
         "reservations": "Data limitations",
         "references": "Reference documents",
         "stops": "Why the compressor stopped (hypotheses)",
@@ -971,7 +972,18 @@
         "defrost_count": "Defrosts per day",
         "defrost_minutes": "Defrost time per day",
         "compressor_current": "Compressor current",
-        "refrigerant_frequency": "Compressor frequency over the period"
+        "refrigerant_frequency": "Compressor frequency over the period",
+        "note_running": "Only readings with the compressor running.",
+        "note_water": "Only readings with the compressor running, hot water and defrosts left out.",
+        "note_established": "Only established space heating: compressor running steadily, no hot water or defrost.",
+        "note_not_dhw": "Hot water production left out.",
+        "mark_start": "event begins",
+        "mark_end": "event ends",
+        "mark_setting": "setting change seen",
+        "markers_omitted": {
+          "one": "__n__ earlier intervention is not marked here.",
+          "other": "__n__ earlier interventions are not marked here."
+        }
       },
       "axis": {
         "pump": "Pump speed reported (%)"
@@ -1020,7 +1032,9 @@
         "quarter": "15 minutes",
         "mixed": "every reading, and 15 minute means for older days",
         "readings": "every reading",
-        "period": "whole period"
+        "period": "whole period",
+        "day_median": "one value a day (median)",
+        "day_total": "one value a day"
       },
       "exclusion": {
         "stale": {
@@ -1121,13 +1135,14 @@
       },
       "stops": {
         "cause": "Probable reason",
-        "count": "Stops",
+        "count": "Run endings",
         "confidence": "Confidence",
         "meaning": "Basis",
         "caution": "CSNet gives no stop code: these reasons are deduced from the readings around each stop.",
         "facts": "observed",
         "missing": "To say more, we would need",
-        "no_fact": "nothing distinctive in the readings."
+        "no_fact": "nothing distinctive in the readings.",
+        "endings": "Every end of a run is counted, including those where hot water or a defrost took over: this can exceed the number of stops."
       },
       "cycle": {
         "none": "No complete run can be shown from the minute readings.",
@@ -1151,7 +1166,14 @@
         "boost": "Of which boost",
         "reheat": "Median heating session",
         "legionella": "Anti-legionella time",
-        "heater": "Tank electric heater time"
+        "heater": "Tank electric heater time",
+        "shortfall": "Under target at the end of a heating session (median)",
+        "shortfall_value": {
+          "one": "__median__ over __n__ session",
+          "other": "__median__ over __n__ sessions"
+        },
+        "heater_starts": "Tank heater switched on (times)",
+        "backup_starts": "Backup heater switched on (times, all modes)"
       },
       "defrost": {
         "summary": {
@@ -1171,7 +1193,8 @@
         "recovery_value": {
           "one": "median __median__ min over __n__ defrost",
           "other": "median __median__ min over __n__ defrosts"
-        }
+        },
+        "hours_all": "Running hours (all modes)"
       },
       "refrigerant": {
         "note": "These temperatures do not measure the refrigerant charge. Only a qualified technician can check the circuit.",
@@ -1197,7 +1220,8 @@
           "one": "__n__ further code is in the events CSV export.",
           "other": "__n__ further codes are in the events CSV export."
         },
-        "none": "No event or alarm recorded over the period. That does not show that there is no fault."
+        "none": "No event or alarm recorded over the period. That does not show that there is no fault.",
+        "documents": "Manufacturer alarms: what the documents say"
       },
       "comparison": {
         "none": "No comparison was asked for this report.",
@@ -1215,9 +1239,13 @@
         "after": "After",
         "difference": "Diff.",
         "relative": "Relative",
-        "size": "Readings before / after",
+        "size": "Sample before / after",
         "confidence": "Confidence",
-        "caution": "A difference is not an improvement, and nothing here says what caused it."
+        "caution": "A difference is not an improvement, and nothing here says what caused it.",
+        "unit_readings": "readings",
+        "unit_runs": "runs",
+        "unit_stops": "stops",
+        "unit_days": "days"
       },
       "sheet": {
         "documented": "Periodic checks documented by Hitachi",
@@ -1245,16 +1273,17 @@
         "outdoor_drain": "Outdoor: cabinet, insulation and condensate drain",
         "suggested": "Additional checks suggested by the app",
         "suggested_source": "Drawn from this report’s findings. These are not manufacturer requirements.",
-        "app_readings": "Compare the pressure, flow and temperatures read on site with the app’s",
-        "app_events": "Read the alarm history on the unit’s controller",
-        "app_expansion": "Check the pre-charge pressure of the expansion vessel",
+        "app_readings": "Pressure cold and hot, flow, temperatures and sensors, against the app",
+        "app_events": "Alarm history on the controller; unit references",
+        "app_expansion": "Pre-charge pressure of the expansion vessel",
         "observations": "Observations",
         "work": "Work done",
         "settings": "Settings changed",
         "recommendations": "Recommendations",
         "date": "Date of the visit",
         "next": "Next visit",
-        "signature": "Signature"
+        "signature": "Signature",
+        "app_law": "Electric heaters, control settings and water law"
       },
       "csv": {
         "first": "First seen",
@@ -1362,7 +1391,10 @@
         "coverage_partial": "Only __coverage__ of the expected readings are there: figures describe what was observed, not the whole period.",
         "flow_dhw": "During hot water production, the median flow was __flow__: the heating flow range does not apply to it, so it is not judged.",
         "range_in_partial": "No reading outside the documented range __range__ on the days judged reading by reading (__judged__ of __days__); the other days are only known from 15 minute summaries.",
-        "range_out_summaries": "In the 15 minute summaries of the older days, the pressure stayed outside the documented range __range__ for whole quarters, __duration__ in all."
+        "range_out_summaries": "In the 15 minute summaries of the older days, the pressure stayed outside the documented range __range__ for whole quarters, __duration__ in all.",
+        "short_runs": "__count__ of the __total__ complete runs (__share__) lasted under 10 minutes.",
+        "short_runs_class": "The share was highest with outdoor temperatures in the __class__ class: __share__ of __total__ runs.",
+        "short_cycling_check": "The data do not tell why. To check: __check__."
       },
       "stats": {
         "title": "Runs, stops and frequency",
@@ -1395,7 +1427,10 @@
         "by_waterTarget": "By water target temperature",
         "by_pumpSpeed": "By pump speed",
         "class": "Class",
-        "starts": "Starts"
+        "starts": "Starts",
+        "by_month": "Cycles by month (median times)",
+        "by_week": "Cycles by week (median times)",
+        "week": "Week of"
       },
       "detail": {
         "first": "First seen",
@@ -1414,7 +1449,12 @@
         "reference": "Reference",
         "resolution": "Reason closed",
         "interventions": "Linked interventions",
-        "comment": "Comment"
+        "comment": "Comment",
+        "unit": "Unit concerned",
+        "severity": "Severity in the documents",
+        "trigger": "Raised when",
+        "consequence": "What the unit does",
+        "reported": "CSNet label"
       },
       "data_basis": {
         "reading": "reading",
@@ -1510,6 +1550,19 @@
           "1": "Check the outdoor coil and fan for dirt and ice",
           "2": "Check the unit"
         }
+      },
+      "alarm_origin": {
+        "indoor": "indoor unit",
+        "outdoor": "outdoor unit",
+        "controller": "controller",
+        "communication": "communication between units",
+        "system": "installation"
+      },
+      "alarm_severity": {
+        "critical": "critical: everything stops",
+        "major": "major: stops, the pump may run on or one circuit is cut",
+        "minor": "minor: control goes on in a fallback mode",
+        "unspecified": "consequence not documented"
       }
     }
   },

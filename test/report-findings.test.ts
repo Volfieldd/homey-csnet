@@ -143,9 +143,11 @@ describe('report review findings', () => {
     sources.readDay = async (day) => (await inner(day)).map((sample, i) => (
       day === '2026-03-10' && i === 600 ? { ...sample, discharge: 112, evaporator: -40 } : sample));
     const { model } = await report(sources, plusDays(END, -29), END, { sections: ['refrigerant'] });
-    const chart = chartTitled(model, 'refrigerant')!;
-    for (const [index, peak, pick] of [[0, 112, Math.max], [1, -40, Math.min]] as const) {
-      const series = chart.series[index]!;
+    // one chart a line: lines binned on one plot hide each other
+    for (const [name, peak, pick] of [['discharge', 112, Math.max], ['evaporator', -40, Math.min]] as const) {
+      const chart = charts(model).find((spec) => spec.title === `${t('report.doc.chart.refrigerant')} — ${t(`report.doc.series.${name}`)}`)!;
+      assert.equal(chart.series.length, 1);
+      const series = chart.series[0]!;
       const values = [...series.points.map((point) => point[1]), ...(series.envelope ?? []).flatMap((point) => [point[1], point[2]])];
       assert.equal(pick(...values.flatMap((value) => value ?? [])), peak, series.label);
     }
@@ -314,5 +316,27 @@ describe('report review findings', () => {
     const { eventsCsv } = await report({ ...sources, interventions: () => interventions }, '2026-01-01', END, { sections: ['events'] });
     assert.ok(eventsCsv.split('\r\n')[0]!.includes(t('report.doc.detail.interventions')));
     assert.ok(eventsCsv.split('\r\n')[0]!.includes(t('report.doc.detail.confidence')));
+  });
+
+  it('says of a documented alarm which unit, how far it stops it and when it is raised', async () => {
+    const sources = syntheticSources({ from: '2026-01-01', to: END, language: 'en' });
+    const alarm = sources.events().find((item) => item.code.startsWith('alarm:'))!;
+    const details = eventDetails(alarm, {
+      t, language: 'en', timeZone: TIME_ZONE, units: METRIC_UNITS, unitProfile: sources.unitProfile, interventions: [],
+    });
+    for (const key of ['unit', 'severity', 'trigger', 'consequence', 'reported']) {
+      assert.ok(details.some((item) => item.key === t(`report.doc.detail.${key}`) && item.value), key);
+    }
+    const { model, eventsCsv } = await report(sources, '2026-01-01', END, { sections: ['events'] });
+    assert.ok(text(model).includes(t('report.doc.events.documents')));
+    assert.ok(eventsCsv.split('\r\n')[0]!.includes(t('report.doc.detail.trigger')));
+  });
+
+  it('shows one value a day over months, and reads each measure only when it says something', async () => {
+    const { model } = await report(synthetic(90), plusDays(END, -89), END, { sections: ['hydraulic', 'refrigerant', 'compressor'] });
+    const delta = chartTitled(model, 'delta')!;
+    assert.ok(delta.series[0]!.points.length <= 90 + 90, String(delta.series[0]!.points.length));
+    assert.ok(delta.note!.includes(t('report.doc.chart.note_established')));
+    assert.ok(text(model).includes(t('report.doc.stats.by_month')));
   });
 });

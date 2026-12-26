@@ -107,6 +107,9 @@ export interface TrendSample {
   flow: number | null;
   pumpSpeed: number | null;
   pumpRunning: boolean | null;
+  /** Hot water or cooling: another hydraulic path, whose flow is not compared. */
+  dhw?: boolean;
+  cooling?: boolean;
   outdoor: number | null;
   compressorRunning: boolean | null;
   defrosting: boolean | null;
@@ -121,6 +124,8 @@ export interface TrendVerdict {
   hit: boolean | null;
   ok: boolean | null;
   values: Record<string, number>;
+  /** 'quiet': over because it can no longer be judged, not because it was seen to recover. */
+  resolution?: 'quiet';
 }
 
 const NONE: TrendVerdict = { hit: null, ok: null, values: {} };
@@ -220,7 +225,9 @@ export function recordTrend(state: TrendState, sample: TrendSample): TrendState 
   if (last?.defrosting === false && sample.defrosting === true) next.defrosts += 1;
 
   if (sample.pressure !== null) next.pressures = keep(day.pressures, sample.pressure);
-  if (sample.flow !== null && sample.pumpRunning !== false && sample.pumpSpeed !== null && sample.pumpSpeed >= MIN_PUMP_SPEED) {
+  // space heating only: hot water, cooling and a defrost have flows of their own at the same speed
+  const spaceHeating = !sample.dhw && !sample.cooling && sample.defrosting !== true;
+  if (spaceHeating && sample.flow !== null && sample.pumpRunning !== false && sample.pumpSpeed !== null && sample.pumpSpeed >= MIN_PUMP_SPEED) {
     const step = Math.round(sample.pumpSpeed / SPEED_STEP) * SPEED_STEP;
     next.flows = { ...day.flows, [step]: keep(day.flows[step] ?? [], sample.flow) };
   }
@@ -314,7 +321,8 @@ function atStep(days: readonly DaySummary[], today: string, speed: number, froze
  *
  * `frozen`: the reference and speed step of a problem already raised. It is compared with
  * instead of the earlier days, which would otherwise absorb the fault and end the warning
- * by itself. While that step is not used, it cannot tell.
+ * by itself. While that step is not used, it cannot tell; once `baselineDays` days with a
+ * flow have passed without it, the problem is closed as quiet: the pump runs otherwise now.
  */
 export function flowTrend(history: readonly DaySummary[], today: string, frozen?: { reference: number; speed: number }): TrendVerdict {
   const days = recent(history, today);
@@ -322,7 +330,15 @@ export function flowTrend(history: readonly DaySummary[], today: string, frozen?
   const [best] = steps
     .flatMap((speed) => atStep(days, today, speed, frozen?.reference) ?? [])
     .sort((a, b) => b.readings - a.readings || b.speed - a.speed);
-  if (!best) return NONE;
+  if (!best) {
+    if (!frozen) return NONE;
+    const heated = days.filter((item) => item.flows.length > 0);
+    const used = heated.map((item) => item.flows.some((entry) => entry.speed === frozen.speed)).lastIndexOf(true);
+    return heated.length - used - 1 >= FLOW_TREND.baselineDays
+      ? {
+        hit: false, ok: true, values: {}, resolution: 'quiet',
+      } : NONE;
+  }
   const drop = 1 - best.now / best.reference;
   return {
     hit: drop >= FLOW_TREND.drop,

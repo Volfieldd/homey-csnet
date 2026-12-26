@@ -10,6 +10,7 @@ import type { HistoryStore } from '../history/store.js';
 import type { Sample } from '../history/types.js';
 import type { Journal } from '../journal.js';
 import type { UnitProfile } from '../manufacturer/types.js';
+import { zoneOf } from '../report/chartData.js';
 import {
   limitsOf, reportDigest, shortCyclingConfig, storedForm,
 } from '../report/collect.js';
@@ -22,6 +23,7 @@ const CONTEXT = 200;
 export interface DigestSources {
   journal: Journal;
   history: HistoryStore;
+  timeZone: string;
   profileOf(unit: number): UnitProfile;
   shortCyclingOf?(unit: number): ReportSources['shortCycling'];
   /** False once the data was deleted. */
@@ -47,6 +49,7 @@ export async function digestJournalDays(
   const {
     journal, history, profileOf, shortCyclingOf, keep, error,
   } = sources;
+  const zone = zoneOf(sources.timeZone);
   const days = (await journal.days()).filter((day) => day > after && day < today).reverse();
   let previous: { day: string; samples: Sample[] } = { day: '', samples: [] };
   for (const day of days) {
@@ -61,6 +64,7 @@ export async function digestJournalDays(
         const { pressureRange, flowRange, flowMinLpm } = limits;
         digest = storedForm(reportDigest(samples.filter((sample) => sample.unit === unit), {
           day,
+          dayEnd: zone.startOf(addDays(day, 1)),
           context: context.filter((sample) => sample.unit === unit).slice(-CONTEXT),
           pressureRange,
           flowRange,

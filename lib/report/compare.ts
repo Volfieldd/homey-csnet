@@ -4,7 +4,7 @@
  * target classes only. A difference is shown, never called an improvement.
  */
 import {
-  compareByPumpSpeed, compareCells, mergeCells, type Cells, type Comparison, type ComparisonMetric,
+  compareByPumpSpeed, compareCells, mergeCells, PERIOD_METRICS, type Cells, type Comparison, type ComparisonMetric,
 } from '../analytics/comparison.js';
 import { classOf, PUMP_EDGES } from '../analytics/statistics.js';
 import type { Intervention } from '../monitoring/interventions.js';
@@ -82,6 +82,13 @@ const METRIC_SYMBOLS: Readonly<Partial<Record<ComparisonMetric, string>>> = {
   compressorHz: 'Hz', pumpSpeed: '%', estimatedHeatKw: 'kW',
 };
 
+/** What the sample sizes of a metric count. */
+function unitOf(metric: ComparisonMetric): 'readings' | 'runs' | 'stops' | 'days' {
+  if (metric === 'medianRunMinutes') return 'runs';
+  if (metric === 'medianStopMinutes') return 'stops';
+  return (PERIOD_METRICS as readonly string[]).includes(metric) ? 'days' : 'readings';
+}
+
 export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: Comparison): Block[] {
   const { t, tr } = format;
   const range = (days: readonly string[]) => `${format.day(days[0]!)} – ${format.day(days[days.length - 1]!)}`;
@@ -101,9 +108,10 @@ export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: C
     { kind: 'paragraph', text: context },
     {
       kind: 'paragraph',
-      text: format.tn('comparison.samples', result.matchedCells, {
+      // the caution travels with the figures, never alone on a page after them
+      text: `${format.tn('comparison.samples', result.matchedCells, {
         before: format.number(result.beforeHours), after: format.number(result.afterHours),
-      }),
+      })} ${tr('comparison.caution')}`,
       small: true,
     },
   ];
@@ -128,23 +136,22 @@ export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: C
       show(item.after),
       item.difference === null ? '–' : show(item.difference, true),
       relative,
-      `${format.number(item.nBefore, 0)} / ${format.number(item.nAfter, 0)}`,
+      `${format.number(item.nBefore, 0)} / ${format.number(item.nAfter, 0)} ${tr(`comparison.unit_${unitOf(item.metric)}`)}`,
       t(`analytics.confidence.${item.confidence}`),
     ];
   });
   blocks.push({
     kind: 'table',
     columns: [
-      { label: tr('comparison.metric'), width: 36 },
+      { label: tr('comparison.metric'), width: 32 },
       { label: tr('comparison.before'), width: 9, align: 'right' },
       { label: tr('comparison.after'), width: 9, align: 'right' },
       { label: tr('comparison.difference'), width: 10, align: 'right' },
       { label: tr('comparison.relative'), width: 11, align: 'right' },
-      { label: tr('comparison.size'), width: 14, align: 'right' },
+      { label: tr('comparison.size'), width: 18, align: 'right' },
       { label: tr('comparison.confidence'), width: 11 },
     ],
     rows,
   });
-  blocks.push({ kind: 'paragraph', text: tr('comparison.caution'), small: true });
   return blocks;
 }

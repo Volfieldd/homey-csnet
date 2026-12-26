@@ -136,6 +136,40 @@ export function sampleValue(sample: Sample, metric: Metric): number | null {
   return metric === 'pumpSpeed' && value === 0 ? null : value;
 }
 
+/** What a reading was taken in, for the metrics that only say something then. */
+export interface ReadingState {
+  running: boolean;
+  hotWater: boolean;
+  defrost: boolean;
+  /** Space heating with the compressor running steadily. */
+  established: boolean;
+}
+
+const COMPRESSOR_METRICS: readonly Metric[] = ['compressorHz', 'compressorA', 'discharge', 'evaporator', 'gas', 'liquid', 'dischargePressure', 'suctionPressure'];
+const WATER_METRICS: readonly Metric[] = ['waterOut', 'waterIn', 'waterTarget', 'exchangerOut'];
+
+/**
+ * Whether a metric says something of the installation in that state: a stopped compressor,
+ * hot water or a defrost would bury it, on a long chart, under values of something else.
+ */
+export function relevant(metric: Metric, state: ReadingState): boolean {
+  if (COMPRESSOR_METRICS.includes(metric)) return state.running;
+  if (WATER_METRICS.includes(metric)) return state.running && !state.hotWater && !state.defrost;
+  if (metric === 'deltaT' || metric === 'heatKw') return state.established;
+  if (metric === 'flow' || metric === 'pumpSpeed') return !state.hotWater;
+  return true;
+}
+
+/** What a 15 minute bucket was taken in: the compressor on or in hot water for any part of it. */
+export function bucketState(bucket: QuarterBucket): ReadingState {
+  const running = bucket.compressorOn === 1;
+  const hotWater = (bucket.dhw ?? 0) > 0;
+  const defrost = (bucket.defrost ?? 0) > 0;
+  return {
+    running, hotWater, defrost, established: running && !hotWater && !defrost,
+  };
+}
+
 /** [minimum, mean, maximum] of a metric in a bucket. */
 export function bucketValue(bucket: QuarterBucket, metric: Metric): readonly [number, number, number] | null {
   if (metric === 'deltaT') {
@@ -261,15 +295,18 @@ export class SeriesCollector {
     bin.high = Math.max(bin.high, high);
   }
 
-  addSample(sample: Sample): void {
+  /** With `state`, only the metrics that say something then. */
+  addSample(sample: Sample, state?: ReadingState): void {
     for (const metric of METRICS) {
+      if (state && !relevant(metric, state)) continue;
       const value = sampleValue(sample, metric);
       if (value !== null) this.add(metric, sample.time, value, value, value, false);
     }
   }
 
-  addBucket(bucket: QuarterBucket): void {
+  addBucket(bucket: QuarterBucket, state?: ReadingState): void {
     for (const metric of METRICS) {
+      if (state && !relevant(metric, state)) continue;
       const spread = bucketValue(bucket, metric);
       // a bucket stands for the middle of its quarter
       if (spread) this.add(metric, bucket.time + BUCKET_MS / 2, spread[1], spread[0], spread[2], true);

@@ -25,7 +25,8 @@ export function issueTexts(issue: HealthIssue, t: Translate, units: Units, langu
   values.freezing = formatValue(0, 'temperature', units, decimal);
   const key = issue.variant && MESSAGE_VARIANTS.has(issue.variant)
     ? `monitoring.message.${issue.variant}` : `health.${issue.check}.message`;
-  const parts = [t(key, values)];
+  // a flow trend of 0.3.0, until the first reading closes it, has no speed step to name
+  const parts = issue.check === 'flow_trend' && issue.values.speed === undefined ? [] : [t(key, values)];
   if (issue.values.recurrence !== undefined) parts.push(t('monitoring.message.recurrence', values));
   return { title: t(`health.${issue.check}.title`), message: parts.join(' ') };
 }

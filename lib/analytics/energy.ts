@@ -8,7 +8,7 @@ import { continuous, isOffline, type Series } from './phases.js';
 import { HOUR_MS, MINUTE_MS, round } from './statistics.js';
 
 export const EXCLUSIONS = [
-  'no_data', 'reset', 'heat_without_electricity', 'implausible_ratio', 'desynchronised', 'stale',
+  'no_data', 'reset', 'heat_without_electricity', 'implausible_ratio', 'desynchronised', 'stale', 'incomplete',
 ] as const;
 export type Exclusion = typeof EXCLUSIONS[number];
 
@@ -55,8 +55,11 @@ function counter(samples: readonly Sample[], key: 'electricityToday' | 'heatToda
   return last;
 }
 
-/** `series` covers the day; its context is not read for the counters. */
-export function analyseEnergy(day: string, series: Series, meterKwh: number | null = null): EnergyDay {
+/**
+ * `series` covers the day; its context is not read for the counters. With `dayEnd`, a day
+ * whose counters were last read well before it is left out: what they held is not the day's.
+ */
+export function analyseEnergy(day: string, series: Series, meterKwh: number | null = null, dayEnd: number | null = null): EnergyDay {
   const samples = series.readings.filter((r) => r.time >= series.from).map((r) => r.sample);
   const estimate = {
     electricityKwh: 0, electricityMinutes: 0, heatKwh: 0, heatMinutes: 0,
@@ -87,6 +90,7 @@ export function analyseEnergy(day: string, series: Series, meterKwh: number | nu
   else if (electricity.value === 0 && heat.value > 0) excluded = 'heat_without_electricity';
   else if (electricity.value === 0 && runningMs >= STALE_AFTER_RUNNING_MS) excluded = 'stale';
   else if (electricity.value >= MIN_KWH_TO_JUDGE && heat.value / electricity.value > MAX_DAY_COP) excluded = 'implausible_ratio';
+  else if (dayEnd !== null && Math.min(electricity.at, heat.at) < dayEnd - HOUR_MS) excluded = 'incomplete';
 
   return {
     day,

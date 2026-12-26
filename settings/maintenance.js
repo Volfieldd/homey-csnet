@@ -636,6 +636,8 @@
         });
         item.appendChild(acknowledge);
       }
+      // a candidate may still be dropped: nothing is written on it
+      if (entry.state === 'CANDIDATE') return item;
       const label = element('label', null, 'homey-form-label');
       label.appendChild(element('span', t('events.comment')));
       const area = element('textarea', null, 'homey-form-input');
@@ -686,7 +688,8 @@
       const box = $('m-i-events');
       const ticked = new Set(checked || linkedChoice());
       box.textContent = '';
-      recorded.forEach((event) => {
+      const linkable = recorded.filter((event) => event.state !== 'CANDIDATE');
+      linkable.forEach((event) => {
         const label = element('label', null, 'm-check');
         const input = element('input');
         input.type = 'checkbox';
@@ -696,7 +699,7 @@
         label.appendChild(element('span', eventLabel(event)));
         box.appendChild(label);
       });
-      show('m-i-no-events', !recorded.length);
+      show('m-i-no-events', !linkable.length);
     }
 
     const linkedChoice = () => Array.from($('m-i-events').querySelectorAll('input'))

@@ -89,7 +89,8 @@ describe('recordTrend', () => {
     const summary = state.history[0]!;
     assert.equal(summary.day, '2026-12-16');
     assert.equal(summary.pressureLow, 1.2);
-    assert.deepEqual(summary.flows, [{ speed: 60, flow: 18.3, readings: 1440 }]);
+    // a defrost has a flow of its own: not counted
+    assert.deepEqual(summary.flows, [{ speed: 60, flow: 18.3, readings: 1380 }]);
     assert.equal(summary.outdoor, 5);
     assert.equal(summary.compressorMinutes, 24 * 45);
     assert.equal(summary.starts, 23);
@@ -99,6 +100,15 @@ describe('recordTrend', () => {
     assert.equal(summary.heat, 1439 / 60);
     assert.equal(dayCop(summary), 3);
     assert.equal(state.current?.day, '2026-12-17');
+  });
+
+  it('takes the flow of space heating only: hot water and cooling have their own', () => {
+    let state = emptyTrendState();
+    for (let minute = 0; minute < 180; minute += 1) {
+      state = recordTrend(state, sample(minute, minute < 60 ? {} : { flow: 9, dhw: minute < 120, cooling: minute >= 120 }));
+    }
+    state = recordTrend(state, sample(24 * 60));
+    assert.deepEqual(state.history[0]?.flows, [{ speed: 60, flow: 18.3, readings: 60 }]);
   });
 
   it('counts a gap in the polls for 15 minutes at most', () => {
@@ -191,7 +201,10 @@ describe('flowTrend', () => {
     assert.equal(verdict.ok, false);
     assert.equal(verdict.hit, true);
     assert.equal(flowTrend(days(20, () => ({ flows: [at(75, 29)] })), TODAY, frozen).ok, true);
-    assert.equal(flowTrend(days(20, () => ({ flows: [at(85, 22)] })), TODAY, frozen).ok, null, 'another speed cannot tell');
+    const few = days(12, (index) => ({ flows: [at(index < 8 ? 75 : 85, index < 8 ? 22 : 30)] }));
+    assert.equal(flowTrend(few.slice(0, 11), '2026-12-12', frozen).resolution, undefined, 'a few days at another speed close nothing');
+    const moved = flowTrend(days(20, () => ({ flows: [at(85, 22)] })), TODAY, frozen);
+    assert.deepEqual([moved.hit, moved.ok, moved.resolution], [false, true, 'quiet'], 'the step is no longer used');
   });
 
   it('accepts small changes, needs earlier days, and forgets the ones too old', () => {

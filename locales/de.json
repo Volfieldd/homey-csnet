@@ -520,7 +520,8 @@
       "heat_without_electricity": "Wärme ohne Strom",
       "implausible_ratio": "Unplausibles Verhältnis",
       "desynchronised": "Zähler nicht synchron",
-      "stale": "Zähler nicht aktualisiert"
+      "stale": "Zähler nicht aktualisiert",
+      "incomplete": "Tag nicht bis zum Ende erfasst (einschließlich heute)"
     },
     "metric": {
       "compressorHz": "Verdichterfrequenz",
@@ -796,8 +797,8 @@
         "user_note": "Notiz des Nutzers",
         "technician_note": "Notiz für die Fachkraft",
         "energy": "Energie",
-        "temperatures_at": "Temperaturen der letzten gültigen Messung (__date__)",
-        "temperatures": "Zuletzt bekannte Temperaturen",
+        "temperatures_at": "Werte der letzten gültigen Messung (__date__)",
+        "temperatures": "Zuletzt bekannte Werte",
         "reservations": "Vorbehalte zu den Daten",
         "references": "Quellen",
         "stops": "Warum der Verdichter stoppte (Hypothesen)",
@@ -971,7 +972,18 @@
         "defrost_count": "Abtauungen pro Tag",
         "defrost_minutes": "Abtaudauer pro Tag",
         "compressor_current": "Stromaufnahme des Verdichters",
-        "refrigerant_frequency": "Verdichterfrequenz im Zeitraum"
+        "refrigerant_frequency": "Verdichterfrequenz im Zeitraum",
+        "note_running": "Nur Messwerte bei laufendem Verdichter.",
+        "note_water": "Nur Messwerte bei laufendem Verdichter, ohne Warmwasser und Abtauungen.",
+        "note_established": "Nur eingeschwungener Heizbetrieb: Verdichter läuft stetig, kein Warmwasser und keine Abtauung.",
+        "note_not_dhw": "Ohne Warmwasserbereitung.",
+        "mark_start": "Ereignisbeginn",
+        "mark_end": "Ereignisende",
+        "mark_setting": "beobachtete Einstellungsänderung",
+        "markers_omitted": {
+          "one": "__n__ früherer Eingriff ist hier nicht markiert.",
+          "other": "__n__ frühere Eingriffe sind hier nicht markiert."
+        }
       },
       "axis": {
         "pump": "Gemeldete Pumpendrehzahl (%)"
@@ -1020,7 +1032,9 @@
         "quarter": "15 Minuten",
         "mixed": "jeder Messwert, Viertelstundenmittel für ältere Tage",
         "readings": "jeder Messwert",
-        "period": "gesamter Zeitraum"
+        "period": "gesamter Zeitraum",
+        "day_median": "ein Wert je Tag (Median)",
+        "day_total": "ein Wert je Tag"
       },
       "exclusion": {
         "stale": {
@@ -1121,13 +1135,14 @@
       },
       "stops": {
         "cause": "Vermutlicher Grund",
-        "count": "Stopps",
+        "count": "Lauf-Enden",
         "confidence": "Verlässlichkeit",
         "meaning": "Bedeutung",
         "caution": "CSNet liefert keinen Stoppcode: Diese Gründe sind aus den Messwerten um jeden Stopp abgeleitet.",
         "facts": "beobachtet",
         "missing": "Fehlt für eine genauere Aussage",
-        "no_fact": "nichts Auffälliges in den Messwerten."
+        "no_fact": "nichts Auffälliges in den Messwerten.",
+        "endings": "Jedes Ende eines Laufs zählt, auch wenn Warmwasser oder eine Abtauung übernahm: Die Summe kann die Zahl der Stopps übersteigen."
       },
       "cycle": {
         "none": "Aus den Minutenwerten lässt sich kein vollständiger Lauf darstellen.",
@@ -1151,7 +1166,14 @@
         "boost": "Davon Boost",
         "reheat": "Median-Ladedauer",
         "legionella": "Zeit Legionellenschutz",
-        "heater": "Laufzeit Heizstab Speicher"
+        "heater": "Laufzeit Heizstab Speicher",
+        "shortfall": "Unter Sollwert am Ende eines Ladevorgangs (Median)",
+        "shortfall_value": {
+          "one": "__median__ bei __n__ Ladevorgang",
+          "other": "__median__ bei __n__ Ladevorgängen"
+        },
+        "heater_starts": "Heizstab Speicher eingeschaltet (Male)",
+        "backup_starts": "Zusatzheizung eingeschaltet (Male, alle Betriebsarten)"
       },
       "defrost": {
         "summary": {
@@ -1171,7 +1193,8 @@
         "recovery_value": {
           "one": "Median __median__ min bei __n__ Abtauung",
           "other": "Median __median__ min bei __n__ Abtauungen"
-        }
+        },
+        "hours_all": "Laufstunden (alle Betriebsarten)"
       },
       "refrigerant": {
         "note": "Diese Temperaturen messen die Füllmenge nicht. Nur eine Kältefachkraft kann den Kreis prüfen.",
@@ -1197,7 +1220,8 @@
           "one": "__n__ weiterer Code steht im CSV-Export der Ereignisse.",
           "other": "__n__ weitere Codes stehen im CSV-Export der Ereignisse."
         },
-        "none": "Kein Ereignis oder Alarm im Zeitraum erfasst. Das beweist nicht, dass kein Fehler vorliegt."
+        "none": "Kein Ereignis oder Alarm im Zeitraum erfasst. Das beweist nicht, dass kein Fehler vorliegt.",
+        "documents": "Herstelleralarme: was die Unterlagen sagen"
       },
       "comparison": {
         "none": "Für diesen Bericht wurde kein Vergleich angefordert.",
@@ -1215,9 +1239,13 @@
         "after": "Nachher",
         "difference": "Differenz",
         "relative": "Relativ",
-        "size": "Messwerte vorher / nachher",
+        "size": "Stichprobe vorher / nachher",
         "confidence": "Verlässlichkeit",
-        "caution": "Ein Unterschied ist keine Verbesserung, und nichts davon benennt die Ursache."
+        "caution": "Ein Unterschied ist keine Verbesserung, und nichts davon benennt die Ursache.",
+        "unit_readings": "Messwerte",
+        "unit_runs": "Läufe",
+        "unit_stops": "Stopps",
+        "unit_days": "Tage"
       },
       "sheet": {
         "documented": "Von Hitachi dokumentierte wiederkehrende Prüfungen",
@@ -1245,16 +1273,17 @@
         "outdoor_drain": "Außen: Gehäuse, Dämmung und Kondensatablauf",
         "suggested": "Von der App vorgeschlagene zusätzliche Prüfungen",
         "suggested_source": "Aus den Befunden dieses Berichts abgeleitet. Keine Herstellervorgaben.",
-        "app_readings": "Vor Ort gemessene Werte (Druck, Durchfluss, Temperaturen) mit der App vergleichen",
-        "app_events": "Alarmhistorie am Regler auslesen",
-        "app_expansion": "Vordruck des Ausdehnungsgefäßes prüfen",
+        "app_readings": "Druck kalt und warm, Durchfluss, Temperaturen und Fühler, neben der App",
+        "app_events": "Alarmhistorie am Regler; Gerätekennzeichnungen",
+        "app_expansion": "Vordruck des Ausdehnungsgefäßes",
         "observations": "Bemerkungen",
         "work": "Ausgeführte Arbeiten",
         "settings": "Geänderte Einstellungen",
         "recommendations": "Empfehlungen",
         "date": "Datum des Einsatzes",
         "next": "Nächster Besuch",
-        "signature": "Unterschrift"
+        "signature": "Unterschrift",
+        "app_law": "Elektrische Zusatzheizungen, Regelung und Heizkurve"
       },
       "csv": {
         "first": "Erstmals gesehen",
@@ -1362,7 +1391,10 @@
         "coverage_partial": "Nur __coverage__ der erwarteten Messwerte vorhanden: Die Zahlen beschreiben das Beobachtete, nicht den ganzen Zeitraum.",
         "flow_dhw": "Während der Warmwasserbereitung lag der Median des Durchflusses bei __flow__: der Bereich für den Heizbetrieb gilt dafür nicht, er wird also nicht bewertet.",
         "range_in_partial": "An den Tagen mit Einzelmesswerten (__judged__ von __days__) lag keiner außerhalb des dokumentierten Bereichs __range__; die übrigen sind nur als 15-Minuten-Zusammenfassung bekannt.",
-        "range_out_summaries": "In den 15-Minuten-Zusammenfassungen älterer Tage lag der Druck ganze Viertelstunden außerhalb des dokumentierten Bereichs __range__, insgesamt __duration__."
+        "range_out_summaries": "In den 15-Minuten-Zusammenfassungen älterer Tage lag der Druck ganze Viertelstunden außerhalb des dokumentierten Bereichs __range__, insgesamt __duration__.",
+        "short_runs": "__count__ der __total__ vollständigen Läufe (__share__) dauerten weniger als 10 Minuten.",
+        "short_runs_class": "Am höchsten war der Anteil in der Außentemperaturklasse __class__: __share__ von __total__ Läufen.",
+        "short_cycling_check": "Die Daten nennen keine Ursache. Zu prüfen: __check__."
       },
       "stats": {
         "title": "Laufzeiten, Stillstände und Frequenz",
@@ -1395,7 +1427,10 @@
         "by_waterTarget": "Nach Wassersolltemperatur",
         "by_pumpSpeed": "Nach Pumpendrehzahl",
         "class": "Klasse",
-        "starts": "Starts"
+        "starts": "Starts",
+        "by_month": "Takte je Monat (Median-Dauern)",
+        "by_week": "Takte je Woche (Median-Dauern)",
+        "week": "Woche ab"
       },
       "detail": {
         "first": "Erstmals gesehen",
@@ -1414,7 +1449,12 @@
         "reference": "Referenz",
         "resolution": "Abschlussgrund",
         "interventions": "Verknüpfte Eingriffe",
-        "comment": "Kommentar"
+        "comment": "Kommentar",
+        "unit": "Betroffenes Gerät",
+        "severity": "Schwere laut Unterlagen",
+        "trigger": "Wird ausgelöst, wenn",
+        "consequence": "Was das Gerät tut",
+        "reported": "CSNet-Bezeichnung"
       },
       "data_basis": {
         "reading": "Messwert",
@@ -1510,6 +1550,19 @@
           "1": "Außenwärmetauscher und Ventilator auf Schmutz und Eis prüfen",
           "2": "Gerät prüfen"
         }
+      },
+      "alarm_origin": {
+        "indoor": "Innengerät",
+        "outdoor": "Außengerät",
+        "controller": "Fernbedienung",
+        "communication": "Kommunikation zwischen den Geräten",
+        "system": "Anlage"
+      },
+      "alarm_severity": {
+        "critical": "kritisch: alles stoppt",
+        "major": "schwer: Stopp, die Pumpe kann weiterlaufen oder ein Kreis fällt weg",
+        "minor": "leicht: die Regelung läuft im Notbetrieb weiter",
+        "unspecified": "Folge nicht dokumentiert"
       }
     }
   },

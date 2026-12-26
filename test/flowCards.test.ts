@@ -88,3 +88,28 @@ describe('problem Flow cards', () => {
     for (const value of [null, 3, 'x', { circulation: { level: 9 } }]) assert.deepEqual(storedFlowCards(value), {});
   });
 });
+
+describe('problem Flow cards of a repeated problem', () => {
+  const issue = (level: 2 | 3, values: Record<string, number> = {}): HealthIssue => ({
+    check: 'pressure_drop', since: START, level, severity: 'warning', values,
+  });
+  const { enabled } = DEFAULT_HEALTH_SETTINGS;
+
+  it('run again for a fall that comes while its repetition is kept for the next visit', () => {
+    const DAY = 1440 * MINUTE;
+    let flows = flowCards({}, START, {
+      raised: [issue(2)], aggravated: [], resolved: [], active: {}, enabled,
+    });
+    const repeated = issue(3, { recurrence: 2 });
+    // the fall is over, its repetition is not: nothing to tell
+    flows = flowCards(storedFlowCards(flows.cards), START + 60 * MINUTE, {
+      raised: [], aggravated: [], resolved: [], active: { pressure_drop: repeated }, enabled,
+    });
+    assert.deepEqual([flows.problems, flows.over], [[], []]);
+    const again = (time: number) => flowCards(storedFlowCards(flows.cards), time, {
+      raised: [], aggravated: [issue(2)], resolved: [], active: { pressure_drop: repeated }, enabled,
+    }).problems.length;
+    assert.equal(again(START + 120 * MINUTE), 0, 'not within a day');
+    assert.equal(again(START + 3 * DAY), 1);
+  });
+});

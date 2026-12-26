@@ -60,6 +60,32 @@ export function eventDescription(context: EventWords, event: MonitoringEvent): s
   return eventTitle(context, event);
 }
 
+/** What the manufacturer's documents say of an alarm, beyond its meaning. */
+export interface AlarmFacts {
+  /** The part of the installation it comes from. */
+  unit: string;
+  /** How far the documents say it stops the unit. */
+  severity: string;
+  trigger: string | null;
+  consequence: string | null;
+  /** CSNet Manager's own words for it, quoted, in a language the app speaks. */
+  reported: string | null;
+}
+
+export function alarmFacts(context: EventWords, event: MonitoringEvent): AlarmFacts | null {
+  const known = unitAlarm(event) ? knownAlarm(context, event) : null;
+  if (!known) return null;
+  const { format } = context;
+  const text = format.native ? sanitizeText(event.context.description, 200) : null;
+  return {
+    unit: format.tr(`alarm_origin.${known.entry.origin}`),
+    severity: format.tr(`alarm_severity.${known.entry.severity}`),
+    trigger: known.text.trigger,
+    consequence: known.text.consequence,
+    reported: text ? format.tr('event.reported', { text }) : null,
+  };
+}
+
 /** The quantity of the value a health check measures. */
 function measureQuantity(check: HealthCheck, variant: string | null): Quantity | 'starts' | 'minutes' | 'count' | null {
   if (check === 'short_cycling') return 'starts';
@@ -196,6 +222,7 @@ export function eventDetails(event: MonitoringEvent, sources: DetailSources): Ke
   const resolution = resolutionText(context, event);
   const resolved = event.resolvedAt !== null && resolution ? `${format.dateTime(event.resolvedAt)} — ${resolution}` : null;
   const linked = linkedInterventions(context, event, sources.interventions);
+  const facts = alarmFacts(context, event);
   const lines: [string, string | null][] = [
     ['first', format.dateTime(event.firstSeen)],
     ['last', format.dateTime(event.lastSeen)],
@@ -204,6 +231,11 @@ export function eventDetails(event: MonitoringEvent, sources: DetailSources): Ke
     ['occurrences', format.number(event.occurrences, 0)],
     ['value', eventValue(context, event)],
     ['median', eventMedianValue(context, event)],
+    ['unit', facts?.unit ?? null],
+    ['severity', facts?.severity ?? null],
+    ['trigger', facts?.trigger ?? null],
+    ['consequence', facts?.consequence ?? null],
+    ['reported', facts?.reported ?? null],
     ['context', eventContextText(context, event)],
     ['level', format.t(`monitoring.level.${event.level}`)],
     ['confidence', format.t(`monitoring.confidence.${event.confidence}`)],

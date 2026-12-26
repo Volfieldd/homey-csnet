@@ -24,7 +24,7 @@ import type { ModelProfile } from '../manufacturer/types.js';
 import { detectChanges, emptyObservedState, type ObservedChange } from '../monitoring/interventions.js';
 import { isStaleSample } from '../monitoring/quality.js';
 import {
-  addDays, binFor, BUCKET_MS, bucketValue, daysBetween, DAY, HOUR, METRICS, MINUTE, sampleValue, scatterOf, SeriesCollector, zoneOf, type Scatter,
+  addDays, binFor, BUCKET_MS, bucketState, bucketValue, daysBetween, DAY, HOUR, METRICS, MINUTE, sampleValue, scatterOf, SeriesCollector, zoneOf, type ReadingState, type Scatter,
   type Metric, type Zone,
 } from './chartData.js';
 import type { Period, ReportSources } from './request.js';
@@ -108,6 +108,9 @@ export interface DayStats {
   runningHours: number | null;
   duty: number | null;
   medianRun: number | null;
+  /** Minutes of each complete run and of each stop, for the weeks and months. */
+  runMinutes: number[];
+  stopMinutes: number[];
   shortCycling: number;
   electricityKwh: number | null;
   heatKwh: number | null;
@@ -180,6 +183,8 @@ export interface Collected {
   /** Established heating by class, for every day read (comparison days included). */
   cells: Map<string, Cells>;
   series: SeriesCollector;
+  /** The same, each metric only from the readings it says something in. */
+  relevant: SeriesCollector;
   pressureReturn: Scatter;
   flowPump: Scatter;
   /** The latest fresh reading of the period. */
@@ -231,6 +236,11 @@ async function readDay(sources: ReportSources, day: string): Promise<Sample[]> {
 }
 
 const limitsKey = (limits: Limits) => JSON.stringify([limits.pressureRange, limits.flowRange]);
+
+/** A reading the series does not hold: nothing is known of its state. */
+const UNSETTLED: ReadingState = {
+  running: false, hotWater: false, defrost: false, established: false,
+};
 
 /** Marks a stored digest whose flow range was judged on established space heating only. */
 const FLOW_RULE = 'heating';
@@ -461,6 +471,8 @@ function dayStats(
     runningHours: observed ? run.runningHours : null,
     duty: summary ? summary.compressor.all.duty : average(on),
     medianRun: run?.runMinutes.median ?? null,
+    runMinutes: observed && digest ? digest.compressor.heating.runs.map((item) => item.minutes) : [],
+    stopMinutes: observed && digest ? [...digest.compressor.heating.stops] : [],
     shortCycling: summary?.shortCycling.length ?? 0,
     electricityKwh: energy?.electricityKwh ?? null,
     heatKwh: energy?.heatKwh ?? null,
@@ -508,6 +520,7 @@ export async function collect(sources: ReportSources, period: Period, extraDays:
     digest: null,
     cells: new Map(),
     series: new SeriesCollector(start, binFor(end - start), zone, intervalMs),
+    relevant: new SeriesCollector(start, binFor(end - start), zone, intervalMs),
     pressureReturn: scatterOf(1, 0.04),
     flowPump: scatterOf(1, 0.2),
     last: null,
@@ -543,8 +556,9 @@ export async function collect(sources: ReportSources, period: Period, extraDays:
   };
 
   /** `spaceHeating`: the pump speed then is a setting, not that of hot water or a defrost. */
-  const takeSample = (sample: Sample, spaceHeating: boolean) => {
+  const takeSample = (sample: Sample, spaceHeating: boolean, state: ReadingState) => {
     result.series.addSample(sample);
+    result.relevant.addSample(sample, state);
     for (const metric of METRICS) {
       const value = sampleValue(sample, metric);
       if (value !== null) latest(metric, sample.time, value);
@@ -579,6 +593,7 @@ export async function collect(sources: ReportSources, period: Period, extraDays:
 
   const takeBucket = (bucket: QuarterBucket) => {
     result.series.addBucket(bucket);
+    result.relevant.addBucket(bucket, bucketState(bucket));
     for (const metric of METRICS) {
       const spread = bucketValue(bucket, metric);
       if (spread) latest(metric, bucket.time, spread[1]);
@@ -619,6 +634,7 @@ export async function collect(sources: ReportSources, period: Period, extraDays:
         else if (journal.has(before)) context = (await readDay(sources, before)).slice(-200);
         const options: DigestOptions = {
           day,
+          dayEnd: zone.startOf(addDays(day, 1)),
           context,
           pressureRange: limits.pressureRange,
           flowRange: limits.flowRange,
@@ -645,10 +661,18 @@ export async function collect(sources: ReportSources, period: Period, extraDays:
           result.staleReadings += samples.length - fresh.length;
           interval = intervalOf(fresh.map((sample) => sample.time), intervalMs);
           result.series.expect(interval);
+          result.relevant.expect(interval);
           const heating = new Set(series!.readings
             .filter(({ sample, phase }) => (phase === 'heating' || phase === 'standby') && sample.cooling !== true)
             .map(({ time }) => time));
-          for (const sample of fresh) takeSample(sample, heating.has(sample.time));
+          const settled = establishedHeating(series!);
+          const states = new Map(series!.readings.map((reading, i): [number, ReadingState] => [reading.time, {
+            running: reading.running === true,
+            hotWater: HOT_WATER_PHASES.includes(reading.phase),
+            defrost: reading.sample.defrost === true,
+            established: settled[i]!,
+          }]));
+          for (const sample of fresh) takeSample(sample, heating.has(sample.time), states.get(sample.time) ?? UNSETTLED);
           total = coveredTime(fresh.map((sample) => sample.time), interval);
           for (const metric of METRICS) {
             const times = fresh.filter((sample) => sampleValue(sample, metric) !== null

@@ -18,6 +18,8 @@ export interface Reheat {
   minutes: number;
   startTemperature: number | null;
   endTemperature: number | null;
+  /** The tank's target when it ended. */
+  target?: number | null;
 }
 
 export interface DhwAggregate {
@@ -32,6 +34,9 @@ export interface DhwAggregate {
   reheats: Reheat[];
   dhwHeaterMs: number;
   backupMs: number;
+  /** Times each electric heater was seen to switch on. */
+  dhwHeaterStarts: number;
+  backupStarts: number;
   backupAboveMs: number;
   backupUnknownOutdoorMs: number;
 }
@@ -49,6 +54,8 @@ export function analyseDhw(series: Series): DhwAggregate {
     reheats: [],
     dhwHeaterMs: 0,
     backupMs: 0,
+    dhwHeaterStarts: 0,
+    backupStarts: 0,
     backupAboveMs: 0,
     backupUnknownOutdoorMs: 0,
   };
@@ -64,6 +71,8 @@ export function analyseDhw(series: Series): DhwAggregate {
       addValue(aggregate.bottom, current.sample.dhwBottom);
     }
     if (linked && counted) {
+      if (previous.sample.dhwHeater === false && current.sample.dhwHeater === true) aggregate.dhwHeaterStarts += 1;
+      if (previous.sample.backupHeater === false && current.sample.backupHeater === true) aggregate.backupStarts += 1;
       const ms = current.time - previous.time;
       if (previous.phase === 'dhw') aggregate.dhwMs += ms;
       if (previous.phase === 'dhw_boost') aggregate.boostMs += ms;
@@ -93,6 +102,7 @@ export function analyseDhw(series: Series): DhwAggregate {
           minutes: round((current.time - readings[start]!.time) / MINUTE_MS, 1),
           startTemperature: readings[start]!.sample.dhw?.temperature ?? null,
           endTemperature: current.sample.dhw?.temperature ?? null,
+          target: current.sample.dhw?.target ?? null,
         });
       }
       start = null;
@@ -114,6 +124,8 @@ export function mergeDhw(a: DhwAggregate, b: DhwAggregate): DhwAggregate {
     reheats: a.reheats.concat(b.reheats),
     dhwHeaterMs: a.dhwHeaterMs + b.dhwHeaterMs,
     backupMs: a.backupMs + b.backupMs,
+    dhwHeaterStarts: (a.dhwHeaterStarts ?? 0) + (b.dhwHeaterStarts ?? 0),
+    backupStarts: (a.backupStarts ?? 0) + (b.backupStarts ?? 0),
     backupAboveMs: a.backupAboveMs + b.backupAboveMs,
     backupUnknownOutdoorMs: a.backupUnknownOutdoorMs + b.backupUnknownOutdoorMs,
   };
@@ -133,8 +145,10 @@ export interface DhwSummary {
   legionellaMinutes: number;
   cycles: number;
   reheatMinutes: Summary;
-  dhwHeater: { minutes: number; kwh: number | null };
-  backupHeater: { minutes: number; minutesAbove5: number; minutesUnknownOutdoor: number; kwh: number | null };
+  /** How far under its target (K) the tank ended a heating session; negative: above it. */
+  shortfall: Summary;
+  dhwHeater: { minutes: number; starts: number; kwh: number | null };
+  backupHeater: { minutes: number; starts: number; minutesAbove5: number; minutesUnknownOutdoor: number; kwh: number | null };
 }
 
 export function summariseDhw(aggregate: DhwAggregate, powers: HeaterPowers = {}): DhwSummary {
@@ -148,9 +162,12 @@ export function summariseDhw(aggregate: DhwAggregate, powers: HeaterPowers = {})
     legionellaMinutes: minutesOf(aggregate.legionellaMs),
     cycles: aggregate.cycles,
     reheatMinutes: summaryOf(aggregate.reheats.map((reheat) => reheat.minutes)),
-    dhwHeater: { minutes: minutesOf(aggregate.dhwHeaterMs), kwh: energy(aggregate.dhwHeaterMs, powers.dhwHeaterKw) },
+    shortfall: summaryOf(aggregate.reheats.flatMap(({ target, endTemperature }) => (
+      typeof target === 'number' && endTemperature !== null ? [target - endTemperature] : []))),
+    dhwHeater: { minutes: minutesOf(aggregate.dhwHeaterMs), starts: aggregate.dhwHeaterStarts ?? 0, kwh: energy(aggregate.dhwHeaterMs, powers.dhwHeaterKw) },
     backupHeater: {
       minutes: minutesOf(aggregate.backupMs),
+      starts: aggregate.backupStarts ?? 0,
       minutesAbove5: minutesOf(aggregate.backupAboveMs),
       minutesUnknownOutdoor: minutesOf(aggregate.backupUnknownOutdoorMs),
       kwh: energy(aggregate.backupMs, powers.backupHeaterKw),

@@ -439,6 +439,8 @@ export interface HealthResult {
   met: HealthCheck[];
   /** Conditions met and still in their confirmation delay: not raised, not observed. */
   candidates: HealthIssue[];
+  /** The checks whose confirmation delay runs, this poll or paused. */
+  pending: HealthCheck[];
   /** false: this poll carried no fresh reading of the unit. */
   fresh: boolean;
 }
@@ -1045,7 +1047,7 @@ function remember(state: HealthState, sample: HealthSample, fresh: boolean, gap:
     running,
     // the flag and the frequency apart: starting or stopping
     unsettled: fresh && running === null && sample.compressorRunning !== null && frequency !== null,
-    excluded: defrost || sample.dhw === true,
+    excluded: defrost || sample.dhw === true || sample.cooling === true,
     maxGapMs: sample.maxGapMs,
   });
 
@@ -1112,6 +1114,12 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
   const measured: HealthCheck[] = [];
   const met: HealthCheck[] = [];
   const candidates: HealthIssue[] = [];
+
+  // 0.3.0 took the flow as proportional to the pump speed: its verdict is closed, once
+  if (settings.enabled.flow_trend && active.flow_trend && active.flow_trend.values.speed === undefined) {
+    resolved.push({ ...active.flow_trend, resolution: 'quiet' });
+    delete active.flow_trend;
+  }
 
   // a fall raised before the episodes were kept goes on as one
   const stored = active.pressure_drop;
@@ -1317,8 +1325,10 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
     const open = observations[check] ?? (recurring() ? undefined : active[check]);
     if (open && [verdict.issue, verdict.watch].some((part) => part && Object.keys(part.values).length > 0)) measured.push(check);
     const meets = (part: Tier | undefined) => part !== undefined && (part.met ?? part.hit === true);
-    // an open problem is met by its own tier; a fall is still one once no longer sudden
-    const own = active[check] && !recurring() && !observations[check] && check !== 'pressure_drop';
+    // an open problem is met by its own tier; a fall is still one once no longer sudden. One
+    // without a level (an earlier version) or a tier of its own is judged by the watch.
+    const own = verdict.issue !== undefined && active[check]?.level !== undefined && !recurring()
+      && !observations[check] && check !== 'pressure_drop';
     if (meets(verdict.issue) || (!own && meets(watch))) met.push(check);
 
     if (needed === undefined) continue;
@@ -1372,6 +1382,7 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
     measured,
     met,
     candidates,
+    pending: HEALTH_CHECKS.filter((check) => timers[check] !== undefined || timers[`watch:${check}`] !== undefined),
     fresh,
   };
 }
@@ -1406,8 +1417,6 @@ export function storedIssues(value: unknown): HealthState['active'] {
     } = item;
     if (!finite(since)) continue;
     const kept = Object.fromEntries(Object.entries(record(values)).filter(([, number]) => finite(number))) as Record<string, number>;
-    // an earlier version took the flow as proportional to the pump speed: its verdict is dropped
-    if (check === 'flow_trend' && kept.speed === undefined) continue;
     const known = level === 1 || level === 2 || level === 3 || level === 4;
     active[check] = {
       check,

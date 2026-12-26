@@ -276,6 +276,9 @@ export function flowComments(format: Format, summary: PeriodSummary | null, cove
   return [format.tr('comment.flow_median', { flow: format.value(summary.hydraulic.flow.median, 'flow')! })];
 }
 
+/** Complete runs from which a share says something. */
+const MIN_RUNS = 10;
+
 export function compressorComments(format: Format, summary: PeriodSummary | null, coverage: number): string[] {
   const run = summary?.compressor.heating;
   if (!summary || !run || run.observableHours <= 0) return [];
@@ -286,20 +289,36 @@ export function compressorComments(format: Format, summary: PeriodSummary | null
       rate: format.number(run.startsPerObservableHour, 2),
     }), periodConfidence(coverage, summary.days.length)));
   }
+  // the share of short runs, and where on the outdoor scale it is highest
+  if (run.completeRuns >= MIN_RUNS) {
+    const share = (count: number, total: number) => format.percent(count / total);
+    sentences.push(format.tr('comment.short_runs', {
+      count: run.shortCount.under10, total: run.completeRuns, share: share(run.shortCount.under10, run.completeRuns),
+    }));
+    const classes = run.byClass.outdoor.filter((row) => row.label !== 'unknown' && row.completeRuns >= MIN_RUNS)
+      .sort((a, b) => b.shortRuns / b.completeRuns - a.shortRuns / a.completeRuns);
+    const worst = classes[0];
+    if (worst && classes.length > 1 && worst.shortRuns / worst.completeRuns > run.shortCount.under10 / run.completeRuns) {
+      sentences.push(format.tr('comment.short_runs_class', {
+        class: format.classLabel(worst.label, 'temperature'), share: share(worst.shortRuns, worst.completeRuns), total: worst.completeRuns,
+      }));
+    }
+  }
   if (summary.shortCycling.length > 0) {
     sentences.push(format.tn('comment.short_cycling', summary.shortCycling.length));
+    sentences.push(format.tr('comment.short_cycling_check', { check: format.tr('action.short_cycling.1') }));
   }
   return sentences;
 }
 
-export function energyComments(format: Format, summary: PeriodSummary | null): string[] {
+export function energyComments(format: Format, summary: PeriodSummary | null, coverage: number): string[] {
   const csnet = summary?.energy.csnet;
   if (!csnet || csnet.days === 0) return [];
   const sentences: string[] = [];
   if (csnet.cop !== null) {
-    sentences.push(format.tn('comment.cop', csnet.days, {
+    sentences.push(sure(format, format.tn('comment.cop', csnet.days, {
       cop: format.number(csnet.cop, 2), heat: format.number(csnet.heatKwh), electricity: format.number(csnet.electricityKwh),
-    }));
+    }), periodConfidence(coverage, csnet.days)));
   }
   const excluded = Object.values(csnet.excludedDays).reduce((a, b) => a + b, 0);
   if (excluded > 0) sentences.push(format.tn('comment.energy_excluded', excluded));

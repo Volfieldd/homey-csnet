@@ -42,7 +42,7 @@ function run(
 ): HealthResult {
   let current = state;
   const all: Omit<HealthResult, 'state'> = {
-    raised: [], resolved: [], aggravated: [], observed: [], observationsEnded: [], measured: [], met: [], candidates: [], fresh: true,
+    raised: [], resolved: [], aggravated: [], observed: [], observationsEnded: [], measured: [], met: [], candidates: [], pending: [], fresh: true,
   };
   for (let minute = from; minute <= to; minute += step) {
     const result = checkHealth(current, sample(minute, typeof change === 'function' ? change(minute) : change), settings);
@@ -55,6 +55,7 @@ function run(
     all.measured = result.measured;
     all.met = result.met;
     all.candidates = result.candidates;
+    all.pending = result.pending;
     all.fresh = result.fresh;
   }
   return { state: current, ...all };
@@ -829,5 +830,41 @@ describe('what is kept', () => {
     for (const id of ['app.unit_silent.loss', 'app.pressure_fall.drop', 'app.pressure_high.signal', 'app.short_cycling.repeated_starts']) {
       assert.ok(referenceById(id), id);
     }
+  });
+});
+
+describe('confirmation delays and records of an earlier version', () => {
+  const cycleLogged = (change: Partial<HealthSample>) => {
+    let result = run(emptyHealthState(), 0, 9, { ...change, compressorRunning: false });
+    result = run(result.state, 10, 14, { ...change, compressorRunning: true });
+    result = run(result.state, 15, 20, { ...change, compressorRunning: false });
+    return result.state.cycles;
+  };
+
+  it('leaves cooling out of the short cycling watched live, as hot water', () => {
+    assert.ok(JSON.stringify(cycleLogged({})) !== JSON.stringify(cycleLogged({ cooling: true })));
+    assert.deepEqual(cycleLogged({ cooling: true }), cycleLogged({ dhw: true }));
+  });
+
+  it('keeps reporting a confirmation whose timer a missing value pauses', () => {
+    let result = run(emptyHealthState(), 0, 3, { flow: 2 });
+    assert.ok(result.pending.includes('circulation'));
+    result = run(result.state, 4, 4, { flow: null });
+    assert.deepEqual(checks(result.candidates), []);
+    assert.ok(result.pending.includes('circulation'));
+  });
+
+  it('closes a flow trend of 0.3.0 once, so that its Flow card hears that it is over', () => {
+    const active = storedIssues({ flow_trend: { since: START, values: { flow: 20, reference: 30, drop: 33 } } });
+    const first = run({ ...emptyHealthState(), active }, 0, 0);
+    assert.deepEqual(first.resolved.map((issue) => [issue.check, issue.resolution]), [['flow_trend', 'quiet']]);
+    assert.equal(first.state.active.flow_trend, undefined);
+    assert.deepEqual(run(first.state, 1, 1).resolved, []);
+  });
+
+  it('reads on what 0.3.0 raised without a level, on the checks that now only observe', () => {
+    const active = storedIssues({ discharge_high: { since: START, values: { temperature: 115, max: 100 } } });
+    const result = run({ ...emptyHealthState(), active }, 0, 30, { discharge: 115 });
+    assert.ok(result.met.includes('discharge_high'));
   });
 });

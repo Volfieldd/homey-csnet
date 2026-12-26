@@ -2,7 +2,8 @@
  * When the "problem detected" and "problem over" Flow cards run. A value hovering around a
  * threshold raises and resolves the same problem again and again: the cards follow the
  * same rule as the notifications. An end is run once it has lasted, and what comes back
- * within a day runs nothing, unless it gets worse, or had been told over and lasts.
+ * within a day runs nothing, unless it gets worse, or had been told over and lasts. A
+ * problem that falls back to a repetition for the next visit has ended its episode too.
  *
  * Everything here is pure: the device keeps the state in its store.
  */
@@ -21,6 +22,8 @@ export interface FlowCard {
   over: { time: number; issue: HealthIssue } | null;
   /** "Problem over" has run since `at`. */
   told: boolean;
+  /** Its episode ended without "problem over": the check holds a repetition at a lower level. */
+  ended?: boolean;
 }
 
 export type FlowCards = Partial<Record<HealthCheck, FlowCard>>;
@@ -51,7 +54,8 @@ export function flowCards(
 
   for (const issue of [...poll.raised, ...poll.aggravated]) {
     const card = cards[issue.check];
-    if (!card || levelOf(issue) < card.level || (card.told && time - card.at >= RENOTIFY_MS)) run(issue);
+    const over24h = card !== undefined && (card.told || card.ended === true) && time - card.at >= RENOTIFY_MS;
+    if (!card || levelOf(issue) < card.level || over24h) run(issue);
     else cards[issue.check] = { ...card, over: null };
   }
   for (const issue of poll.resolved) {
@@ -70,6 +74,8 @@ export function flowCards(
     } else if (card.over && !active && time - card.over.time >= RESOLVED_QUIET_MS) {
       over.push(card.over.issue);
       cards[check] = { ...card, over: null, told: true };
+    } else if (active && active.values.recurrence !== undefined && levelOf(active) > card.level) {
+      cards[check] = { ...card, ended: true };
     } else if (card.told && active && time - active.since >= PERSISTENT_MS) {
       run(active);
     }
@@ -86,7 +92,7 @@ export function storedFlowCards(value: unknown): FlowCards {
   const cards: FlowCards = {};
   for (const check of HEALTH_CHECKS) {
     const {
-      level, at, over, told,
+      level, at, over, told, ended,
     } = record(record(value)[check]);
     if (!(level === 1 || level === 2 || level === 3 || level === 4) || !finite(at)) continue;
     const { time, issue } = record(over);
@@ -96,6 +102,7 @@ export function storedFlowCards(value: unknown): FlowCards {
       at,
       over: finite(time) && kept.check === check && finite(kept.since) ? { time, issue: issue as HealthIssue } : null,
       told: told === true,
+      ...(ended === true ? { ended } : {}),
     };
   }
   return cards;

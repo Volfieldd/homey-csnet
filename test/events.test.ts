@@ -14,8 +14,8 @@ import {
   detectChanges, emptyObservedState, MAX_INTERVENTIONS, parseIntervention, pruneInterventions, removeIntervention,
   saveIntervention, storedInterventions, type Intervention, type ObservedSample, type ObservedState,
 } from '../lib/monitoring/interventions.js';
-import { bucketCoverage, coverageRating, metricCoverage } from '../lib/monitoring/quality.js';
-import { QUARTER_MS, type Sample } from '../lib/history/types.js';
+import { coverageRating, isStaleSample } from '../lib/monitoring/quality.js';
+import type { Sample } from '../lib/history/types.js';
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -325,50 +325,14 @@ describe('interventions', () => {
 });
 
 describe('data coverage', () => {
-  const reading = (minute: number, change: Partial<Sample> = {}) => ({
-    time: START + minute * MINUTE, lastContact: START + minute * MINUTE, dataQuality: 'ok', pressure: 1.5, ...change,
-  }) as Sample;
-  const cover = (samples: Sample[]) => metricCoverage(samples, 'pressure', START, START + 100 * MINUTE, MINUTE);
-
-  it('counts expected, received, valid and stale slots, and the gaps', () => {
-    const samples = Array.from({ length: 100 }, (_, minute) => minute).flatMap((minute) => {
-      if (minute >= 20 && minute < 30) return [];
-      if (minute >= 50 && minute < 55) return [reading(minute, { dataQuality: 'carried_over' })];
-      if (minute === 60) return [reading(minute, { pressure: null })];
-      // an extra poll in the same minute counts once
-      return minute === 70 ? [reading(minute), reading(minute + 0.5)] : [reading(minute)];
-    });
-    const result = cover(samples);
-    assert.deepEqual([result.expected, result.received, result.valid, result.stale], [100, 90, 84, 5]);
-    assert.equal(result.ratio, 0.84);
-    assert.equal(result.rating, 'partial');
-    assert.deepEqual(result.gaps, [
-      { from: START + 20 * MINUTE, to: START + 30 * MINUTE },
-      { from: START + 50 * MINUTE, to: START + 55 * MINUTE },
-      // one reading without a value: two minutes without one
-      { from: START + 60 * MINUTE, to: START + 61 * MINUTE },
-    ]);
-    assert.equal(result.longestGapMs, 10 * MINUTE);
-    assert.equal(result.gapMs, 16 * MINUTE);
-  });
-
-  it('rates from high to unavailable', () => {
-    assert.equal(cover(Array.from({ length: 100 }, (_, minute) => reading(minute))).rating, 'high');
-    assert.equal(cover([reading(1)]).rating, 'insufficient');
-    const none = cover([]);
-    assert.equal(none.rating, 'unavailable');
-    assert.deepEqual(none.gaps, [{ from: START, to: START + 100 * MINUTE }]);
-    assert.equal(coverageRating(0, 0), 'unavailable');
-    assert.equal(cover([reading(1, { lastContact: START - 60 * MINUTE })]).valid, 0);
-  });
-
-  it('works on the 15 minute summaries', () => {
-    const bucket = (index: number) => ({
-      time: START + index * QUARTER_MS, n: 15, metrics: { pressure: [1.4, 1.5, 1.6] as [number, number, number] }, compressorOn: null, defrost: null, dhw: null,
-    });
-    const result = bucketCoverage([bucket(0), bucket(1), bucket(3)], 'pressure', START, START + 4 * QUARTER_MS);
-    assert.deepEqual([result.expected, result.valid, result.rating], [4, 3, 'partial']);
-    assert.deepEqual(result.gaps, [{ from: START + 2 * QUARTER_MS, to: START + 3 * QUARTER_MS }]);
+  it('rates a share of what was expected, and tells old readings', () => {
+    assert.deepEqual([[95, 100], [60, 100], [1, 100], [0, 100], [0, 0]].map(([valid, expected]) => coverageRating(valid!, expected!)),
+      ['high', 'partial', 'insufficient', 'unavailable', 'unavailable']);
+    const reading = (change: Partial<Sample>) => ({
+      time: START, lastContact: START, dataQuality: 'ok', ...change,
+    }) as Sample;
+    assert.deepEqual([reading({}), reading({ dataQuality: 'carried_over' }), reading({ lastContact: START - 60 * MINUTE })].map(isStaleSample),
+      [false, true, true]);
   });
 });
 
@@ -466,5 +430,25 @@ describe('what an event observed', () => {
       assert.equal(applyAlarm(emptyEventStore(), 1, START, code).store.events[0]!.level, 1, `alarm ${code}`);
     }
     assert.equal(applyAlarm(emptyEventStore(), 1, START, 11).store.events[0]!.level, 2);
+  });
+});
+
+describe('candidates and repetitions', () => {
+  const closed = () => resolveEvent(observeAll([seen(0, { value: 0.7 })]), 1, 'pressure_low', START + MINUTE, 'recovered').store;
+
+  it('gives the record that comes back what its candidate had read', () => {
+    let store = observeAll([seen(10, { value: 0.2, candidate: true }), seen(11, { value: 0.8, candidate: true })], closed());
+    store = observeAll([seen(12, { value: 0.8 })], store);
+    assert.equal(store.events.length, 1);
+    assert.deepEqual([store.events[0]!.extreme, store.events[0]!.observedMs, store.events[0]!.occurrences], [0.2, MINUTE, 2]);
+  });
+
+  it('tells again what gets worse than the repetition it had fallen to, a day later at the earliest', () => {
+    let store = observeAll([seen(0)]);
+    store = markNotified(store, store.events[0]!.id, START);
+    const worse = (minute: number) => observeEvent(store, seen(minute, { worse: true }));
+    assert.equal(notificationFor(worse(60).change, worse(60).event!), null);
+    const later = worse(3 * 1440);
+    assert.equal(notificationFor(later.change, later.event!), 'aggravated');
   });
 });
