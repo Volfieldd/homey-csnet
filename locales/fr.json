@@ -1,17 +1,17 @@
 {
   "errors": {
     "no_account": "Aucun compte CSNet Manager : ajoutez un appareil pour vous connecter.",
-    "auth_failed": "CSNet Manager a refusé les identifiants. Réparez l'appareil pour les saisir à nouveau.",
-    "cloud_unreachable": "CSNet Manager ne répond pas. L'app continue d'essayer.",
-    "zone_not_found": "Cette zone ne fait plus partie de l'installation CSNet Manager.",
+    "auth_failed": "CSNet Manager a refusé les identifiants. Réparez l’appareil pour les saisir à nouveau.",
+    "cloud_unreachable": "CSNet Manager ne répond pas. L’app continue d’essayer.",
+    "zone_not_found": "Cette zone ne fait plus partie de l’installation CSNet Manager.",
     "no_reading_yet": "Pas encore de relevé de CSNet Manager. Réessayez dans une minute.",
-    "order_failed": "CSNet Manager n'a pas accepté la commande. Réessayez plus tard.",
+    "order_failed": "CSNet Manager n’a pas accepté la commande. Réessayez plus tard.",
     "mode_not_supported": "Votre pompe à chaleur ne propose pas ce mode.",
-    "preset_not_supported": "Ce circuit n'a pas de choix confort / éco."
+    "preset_not_supported": "Ce circuit n’a pas de choix confort / éco."
   },
   "pair": {
     "missing_credentials": "Saisissez votre identifiant et votre mot de passe CSNet Manager.",
-    "login_failed": "CSNet Manager a refusé ces identifiants, ou n'a pas pu être joint."
+    "login_failed": "CSNet Manager a refusé ces identifiants, ou n’a pas pu être joint."
   },
   "preset": {
     "comfort": "Confort",
@@ -26,18 +26,18 @@
   },
   "widget": {
     "no_device": "Choisissez un objet eau chaude dans les réglages du widget.",
-    "bad_value": "Ce n'est pas une température.",
+    "bad_value": "Ce n’est pas une température.",
     "in_tank": "dans le ballon",
     "target": "Consigne",
     "boost": "Boost",
-    "off": "L'eau chaude est arrêtée",
+    "off": "L’eau chaude est arrêtée",
     "sending": "Envoi…",
     "failed": "Non envoyé, réessayez.",
     "zone": {
       "eco": "Éco : eau tiède, le moins cher",
       "comfort": "Confort : douche et vaisselle",
       "hot": "Chaud : la pompe à chaleur force",
-      "very_hot": "Très chaud : risque de brûlure, souvent l'appoint électrique"
+      "very_hot": "Très chaud : risque de brûlure, souvent l’appoint électrique"
     },
     "decrease": "Baisser la consigne",
     "increase": "Monter la consigne",
@@ -59,17 +59,17 @@
       "eco": "Basse : la pompe à chaleur a son meilleur rendement",
       "comfort": "Moyenne : radiateurs",
       "hot": "Haute : le rendement baisse",
-      "very_hot": "Très haute : mauvais rendement, souvent l'appoint électrique"
+      "very_hot": "Très haute : mauvais rendement, souvent l’appoint électrique"
     },
-    "dhw_on": "Allumer l'eau chaude",
-    "dhw_off": "Éteindre l'eau chaude",
+    "dhw_on": "Allumer l’eau chaude",
+    "dhw_off": "Éteindre l’eau chaude",
     "legionella": "Cycle anti-légionelle en cours",
     "no_heatpump": "Choisissez une pompe à chaleur dans les réglages du widget.",
     "health": {
       "ok": "Tout va bien",
       "warning": "À surveiller",
       "problem": "Problème",
-      "unit_alarm": "Alarme de l'unité",
+      "unit_alarm": "Alarme de l’unité",
       "since": "depuis",
       "pressure": "Pression",
       "flow": "Débit"
@@ -88,35 +88,35 @@
     },
     "unit_silent": {
       "title": "Unité muette",
-      "message": "CSNet Manager n'a plus de nouvelles de la pompe à chaleur depuis __minutes__ min. Vérifiez son alimentation et le Wi-Fi du module ATW-IOT-01."
+      "message": "CSNet Manager n’a plus de nouvelles de la pompe à chaleur depuis __minutes__ min. Vérifiez son alimentation et le Wi-Fi du module ATW-IOT-01."
     },
     "pressure_low": {
-      "title": "Pression d'eau basse",
-      "message": "La pression d'eau est de __pressure__, sous __min__. Refaites le niveau du circuit de chauffage ; si elle baisse encore, cherchez une fuite."
+      "title": "Pression d’eau basse",
+      "message": "La pression d’eau est de __pressure__, sous __min__. Refaites le niveau du circuit de chauffage ; si elle baisse encore, cherchez une fuite."
     },
     "pressure_drop": {
       "title": "Chute de pression",
-      "message": "La pression d'eau a baissé de __drop__ (de __reference__ à __pressure__) dans des conditions comparables. Vérifiez le manomètre, l'écoulement de la soupape de sécurité, le vase d'expansion et les raccords."
+      "message": "La pression d’eau a baissé de __drop__ (de __reference__ à __pressure__) dans des conditions comparables. Vérifiez le manomètre, l’écoulement de la soupape de sécurité, le vase d’expansion et les raccords."
     },
     "pressure_high": {
-      "title": "Pression d'eau haute",
-      "message": "La pression d'eau est de __pressure__, au-dessus de __max__. Faites vérifier le vase d'expansion : la soupape de sécurité s'ouvre vers __valve__."
+      "title": "Pression d’eau haute",
+      "message": "La pression d’eau est de __pressure__, au-dessus de __max__. Faites vérifier le vase d’expansion : la soupape de sécurité s’ouvre vers __valve__."
     },
     "circulation": {
-      "title": "Mauvaise circulation d'eau",
-      "message": "La pompe tourne mais il ne passe que __flow__ (minimum __min__). Vérifiez le filtre, l'air dans le circuit et les vannes."
+      "title": "Mauvaise circulation d’eau",
+      "message": "La pompe tourne mais il ne passe que __flow__ (minimum __min__). Vérifiez le filtre, l’air dans le circuit et les vannes."
     },
     "no_heat": {
       "title": "Pas de chaleur produite",
-      "message": "Le compresseur tourne depuis __minutes__ min avec seulement __delta__ d'écart entre le départ et le retour d'eau : la pompe à chaleur ne chauffe pas. Appelez votre installateur si cela dure."
+      "message": "Le compresseur tourne depuis __minutes__ min avec seulement __delta__ d’écart entre le départ et le retour d’eau : la pompe à chaleur ne chauffe pas. Appelez votre installateur si cela dure."
     },
     "slow_heating": {
       "title": "Eau sous sa consigne",
-      "message": "Après __hours__ h de fonctionnement, l'eau de départ est à __temperature__ pour une consigne de __target__."
+      "message": "Après __hours__ h de fonctionnement, l’eau de départ est à __temperature__ pour une consigne de __target__."
     },
     "short_cycling": {
       "title": "Cycles courts",
-      "message": "Le compresseur a démarré __starts__ fois en une heure (limite __limit__). Des démarrages fréquents l'usent : faites vérifier les réglages."
+      "message": "Le compresseur a démarré __starts__ fois en une heure (limite __limit__). Des démarrages fréquents l’usent : faites vérifier les réglages."
     },
     "discharge_high": {
       "title": "Refoulement du compresseur trop chaud",
@@ -124,41 +124,41 @@
     },
     "refrigerant": {
       "title": "Signes de manque de fluide",
-      "message": "Pendant une heure de marche stable, le gaz est sorti du compresseur à __discharge__ pour une eau à __water__ (+__dischargeGap__) et la batterie extérieure était à __evaporator__ pour un air à __outdoor__ (-__evaporatorGap__). Ce sont les signes habituels d'une fuite de fluide : faites contrôler le circuit par un frigoriste."
+      "message": "Pendant une heure de marche stable, le gaz est sorti du compresseur à __discharge__ pour une eau à __water__ (+__dischargeGap__) et la batterie extérieure était à __evaporator__ pour un air à __outdoor__ (-__evaporatorGap__). Ce sont les signes habituels d’une fuite de fluide : faites contrôler le circuit par un frigoriste."
     },
     "defrost_long": {
       "title": "Dégivrage trop long",
-      "message": "Un dégivrage dure depuis __minutes__ min (limite __limit__ min). Vérifiez que l'unité extérieure n'est pas prise dans la glace ou la neige et que ses condensats s'évacuent."
+      "message": "Un dégivrage dure depuis __minutes__ min (limite __limit__ min). Vérifiez que l’unité extérieure n’est pas prise dans la glace ou la neige et que ses condensats s’évacuent."
     },
     "defrost_frequent": {
       "title": "Dégivrages trop fréquents",
-      "message": "L'unité a dégivré __count__ fois en __hours__ h (limite __limit__). Vérifiez la batterie extérieure (saleté, feuilles, glace) et son ventilateur ; si le temps n'est pas très humide autour de __freezing__, faites contrôler la sonde de dégivrage."
+      "message": "L’unité a dégivré __count__ fois en __hours__ h (limite __limit__). Vérifiez la batterie extérieure (saleté, feuilles, glace) et son ventilateur ; si le temps n’est pas très humide autour de __freezing__, faites contrôler la sonde de dégivrage."
     },
     "backup_heater": {
       "title": "Appoint électrique par temps doux",
-      "message": "L'appoint électrique tourne depuis plus de __minutes__ min par __outdoor__ dehors (au-dessus de __min__). La pompe à chaleur peine peut-être, ou l'appoint démarre trop tôt : faites vérifier les réglages, sa chaleur coûte 3 à 4 fois plus cher."
+      "message": "L’appoint électrique tourne depuis plus de __minutes__ min par __outdoor__ dehors (au-dessus de __min__). La pompe à chaleur peine peut-être, ou l’appoint démarre trop tôt : faites vérifier les réglages, sa chaleur coûte 3 à 4 fois plus cher."
     },
     "pressure_trend": {
-      "title": "Pression d'eau en baisse lente",
-      "message": "La pression d'eau perd environ __perWeek__ par semaine (__pressure__ aujourd'hui). À ce rythme, elle atteint __min__ dans __days__ jours environ. Cherchez une petite fuite, une soupape qui goutte ou un vase d'expansion à regonfler."
+      "title": "Pression d’eau en baisse lente",
+      "message": "La pression d’eau perd environ __perWeek__ par semaine (__pressure__ aujourd’hui). À ce rythme, elle atteint __min__ dans __days__ jours environ. Cherchez une petite fuite, une soupape qui goutte ou un vase d’expansion à regonfler."
     },
     "flow_trend": {
-      "title": "Débit d'eau en baisse",
-      "message": "À vitesse de pompe égale, le circuit laisse passer __drop__ % d'eau de moins que la semaine d'avant (__flow__ à pleine vitesse, contre __reference__). Nettoyez le filtre ou le pot à boues du circuit de chauffage et purgez l'air."
+      "title": "Débit d’eau en baisse",
+      "message": "À vitesse de pompe égale, le circuit laisse passer __drop__ % d’eau de moins que la semaine d’avant (__flow__ à pleine vitesse, contre __reference__). Nettoyez le filtre ou le pot à boues du circuit de chauffage et purgez l’air."
     },
     "cop_trend": {
       "title": "Rendement en baisse",
-      "message": "Ces derniers jours le COP était de __cop__, contre __reference__ les jours précédents par environ __outdoor__ dehors (-__drop__ %). Nettoyez la batterie extérieure ; si les réglages de température d'eau n'ont pas changé, faites contrôler l'unité."
+      "message": "Ces derniers jours le COP était de __cop__, contre __reference__ les jours précédents par environ __outdoor__ dehors (-__drop__ %). Nettoyez la batterie extérieure ; si les réglages de température d’eau n’ont pas changé, faites contrôler l’unité."
     },
     "dhw_cold": {
       "title": "Ballon sous sa consigne",
-      "message": "Le ballon reste à __temperature__ pour une consigne de __target__ depuis __hours__ h. Vérifiez que la production d'eau chaude n'est pas bloquée, la vanne 3 voies et la résistance du ballon."
+      "message": "Le ballon reste à __temperature__ pour une consigne de __target__ depuis __hours__ h. Vérifiez que la production d’eau chaude n’est pas bloquée, la vanne 3 voies et la résistance du ballon."
     },
     "cannot_tell_cycles": "Les cycles courts ne peuvent pas être détectés avec un relevé toutes les __minutes__ min."
   },
   "settings": {
     "title": "CSNet Home",
-    "subtitle": "Comment l'app lit votre pompe à chaleur sur CSNet Manager.",
+    "subtitle": "Comment l’app lit votre pompe à chaleur sur CSNet Manager.",
     "poll_interval": "Lire CSNet Manager toutes les",
     "poll_interval_hint": "CSNet Manager est une API web non officielle : lire moins souvent limite la charge. Toutes les minutes donne la surveillance la plus précise ; toutes les 5 ou 10 minutes suffit pour les Flows, mais des cycles courts et des dégivrages brefs peuvent alors passer inaperçus.",
     "minutes_1": "1 minute",
@@ -168,21 +168,21 @@
     "save": "Enregistrer",
     "saved": "Enregistré",
     "journal": "Garder un relevé par minute (90 jours)",
-    "journal_hint": "Les relevés de la pompe à chaleur sont gardés sur votre Homey, un fichier par jour, pour vérifier le décompte des cycles et comparer des réglages. Ils montrent quand le logement est chauffé et l'eau chaude utilisée. Rien n'est envoyé ailleurs. Désactiver conserve ce qui est enregistré jusqu'à 90 jours, ou jusqu'à ce que vous le supprimiez.",
+    "journal_hint": "Les relevés de la pompe à chaleur sont gardés sur votre Homey, un fichier par jour, pour vérifier le décompte des cycles et comparer des réglages. Ils montrent quand le logement est chauffé et l’eau chaude utilisée. Rien n’est envoyé ailleurs. Désactiver conserve ce qui est enregistré jusqu’à 90 jours, ou jusqu’à ce que vous le supprimiez.",
     "journal_day": "Jour à exporter",
     "journal_show": "Exporter ce jour",
     "journal_copy": "Copier",
     "journal_copied": "Copié",
     "journal_download": "Télécharger le fichier",
     "journal_delete": "Supprimer tous les relevés",
-    "journal_delete_confirm": "Supprimer tous les jours enregistrés ? C'est définitif.",
+    "journal_delete_confirm": "Supprimer tous les jours enregistrés ? C’est définitif.",
     "journal_deleted": "Supprimé",
-    "journal_none": "Rien d'enregistré pour ce jour pour l'instant.",
-    "intro": "Choisissez les unités dans lesquelles l'app affiche ses valeurs : widgets, textes et notifications de santé, cartes Flow, pression et débit d'eau.",
+    "journal_none": "Rien d’enregistré pour ce jour pour l’instant.",
+    "intro": "Choisissez les unités dans lesquelles l’app affiche ses valeurs : widgets, textes et notifications de santé, cartes Flow, pression et débit d’eau.",
     "units": "Unités",
     "temperature": "Température",
-    "pressure": "Pression d'eau",
-    "flow": "Débit d'eau",
+    "pressure": "Pression d’eau",
+    "flow": "Débit d’eau",
     "auto": "Comme le Homey",
     "celsius": "Celsius (°C)",
     "fahrenheit": "Fahrenheit (°F)",
@@ -192,10 +192,10 @@
     "lpm": "Litres par minute (L/min)",
     "gpm": "Gallons US par minute (gal/min)",
     "m3h": "Mètres cubes par heure (m³/h)",
-    "tiles": "Les températures des tuiles des appareils restent dans l'unité du Homey lui-même.",
-    "thresholds": "Les réglages des appareils et des widgets (seuils de surveillance, maximum d'eau chaude, limites de couleur des widgets) restent en °C, bar et L/min.",
+    "tiles": "Les températures des tuiles des appareils restent dans l’unité du Homey lui-même.",
+    "thresholds": "Les réglages des appareils et des widgets (seuils de surveillance, maximum d’eau chaude, limites de couleur des widgets) restent en °C, bar et L/min.",
     "user_agent": "Navigateur annoncé à CSNet Manager (avancé)",
-    "user_agent_hint": "Laissez vide. À changer seulement si CSNet Manager se met à refuser l'app : collez le « user agent » de votre navigateur.",
+    "user_agent_hint": "Laissez vide. À changer seulement si CSNet Manager se met à refuser l’app : collez le « user agent » de votre navigateur.",
     "maintenance": {
       "title": "Maintenance et diagnostic",
       "intro": "Établi à partir des relevés conservés sur votre Homey. L’application ne modifie jamais un réglage de la pompe à chaleur depuis cette section.",
@@ -430,7 +430,7 @@
     "none": "Désactivée",
     "points": "Courbe par points",
     "gradient": "Courbe par pente",
-    "fixed": "Température d'eau fixe",
+    "fixed": "Température d’eau fixe",
     "eco": "éco -__offset__"
   },
   "analytics": {
@@ -491,11 +491,11 @@
       "mode_changed": "Le mode de fonctionnement a changé.",
       "circuit_turned_off": "Le circuit __circuit__ a été coupé.",
       "target_lowered": "La consigne du circuit __circuit__ a été abaissée.",
-      "water_over_target": "L’eau de départ était à la consigne ou au-dessus (écart __delta__ K).",
+      "water_over_target": "L’eau de départ était à la consigne ou au-dessus (écart __delta__).",
       "frequency_at_floor": "Le compresseur tournait à __hz__ Hz ; le minimum observé ce jour-là est de __min__ Hz.",
       "demand_off": "Le circuit __circuit__ n’a plus signalé de demande.",
       "room_at_target": "La pièce du circuit __circuit__ était à sa consigne.",
-      "flow_fell": "Le débit est tombé à __flow__ L/min (habituel : __usual__ L/min)."
+      "flow_fell": "Le débit est tombé à __flow__ (habituel : __usual__)."
     },
     "missing": {
       "stop_code": "CSNet Manager ne fournit aucun code d’arrêt du compresseur.",
@@ -529,9 +529,9 @@
       "outletRise": "Élévation de température retour-départ",
       "estimatedHeatKw": "Puissance thermique (estimation)",
       "waterAboveTarget": "Écart entre départ d’eau et consigne",
-      "flowMedian": "Débit d'eau, médiane",
-      "waterOut": "Température de départ d'eau",
-      "waterIn": "Température de retour d'eau",
+      "flowMedian": "Débit d’eau, médiane",
+      "waterOut": "Température de départ d’eau",
+      "waterIn": "Température de retour d’eau",
       "roomTemperature": "Température ambiante",
       "outdoor": "Température extérieure (jours entiers)",
       "startsPerHour": "Démarrages par heure de chauffage observée",
@@ -569,12 +569,12 @@
       "4": "Observation"
     },
     "origin": {
-      "MANUFACTURER_ALARM": "Alarme de l'unité",
+      "MANUFACTURER_ALARM": "Alarme de l’unité",
       "MANUFACTURER_PROTECTION": "Seuil de protection du fabricant",
       "MANUFACTURER_OPERATING_RANGE": "Plage de fonctionnement du fabricant",
-      "INSTALLER_SETTING": "Réglage de l'installateur",
-      "APPLICATION_HEURISTIC": "Règle de l'application",
-      "STATISTICAL_DEVIATION": "Écart par rapport aux valeurs habituelles de l'installation",
+      "INSTALLER_SETTING": "Réglage de l’installateur",
+      "APPLICATION_HEURISTIC": "Règle de l’application",
+      "STATISTICAL_DEVIATION": "Écart par rapport aux valeurs habituelles de l’installation",
       "DATA_QUALITY": "Qualité des données"
     },
     "confidence": {
@@ -593,66 +593,66 @@
       "recovered": "Retour à la normale",
       "stabilised": "Stabilisée",
       "quiet": "Aucune répétition depuis 7 jours",
-      "alarm_cleared": "L'unité ne signale plus l'alarme",
-      "manual": "Clôturée par l'utilisateur",
+      "alarm_cleared": "L’unité ne signale plus l’alarme",
+      "manual": "Clôturée par l’utilisateur",
       "data_loss": "Données perdues",
       "disabled": "Contrôle désactivé"
     },
     "cause": {
       "unit_silent": "Coupure de courant, Wi-Fi ou CSNet Manager indisponible",
-      "pressure_low": "Manque d'eau ou de pression dans le circuit de chauffage",
-      "pressure_drop": "Purge, soupape de sécurité, vase d'expansion ou perte d'eau : les mesures ne permettent pas de trancher",
-      "pressure_high": "Vase d'expansion ou circuit trop rempli",
+      "pressure_low": "Manque d’eau ou de pression dans le circuit de chauffage",
+      "pressure_drop": "Purge, soupape de sécurité, vase d’expansion ou perte d’eau : les mesures ne permettent pas de trancher",
+      "pressure_high": "Vase d’expansion ou circuit trop rempli",
       "circulation": "Filtre encrassé, air, vannes fermées ou pompe",
       "flow_high": "Débit au-dessus de la plage du modèle : vitesse de pompe ou bipasse",
       "no_heat": "Compresseur ou circuit frigorifique sans production de chaleur",
       "slow_heating": "Besoin supérieur à la puissance, ou un réglage",
-      "dhw_cold": "Production d'eau chaude bloquée ou gros puisage",
-      "short_cycling": "Puissance supérieure au besoin, faible volume d'eau ou débit, réglages",
-      "discharge_high": "Température d'eau élevée, batterie extérieure encrassée ou fluide",
+      "dhw_cold": "Production d’eau chaude bloquée ou gros puisage",
+      "short_cycling": "Puissance supérieure au besoin, faible volume d’eau ou débit, réglages",
+      "discharge_high": "Température d’eau élevée, batterie extérieure encrassée ou fluide",
       "refrigerant": "Manque de fluide possible (expérimental)",
       "defrost_long": "Glace, évacuation, ventilateur extérieur ou sonde",
       "defrost_frequent": "Temps humide, batterie extérieure encrassée ou sonde",
       "backup_heater": "Pompe à chaleur insuffisante ou appoint trop précoce",
-      "pressure_trend": "Perte d'eau lente ou vase d'expansion qui se dégonfle",
-      "flow_trend": "Filtre ou pot à boues qui s'encrasse, air, boues ou circuits fermés",
-      "cop_trend": "Batterie extérieure encrassée, réglages modifiés ou pièce qui s'use"
+      "pressure_trend": "Perte d’eau lente ou vase d’expansion qui se dégonfle",
+      "flow_trend": "Filtre ou pot à boues qui s’encrasse, air, boues ou circuits fermés",
+      "cop_trend": "Batterie extérieure encrassée, réglages modifiés ou pièce qui s’use"
     },
     "check": {
       "unit_silent": {
-        "1": "Vérifiez l'alimentation de la pompe à chaleur",
+        "1": "Vérifiez l’alimentation de la pompe à chaleur",
         "2": "Vérifiez le Wi-Fi du module ATW-IOT-01"
       },
       "pressure_low": {
         "1": "Relevez le manomètre du circuit",
-        "2": "Cherchez des traces d'humidité aux raccords, radiateurs et vannes",
-        "3": "Regardez l'écoulement de la soupape de sécurité"
+        "2": "Cherchez des traces d’humidité aux raccords, radiateurs et vannes",
+        "3": "Regardez l’écoulement de la soupape de sécurité"
       },
       "pressure_drop": {
         "1": "Relevez le manomètre du circuit",
-        "2": "Regardez l'écoulement de la soupape de sécurité",
-        "3": "Faites vérifier le gonflage du vase d'expansion"
+        "2": "Regardez l’écoulement de la soupape de sécurité",
+        "3": "Faites vérifier le gonflage du vase d’expansion"
       },
       "pressure_high": {
-        "1": "Faites vérifier le gonflage du vase d'expansion",
-        "2": "Regardez l'écoulement de la soupape de sécurité"
+        "1": "Faites vérifier le gonflage du vase d’expansion",
+        "2": "Regardez l’écoulement de la soupape de sécurité"
       },
       "circulation": {
         "1": "Faites nettoyer le filtre ou le pot à boues",
-        "2": "Purgez l'air du circuit",
+        "2": "Purgez l’air du circuit",
         "3": "Vérifiez que les vannes du circuit sont ouvertes"
       },
       "no_heat": {
-        "1": "Demandez à votre installateur de contrôler l'unité",
+        "1": "Demandez à votre installateur de contrôler l’unité",
         "2": "Faites vérifier les réglages de température et de régulation"
       },
       "slow_heating": {
         "1": "Faites vérifier les réglages de température et de régulation",
-        "2": "Demandez à votre installateur de contrôler l'unité"
+        "2": "Demandez à votre installateur de contrôler l’unité"
       },
       "dhw_cold": {
         "1": "Faites vérifier les réglages de température et de régulation",
-        "2": "Demandez à votre installateur de contrôler l'unité"
+        "2": "Demandez à votre installateur de contrôler l’unité"
       },
       "short_cycling": {
         "1": "Faites vérifier les réglages de température et de régulation",
@@ -660,36 +660,36 @@
       },
       "discharge_high": {
         "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
-        "2": "Demandez à votre installateur de contrôler l'unité"
+        "2": "Demandez à votre installateur de contrôler l’unité"
       },
       "refrigerant": {
         "1": "Faites contrôler le circuit par un frigoriste"
       },
       "defrost_long": {
         "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
-        "2": "Vérifiez que les condensats s'évacuent"
+        "2": "Vérifiez que les condensats s’évacuent"
       },
       "defrost_frequent": {
         "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
-        "2": "Demandez à votre installateur de contrôler l'unité"
+        "2": "Demandez à votre installateur de contrôler l’unité"
       },
       "backup_heater": {
         "1": "Faites vérifier les réglages de température et de régulation",
-        "2": "Demandez à votre installateur de contrôler l'unité"
+        "2": "Demandez à votre installateur de contrôler l’unité"
       },
       "pressure_trend": {
         "1": "Relevez le manomètre du circuit",
-        "2": "Regardez l'écoulement de la soupape de sécurité",
-        "3": "Faites vérifier le gonflage du vase d'expansion"
+        "2": "Regardez l’écoulement de la soupape de sécurité",
+        "3": "Faites vérifier le gonflage du vase d’expansion"
       },
       "flow_trend": {
         "1": "Faites nettoyer le filtre ou le pot à boues",
-        "2": "Purgez l'air du circuit",
+        "2": "Purgez l’air du circuit",
         "3": "Vérifiez que les vannes du circuit sont ouvertes"
       },
       "cop_trend": {
         "1": "Vérifiez la batterie et le ventilateur extérieurs (saleté, glace)",
-        "2": "Demandez à votre installateur de contrôler l'unité"
+        "2": "Demandez à votre installateur de contrôler l’unité"
       }
     },
     "message": {
@@ -707,18 +707,18 @@
     },
     "observed": {
       "pump_speed": "Palier de vitesse de pompe observé",
-      "heating_curve": "Changement de loi d'eau observé",
-      "app_threshold": "Seuil modifié dans l'application"
+      "heating_curve": "Changement de loi d’eau observé",
+      "app_threshold": "Seuil modifié dans l’application"
     }
   },
   "interventions": {
     "type": {
       "refill": "Appoint en eau",
-      "bleed": "Purge d'air",
-      "expansion_vessel": "Vase d'expansion",
+      "bleed": "Purge d’air",
+      "expansion_vessel": "Vase d’expansion",
       "filter_cleaning": "Nettoyage du filtre",
       "pump_speed_change": "Changement de vitesse de pompe",
-      "water_law_change": "Changement de loi d'eau",
+      "water_law_change": "Changement de loi d’eau",
       "balancing": "Équilibrage hydraulique",
       "radiator_change": "Changement de radiateur",
       "annual_maintenance": "Entretien annuel",
@@ -729,7 +729,7 @@
     },
     "error": {
       "unit": "Choisissez une pompe à chaleur.",
-      "type": "Choisissez le type d'intervention.",
+      "type": "Choisissez le type d’intervention.",
       "date": "Indiquez une date valide, non future."
     }
   },
@@ -807,12 +807,15 @@
         "period": "Période",
         "installation": "Installation",
         "model": "Modèle",
-        "power": "Puissance nominale, réfrigérant",
+        "power": "Puissance nominale, fluide frigorigène",
         "indoor": "Référence unité intérieure",
         "outdoor": "Référence unité extérieure",
         "maintenance": "Dernier entretien déclaré",
         "coverage": "Couverture des données",
-        "coverage_value": "__coverage__ des relevés attendus, données sur __days__ jour(s) sur __total__",
+        "coverage_value": {
+          "one": "__coverage__ des relevés attendus, données sur __days__ jour sur __n__",
+          "other": "__coverage__ des relevés attendus, données sur __days__ jours sur __n__"
+        },
         "typed": "__value__ (saisie d’après la plaque)",
         "to_confirm": "__value__ (à vérifier sur la plaque)"
       },
@@ -833,31 +836,52 @@
         "out_of_range": "Hors plage documentée",
         "dhw": "Température du ballon ECS",
         "starts_per_hour": "Démarrages par heure observée (chauffage)",
-        "starts_note": "__starts__ démarrages sur __hours__ h",
+        "starts_note": {
+          "one": "__n__ démarrage sur __hours__ h",
+          "other": "__n__ démarrages sur __hours__ h"
+        },
         "median_run": "Durée de marche médiane",
-        "runs_note": "__count__ marches complètes",
+        "runs_note": {
+          "one": "__n__ marche complète",
+          "other": "__n__ marches complètes"
+        },
         "outdoor": "Température extérieure moyenne"
       },
       "priority": {
         "column_item": "Priorité et constat",
         "column_facts": "Faits",
         "column_check": "Hypothèse et vérification",
-        "seen": "Signalé __count__ fois",
-        "observed": "__duration__ observées",
+        "seen": {
+          "one": "Signalé __n__ fois",
+          "other": "Signalé __n__ fois"
+        },
+        "observed": "durée observée : __duration__",
         "none": "Aucun point ne ressort de ces données. Cela ne démontre pas l’absence de défaut.",
         "caution": "L’ordre tient compte de la gravité, de la répétition, de la durée et de la fiabilité de ce qui a été relevé. Les hypothèses ne sont pas des diagnostics.",
         "pressure_below": "Pression d’eau sous le minimum documenté",
         "pressure_above": "Pression d’eau au-dessus du maximum documenté",
         "flow_below": "Débit d’eau sous la plage de fonctionnement",
-        "excursions": "__count__ passage(s) hors plage",
+        "excursions": {
+          "one": "__n__ passage hors plage",
+          "other": "__n__ passages hors plage"
+        },
         "still": "Toujours le cas au dernier relevé",
         "not_last": "Non constaté au dernier relevé",
-        "short_cycling": "__count__ période(s) de cycles courts, __starts__ démarrages",
-        "hours_concerned": "__duration__ concernées",
+        "short_cycling": {
+          "one": "__n__ période de cycles courts, __starts__ démarrages",
+          "other": "__n__ périodes de cycles courts, __starts__ démarrages"
+        },
+        "hours_concerned": "durée concernée : __duration__",
         "median_run": "marche médiane __n__ min",
         "history": "Observé sur la période",
-        "long_defrosts": "__count__ dégivrage(s) plus long(s) que d’habitude",
-        "episodes": "__count__ épisode(s)",
+        "long_defrosts": {
+          "one": "__n__ dégivrage plus long que d’habitude",
+          "other": "__n__ dégivrages plus longs que d’habitude"
+        },
+        "episodes": {
+          "one": "__n__ épisode",
+          "other": "__n__ épisodes"
+        },
         "maintenance": "Entretien annuel",
         "maintenance_overdue": "Dernier entretien déclaré le __date__, il y a plus d’un an",
         "maintenance_unknown": "Aucune date d’entretien n’est renseignée dans l’application",
@@ -868,10 +892,14 @@
         "last_reading": "Dernier relevé : __value__",
         "coverage": "Données partielles",
         "coverage_fact": "__coverage__ des relevés attendus sont disponibles",
-        "coverage_check": "Vérifier que le journal de l’application est activé et que le module reste connecté"
+        "coverage_check": "Vérifier que le journal de l’application est activé et que le module reste connecté",
+        "seen_inline": {
+          "one": "signalé __n__ fois",
+          "other": "signalé __n__ fois"
+        }
       },
       "reference": {
-        "alarm": "Description de l’alarme : __document__, p. __page__",
+        "alarm": "Réf. __document__, p. __page__",
         "document": "__value__ (__document__, p. __page__)",
         "application": "Règle de l’application, pas une limite Hitachi",
         "yearly": "Unité intérieure contrôlée au moins une fois par an (PMML0575, p. 160)",
@@ -886,11 +914,18 @@
         "alarm": "Alarme constructeur __code__",
         "other": "Autre événement",
         "undocumented": "Code non décrit dans les documents consultés",
-        "starts_per_hour": "__n__ démarrages en une heure",
+        "starts_per_hour": {
+          "one": "__value__ démarrage en une heure",
+          "other": "__value__ démarrages en une heure"
+        },
         "check_manual": "Rechercher le code dans le manuel de service",
         "cause_unknown": "Non déterminée par les données",
         "context_dhw": "pendant la production d’eau chaude",
-        "context_cooling": "en rafraîchissement"
+        "context_cooling": "en rafraîchissement",
+        "cloud_detail": "Le module IoT ne communique plus avec le serveur CSNet.",
+        "cloud_check": "Vérifier le Wi-Fi, l’accès à Internet et l’alimentation du module ATW-IOT-01.",
+        "cloud_restored": "liaison rétablie",
+        "reported": "Texte transmis par CSNet Manager : « __text__ »"
       },
       "threshold": {
         "pressure_min": "Minimum documenté __value__ (p. __page__)",
@@ -986,8 +1021,14 @@
         "period": "ensemble de la période"
       },
       "exclusion": {
-        "stale": "__count__ relevés périmés ou reportés",
-        "days": "__count__ jour(s) sans données"
+        "stale": {
+          "one": "__n__ relevé périmé ou reporté",
+          "other": "__n__ relevés périmés ou reportés"
+        },
+        "days": {
+          "one": "__n__ jour sans données",
+          "other": "__n__ jours sans données"
+        }
       },
       "window": {
         "buckets": "Dernier jour avec des données ; seules des moyennes de 15 minutes sont disponibles.",
@@ -1008,7 +1049,10 @@
         "cop": "COP sur la période",
         "backup": "Durée de l’appoint électrique",
         "reliability": "Fiabilité des chiffres",
-        "days": "__used__ jour(s) de compteurs retenus sur __total__ avec données",
+        "days": {
+          "one": "__n__ jour de compteurs retenu sur __total__ avec données",
+          "other": "__n__ jours de compteurs retenus sur __total__ avec données"
+        },
         "counters": "CSNet compte en kWh entiers : un jour isolé est imprécis",
         "none": "Aucun compteur d’énergie exploitable sur la période",
         "no_scop": "Ces chiffres ne constituent pas un SCOP réglementaire.",
@@ -1018,7 +1062,10 @@
         "month": "Mois",
         "counted": "Jours comptés",
         "rolling": "COP sur les 12 derniers mois du rapport",
-        "rolling_value": "__cop__ (__from__ – __to__, __days__ jour(s) de compteurs)"
+        "rolling_value": {
+          "one": "__cop__ (__from__ – __to__, __n__ jour de compteurs)",
+          "other": "__cop__ (__from__ – __to__, __n__ jours de compteurs)"
+        }
       },
       "table": {
         "measure": "Grandeur",
@@ -1042,16 +1089,25 @@
         "leaks": "Rechercher des traces d’eau aux raccords et organes"
       },
       "reservation": {
-        "coverage": "__coverage__ des relevés attendus sur la période, données sur __days__ jour(s)",
-        "digest_days": "__count__ jour(s) connus seulement par leur résumé enregistré et des moyennes de 15 minutes",
-        "quarter_days": "__count__ jour(s) avec des moyennes de 15 minutes seulement : ni démarrages, ni arrêts, ni durées comptés pour eux",
+        "coverage": {
+          "one": "__coverage__ des relevés attendus sur la période, données sur __n__ jour",
+          "other": "__coverage__ des relevés attendus sur la période, données sur __n__ jours"
+        },
+        "digest_days": {
+          "one": "__n__ jour connu seulement par son résumé enregistré et des moyennes de 15 minutes",
+          "other": "__n__ jours connus seulement par leur résumé enregistré et des moyennes de 15 minutes"
+        },
+        "quarter_days": {
+          "one": "__n__ jour avec des moyennes de 15 minutes seulement : ni démarrages, ni arrêts, ni durées comptés pour lui",
+          "other": "__n__ jours avec des moyennes de 15 minutes seulement : ni démarrages, ni arrêts, ni durées comptés pour eux"
+        },
         "journal_off": "Le journal minute par minute est désactivé",
         "values": "Les valeurs sont celles que transmet CSNet Manager ; les puissances électrique et calorifique sont des estimations de l’application, pas des mesures"
       },
       "hydraulic": {
         "note": "Le temps hors plage n’est compté qu’avec les limites documentées d’un modèle confirmé. Le débit est compté pompe en marche ; sa plage est documentée pour le chauffage et n’est jugée qu’après 5 minutes de chauffage établi.",
         "pressure_above": "La pression sur l’ensemble de la période est tracée au début du rapport.",
-        "partial": "Les statistiques (moyenne, médiane, temps hors plage) portent sur __judged__ des __days__ jours avec données ; les autres ne sont connus que par des résumés de 15 minutes."
+        "partial": "Les statistiques (moyenne, médiane, temps hors plage) portent sur les jours connus relevé par relevé (__judged__ sur __days__ avec données) ; les autres ne sont connus que par des résumés de 15 minutes."
       },
       "unit": {
         "count": "nombre",
@@ -1084,10 +1140,11 @@
         "no_changes": "Aucun changement de réglage observé ni déclaré sur la période.",
         "eco_unknown": "Les relevés n’indiquent pas quand le mode confort ou éco était actif : ils ne sont pas séparés.",
         "delta_by": "Delta T selon la température extérieure et la consigne d’eau (chauffage établi)",
-        "hours": "Heures"
+        "hours": "Heures",
+        "circuit": "Circuit __n__ : __curve__"
       },
       "dhw": {
-        "cycles": "Chauffes vues démarrer",
+        "cycles": "Démarrages de chauffe observés",
         "time": "Temps de production d’eau chaude",
         "boost": "Dont relance forcée (boost)",
         "reheat": "Durée médiane d’une chauffe",
@@ -1095,18 +1152,24 @@
         "heater": "Durée de la résistance du ballon"
       },
       "defrost": {
-        "summary": "__count__ dégivrage(s) observé(s), __rate__ par heure de marche du compresseur, durée médiane __median__ min.",
+        "summary": {
+          "one": "__n__ dégivrage observé, __rate__ par heure de marche du compresseur, durée médiane __median__ min.",
+          "other": "__n__ dégivrages observés, __rate__ par heure de marche du compresseur, durée médiane __median__ min."
+        },
         "count": "Dégivrages",
         "hours": "Heures de marche",
         "median": "Médiane (min)",
         "note": "Hitachi ne documente ni fréquence ni durée attendues : ces chiffres servent à comparer dans le temps.",
-        "none": "Aucun dégivrage vu démarrer sur la période.",
+        "none": "Aucun début de dégivrage observé sur la période.",
         "unknown": "Aucun relevé minute ni résumé pour compter les dégivrages.",
         "mean": "Durée moyenne",
         "longest": "La plus longue",
         "total": "Durée totale de dégivrage",
         "recovery": "Temps de récupération de la température d’eau",
-        "recovery_value": "médiane __median__ min sur __count__ dégivrage(s)"
+        "recovery_value": {
+          "one": "médiane __median__ min sur __n__ dégivrage",
+          "other": "médiane __median__ min sur __n__ dégivrages"
+        }
       },
       "refrigerant": {
         "note": "Ces températures ne mesurent pas la charge en fluide. Seul un frigoriste qualifié peut contrôler le circuit.",
@@ -1119,18 +1182,30 @@
         "value": "Valeur et seuil",
         "state": "Occurrences et état",
         "check": "Vérification proposée",
-        "more": "et __count__ autres",
+        "more": {
+          "one": "et __n__ autre",
+          "other": "et __n__ autres"
+        },
         "comment": "Commentaire",
-        "times": "__count__ fois",
-        "truncated": "__count__ autre(s) code(s) figurent dans l’export CSV des événements.",
+        "times": {
+          "one": "__n__ fois",
+          "other": "__n__ fois"
+        },
+        "truncated": {
+          "one": "__n__ autre code figure dans l’export CSV des événements.",
+          "other": "__n__ autres codes figurent dans l’export CSV des événements."
+        },
         "none": "Aucun événement ni alarme enregistré sur la période. Cela ne démontre pas l’absence de défaut."
       },
       "comparison": {
         "none": "Aucune comparaison n’a été demandée pour ce rapport.",
-        "pump_speed": "Palier de pompe __first__ % (avant) comparé au palier __second__ % (après), sur la période du rapport.",
+        "pump_speed": "Palier de pompe __first__ (avant) comparé au palier __second__ (après), sur la période du rapport.",
         "intervention": "__type__ du __date__ : avant (__before__) comparé à après (__after__), jour de l’intervention exclu.",
         "periods": "Avant : __before__. Après : __after__.",
-        "samples": "Chauffage établi dans les mêmes classes de température extérieure et de consigne d’eau : __before__ h avant, __after__ h après, __cells__ classe(s) communes.",
+        "samples": {
+          "one": "Chauffage établi dans les mêmes classes de température extérieure et de consigne d’eau : __before__ h avant, __after__ h après, __n__ classe commune.",
+          "other": "Chauffage établi dans les mêmes classes de température extérieure et de consigne d’eau : __before__ h avant, __after__ h après, __n__ classes communes."
+        },
         "insufficient": "Données comparables insuffisantes de part et d’autre : aucune conclusion possible.",
         "not_enough": "insuffisant",
         "metric": "Grandeur",
@@ -1212,7 +1287,7 @@
         "dhwOn": "Production d’eau chaude (part)",
         "alarmCode": "Code alarme",
         "calendar_minutes": "Minutes calendaires",
-        "resolved": "Résolu le"
+        "resolved": "Clos le"
       },
       "basis": {
         "minute": "chaque relevé",
@@ -1244,8 +1319,11 @@
         "days": "__n__ j"
       },
       "comment": {
-        "confidence": "(confiance : __level__)",
-        "pressure_level": "La pression d’eau est restée entre __min__ et __max__ (médiane des jours : __median__) sur __days__ jour(s) avec données.",
+        "confidence": "__sentence__ — confiance : __level__.",
+        "pressure_level": {
+          "one": "La pression d’eau est restée entre __min__ et __max__ (médiane des jours : __median__) sur __n__ jour avec données.",
+          "other": "La pression d’eau est restée entre __min__ et __max__ (médiane des jours : __median__) sur __n__ jours avec données."
+        },
         "pressure_step_up": "Le __date__, la pression médiane du jour est montée de __before__ à __after__.",
         "pressure_step_down": "Le __date__, la pression médiane du jour est descendue de __before__ à __after__.",
         "intervention_near": "Une intervention est déclarée à ce moment : __type__ (__date__).",
@@ -1253,20 +1331,35 @@
         "pressure_fall_cause": "Les données ne permettent pas de déterminer la cause. À vérifier sur place.",
         "pressure_drift": "La médiane des 7 premiers jours était de __first__ et celle des 7 derniers de __last__ (sans correction de la température d’eau).",
         "pressure_temperature": "Au cours d’une même journée, la pression a suivi la température de retour d’eau (corrélation __r__). Cela ne dit rien d’une perte d’eau sur une plus longue durée.",
-        "range_out": "__duration__ observées hors de la plage documentée __range__ (__share__ du temps jugé).",
+        "range_out": "Durée observée hors de la plage documentée __range__ : __duration__ (__share__ du temps jugé).",
         "range_in": "Aucun relevé hors de la plage documentée __range__ n’a été observé.",
-        "flow_steps": "Le débit médian était de __lowFlow__ au palier de pompe __low__ % et de __highFlow__ au palier __high__ %.",
+        "flow_steps": "Le débit médian était de __lowFlow__ au palier de pompe __low__ et de __highFlow__ au palier __high__.",
         "flow_median": "Débit d’eau médian, pompe en marche : __flow__.",
-        "starts": "Le compresseur a démarré __starts__ fois sur __hours__ h de chauffage observées, soit __rate__ par heure.",
-        "short_cycling": "__count__ période(s) de marches courtes répétées ont été comptées (règle de l’application, pas une limite Hitachi).",
-        "cop": "COP de __cop__ sur __days__ jour(s) de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité.",
-        "energy_excluded": "__count__ jour(s) de compteurs ont été écartés (incohérents ou absents).",
-        "alarms": "__count__ alarme(s) constructeur active(s) à la fin de la période.",
+        "starts": {
+          "one": "Le compresseur a démarré __n__ fois sur __hours__ h de chauffage observées, soit __rate__ par heure.",
+          "other": "Le compresseur a démarré __n__ fois sur __hours__ h de chauffage observées, soit __rate__ par heure."
+        },
+        "short_cycling": {
+          "one": "__n__ période de marches courtes répétées a été comptée (règle de l’application, pas une limite Hitachi).",
+          "other": "__n__ périodes de marches courtes répétées ont été comptées (règle de l’application, pas une limite Hitachi)."
+        },
+        "cop": {
+          "one": "COP de __cop__ sur __n__ jour de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité.",
+          "other": "COP de __cop__ sur __n__ jours de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité."
+        },
+        "energy_excluded": {
+          "one": "__n__ jour de compteurs a été écarté (incohérent ou absent).",
+          "other": "__n__ jours de compteurs ont été écartés (incohérents ou absents)."
+        },
+        "alarms": {
+          "one": "__n__ alarme constructeur active à la fin de la période.",
+          "other": "__n__ alarmes constructeur actives à la fin de la période."
+        },
         "no_alarm": "Aucune alarme constructeur active dans les données à la fin de la période ; cela ne démontre pas l’absence de défaut.",
         "no_data": "Aucun relevé sur cette période : rien ne peut être dit de l’installation.",
         "coverage_partial": "Seuls __coverage__ des relevés attendus sont présents : les chiffres décrivent ce qui a été observé, pas toute la période.",
         "flow_dhw": "Pendant la production d’eau chaude, le débit médian était de __flow__ : la plage de débit du chauffage ne s’y applique pas, il n’est donc pas jugé.",
-        "range_in_partial": "Sur les __judged__ jours (sur __days__) jugés relevé par relevé, aucun relevé hors de la plage documentée __range__ ; les autres jours ne sont connus que par des résumés de 15 minutes.",
+        "range_in_partial": "Aucun relevé hors de la plage documentée __range__ sur les jours jugés relevé par relevé (__judged__ sur __days__) ; les autres jours ne sont connus que par des résumés de 15 minutes.",
         "range_out_summaries": "Dans les résumés de 15 minutes des jours anciens, la pression est restée hors de la plage documentée __range__ sur des quarts d’heure entiers, soit __duration__ au total."
       },
       "stats": {
@@ -1274,14 +1367,23 @@
         "run": "Marche complète (min)",
         "stop": "Arrêt (min)",
         "complete": "Cycles complets",
-        "complete_value": "__count__ (__cut__ interrompus par des données manquantes)",
+        "complete_value": {
+          "one": "__n__ (__cut__ interrompus par des données manquantes)",
+          "other": "__n__ (__cut__ interrompus par des données manquantes)"
+        },
         "observed": "Temps de chauffage observé",
         "running": "Durée totale de marche",
         "stopped": "Durée totale d’arrêt",
         "per_hour": "Démarrages par heure de chauffage observée",
         "per_running_hour": "Démarrages par heure de marche du compresseur",
-        "rate": "__rate__ (__starts__ démarrages sur __hours__ h)",
-        "share": "__share__ (__count__ sur __total__ cycles complets)",
+        "rate": {
+          "one": "__rate__ (__n__ démarrage sur __hours__ h)",
+          "other": "__rate__ (__n__ démarrages sur __hours__ h)"
+        },
+        "share": {
+          "one": "__share__ (__count__ sur __n__ cycle complet)",
+          "other": "__share__ (__count__ sur __n__ cycles complets)"
+        },
         "duty": "Taux de fonctionnement sur le temps de chauffage observé",
         "very_short": "Cycles très courts (moins de 5 min)",
         "under5": "Cycles de moins de 5 min",
@@ -1308,7 +1410,7 @@
         "check": "Vérifications proposées",
         "source": "Nature de la règle",
         "reference": "Référence",
-        "resolution": "Résolution",
+        "resolution": "Motif de clôture",
         "interventions": "Interventions liées",
         "comment": "Commentaire"
       },
@@ -1317,6 +1419,95 @@
         "quarter": "moyenne de 15 minutes",
         "hour": "moyenne horaire",
         "day": "totaux du jour seulement"
+      },
+      "class": {
+        "from": "__value__ et plus"
+      },
+      "bins": {
+        "under": "< __n__ min",
+        "range": "__from__–__to__ min",
+        "over": "__n__ min et plus"
+      },
+      "change": "de __from__ à __to__",
+      "file": {
+        "prefix": "Maintenance",
+        "generic": "Generique",
+        "events": "evenements",
+        "data": "donnees"
+      },
+      "action": {
+        "unit_silent": {
+          "1": "Vérifier l’alimentation de la pompe à chaleur",
+          "2": "Vérifier le Wi-Fi du module ATW-IOT-01"
+        },
+        "pressure_low": {
+          "1": "Relever le manomètre du circuit",
+          "2": "Rechercher des traces d’humidité aux raccords, radiateurs et vannes",
+          "3": "Contrôler l’écoulement de la soupape de sécurité"
+        },
+        "pressure_drop": {
+          "1": "Relever le manomètre du circuit",
+          "2": "Contrôler l’écoulement de la soupape de sécurité",
+          "3": "Contrôler le prégonflage du vase d’expansion"
+        },
+        "pressure_high": {
+          "1": "Contrôler le prégonflage du vase d’expansion",
+          "2": "Contrôler l’écoulement de la soupape de sécurité"
+        },
+        "circulation": {
+          "1": "Nettoyer le filtre ou le pot à boues",
+          "2": "Purger l’air du circuit",
+          "3": "Vérifier que les vannes du circuit sont ouvertes"
+        },
+        "no_heat": {
+          "1": "Contrôler l’unité",
+          "2": "Vérifier les réglages de température et de régulation"
+        },
+        "slow_heating": {
+          "1": "Vérifier les réglages de température et de régulation",
+          "2": "Contrôler l’unité"
+        },
+        "dhw_cold": {
+          "1": "Vérifier les réglages de température et de régulation",
+          "2": "Contrôler l’unité"
+        },
+        "short_cycling": {
+          "1": "Vérifier les réglages de température et de régulation",
+          "2": "Vérifier que les vannes du circuit sont ouvertes"
+        },
+        "discharge_high": {
+          "1": "Vérifier la batterie et le ventilateur extérieurs (saleté, glace)",
+          "2": "Contrôler l’unité"
+        },
+        "refrigerant": {
+          "1": "Faire contrôler le circuit par un frigoriste"
+        },
+        "defrost_long": {
+          "1": "Vérifier la batterie et le ventilateur extérieurs (saleté, glace)",
+          "2": "Vérifier que les condensats s’évacuent"
+        },
+        "defrost_frequent": {
+          "1": "Vérifier la batterie et le ventilateur extérieurs (saleté, glace)",
+          "2": "Contrôler l’unité"
+        },
+        "backup_heater": {
+          "1": "Vérifier les réglages de température et de régulation",
+          "2": "Contrôler l’unité"
+        },
+        "pressure_trend": {
+          "1": "Relever le manomètre du circuit",
+          "2": "Contrôler l’écoulement de la soupape de sécurité",
+          "3": "Contrôler le prégonflage du vase d’expansion"
+        },
+        "flow_trend": {
+          "1": "Nettoyer le filtre ou le pot à boues",
+          "2": "Purger l’air du circuit",
+          "3": "Vérifier que les vannes du circuit sont ouvertes"
+        },
+        "cop_trend": {
+          "1": "Vérifier la batterie et le ventilateur extérieurs (saleté, glace)",
+          "2": "Contrôler l’unité"
+        }
       }
     }
   },

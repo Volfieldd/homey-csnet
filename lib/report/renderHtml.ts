@@ -7,6 +7,7 @@ import { ITEM_FIELDS, THEME } from './model.js';
 import type {
   Block, Item, ReportModel, StateLevel,
 } from './model.js';
+import { columnWidths } from './renderPdf.js';
 
 /** Width of a chart in its own units: that of the PDF, so both read alike. */
 const CHART_WIDTH = 515;
@@ -118,9 +119,10 @@ function block(entry: Block, model: ReportModel): string {
     case 'items':
       return entry.items.map((one) => item(one, model)).join('');
     case 'table': {
-      const total = entry.columns.reduce((sum, column) => sum + column.width, 0);
+      const widths = columnWidths(entry);
+      const total = widths.reduce((sum, width) => sum + width, 0);
       const align = (i: number) => ` style="text-align:${{ left: 'left', right: 'right', center: 'center' }[entry.columns[i]!.align ?? 'left']}"`;
-      const columns = entry.columns.map((column) => `<col style="width:${Math.round((column.width / total) * 10000) / 100}%">`).join('');
+      const columns = widths.map((width) => `<col style="width:${Math.round((width / total) * 10000) / 100}%">`).join('');
       const head = entry.columns.map((column, i) => `<th${align(i)}>${e(column.label)}</th>`).join('');
       const rows = entry.rows.map((row) => `<tr>${entry.columns.map((_, i) => `<td${align(i)}>${e(row[i] ?? labels.unknown)}</td>`).join('')}</tr>`);
       return `<table><colgroup>${columns}</colgroup><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table>`;

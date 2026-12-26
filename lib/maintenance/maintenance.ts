@@ -9,7 +9,7 @@ import { estimateSize, resolveRetention, type Retention } from '../history/reten
 import type { HistoryStore } from '../history/store.js';
 import type { Journal, JournalRow } from '../journal.js';
 import {
-  parseUnitProfile, profileById, PROFILES, suggestProfile,
+  parseUnitProfile, profileById, profileName, PROFILES, suggestProfile,
 } from '../manufacturer/profiles.js';
 import type { UnitProfile } from '../manufacturer/types.js';
 import { isOpen } from '../monitoring/events.js';
@@ -24,6 +24,8 @@ import { digestJournalDays } from './digests.js';
 import {
   readFormat, readId, readPeriod, readReportRequest, readUnit, record, type InputContext,
 } from './input.js';
+import { decimalOf, formatFor } from '../report/comments.js';
+import { curveWords } from '../report/curves.js';
 import { eventDetails } from '../report/eventView.js';
 import { createSources } from './sources.js';
 import { eventTitle, type Translate } from './texts.js';
@@ -255,6 +257,7 @@ export class Maintenance {
   async state(): Promise<MaintenanceState> {
     const { t } = this.host;
     const units = this.host.units();
+    const decimal = decimalOf(this.host.language());
     const { retention } = this;
     const estimate = estimateSize(retention, Math.max(1, units.length), this.host.pollIntervalMs());
     const usage = await this.history.usage();
@@ -263,13 +266,13 @@ export class Maintenance {
         const guess = suggestProfile(unit);
         const profile = profileById(guess.profileId);
         let suggestion = null;
-        if (profile) suggestion = { profileId: profile.id, label: t('maintenance.suggestion.probable', { name: profile.name }) };
+        if (profile) suggestion = { profileId: profile.id, label: t('maintenance.suggestion.probable', { name: profileName(profile, decimal) }) };
         else if (guess.series) suggestion = { profileId: null, label: t('maintenance.suggestion.series', { series: guess.series }) };
         return {
           id: unit.id, name: unit.name, profile: this.data.profileOf(unit.id), suggestion,
         };
       }),
-      profiles: PROFILES.map(({ id, name, generic }) => ({ id, name: generic ? t('manufacturer.profile.generic') : name })),
+      profiles: PROFILES.map((item) => ({ id: item.id, name: item.generic ? t('manufacturer.profile.generic') : profileName(item, decimal) })),
       journalEnabled: this.journalEnabled,
       retention: { journalDays: retention.journalDays, historyDays: retention.quarterDays },
       storage: {
@@ -382,13 +385,18 @@ export class Maintenance {
   changes(query: unknown): ChangeView[] {
     const unit = readUnit(record(query).unit, this.input());
     const { t } = this.host;
+    const format = formatFor(this.host.language(), this.host.timeZone(), this.host.displayUnits(), t);
     return this.data.observedChanges(unit).map(({
       time, kind, key, from, to,
-    }) => ({
-      time,
-      kind,
-      text: `${t(`monitoring.observed.${kind}`)}${kind === 'app_threshold' && key ? ` (${key})` : ''}${t('report.render.colon')}${from} → ${to}`,
-    })).sort((a, b) => b.time - a.time);
+    }) => {
+      const show = (value: string | number) => {
+        if (kind === 'heating_curve') return curveWords(format, String(value), key);
+        const number = format.number(Number(value), 2);
+        return kind === 'pump_speed' ? format.percentOf(number) : number;
+      };
+      const name = `${t(`monitoring.observed.${kind}`)}${kind === 'app_threshold' && key ? ` (${key})` : ''}`;
+      return { time, kind, text: `${name}${t('report.render.colon')}${format.tr('change', { from: show(from), to: show(to) })}` };
+    }).sort((a, b) => b.time - a.time);
   }
 
   interventions(query: unknown): Intervention[] {

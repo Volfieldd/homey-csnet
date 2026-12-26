@@ -21,29 +21,42 @@ import type { ReportSources } from './request.js';
 export interface EventWords {
   format: Format;
   limits: Limits;
+  /** The words for the technician, in the report; else those that speak to the user. */
+  technician?: boolean;
 }
 
+/** A lost connection with CSNet, recorded like an alarm but none of the unit's. */
+export const cloudLost = (event: MonitoringEvent): boolean => event.origin === 'DATA_QUALITY' && event.code.startsWith('alarm:');
+
+/** A unit alarm with a code of its own. */
+export const unitAlarm = (event: MonitoringEvent): boolean => event.code.startsWith('alarm:') && !cloudLost(event);
+
 export function eventTitle({ format }: EventWords, event: MonitoringEvent): string {
-  if (event.code.startsWith('alarm:')) {
-    if (event.origin === 'DATA_QUALITY') return format.tr('event.cloud_lost');
-    return format.tr('event.alarm', { code: displayCode(event.nativeCode) });
-  }
+  if (cloudLost(event)) return format.tr('event.cloud_lost');
+  if (event.code.startsWith('alarm:')) return format.tr('event.alarm', { code: displayCode(event.nativeCode) });
   return (HEALTH_CHECKS as readonly string[]).includes(event.code) ? format.t(`health.${event.code}.title`) : format.tr('event.other');
 }
 
-export function catalogued({ format }: EventWords, code: number | null) {
-  const entry = code === null ? null : alarmEntry(code);
+export function catalogued({ format }: EventWords, code: number | null, unitModel?: unknown) {
+  const entry = alarmEntry(code, typeof unitModel === 'number' ? unitModel : null);
   return entry ? { entry, text: alarmText(entry, format.language) } : null;
 }
 
+const knownAlarm = (context: EventWords, event: MonitoringEvent) => catalogued(context, event.nativeCode, event.context.unitModel);
+
+/**
+ * What an alarm means, from the manufacturer's documents. Without them, what CSNet Manager
+ * said, quoted, and only in a language the app speaks: it comes in the account's.
+ */
+export function alarmMeaning({ format }: EventWords, meaning: string | undefined, reported: unknown): string {
+  if (meaning) return meaning;
+  const text = format.native ? sanitizeText(reported, 200) : null;
+  return text ? format.tr('event.reported', { text }) : format.tr('event.undocumented');
+}
+
 export function eventDescription(context: EventWords, event: MonitoringEvent): string {
-  const { format } = context;
-  if (event.code.startsWith('alarm:')) {
-    const reported = sanitizeText(event.context.description, 200);
-    const known = catalogued(context, event.nativeCode);
-    const parts = [reported, known && known.text.meaning !== reported ? known.text.meaning : null].filter(Boolean);
-    return parts.length > 0 ? parts.join(' — ') : format.tr('event.undocumented');
-  }
+  if (cloudLost(event)) return context.format.tr('event.cloud_detail');
+  if (event.code.startsWith('alarm:')) return alarmMeaning(context, knownAlarm(context, event)?.text.meaning, event.context.description);
   return eventTitle(context, event);
 }
 
@@ -75,7 +88,7 @@ function measure({ format }: EventWords, event: MonitoringEvent, value: number |
   if (value === null || event.code.startsWith('alarm:')) return null;
   const quantity = measureQuantity(event.code as HealthCheck, event.variant);
   if (quantity === null) return format.number(value, 2);
-  if (quantity === 'starts') return format.tr('event.starts_per_hour', { n: format.number(value) });
+  if (quantity === 'starts') return format.tn('event.starts_per_hour', value, { value: format.number(value) });
   if (quantity === 'minutes') return format.duration(value * MINUTE);
   if (quantity === 'count') return format.number(value, 0);
   return format.value(value, quantity);
@@ -89,8 +102,7 @@ export const eventMedianValue = (context: EventWords, event: MonitoringEvent): s
 export function eventReference(context: EventWords, event: MonitoringEvent): string {
   const { format, limits } = context;
   if (event.code.startsWith('alarm:')) {
-    const known = catalogued(context, event.nativeCode);
-    const source = known?.entry.sources[0];
+    const source = knownAlarm(context, event)?.entry.sources[0];
     return source
       ? format.tr('reference.alarm', { document: source.document, page: source.page })
       : format.t(`monitoring.origin.${event.origin}`);
@@ -98,23 +110,40 @@ export function eventReference(context: EventWords, event: MonitoringEvent): str
   const reference = event.reference === null ? null : referenceById(event.reference);
   // a model's own figure is only given once the model is confirmed
   if (reference?.document && reference.value !== null && (reference.models.length === 0 || !limits.profile.generic)) {
+    const value = format.number(reference.value, 2);
     return format.tr('reference.document', {
-      value: `${format.number(reference.value, 2)} ${reference.unit ?? ''}`.trim(), document: reference.document, page: reference.page ?? '–',
+      value: reference.unit === '%' ? format.percentOf(value) : `${value} ${reference.unit ?? ''}`.trim(),
+      document: reference.document,
+      page: reference.page ?? '–',
     });
   }
   return format.t(`monitoring.origin.${event.origin}`);
 }
 
-export function eventChecks(context: EventWords, event: MonitoringEvent): string {
-  if (event.code.startsWith('alarm:')) {
-    return catalogued(context, event.nativeCode)?.text.checks ?? context.format.tr('event.check_manual');
-  }
-  return event.checks.map((key) => context.format.t(key)).join('. ');
+/** One thing to check, of the keys an event records. */
+export function checkText({ format, technician }: EventWords, key: string): string {
+  const action = technician ? /^monitoring\.check\.(\w+\.\d+)$/.exec(key) : null;
+  return action ? format.tr(`action.${action[1]}`) : format.t(key);
 }
 
-export function eventState({ format }: EventWords, event: MonitoringEvent): string {
-  const state = format.t(`monitoring.state.${event.state}`);
-  return event.resolution ? `${state} (${format.t(`monitoring.resolution.${event.resolution}`)})` : state;
+export function eventChecks(context: EventWords, event: MonitoringEvent): string {
+  if (cloudLost(event)) return context.format.tr('event.cloud_check');
+  if (event.code.startsWith('alarm:')) {
+    return knownAlarm(context, event)?.text.checks ?? context.format.tr('event.check_manual');
+  }
+  return event.checks.map((key) => checkText(context, key)).join('. ');
+}
+
+/** How a record was closed; a lost connection that came back says so. */
+export function resolutionText({ format }: EventWords, event: MonitoringEvent): string | null {
+  if (!event.resolution) return null;
+  return cloudLost(event) ? format.tr('event.cloud_restored') : format.t(`monitoring.resolution.${event.resolution}`);
+}
+
+export function eventState(context: EventWords, event: MonitoringEvent): string {
+  const state = context.format.t(`monitoring.state.${event.state}`);
+  const resolution = resolutionText(context, event);
+  return resolution ? `${state} (${resolution})` : state;
 }
 
 export function eventCause({ format }: EventWords, event: MonitoringEvent): string {
@@ -133,8 +162,8 @@ export function eventContextText({ format }: EventWords, event: MonitoringEvent)
     part(format.tr('series.outdoor'), format.value(number('outdoor'), 'temperature')),
     part(format.tr('series.pressure'), format.value(number('pressure'), 'pressure')),
     part(format.tr('series.flow'), format.value(number('flow'), 'flow')),
-    part(format.tr('series.pumpSpeed'), speed === null ? null : `${format.number(speed, 0)} %`),
-    part(format.tr('series.compressorHz'), hz === null ? null : `${format.number(hz, 0)} Hz`),
+    part(format.tr('series.pumpSpeed'), speed === null ? null : format.percentOf(format.number(speed, 0))),
+    part(format.tr('series.compressorHz'), hz === null ? null : `${format.number(hz, 0)}\u00a0Hz`),
     context.dhw === true ? format.tr('event.context_dhw') : null,
     context.cooling === true ? format.tr('event.context_cooling') : null,
   ].filter(Boolean);
@@ -164,15 +193,15 @@ export function eventDetails(event: MonitoringEvent, sources: DetailSources): Ke
   const format = formatFor(sources.language, sources.timeZone, sources.units, (key, values) => sources.t(key, values));
   const context: EventWords = { format, limits: limitsOf({ unitProfile: sources.unitProfile } as ReportSources) };
   const { observedMs, calendarMs } = eventDurations(event);
-  const resolved = event.resolvedAt !== null && event.resolution
-    ? `${format.dateTime(event.resolvedAt)} — ${format.t(`monitoring.resolution.${event.resolution}`)}` : null;
+  const resolution = resolutionText(context, event);
+  const resolved = event.resolvedAt !== null && resolution ? `${format.dateTime(event.resolvedAt)} — ${resolution}` : null;
   const linked = linkedInterventions(context, event, sources.interventions);
   const lines: [string, string | null][] = [
     ['first', format.dateTime(event.firstSeen)],
     ['last', format.dateTime(event.lastSeen)],
     ['duration', format.duration(observedMs)],
     ['calendar', format.duration(calendarMs)],
-    ['occurrences', String(event.occurrences)],
+    ['occurrences', format.number(event.occurrences, 0)],
     ['value', eventValue(context, event)],
     ['median', eventMedianValue(context, event)],
     ['context', eventContextText(context, event)],

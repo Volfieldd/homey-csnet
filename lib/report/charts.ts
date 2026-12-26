@@ -3,6 +3,7 @@
  * written as SVG for the HTML. A line is never drawn across a hole, an unknown bar is
  * never a zero, and series differ by dash, marker or pattern, not by colour alone.
  */
+import { localeOf, localNumber, percentSign } from './comments.js';
 import { splitSegments, thinSegment } from './decimate.js';
 import { textWidth, wrapText } from './fonts.js';
 import { THEME } from './model.js';
@@ -172,7 +173,7 @@ const TIME_STEPS: readonly ['hour' | 'day' | 'month', number, number][] = [
 ];
 
 /** Ticks of a time axis, on round hours, days or months of the reader's time zone. */
-export function timeTicks(from: number, to: number, maxTicks: number, timeZone: string): Tick[] {
+export function timeTicks(from: number, to: number, maxTicks: number, timeZone: string, language = 'en'): Tick[] {
   const options: Intl.DateTimeFormatOptions = {
     hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
   };
@@ -192,6 +193,9 @@ export function timeTicks(from: number, to: number, maxTicks: number, timeZone: 
   };
   const instant = (wall: number) => wall - offset(wall - offset(wall));
   const two = (value: number) => String(value).padStart(2, '0');
+  // the wall time read as UTC, to be written as the language writes a day or a month
+  const days = new Intl.DateTimeFormat(localeOf(language), { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+  const months = new Intl.DateTimeFormat(localeOf(language), { month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
   const [unit, n] = TIME_STEPS.find(([, , ms]) => (to - from) / ms <= Math.max(2, maxTicks)) ?? TIME_STEPS[TIME_STEPS.length - 1]!;
   const start = local(from);
@@ -207,8 +211,9 @@ export function timeTicks(from: number, to: number, maxTicks: number, timeZone: 
     if (at < from || at <= last) continue;
     last = at;
     const p = local(at);
-    let label = `${two(p.day)}/${two(p.month)}`;
-    if (unit === 'month') label = `${two(p.month)}/${p.year}`;
+    const civil = Date.UTC(p.year, p.month - 1, p.day);
+    let label = days.format(civil);
+    if (unit === 'month') label = months.format(civil);
     else if (unit === 'hour' && p.hour !== 0) label = `${two(p.hour)}:${two(p.minute)}`;
     ticks.push({ at, label });
   }
@@ -367,7 +372,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     if (axis.kind === 'time') {
       ({ from, to } = axis);
       if (!(to > from)) to = from + 1;
-      xTicks = timeTicks(from, to, Math.floor(plotW / 48), format.timeZone);
+      xTicks = timeTicks(from, to, Math.floor(plotW / 48), format.timeZone, format.language);
     } else {
       const xs = spec.series.flatMap((series) => series.points.map((point) => point[0])).filter(Number.isFinite);
       const scale = linearScale(...extent(xs), { min: axis.from, max: axis.to }, format.decimal, narrow ? 5 : 8);
@@ -585,7 +590,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
   /* Instants: a numbered flag above the plot, named in the legend. */
   let flagEnd = Math.max(left - 1, spec.unit ? textWidth(spec.unit, 7.5) + 2 : 0);
   const numbers = new Map<string, number>();
-  for (const marker of markers.filter((item) => item.at >= domain[0] && item.at <= domain[1])) {
+  const flags = markers.filter((item) => item.at >= domain[0] && item.at <= domain[1]).map((marker) => {
     const name = (narrow ? marker.short : undefined) ?? marker.label;
     // the same instant named twice keeps one number and one entry
     const known = numbers.get(marker.label);
@@ -593,6 +598,21 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     numbers.set(marker.label, Number(number));
     const at = px(marker.at);
     const w = textWidth(number, 7.5, true) + 5;
+    const x = Math.max(flagEnd + 1, at - w / 2);
+    flagEnd = x + w;
+    return {
+      marker, name, known, number, at, w, x,
+    };
+  });
+  // flags crowded at the end move left: none passes the plot, into the chart beside
+  let limit = right;
+  for (let i = flags.length - 1; i >= 0; i -= 1) {
+    flags[i]!.x = Math.min(flags[i]!.x, limit - flags[i]!.w);
+    limit = flags[i]!.x - 1;
+  }
+  for (const {
+    marker, name, known, number, at, w, x,
+  } of flags) {
     const flag = (x: number, y: number): Shape[] => [
       {
         type: 'rect', x, y, w, h: 10, fill: THEME.navy,
@@ -601,8 +621,6 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
         type: 'text', x: x + w / 2, y: y + 7.7, text: number, size: 7.5, bold: true, colour: THEME.white, anchor: 'middle',
       },
     ];
-    const x = Math.max(flagEnd + 1, Math.min(right - w, at - w / 2));
-    flagEnd = x + w;
     shapes.push(segmentLine(at, top, at, bottom, THEME.navy, 0.9, [2.5, 2]));
     shapes.push(...flag(x, top - 11.5));
     if (known === undefined) legend.set(`${number} ${marker.label}`, { label: name, swatch: (lx, ly) => flag(lx + 10 - w / 2, ly - 1) });
@@ -654,10 +672,10 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     fact(labels.source, meta.source),
     fact(labels.period, meta.period),
     fact(labels.resolution, meta.resolution),
-    fact(labels.points, String(meta.points)),
+    fact(labels.points, localNumber(format.language ?? 'en', meta.points, 0)),
     // Rounded down: a coverage is never overstated.
     fact(labels.coverage, meta.coverage === null ? labels.unknown
-      : `${Math.floor(meta.coverage * 100 + 1e-9)}\u00a0%${meta.rating ? ` (${meta.rating})` : ''}`),
+      : `${Math.floor(meta.coverage * 100 + 1e-9)}${percentSign(format.language ?? 'en')}${meta.rating ? ` (${meta.rating})` : ''}`),
     fact(labels.exclusions, meta.exclusions.length > 0 ? meta.exclusions.join('; ') : labels.none),
   ].join('  ·  ');
   return [

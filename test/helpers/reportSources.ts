@@ -25,6 +25,36 @@ export const TIME_ZONE = 'Europe/Paris';
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
 
+/** What the made up user and CSNet Manager write, in the language of the Homey. */
+const STORY = {
+  fr: {
+    flow: 'Test : débit d’eau insuffisant',
+    alarm: (code: number) => `Alarme de test ${code}`,
+    refill: 'Appoint d’eau (donnée de test)',
+    filter: 'Filtre nettoyé — élément déposé, rincé à l’eau claire (donnée de test)',
+  },
+  en: {
+    flow: 'Test: water flow too low',
+    alarm: (code: number) => `Test alarm ${code}`,
+    refill: 'Water topped up (test data)',
+    filter: 'Filter cleaned — element removed, rinsed with clean water (test data)',
+  },
+  nl: {
+    flow: 'Test: te weinig waterdebiet',
+    alarm: (code: number) => `Testalarm ${code}`,
+    refill: 'Water bijgevuld (testgegevens)',
+    filter: 'Filter gereinigd — element uitgenomen en met schoon water gespoeld (testgegevens)',
+  },
+  de: {
+    flow: 'Test: Wasserdurchfluss zu gering',
+    alarm: (code: number) => `Testalarm ${code}`,
+    refill: 'Wasser nachgefüllt (Testdaten)',
+    filter: 'Filter gereinigt — Einsatz ausgebaut und mit klarem Wasser gespült (Testdaten)',
+  },
+};
+
+const storyOf = (language = 'fr') => STORY[language as keyof typeof STORY] ?? STORY.en;
+
 /** The day `count` days after this one. */
 export const plusDays = (day: string, count: number): string => daysBefore(day, -count);
 
@@ -85,7 +115,7 @@ function dayNumber(day: string): number {
 }
 
 /** The rows of one local day, a reading a minute, with a hole and a few stale readings. */
-export function syntheticRows(day: string, options: Pick<SyntheticOptions, 'from' | 'settingsChanges' | 'unit'>): JournalRow[] {
+export function syntheticRows(day: string, options: Pick<SyntheticOptions, 'from' | 'settingsChanges' | 'unit' | 'language'>): JournalRow[] {
   const index = dayNumber(day) - dayNumber(options.from);
   const next = random(dayNumber(day));
   const unit = options.unit ?? UNIT;
@@ -184,7 +214,7 @@ export function syntheticRows(day: string, options: Pick<SyntheticOptions, 'from
       dhw_target: 52,
       dhw_boost: false,
       alarm_code: alarm,
-      alarm_text: alarm ? 'Test : débit d’eau insuffisant' : null,
+      alarm_text: alarm ? storyOf(options.language).flow : null,
       water_pressure_bar: pressure,
       discharge_temperature: running ? Math.round(55 + hz * 0.4) : Math.round(outdoor + 8),
       evaporator_temperature: Math.round(outdoor - (running ? 6 : 0)),
@@ -250,13 +280,13 @@ function story(options: SyntheticOptions): { events: MonitoringEvent[]; interven
     const at = (minute: number) => dayStart(day) + minute * MINUTE_MS;
     if (index % 41 === 33) {
       for (let minute = 540; minute < 565; minute += 1) {
-        store = applyAlarm(store, unit, at(minute), 70, { description: 'Test : débit d’eau insuffisant' }).store;
+        store = applyAlarm(store, unit, at(minute), 70, { description: storyOf(options.language).flow }).store;
       }
       store = applyAlarm(store, unit, at(566), 0).store;
     }
     if (index % REFILL_EVERY === 0 && index > 0) {
       add(index, {
-        type: 'refill', description: 'Appoint d’eau (donnée de test)', oldValue: '1,4 bar', newValue: '1,85 bar',
+        type: 'refill', description: storyOf(options.language).refill, oldValue: '1,4 bar', newValue: '1,85 bar',
       });
     }
     if (index % 29 === 11) {
@@ -276,7 +306,7 @@ function story(options: SyntheticOptions): { events: MonitoringEvent[]; interven
       }
     }
   }
-  if (days > 20) add(19, { type: 'filter_cleaning', description: 'Filtre nettoyé — élément déposé, rincé à l’eau claire (donnée de test)' });
+  if (days > 20) add(19, { type: 'filter_cleaning', description: storyOf(options.language).filter });
   if (days > 40 && options.settingsChanges) {
     add(20, { type: 'pump_speed_change', oldValue: '55 %', newValue: '70 %' });
     add(40, { type: 'water_law_change', oldValue: 'eco 2', newValue: 'eco 3' });
@@ -285,7 +315,7 @@ function story(options: SyntheticOptions): { events: MonitoringEvent[]; interven
   for (let i = 0; i < many; i += 1) {
     const day = plusDays(options.from, i % days);
     const code = [2, 8, 12, 16, 23, 40, 41, 73, 74, 75, 76, 83, 84, 204][i % 14]! + 0;
-    store = applyAlarm(store, unit, dayStart(day) + (600 + i) * MINUTE_MS, code, { description: `Alarme de test ${code}` }).store;
+    store = applyAlarm(store, unit, dayStart(day) + (600 + i) * MINUTE_MS, code, { description: storyOf(options.language).alarm(code) }).store;
     store = applyAlarm(store, unit, dayStart(day) + (603 + i) * MINUTE_MS, 0).store;
   }
   return { events: store.events, interventions };

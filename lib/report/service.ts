@@ -29,6 +29,8 @@ interface Files {
   html: string;
   eventsCsv: string;
   dataCsv: string;
+  /** What ends the name of each export, in the reader's language. */
+  suffixes: { events: string; data: string };
 }
 
 interface Job {
@@ -181,7 +183,12 @@ export function createReportService(sourcesFor: (unit: number) => ReportSources)
       const html = renderHtml(built.model);
       await check();
       job.files = {
-        basename: built.basename, pdf, html, eventsCsv: built.eventsCsv, dataCsv: built.dataCsv,
+        basename: built.basename,
+        pdf,
+        html,
+        eventsCsv: built.eventsCsv,
+        dataCsv: built.dataCsv,
+        suffixes: { events: sources.t('report.doc.file.events'), data: sources.t('report.doc.file.data') },
       };
       job.progress = 1;
       end(id, job, 'done');
@@ -278,8 +285,8 @@ export function createReportService(sourcesFor: (unit: number) => ReportSources)
       const kinds: Record<FileFormat, [string, string, () => Uint8Array | string]> = {
         pdf: ['.pdf', 'application/pdf', () => files.pdf],
         html: ['.html', 'text/html', () => files.html],
-        events_csv: ['_events.csv', 'text/csv', () => files.eventsCsv],
-        data_csv: ['_data.csv', 'text/csv', () => files.dataCsv],
+        events_csv: [`_${files.suffixes.events}.csv`, 'text/csv', () => files.eventsCsv],
+        data_csv: [`_${files.suffixes.data}.csv`, 'text/csv', () => files.dataCsv],
       };
       const kind = Object.hasOwn(kinds, format) ? kinds[format] : null;
       if (!kind) throw error(words(), 'request');

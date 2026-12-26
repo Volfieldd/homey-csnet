@@ -111,7 +111,7 @@
       "message": "De compressor draait al __minutes__ min met maar __delta__ verschil tussen aanvoer en retour: de warmtepomp verwarmt niet. Bel je installateur als het aanhoudt."
     },
     "slow_heating": {
-      "title": "Water haalt doel niet",
+      "title": "Water haalt de gewenste temperatuur niet",
       "message": "Na __hours__ u draaien is het aanvoerwater __temperature__ bij een doel van __target__."
     },
     "short_cycling": {
@@ -119,7 +119,7 @@
       "message": "De compressor is __starts__ keer gestart in een uur (grens __limit__). Vaak starten verslijt hem: laat de instellingen controleren."
     },
     "discharge_high": {
-      "title": "Persgas compressor te heet",
+      "title": "Persgastemperatuur van de compressor te hoog",
       "message": "Het gas verlaat de compressor met __temperature__ (grens __max__). Vaak een tekort aan koudemiddel, een vuile buitenunit of een te hoge watertemperatuur: laat het nakijken voordat de compressor in beveiliging gaat."
     },
     "refrigerant": {
@@ -144,11 +144,11 @@
     },
     "flow_trend": {
       "title": "Waterdebiet daalt",
-      "message": "Bij dezelfde pompsnelheid laat het circuit __drop__ % minder water door dan de week ervoor (__flow__ op volle snelheid, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
+      "message": "Bij dezelfde pompsnelheid laat het circuit __drop__% minder water door dan de week ervoor (__flow__ op volle snelheid, was __reference__). Reinig het filter of de vuilafscheider van het verwarmingscircuit en ontlucht."
     },
     "cop_trend": {
       "title": "Rendement daalt",
-      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
+      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__%). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
     },
     "dhw_cold": {
       "title": "Boiler haalt zijn doeltemperatuur niet",
@@ -335,7 +335,7 @@
         "first_change": "Eerste instellingswijziging",
         "second_change": "Tweede instellingswijziging",
         "no_changes": "Er zijn twee instellingswijzigingen nodig (pompsnelheid, stooklijn of inregelen): leg ze vast onder Ingrepen.",
-        "observed_speeds": "Waargenomen snelheden in de gekozen periode: __speeds__ %."
+        "observed_speeds": "Waargenomen snelheden in de gekozen periode: __speeds__%."
       },
       "problem": {
         "dates_missing": "Vul beide data in.",
@@ -491,17 +491,17 @@
       "mode_changed": "De bedrijfsmodus is gewijzigd.",
       "circuit_turned_off": "Circuit __circuit__ werd uitgeschakeld.",
       "target_lowered": "De gewenste waarde van circuit __circuit__ is verlaagd.",
-      "water_over_target": "Het vertrekwater lag __delta__ K op of boven de gewenste waarde.",
+      "water_over_target": "Het aanvoerwater lag __delta__ op of boven de gewenste waarde.",
       "frequency_at_floor": "De compressor draaide op __hz__ Hz; het laagste van die dag is __min__ Hz.",
       "demand_off": "Circuit __circuit__ meldde geen warmtevraag meer.",
       "room_at_target": "De ruimte van circuit __circuit__ was op temperatuur.",
-      "flow_fell": "Het debiet daalde tot __flow__ L/min (gebruikelijk: __usual__ L/min)."
+      "flow_fell": "Het debiet daalde tot __flow__ (gebruikelijk: __usual__)."
     },
     "missing": {
       "stop_code": "CSNet Manager geeft geen stopcode van de compressor.",
       "who_changed": "Wie of wat de wijziging heeft gedaan (persoon, programma, automatisering).",
       "min_frequency": "De minimumfrequentie van dit toestel is niet bekend.",
-      "water_outlet": "Geen vertrekwatertemperatuur of gewenste waarde.",
+      "water_outlet": "Geen aanvoerwatertemperatuur of gewenste waarde.",
       "room_temperature": "Geen ruimtetemperatuur.",
       "flow": "Geen debietmeting.",
       "flow_switch": "De stand van de flowschakelaar wordt niet gemeld."
@@ -526,9 +526,9 @@
       "pumpSpeed": "Pompsnelheid",
       "pressure": "Waterdruk",
       "exchangerRise": "Temperatuurstijging over de wisselaar",
-      "outletRise": "Temperatuurstijging retour-vertrek",
+      "outletRise": "Temperatuurstijging retour-aanvoer",
       "estimatedHeatKw": "Warmtevermogen (schatting)",
-      "waterAboveTarget": "Vertrekwater boven gewenste waarde",
+      "waterAboveTarget": "Aanvoerwater boven gewenste waarde",
       "flowMedian": "Waterdebiet, mediaan",
       "waterOut": "Aanvoertemperatuur water",
       "waterIn": "Retourtemperatuur water",
@@ -584,8 +584,8 @@
     },
     "state": {
       "CANDIDATE": "Te bevestigen",
-      "ACTIVE": "Bezig",
-      "ACKNOWLEDGED": "Bevestigd",
+      "ACTIVE": "Actief",
+      "ACKNOWLEDGED": "Gezien",
       "RESOLVED": "Opgelost",
       "INCONCLUSIVE": "Geen uitsluitsel"
     },
@@ -609,14 +609,14 @@
       "slow_heating": "Warmtevraag hoger dan het vermogen, of een instelling",
       "dhw_cold": "Warmwaterproductie geblokkeerd of veel afname",
       "short_cycling": "Vermogen hoger dan de vraag, weinig waterinhoud of debiet, instellingen",
-      "discharge_high": "Hoge watertemperatuur, vuile buitenbatterij of koudemiddel",
+      "discharge_high": "Hoge watertemperatuur, vuile buitenwarmtewisselaar of koudemiddel",
       "refrigerant": "Mogelijk tekort aan koudemiddel (experimenteel)",
       "defrost_long": "IJs, afvoer, buitenventilator of sensor",
-      "defrost_frequent": "Vochtig weer, vuile buitenbatterij of sensor",
+      "defrost_frequent": "Vochtig weer, vuile buitenwarmtewisselaar of sensor",
       "backup_heater": "Warmtepomp kan het niet aan of bijverwarming start te vroeg",
       "pressure_trend": "Langzaam waterverlies of expansievat dat druk verliest",
       "flow_trend": "Filter raakt verstopt, lucht, slib of gesloten groepen",
-      "cop_trend": "Vuile buitenbatterij, gewijzigde instellingen of slijtage"
+      "cop_trend": "Vuile buitenwarmtewisselaar, gewijzigde instellingen of slijtage"
     },
     "check": {
       "unit_silent": {
@@ -659,18 +659,18 @@
         "2": "Controleer of de kranen van het circuit open staan"
       },
       "discharge_high": {
-        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "1": "Controleer de buitenwarmtewisselaar en ventilator op vuil en ijs",
         "2": "Vraag uw installateur de unit te controleren"
       },
       "refrigerant": {
         "1": "Laat het circuit door een koeltechnicus controleren"
       },
       "defrost_long": {
-        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "1": "Controleer de buitenwarmtewisselaar en ventilator op vuil en ijs",
         "2": "Controleer of het condenswater kan weglopen"
       },
       "defrost_frequent": {
-        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "1": "Controleer de buitenwarmtewisselaar en ventilator op vuil en ijs",
         "2": "Vraag uw installateur de unit te controleren"
       },
       "backup_heater": {
@@ -688,7 +688,7 @@
         "3": "Controleer of de kranen van het circuit open staan"
       },
       "cop_trend": {
-        "1": "Controleer de buitenbatterij en ventilator op vuil en ijs",
+        "1": "Controleer de buitenwarmtewisselaar en ventilator op vuil en ijs",
         "2": "Vraag uw installateur de unit te controleren"
       }
     },
@@ -784,7 +784,7 @@
         "refrigerant": "Koudemiddelcircuit",
         "events": "Gebeurtenissen en alarmen",
         "comparison": "Vergelijking",
-        "checklist": "Interventieblad"
+        "checklist": "Werkbon"
       },
       "heading": {
         "priorities": "Prioriteiten voor het bezoek",
@@ -812,7 +812,10 @@
         "outdoor": "Referentie buitenunit",
         "maintenance": "Laatst opgegeven onderhoud",
         "coverage": "Gegevensdekking",
-        "coverage_value": "__coverage__ van de verwachte metingen, gegevens op __days__ van __total__ dagen",
+        "coverage_value": {
+          "one": "__coverage__ van de verwachte metingen, gegevens op __days__ van __n__ dag",
+          "other": "__coverage__ van de verwachte metingen, gegevens op __days__ van __n__ dagen"
+        },
         "typed": "__value__ (overgenomen van het typeplaatje)",
         "to_confirm": "__value__ (op het typeplaatje te controleren)"
       },
@@ -831,33 +834,54 @@
         "alarms_act": "Af te handelen",
         "pressure": "Waterdruk, laatste meting",
         "out_of_range": "Buiten het gedocumenteerde bereik",
-        "dhw": "Temperatuur boiler tapwater",
+        "dhw": "Temperatuur tapwaterboiler",
         "starts_per_hour": "Starts per waargenomen uur (verwarming)",
-        "starts_note": "__starts__ starts in __hours__ u",
+        "starts_note": {
+          "one": "__n__ start in __hours__ u",
+          "other": "__n__ starts in __hours__ u"
+        },
         "median_run": "Mediane looptijd",
-        "runs_note": "__count__ volledige draaiperiodes",
+        "runs_note": {
+          "one": "__n__ volledige draaiperiode",
+          "other": "__n__ volledige draaiperiodes"
+        },
         "outdoor": "Gemiddelde buitentemperatuur"
       },
       "priority": {
         "column_item": "Prioriteit en vaststelling",
         "column_facts": "Feiten",
         "column_check": "Hypothese en controle",
-        "seen": "__count__ keer geregistreerd",
+        "seen": {
+          "one": "__n__ keer geregistreerd",
+          "other": "__n__ keer geregistreerd"
+        },
         "observed": "__duration__ waargenomen",
         "none": "In deze gegevens springt niets eruit. Dat bewijst niet dat er geen fout is.",
         "caution": "De volgorde volgt ernst, herhaling, duur en betrouwbaarheid van wat is vastgelegd. Hypothesen zijn geen diagnoses.",
         "pressure_below": "Waterdruk onder het gedocumenteerde minimum",
         "pressure_above": "Waterdruk boven het gedocumenteerde maximum",
         "flow_below": "Waterdebiet onder het werkbereik",
-        "excursions": "__count__ periode(s) buiten bereik",
+        "excursions": {
+          "one": "__n__ periode buiten bereik",
+          "other": "__n__ periodes buiten bereik"
+        },
         "still": "Nog steeds zo bij de laatste meting",
         "not_last": "Niet gezien bij de laatste meting",
-        "short_cycling": "__count__ periode(s) met korte cycli, __starts__ starts",
+        "short_cycling": {
+          "one": "__n__ periode met korte cycli, __starts__ starts",
+          "other": "__n__ periodes met korte cycli, __starts__ starts"
+        },
         "hours_concerned": "__duration__ betroffen",
         "median_run": "mediane looptijd __n__ min",
         "history": "Waargenomen in de periode",
-        "long_defrosts": "__count__ ongewoon lange ontdooiing(en)",
-        "episodes": "__count__ episode(n)",
+        "long_defrosts": {
+          "one": "__n__ ongewoon lange ontdooiing",
+          "other": "__n__ ongewoon lange ontdooiingen"
+        },
+        "episodes": {
+          "one": "__n__ episode",
+          "other": "__n__ episodes"
+        },
         "maintenance": "Jaarlijks onderhoud",
         "maintenance_overdue": "Laatst opgegeven onderhoud: __date__, meer dan een jaar geleden",
         "maintenance_unknown": "In de app is geen onderhoudsdatum opgegeven",
@@ -868,10 +892,14 @@
         "last_reading": "Laatste meting: __value__",
         "coverage": "Onvolledige gegevens",
         "coverage_fact": "__coverage__ van de verwachte metingen beschikbaar",
-        "coverage_check": "Controleer of het logboek van de app aan staat en de module verbonden blijft"
+        "coverage_check": "Controleer of het logboek van de app aan staat en de module verbonden blijft",
+        "seen_inline": {
+          "one": "__n__ keer geregistreerd",
+          "other": "__n__ keer geregistreerd"
+        }
       },
       "reference": {
-        "alarm": "Alarmbeschrijving: __document__, p. __page__",
+        "alarm": "Ref. __document__, p. __page__",
         "document": "__value__ (__document__, p. __page__)",
         "application": "Regel van de app, geen grens van Hitachi",
         "yearly": "Binnenunit minstens eenmaal per jaar controleren (PMML0575, p. 160)",
@@ -886,11 +914,18 @@
         "alarm": "Fabrikantalarm __code__",
         "other": "Andere gebeurtenis",
         "undocumented": "Code niet beschreven in de geraadpleegde documenten",
-        "starts_per_hour": "__n__ starts in een uur",
+        "starts_per_hour": {
+          "one": "__value__ start in een uur",
+          "other": "__value__ starts in een uur"
+        },
         "check_manual": "Zoek de code op in het servicehandboek",
         "cause_unknown": "Niet uit de gegevens af te leiden",
         "context_dhw": "tijdens warmwaterbereiding",
-        "context_cooling": "tijdens koelen"
+        "context_cooling": "tijdens koelen",
+        "cloud_detail": "De IoT-module communiceert niet meer met de CSNet-server.",
+        "cloud_check": "Controleer de wifi, de internetverbinding en de voeding van de ATW-IOT-01-module.",
+        "cloud_restored": "verbinding hersteld",
+        "reported": "Tekst van CSNet Manager: „__text__”"
       },
       "threshold": {
         "pressure_min": "Gedocumenteerd minimum __value__ (p. __page__)",
@@ -952,14 +987,14 @@
         "outdoor": "Buitentemperatuur",
         "room": "Kamertemperatuur",
         "roomTarget": "Kamersetpoint",
-        "dhw": "Boiler tapwater",
+        "dhw": "Tapwaterboiler",
         "dhwTarget": "Setpoint tapwater",
         "dhwTop": "Boven in de boiler",
         "dhwBottom": "Onder in de boiler",
         "heatKw": "Verwarmingsvermogen (berekend)",
         "electricKw": "Elektrisch vermogen (geschat)",
         "discharge": "Persgas",
-        "evaporator": "Buitenwisselaar",
+        "evaporator": "Buitenwarmtewisselaar",
         "gas": "Gasleiding",
         "liquid": "Vloeistofleiding",
         "dischargePressure": "Persdruk",
@@ -986,8 +1021,14 @@
         "period": "hele periode"
       },
       "exclusion": {
-        "stale": "__count__ verouderde of overgenomen metingen",
-        "days": "__count__ dag(en) zonder gegevens"
+        "stale": {
+          "one": "__n__ verouderde of overgenomen meting",
+          "other": "__n__ verouderde of overgenomen metingen"
+        },
+        "days": {
+          "one": "__n__ dag zonder gegevens",
+          "other": "__n__ dagen zonder gegevens"
+        }
       },
       "window": {
         "buckets": "Laatste dag met gegevens; alleen kwartiergemiddelden beschikbaar.",
@@ -1008,7 +1049,10 @@
         "cop": "COP over de periode",
         "backup": "Tijd bijverwarming",
         "reliability": "Betrouwbaarheid van de cijfers",
-        "days": "__used__ dag(en) met tellers gebruikt van __total__ met gegevens",
+        "days": {
+          "one": "Tellerstanden van __n__ dag gebruikt, van __total__ met gegevens",
+          "other": "Tellerstanden van __n__ dagen gebruikt, van __total__ met gegevens"
+        },
         "counters": "CSNet telt in hele kWh: een losse dag is onnauwkeurig",
         "none": "Geen bruikbare energieteller in deze periode",
         "no_scop": "Deze cijfers zijn geen wettelijke SCOP.",
@@ -1018,7 +1062,10 @@
         "month": "Maand",
         "counted": "Getelde dagen",
         "rolling": "COP over de laatste 12 maanden van het rapport",
-        "rolling_value": "__cop__ (__from__ – __to__, __days__ dag(en) tellers)"
+        "rolling_value": {
+          "one": "__cop__ (__from__ – __to__, __n__ dag met tellerstanden)",
+          "other": "__cop__ (__from__ – __to__, __n__ dagen met tellerstanden)"
+        }
       },
       "table": {
         "measure": "Grootheid",
@@ -1042,16 +1089,25 @@
         "leaks": "Zoek watersporen bij koppelingen en onderdelen"
       },
       "reservation": {
-        "coverage": "__coverage__ van de verwachte metingen in de periode, gegevens op __days__ dag(en)",
-        "digest_days": "__count__ dag(en) alleen bekend uit het opgeslagen overzicht en kwartiergemiddelden",
-        "quarter_days": "__count__ dag(en) met alleen kwartiergemiddelden: daarvoor geen starts, stops of tijden geteld",
+        "coverage": {
+          "one": "__coverage__ van de verwachte metingen in de periode, gegevens op __n__ dag",
+          "other": "__coverage__ van de verwachte metingen in de periode, gegevens op __n__ dagen"
+        },
+        "digest_days": {
+          "one": "__n__ dag alleen bekend uit het opgeslagen overzicht en kwartiergemiddelden",
+          "other": "__n__ dagen alleen bekend uit het opgeslagen overzicht en kwartiergemiddelden"
+        },
+        "quarter_days": {
+          "one": "__n__ dag met alleen kwartiergemiddelden: daarvoor geen starts, stops of tijden geteld",
+          "other": "__n__ dagen met alleen kwartiergemiddelden: daarvoor geen starts, stops of tijden geteld"
+        },
         "journal_off": "Het minutenlogboek staat uit",
         "values": "De waarden komen van CSNet Manager; elektrisch en verwarmingsvermogen zijn schattingen van de app, geen metingen"
       },
       "hydraulic": {
         "note": "Buiten bereik wordt alleen geteld tegen de gedocumenteerde grenzen van een bevestigd model. Debiet wordt geteld terwijl de pomp draait; het bereik geldt voor ruimteverwarming en wordt pas beoordeeld na 5 minuten verwarmen.",
         "pressure_above": "De druk over de hele periode staat aan het begin van het rapport.",
-        "partial": "De statistieken (gemiddelde, mediaan, tijd buiten bereik) berusten op __judged__ van de __days__ dagen met gegevens; van de andere dagen zijn alleen samenvattingen per 15 minuten bekend."
+        "partial": "De statistieken (gemiddelde, mediaan, tijd buiten bereik) berusten op de dagen met afzonderlijke metingen (__judged__ van __days__ met gegevens); van de andere dagen zijn alleen samenvattingen per 15 minuten bekend."
       },
       "unit": {
         "count": "aantal",
@@ -1064,7 +1120,7 @@
       "stops": {
         "cause": "Waarschijnlijke reden",
         "count": "Stops",
-        "confidence": "Vertrouwen",
+        "confidence": "Betrouwbaarheid",
         "meaning": "Wat het betekent",
         "caution": "CSNet geeft geen stopcode: deze redenen zijn afgeleid uit de metingen rond elke stop.",
         "facts": "waargenomen",
@@ -1084,7 +1140,8 @@
         "no_changes": "Geen instellingswijziging gezien of opgegeven in deze periode.",
         "eco_unknown": "De metingen zeggen niet wanneer comfort of eco actief was: ze zijn niet gescheiden.",
         "delta_by": "Delta T naar buitentemperatuur en watersetpoint (stabiel verwarmen)",
-        "hours": "Uren"
+        "hours": "Uren",
+        "circuit": "Circuit __n__: __curve__"
       },
       "dhw": {
         "cycles": "Waargenomen opwarmbeurten",
@@ -1095,7 +1152,10 @@
         "heater": "Tijd elektrisch element boiler"
       },
       "defrost": {
-        "summary": "__count__ ontdooiing(en), __rate__ per draaiuur van de compressor, mediane duur __median__ min.",
+        "summary": {
+          "one": "__n__ ontdooiing, __rate__ per draaiuur van de compressor, mediane duur __median__ min.",
+          "other": "__n__ ontdooiingen, __rate__ per draaiuur van de compressor, mediane duur __median__ min."
+        },
         "count": "Ontdooiingen",
         "hours": "Draaiuren",
         "median": "Mediaan (min)",
@@ -1106,7 +1166,10 @@
         "longest": "Langste",
         "total": "Totale ontdooitijd",
         "recovery": "Hersteltijd van de watertemperatuur",
-        "recovery_value": "mediaan __median__ min over __count__ ontdooiing(en)"
+        "recovery_value": {
+          "one": "mediaan __median__ min over __n__ ontdooiing",
+          "other": "mediaan __median__ min over __n__ ontdooiingen"
+        }
       },
       "refrigerant": {
         "note": "Deze temperaturen meten de koudemiddelvulling niet. Alleen een erkende monteur kan het circuit controleren.",
@@ -1119,18 +1182,30 @@
         "value": "Waarde en grens",
         "state": "Aantal en status",
         "check": "Voorgestelde controle",
-        "more": "en nog __count__",
+        "more": {
+          "one": "en nog __n__",
+          "other": "en nog __n__"
+        },
         "comment": "Opmerking",
-        "times": "__count__ keer",
-        "truncated": "__count__ andere code(s) staan in de CSV-export van gebeurtenissen.",
+        "times": {
+          "one": "__n__ keer",
+          "other": "__n__ keer"
+        },
+        "truncated": {
+          "one": "Nog __n__ code staat in de CSV-export van gebeurtenissen.",
+          "other": "Nog __n__ codes staan in de CSV-export van gebeurtenissen."
+        },
         "none": "Geen gebeurtenis of alarm geregistreerd in deze periode. Dat bewijst niet dat er geen fout is."
       },
       "comparison": {
         "none": "Voor dit rapport is geen vergelijking gevraagd.",
-        "pump_speed": "Pompsnelheid __first__ % (voor) tegenover __second__ % (na), binnen de rapportperiode.",
-        "intervention": "__type__ van __date__: voor (__before__) tegenover na (__after__), de dag zelf niet meegeteld.",
+        "pump_speed": "Pompsnelheid __first__ (voor) tegenover __second__ (na), binnen de rapportperiode.",
+        "intervention": "__type__ op __date__: voor (__before__) tegenover na (__after__), de dag zelf niet meegeteld.",
         "periods": "Voor: __before__. Na: __after__.",
-        "samples": "Gevestigde verwarming in dezelfde klassen van buitentemperatuur en watersetpoint: __before__ u voor, __after__ u na, __cells__ gemeenschappelijke klasse(n).",
+        "samples": {
+          "one": "Stabiele verwarming in dezelfde klassen van buitentemperatuur en watersetpoint: __before__ u voor, __after__ u na, __n__ gemeenschappelijke klasse.",
+          "other": "Stabiele verwarming in dezelfde klassen van buitentemperatuur en watersetpoint: __before__ u voor, __after__ u na, __n__ gemeenschappelijke klassen."
+        },
         "insufficient": "Onvoldoende vergelijkbare gegevens aan beide kanten: geen conclusie mogelijk.",
         "not_enough": "te weinig",
         "metric": "Grootheid",
@@ -1139,7 +1214,7 @@
         "difference": "Verschil",
         "relative": "Relatief",
         "size": "Metingen voor / na",
-        "confidence": "Vertrouwen",
+        "confidence": "Betrouwbaarheid",
         "caution": "Een verschil is geen verbetering, en niets hier zegt wat de oorzaak is."
       },
       "sheet": {
@@ -1212,7 +1287,7 @@
         "dhwOn": "Warmwaterbereiding (aandeel)",
         "alarmCode": "Alarmcode",
         "calendar_minutes": "Minuten van eerste tot laatste",
-        "resolved": "Opgelost op"
+        "resolved": "Afgesloten op"
       },
       "basis": {
         "minute": "elke meting",
@@ -1240,12 +1315,15 @@
       "duration": {
         "minutes": "__n__ min",
         "hours": "__n__ u",
-        "hours_minutes": "__n__ u __minutes__",
+        "hours_minutes": "__n__ u __minutes__ min",
         "days": "__n__ dagen"
       },
       "comment": {
-        "confidence": "(vertrouwen: __level__)",
-        "pressure_level": "De waterdruk bleef tussen __min__ en __max__ (mediaan van de dagen __median__) over __days__ dag(en) met gegevens.",
+        "confidence": "__sentence__ — betrouwbaarheid: __level__.",
+        "pressure_level": {
+          "one": "De waterdruk bleef tussen __min__ en __max__ (mediaan van de dagen __median__) over __n__ dag met gegevens.",
+          "other": "De waterdruk bleef tussen __min__ en __max__ (mediaan van de dagen __median__) over __n__ dagen met gegevens."
+        },
         "pressure_step_up": "Op __date__ steeg de mediane dagdruk van __before__ naar __after__.",
         "pressure_step_down": "Op __date__ daalde de mediane dagdruk van __before__ naar __after__.",
         "intervention_near": "Toen is een ingreep opgegeven: __type__ (__date__).",
@@ -1255,18 +1333,33 @@
         "pressure_temperature": "Binnen dezelfde dag volgde de druk de retourtemperatuur (correlatie __r__). Dit zegt niets over waterverlies over langere tijd.",
         "range_out": "__duration__ waargenomen buiten het gedocumenteerde bereik __range__ (__share__ van de beoordeelde tijd).",
         "range_in": "Geen meting buiten het gedocumenteerde bereik __range__ waargenomen.",
-        "flow_steps": "Het mediane debiet was __lowFlow__ bij pompstand __low__ % en __highFlow__ bij stand __high__ %.",
+        "flow_steps": "Het mediane debiet was __lowFlow__ bij pompstand __low__ en __highFlow__ bij stand __high__.",
         "flow_median": "Mediaan waterdebiet bij draaiende pomp: __flow__.",
-        "starts": "De compressor startte __starts__ keer in __hours__ u waargenomen verwarming, ofwel __rate__ per uur.",
-        "short_cycling": "__count__ periode(s) met herhaalde korte draaiperiodes geteld (regel van de app, geen grens van Hitachi).",
-        "cop": "COP van __cop__ over __days__ dag(en) tellers: __heat__ kWh warmte voor __electricity__ kWh elektriciteit.",
-        "energy_excluded": "__count__ dag(en) tellers zijn weggelaten (inconsistent of ontbrekend).",
-        "alarms": "__count__ fabrikantalarm(en) actief aan het einde van de periode.",
+        "starts": {
+          "one": "De compressor startte __n__ keer in __hours__ u waargenomen verwarming, ofwel __rate__ per uur.",
+          "other": "De compressor startte __n__ keer in __hours__ u waargenomen verwarming, ofwel __rate__ per uur."
+        },
+        "short_cycling": {
+          "one": "__n__ periode met herhaalde korte draaiperiodes geteld (regel van de app, geen grens van Hitachi).",
+          "other": "__n__ periodes met herhaalde korte draaiperiodes geteld (regel van de app, geen grens van Hitachi)."
+        },
+        "cop": {
+          "one": "COP van __cop__ over __n__ dag met tellerstanden: __heat__ kWh warmte voor __electricity__ kWh elektriciteit.",
+          "other": "COP van __cop__ over __n__ dagen met tellerstanden: __heat__ kWh warmte voor __electricity__ kWh elektriciteit."
+        },
+        "energy_excluded": {
+          "one": "De tellerstanden van __n__ dag zijn weggelaten (inconsistent of ontbrekend).",
+          "other": "De tellerstanden van __n__ dagen zijn weggelaten (inconsistent of ontbrekend)."
+        },
+        "alarms": {
+          "one": "__n__ fabrikantalarm actief aan het einde van de periode.",
+          "other": "__n__ fabrikantalarmen actief aan het einde van de periode."
+        },
         "no_alarm": "Geen actief fabrikantalarm in de gegevens aan het einde van de periode; dat bewijst niet dat er geen fout is.",
         "no_data": "Geen metingen in deze periode: over de installatie kan niets worden gezegd.",
         "coverage_partial": "Slechts __coverage__ van de verwachte metingen aanwezig: cijfers beschrijven wat is waargenomen, niet de hele periode.",
         "flow_dhw": "Tijdens warmwaterbereiding was het mediane debiet __flow__: het debietbereik voor verwarmen geldt daar niet, dus wordt het niet beoordeeld.",
-        "range_in_partial": "Op de __judged__ van __days__ dagen die meting voor meting zijn beoordeeld, lag niets buiten het gedocumenteerde bereik __range__; de andere dagen zijn alleen als 15-minutensamenvatting bekend.",
+        "range_in_partial": "Op de dagen die meting voor meting zijn beoordeeld (__judged__ van __days__) lag niets buiten het gedocumenteerde bereik __range__; de andere dagen zijn alleen als 15-minutensamenvatting bekend.",
         "range_out_summaries": "In de 15-minutensamenvattingen van oudere dagen bleef de druk hele kwartieren buiten het gedocumenteerde bereik __range__, in totaal __duration__."
       },
       "stats": {
@@ -1274,14 +1367,23 @@
         "run": "Volledige looptijd (min)",
         "stop": "Stilstand (min)",
         "complete": "Volledige cycli",
-        "complete_value": "__count__ (__cut__ onderbroken door ontbrekende gegevens)",
+        "complete_value": {
+          "one": "__n__ (__cut__ onderbroken door ontbrekende gegevens)",
+          "other": "__n__ (__cut__ onderbroken door ontbrekende gegevens)"
+        },
         "observed": "Waargenomen verwarmingstijd",
         "running": "Totale looptijd",
         "stopped": "Totale stilstand",
         "per_hour": "Starts per waargenomen verwarmingsuur",
         "per_running_hour": "Starts per draaiuur van de compressor",
-        "rate": "__rate__ (__starts__ starts over __hours__ u)",
-        "share": "__share__ (__count__ van __total__ volledige cycli)",
+        "rate": {
+          "one": "__rate__ (__n__ start in __hours__ u)",
+          "other": "__rate__ (__n__ starts in __hours__ u)"
+        },
+        "share": {
+          "one": "__share__ (__count__ van __n__ volledige cyclus)",
+          "other": "__share__ (__count__ van __n__ volledige cycli)"
+        },
         "duty": "Aandeel draaitijd in de waargenomen verwarmingstijd",
         "very_short": "Zeer korte cycli (korter dan 5 min)",
         "under5": "Cycli korter dan 5 min",
@@ -1308,7 +1410,7 @@
         "check": "Voorgestelde controles",
         "source": "Soort regel",
         "reference": "Referentie",
-        "resolution": "Opgelost",
+        "resolution": "Reden van afsluiting",
         "interventions": "Gekoppelde ingrepen",
         "comment": "Opmerking"
       },
@@ -1317,6 +1419,95 @@
         "quarter": "gemiddelde over 15 minuten",
         "hour": "uurgemiddelde",
         "day": "alleen dagtotalen"
+      },
+      "class": {
+        "from": "__value__ en hoger"
+      },
+      "bins": {
+        "under": "< __n__ min",
+        "range": "__from__–__to__ min",
+        "over": "__n__ min en meer"
+      },
+      "change": "van __from__ naar __to__",
+      "file": {
+        "prefix": "Onderhoud",
+        "generic": "Algemeen",
+        "events": "gebeurtenissen",
+        "data": "gegevens"
+      },
+      "action": {
+        "unit_silent": {
+          "1": "Voeding van de warmtepomp controleren",
+          "2": "Wifi van de ATW-IOT-01-module controleren"
+        },
+        "pressure_low": {
+          "1": "Manometer van het circuit aflezen",
+          "2": "Koppelingen, radiatoren en kranen op vocht controleren",
+          "3": "Afvoer van de veiligheidsklep controleren"
+        },
+        "pressure_drop": {
+          "1": "Manometer van het circuit aflezen",
+          "2": "Afvoer van de veiligheidsklep controleren",
+          "3": "Voordruk van het expansievat controleren"
+        },
+        "pressure_high": {
+          "1": "Voordruk van het expansievat controleren",
+          "2": "Afvoer van de veiligheidsklep controleren"
+        },
+        "circulation": {
+          "1": "Filter of vuilafscheider reinigen",
+          "2": "Circuit ontluchten",
+          "3": "Controleren of de kranen van het circuit open staan"
+        },
+        "no_heat": {
+          "1": "Toestel controleren",
+          "2": "Temperatuur- en regelinstellingen controleren"
+        },
+        "slow_heating": {
+          "1": "Temperatuur- en regelinstellingen controleren",
+          "2": "Toestel controleren"
+        },
+        "dhw_cold": {
+          "1": "Temperatuur- en regelinstellingen controleren",
+          "2": "Toestel controleren"
+        },
+        "short_cycling": {
+          "1": "Temperatuur- en regelinstellingen controleren",
+          "2": "Controleren of de kranen van het circuit open staan"
+        },
+        "discharge_high": {
+          "1": "Buitenwarmtewisselaar en ventilator op vuil en ijs controleren",
+          "2": "Toestel controleren"
+        },
+        "refrigerant": {
+          "1": "Koelcircuit door een koeltechnicus laten controleren"
+        },
+        "defrost_long": {
+          "1": "Buitenwarmtewisselaar en ventilator op vuil en ijs controleren",
+          "2": "Controleren of het condenswater weg kan"
+        },
+        "defrost_frequent": {
+          "1": "Buitenwarmtewisselaar en ventilator op vuil en ijs controleren",
+          "2": "Toestel controleren"
+        },
+        "backup_heater": {
+          "1": "Temperatuur- en regelinstellingen controleren",
+          "2": "Toestel controleren"
+        },
+        "pressure_trend": {
+          "1": "Manometer van het circuit aflezen",
+          "2": "Afvoer van de veiligheidsklep controleren",
+          "3": "Voordruk van het expansievat controleren"
+        },
+        "flow_trend": {
+          "1": "Filter of vuilafscheider reinigen",
+          "2": "Circuit ontluchten",
+          "3": "Controleren of de kranen van het circuit open staan"
+        },
+        "cop_trend": {
+          "1": "Buitenwarmtewisselaar en ventilator op vuil en ijs controleren",
+          "2": "Toestel controleren"
+        }
       }
     }
   },

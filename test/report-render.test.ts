@@ -211,7 +211,7 @@ describe('charts', () => {
   it('states the source, period, resolution, points, coverage and exclusions', () => {
     const all = layoutChart(spec(), 500, context).flatMap((part) => words(part.shapes)).join(' ');
     for (const part of ['L_source: test', 'L_period: test', 'L_resolution: 1 min', 'L_points: 3', 'L_exclusions: L_none']) assert.ok(all.includes(part), part);
-    assert.ok(all.includes('L_coverage: 99\u00a0%'), 'coverage is rounded down');
+    assert.ok(all.includes('L_coverage: 99%'), 'coverage is rounded down');
     const empty = layoutChart(spec({ series: [] }), 500, context).flatMap((part) => words(part.shapes));
     assert.ok(empty.includes('L_noData'));
   });

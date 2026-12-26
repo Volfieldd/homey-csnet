@@ -88,7 +88,7 @@ function profile(series: typeof S_SERIES | typeof S_COMBI_SERIES, hp: number): M
   const phases = hp >= 8 ? ['WHNPE'] : ['WHVNPE', 'WHNPE'];
   return {
     id: `${combi ? 'yutaki-s-combi' : 'yutaki-s'}-r410a-${hp}hp`,
-    name: `${series} ${hp.toFixed(1)} HP (R410A)`,
+    name: `${series} ${hp} HP (R410A)`,
     series,
     refrigerant: 'R410A',
     hp,
@@ -107,6 +107,9 @@ export const PROFILES: readonly ModelProfile[] = [
   ...S_COMBI_SIZES.map((hp) => profile(S_COMBI_SERIES, hp)),
   ...S_SIZES.map((hp) => profile(S_SERIES, hp)),
 ];
+
+/** A model's name, a size in horsepower written with the reader's decimal mark. */
+export const profileName = (profile: ModelProfile, decimal: '.' | ','): string => profile.name.replace(/(\d)\.(\d)/, `$1${decimal}$2`);
 
 export function profileById(id: unknown): ModelProfile | null {
   return PROFILES.find((item) => item.id === id) ?? null;

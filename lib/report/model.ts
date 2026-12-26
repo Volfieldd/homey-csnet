@@ -34,6 +34,8 @@ export function reportLabels(translate: (key: string) => string): ReportLabels {
 export interface ReportFormat {
   /** Decimal separator of the chart axes. */
   decimal: string;
+  /** How the charts write dates, counts and percentages; English when left out. */
+  language?: string;
   /** IANA time zone of the time axes. */
   timeZone: string;
 }

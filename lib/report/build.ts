@@ -10,7 +10,7 @@ import { runningOf } from '../analytics/phases.js';
 import { histogramSummary, median, type Summary } from '../analytics/statistics.js';
 import { displayCode } from '../alarm.js';
 import type { QuarterBucket, Sample } from '../history/types.js';
-import { profileById, PROFILES_VERSION } from '../manufacturer/profiles.js';
+import { profileById, profileName, PROFILES_VERSION } from '../manufacturer/profiles.js';
 import { referenceById } from '../manufacturer/references.js';
 import type { LimitKey } from '../manufacturer/types.js';
 import { isOpen, sanitizeText, type MonitoringEvent } from '../monitoring/events.js';
@@ -27,13 +27,16 @@ import {
 } from './collect.js';
 import { niceStep } from './charts.js';
 import {
-  alarmComments, classText, compressorComments, coverageComments, energyComments, flowComments, formatFor, pressureComments, type Format,
+  alarmComments, compressorComments, coverageComments, energyComments, flowComments, formatFor, pressureComments, type Format,
 } from './comments.js';
 import { comparisonBlocks, runComparison, type ComparisonPlan } from './compare.js';
-import { csvRow, toCsv, type CsvValue } from './csv.js';
 import {
-  alarmNumber, catalogued, eventCause, eventChecks, eventContextText, eventDescription, eventMedianValue, eventReference, eventState,
-  eventTitle, eventValue, linkedInterventions,
+  csvDialect, csvRow, toCsv, type CsvValue,
+} from './csv.js';
+import { curveWords } from './curves.js';
+import {
+  alarmMeaning, alarmNumber, catalogued, checkText, eventCause, eventChecks, eventContextText, eventDescription, eventMedianValue,
+  eventReference, eventState, eventTitle, eventValue, linkedInterventions, resolutionText, unitAlarm,
 } from './eventView.js';
 import {
   reportLabels, type Block, type ChartSeries, type ChartSpec, type Item, type KpiCard, type Priority, type ReportModel, type ReportSection,
@@ -78,6 +81,8 @@ function userText(value: unknown, max: number): string {
 }
 
 interface Context {
+  /** The words of events and checks are those for the technician. */
+  technician: true;
   sources: ReportSources;
   request: ReportRequest;
   data: Collected;
@@ -153,9 +158,9 @@ function resolutionLabel(context: Context, binMs: number, fromBuckets: boolean, 
 function exclusions(context: Context): string[] {
   const { data, format } = context;
   const list: string[] = [];
-  if (data.staleReadings > 0) list.push(format.tr('exclusion.stale', { count: data.staleReadings }));
+  if (data.staleReadings > 0) list.push(format.tn('exclusion.stale', data.staleReadings));
   const missing = daysBetween(data.period.from, data.period.to < data.today ? data.period.to : data.today).length - data.days.length;
-  if (missing > 0) list.push(format.tr('exclusion.days', { count: missing }));
+  if (missing > 0) list.push(format.tn('exclusion.days', missing));
   return list;
 }
 
@@ -503,15 +508,17 @@ function eventFinding(context: Context, event: MonitoringEvent): Finding {
   const alarm = event.code.startsWith('alarm:');
   const value = eventValue(context, event);
   const checks = eventChecks(context, event);
-  const fact = alarm ? eventDescription(context, event) : format.tr('priority.seen', { count: event.occurrences });
+  const fact = alarm
+    ? `${eventDescription(context, event).replace(/\.$/, '')} (${format.tn('priority.seen_inline', event.occurrences)})`
+    : format.tn('priority.seen', event.occurrences);
   return {
     level: event.level,
     score: score(event.level, isOpen(event), event.occurrences, event.observedMs, event.confidence),
     time: event.lastSeen,
     title: eventTitle(context, event),
-    fact: alarm ? `${fact} (${format.tr('priority.seen', { count: event.occurrences })})` : fact,
+    fact,
     date: event.firstSeen === event.lastSeen
-      ? format.dateTime(event.firstSeen) : `${format.dateTime(event.firstSeen)} → ${format.dateTime(event.lastSeen)}`,
+      ? format.dateTime(event.firstSeen) : `${format.dateTime(event.firstSeen)} – ${format.dateTime(event.lastSeen)}`,
     // under a minute there is no duration to tell
     duration: event.observedMs >= MINUTE ? format.tr('priority.observed', { duration: format.duration(event.observedMs) }) : undefined,
     value: value ?? undefined,
@@ -519,7 +526,7 @@ function eventFinding(context: Context, event: MonitoringEvent): Finding {
     state: eventState(context, event),
     hypothesis: event.cause ? format.t(event.cause) : undefined,
     check: checks,
-    checks: alarm ? [checks] : event.checks.map((key) => format.t(key)),
+    checks: alarm ? [checks] : event.checks.map((key) => checkText(context, key)),
     metric: metricOf(event),
     window: { from: event.firstSeen, to: event.lastSeen },
   };
@@ -532,7 +539,7 @@ function derivedFindings(context: Context): Finding[] {
   const { tr, t } = format;
   const findings: Finding[] = [];
   const has = (...codes: string[]) => events.some((event) => codes.includes(event.code));
-  const checksOf = (check: string, count: number) => Array.from({ length: count }, (_, i) => t(`monitoring.check.${check}.${i + 1}`));
+  const checksOf = (check: string, count: number) => Array.from({ length: count }, (_, i) => tr(`action.${check}.${i + 1}`));
 
   const intervals = new Map(data.days.map((day) => [day.day, day.intervalMs]));
   // one reading may be a glitch: a pressure out of range counts when two readings hold it
@@ -562,8 +569,8 @@ function derivedFindings(context: Context): Finding[] {
       score: score(2, still, own.length, total, 'high'),
       time: own[own.length - 1]!.end,
       title: tr(`priority.${key}`),
-      fact: tr('priority.excursions', { count: own.length }),
-      date: `${format.dateTime(own[0]!.start)} → ${format.dateTime(own[own.length - 1]!.end)}`,
+      fact: format.tn('priority.excursions', own.length),
+      date: `${format.dateTime(own[0]!.start)} – ${format.dateTime(own[own.length - 1]!.end)}`,
       duration: tr('priority.observed', { duration: format.duration(total) }),
       value: format.value(extreme, quantity)!,
       reference: tr('reference.document', {
@@ -599,10 +606,8 @@ function derivedFindings(context: Context): Finding[] {
         score: score(3, false, cycling.length, total, 'medium'),
         time: cycling[cycling.length - 1]!.end,
         title: t('health.short_cycling.title'),
-        fact: tr('priority.short_cycling', {
-          count: cycling.length, starts: cycling.reduce((sum, item) => sum + item.starts, 0),
-        }),
-        date: `${format.dateTime(cycling[0]!.start)} → ${format.dateTime(cycling[cycling.length - 1]!.end)}`,
+        fact: format.tn('priority.short_cycling', cycling.length, { starts: cycling.reduce((sum, item) => sum + item.starts, 0) }),
+        date: `${format.dateTime(cycling[0]!.start)} – ${format.dateTime(cycling[cycling.length - 1]!.end)}`,
         duration: tr('priority.hours_concerned', { duration: format.duration(total) }),
         value: tr('priority.median_run', { n: format.number(median(cycling.map((item) => item.medianRunMinutes))!) }),
         reference: tr('reference.application'),
@@ -622,7 +627,7 @@ function derivedFindings(context: Context): Finding[] {
         score: score(4, false, long.length, 0, 'low'),
         time: long[long.length - 1]!.end,
         title: t('health.defrost_long.title'),
-        fact: tr('priority.long_defrosts', { count: long.length }),
+        fact: format.tn('priority.long_defrosts', long.length),
         date: format.dateTime(long[long.length - 1]!.start),
         value: format.duration(Math.max(...long.map((item) => item.minutes)) * MINUTE),
         reference: tr('reference.application'),
@@ -643,9 +648,9 @@ function derivedFindings(context: Context): Finding[] {
       score: score(2, still, alarm.episodes, alarm.last - alarm.first, 'high'),
       time: alarm.last,
       title: tr('event.alarm', { code: displayCode(alarm.code) }),
-      fact: [sanitizeText(alarm.text, 200), known?.text.meaning].filter(Boolean).join(' — ') || tr('event.undocumented'),
-      date: `${format.dateTime(alarm.first)} → ${format.dateTime(alarm.last)}`,
-      duration: tr('priority.episodes', { count: alarm.episodes }),
+      fact: alarmMeaning(context, known?.text.meaning, alarm.text),
+      date: `${format.dateTime(alarm.first)} – ${format.dateTime(alarm.last)}`,
+      duration: format.tn('priority.episodes', alarm.episodes),
       reference: known ? tr('reference.alarm', { document: known.entry.sources[0]!.document, page: known.entry.sources[0]!.page })
         : t('monitoring.origin.MANUFACTURER_ALARM'),
       state: tr(still ? 'priority.still' : 'priority.not_last'),
@@ -762,7 +767,7 @@ function modelFacts(context: Context): { name: string; short: string; facts: { k
   const { unitProfile } = sources;
   const profile = profileById(unitProfile.profileId);
   const generic = !profile || profile.generic;
-  const name = generic ? t('manufacturer.profile.generic') : profile.name;
+  const name = generic ? t('manufacturer.profile.generic') : profileName(profile, format.decimal === ',' ? ',' : '.');
   const confirmed = unitProfile.status === 'confirmed' && !generic;
   const reference = (typed: string | null, refs: readonly string[] | undefined) => {
     if (typed) return tr('fact.typed', { value: sanitizeText(typed, 40) ?? '' });
@@ -775,7 +780,7 @@ function modelFacts(context: Context): { name: string; short: string; facts: { k
   }
   return {
     name,
-    short: generic ? 'Generic' : profile.name,
+    short: generic ? tr('file.generic') : name,
     facts: [
       { key: tr('fact.model'), value: `${name} — ${tr(`status.${generic ? 'generic' : unitProfile.status}`)}` },
       { key: tr('fact.power'), value: power },
@@ -811,7 +816,7 @@ function currentCards(context: Context): KpiCard[] {
   return [
     {
       label: tr('kpi.alarms'),
-      value: hasData || context.events.length > 0 ? String(alarms) : null,
+      value: hasData || context.events.length > 0 ? format.number(alarms, 0) : null,
       note: alarms > 0 ? tr('kpi.alarms_seen') : tr('kpi.alarms_none'),
       state: alarms > 0 ? { level: 'act', label: tr('kpi.alarms_act') } : undefined,
     },
@@ -967,17 +972,17 @@ function energyEntries(context: Context): { key: string; value: string | null }[
   const energy = summary?.energy.csnet;
   const usable = energy && energy.days > 0 ? energy : null;
   const excluded = energy ? Object.entries(energy.excludedDays).filter(([, n]) => n > 0)
-    .map(([reason, n]) => `${t(`analytics.energy_excluded.${reason}`)} (${n})`).join('; ') : '';
+    .map(([reason, n]) => `${t(`analytics.energy_excluded.${reason}`)} (${format.number(n, 0)})`).join('; ') : '';
   const backup = summary?.dhw.backupHeater;
   return [
-    { key: tr('energy.electricity'), value: usable ? `${format.number(usable.electricityKwh)} kWh` : null },
-    { key: tr('energy.heat'), value: usable ? `${format.number(usable.heatKwh)} kWh` : null },
+    { key: tr('energy.electricity'), value: usable ? `${format.number(usable.electricityKwh)}\u00a0kWh` : null },
+    { key: tr('energy.heat'), value: usable ? `${format.number(usable.heatKwh)}\u00a0kWh` : null },
     { key: tr('energy.cop'), value: usable && usable.cop !== null ? format.number(usable.cop, 2) : null },
     { key: tr('energy.backup'), value: backup ? format.duration(backup.minutes * MINUTE) : null },
     {
       key: tr('energy.reliability'),
       value: usable
-        ? [tr('energy.days', { used: usable.days, total: data.days.length }), excluded, tr('energy.counters')].filter(Boolean).join('. ')
+        ? [format.tn('energy.days', usable.days, { total: data.days.length }), excluded, tr('energy.counters')].filter(Boolean).join('. ')
         : tr('energy.none'),
     },
   ];
@@ -986,13 +991,13 @@ function energyEntries(context: Context): { key: string; value: string | null }[
 function reservations(context: Context): string[] {
   const { format, data, sources } = context;
   const { tr } = format;
-  const list = [tr('reservation.coverage', { coverage: format.percent(context.coverage), days: data.days.length })];
+  const list = [format.tn('reservation.coverage', data.days.length, { coverage: format.percent(context.coverage) })];
   const old = data.days.filter((day) => day.basis === 'digest').length;
   const buckets = data.days.filter((day) => day.basis === 'quarter').length;
-  if (old > 0) list.push(tr('reservation.digest_days', { count: old }));
-  if (buckets > 0) list.push(tr('reservation.quarter_days', { count: buckets }));
+  if (old > 0) list.push(format.tn('reservation.digest_days', old));
+  if (buckets > 0) list.push(format.tn('reservation.quarter_days', buckets));
   if (!sources.journalEnabled) list.push(tr('reservation.journal_off'));
-  if (data.staleReadings > 0) list.push(tr('exclusion.stale', { count: data.staleReadings }));
+  if (data.staleReadings > 0) list.push(format.tn('exclusion.stale', data.staleReadings));
   list.push(tr('reservation.values'));
   return list;
 }
@@ -1041,7 +1046,7 @@ async function frequencyChart(context: Context): Promise<ChartSpec | null> {
     const busy = busiestWindow(day.samples, from, to, Math.max(MINUTE_GAP, recorded * 1.5 + 5_000));
     const within = day.samples.filter((sample) => sample.time >= busy.from && sample.time < busy.to);
     window = seriesOf(context, within, [], busy.from, busy.to);
-    note = `${note} ${tr('kpi.starts_note', { starts: busy.starts, hours: format.number((busy.to - busy.from) / HOUR) })}.`;
+    note = `${note} ${format.tn('kpi.starts_note', busy.starts, { hours: format.number((busy.to - busy.from) / HOUR) })}.`;
   }
   const chart = timeChart(context, {
     title: tr('chart.frequency'), unit: 'Hz', lines: [{ metric: 'compressorHz', label: tr('series.compressorHz') }], window, note,
@@ -1056,7 +1061,8 @@ function flowPumpChart(context: Context): ChartSpec | null {
   const { data, format, limits } = context;
   const { tr, t } = format;
   const flow = format.symbol('flow');
-  const steps = speedSteps(context).map((item) => `${classText(item.label)} %${t('report.render.colon')}${format.plain(item.flow.median, 'flow')}`);
+  const steps = speedSteps(context)
+    .map((item) => `${format.classLabel(item.label, '%')}${t('report.render.colon')}${format.plain(item.flow.median, 'flow')}`);
   const min = limits.flowRange?.min ?? null;
   const top = format.convert(data.series.points('flow').reduce((high, point) => Math.max(high, point.high), min ?? 0), 'flow');
   const chart = timeChart(context, {
@@ -1089,13 +1095,13 @@ async function cycleSection(context: Context): Promise<ReportSection> {
       {
         label: tr('kpi.starts_per_hour'),
         value: observed?.startsPerObservableHour != null ? format.number(observed.startsPerObservableHour, 2) : null,
-        note: observed ? tr('kpi.starts_note', { starts: observed.starts, hours: format.number(observed.observableHours) }) : undefined,
+        note: observed ? format.tn('kpi.starts_note', observed.starts, { hours: format.number(observed.observableHours) }) : undefined,
       },
       {
         label: tr('kpi.median_run'),
         value: observed?.runMinutes.median != null ? format.number(observed.runMinutes.median) : null,
         unit: 'min',
-        note: observed ? tr('kpi.runs_note', { count: observed.completeRuns }) : undefined,
+        note: observed ? format.tn('kpi.runs_note', observed.completeRuns) : undefined,
       },
       {
         label: tr('kpi.outdoor'),
@@ -1159,7 +1165,7 @@ function statisticsTable(context: Context): Block {
       `${label} (${format.symbol(quantity)})`,
       show(extremes.min), show(extremes.max), show(stats?.mean), show(stats?.median), show(stats?.p10), show(stats?.p90),
       range && range.observedMinutes > 0 ? format.duration((range.belowMinutes + range.aboveMinutes) * MINUTE) : tr('table.no_range'),
-      range && range.observedMinutes > 0 ? String(range.episodes.length) : '–',
+      range && range.observedMinutes > 0 ? format.number(range.episodes.length, 0) : '–',
       rating(context, metricShare(context, metric)),
     ];
   };
@@ -1250,10 +1256,10 @@ function hydraulicSection(context: Context, wholeShown: boolean): ReportSection 
         { label: tr('steps.readings'), width: 20, align: 'right' },
       ],
       rows: steps.map((item) => [
-        `${classText(item.label)} %`,
+        format.classLabel(item.label, '%'),
         format.plain(item.flow.median, 'flow'),
         `${format.plain(item.flow.p10, 'flow')} – ${format.plain(item.flow.p90, 'flow')}`,
-        String(item.flow.n),
+        format.number(item.flow.n, 0),
       ]),
     });
   }
@@ -1301,12 +1307,12 @@ function runStatistics(context: Context): Block[] {
   const show = (value: number | null) => (value === null ? '–' : format.number(value, 1));
   const spread = (label: string, stats: Summary) => [
     label, show(stats.min), show(stats.p10), show(stats.p25), show(stats.median), show(stats.mean), show(stats.p75), show(stats.p90),
-    show(stats.p95), show(stats.max), String(stats.n),
+    show(stats.p95), show(stats.max), format.number(stats.n, 0),
   ];
   const short = (share: number | null) => (share === null ? null
-    : tr('stats.share', { share: format.percent(share), count: Math.round(share * run.completeRuns), total: run.completeRuns }));
+    : format.tn('stats.share', run.completeRuns, { share: format.percent(share), count: Math.round(share * run.completeRuns) }));
   const rate = (value: number | null, hours: number) => (value === null ? null
-    : tr('stats.rate', { rate: format.number(value, 2), starts: run.starts, hours: format.number(hours) }));
+    : format.tn('stats.rate', run.starts, { rate: format.number(value, 2), hours: format.number(hours) }));
   const hours = (value: number) => format.duration(value * HOUR);
   const blocks: Block[] = [
     { kind: 'heading', text: tr('stats.title') },
@@ -1323,7 +1329,7 @@ function runStatistics(context: Context): Block[] {
       kind: 'keyValues',
       columns: 2,
       entries: [
-        { key: tr('stats.complete'), value: tr('stats.complete_value', { count: run.completeRuns, cut: run.interruptedRuns }) },
+        { key: tr('stats.complete'), value: format.tn('stats.complete_value', run.completeRuns, { cut: run.interruptedRuns }) },
         { key: tr('stats.observed'), value: hours(run.observableHours) },
         { key: tr('stats.running'), value: hours(run.runningHours) },
         { key: tr('stats.stopped'), value: hours(Math.max(0, run.observableHours - run.runningHours)) },
@@ -1332,7 +1338,7 @@ function runStatistics(context: Context): Block[] {
         { key: tr('stats.duty'), value: run.duty === null ? null : format.percent(run.duty) },
         {
           key: tr('stats.very_short'),
-          value: run.shortShare.under5 === null ? null : String(Math.round(run.shortShare.under5 * run.completeRuns)),
+          value: run.shortShare.under5 === null ? null : format.number(Math.round(run.shortShare.under5 * run.completeRuns), 0),
         },
         { key: tr('stats.under5'), value: short(run.shortShare.under5) },
         { key: tr('stats.under10'), value: short(run.shortShare.under10) },
@@ -1340,7 +1346,7 @@ function runStatistics(context: Context): Block[] {
       ],
     },
   ];
-  const units = { outdoor: ' °C', waterTarget: ' °C', pumpSpeed: ' %' } as const;
+  const units = { outdoor: 'temperature', waterTarget: 'temperature', pumpSpeed: '%' } as const;
   for (const kind of ['outdoor', 'waterTarget', 'pumpSpeed'] as const) {
     const rows = run.byClass[kind];
     if (rows.length === 0) continue;
@@ -1356,9 +1362,9 @@ function runStatistics(context: Context): Block[] {
         { label: tr('series.median_run'), width: 14, align: 'right' },
       ],
       rows: rows.map((row) => [
-        row.label === 'unknown' ? t('report.render.unknown') : `${classText(row.label)}${units[kind]}`,
-        format.number(row.observableHours), format.number(row.runningHours), String(row.starts), show(row.startsPerObservableHour),
-        String(row.completeRuns), show(row.medianRunMinutes),
+        row.label === 'unknown' ? t('report.render.unknown') : format.classLabel(row.label, units[kind]),
+        format.number(row.observableHours), format.number(row.runningHours), format.number(row.starts, 0), show(row.startsPerObservableHour),
+        format.number(row.completeRuns, 0), show(row.medianRunMinutes),
       ]),
     });
   }
@@ -1369,10 +1375,16 @@ function runStatistics(context: Context): Block[] {
 function stopEvidence(context: Context, summary: PeriodSummary): Block[] {
   const { format } = context;
   const { tr, t } = format;
+  // readings of the facts that have a unit of the reader's
+  const quantities: Readonly<Record<string, Quantity>> = {
+    water_over_target: 'temperature_delta', flow_fell: 'flow',
+  };
   const words = (fact: StopEvent['facts'][number]) => t(fact.key, Object.fromEntries(Object.entries(fact.values).map(([name, value]) => {
     if (name === 'code') return [name, displayCode(Number(value))];
     if (name === 'circuit') return [name, String(value).replace('c', '')];
-    return [name, typeof value === 'number' ? format.number(value, 1) : value];
+    const quantity = quantities[fact.key.replace('analytics.fact.', '')];
+    if (typeof value !== 'number') return [name, value];
+    return [name, quantity ? format.value(value, quantity)! : format.number(value, 1)];
   })));
   const lines = STOP_CAUSES.flatMap((cause) => {
     if (!summary.stops.counts[cause]) return [];
@@ -1396,7 +1408,7 @@ async function compressorSection(context: Context): Promise<ReportSection> {
     ...commentBlocks(compressorComments(format, summary, context.coverage)),
   ];
   const uncounted = data.days.filter((day) => day.basis === 'quarter').length;
-  if (uncounted > 0) blocks.push({ kind: 'paragraph', text: tr('reservation.quarter_days', { count: uncounted }), small: true });
+  if (uncounted > 0) blocks.push({ kind: 'paragraph', text: format.tn('reservation.quarter_days', uncounted), small: true });
   const daily = (key: string, unit: string, value: DailyLine['value']) => {
     const title = tr(`chart.${key}`);
     blocks.push(...chartBlocks(dailyChart(context, title, unit, [{ label: title, value, style: 'bars' }]), noData(context, title), true));
@@ -1406,11 +1418,14 @@ async function compressorSection(context: Context): Promise<ReportSection> {
   blocks.push(...runStatistics(context));
 
   if (summary && run && run.completeRuns > 0) {
-    const labels = RUN_BINS.map((bin) => `${bin} min`);
+    const bounds = [5, 10, 15, 30, 60];
+    const labels = RUN_BINS.map((_, i) => {
+      if (i === 0) return tr('bins.under', { n: bounds[0]! });
+      return i === bounds.length ? tr('bins.over', { n: bounds[i - 1]! }) : tr('bins.range', { from: bounds[i - 1]!, to: bounds[i]! });
+    });
     const half = (chart: ChartSpec | null) => blocks.push(...chartBlocks(chart, undefined, true));
     half(categoryChart(context, tr('chart.run_histogram'), tr('unit.count'), labels, tr('series.runs'), RUN_BINS.map((bin) => run.runHistogram[bin])));
     const stops = data.digest?.compressor.heating.stops ?? [];
-    const bounds = [5, 10, 15, 30, 60];
     const counts = RUN_BINS.map((_, i) => stops.filter((value) => (i === 0 || value >= bounds[i - 1]!) && (i === bounds.length || value < bounds[i]!)).length);
     half(categoryChart(context, tr('chart.stop_histogram'), tr('unit.count'), labels, tr('series.stops'), counts));
     const rows = run.byClass.outdoor.filter((row) => row.medianRunMinutes !== null && row.label !== 'unknown');
@@ -1418,7 +1433,7 @@ async function compressorSection(context: Context): Promise<ReportSection> {
       context,
       tr('chart.run_outdoor'),
       'min',
-      rows.map((row) => `${classText(row.label)} °C`),
+      rows.map((row) => format.classLabel(row.label, 'temperature')),
       tr('series.median_run'),
       rows.map((row) => row.medianRunMinutes),
     ));
@@ -1439,8 +1454,9 @@ async function compressorSection(context: Context): Promise<ReportSection> {
         if (!levels) return [];
         return [[
           t(`analytics.stop_cause.${cause}.label`),
-          String(Object.values(levels).reduce((a, b) => a + b, 0)),
-          (['high', 'medium', 'low'] as const).filter((level) => levels[level]).map((level) => `${t(`analytics.confidence.${level}`)} ${levels[level]}`).join(', '),
+          format.number(Object.values(levels).reduce((a, b) => a + b, 0), 0),
+          (['high', 'medium', 'low'] as const).filter((level) => levels[level])
+            .map((level) => `${t(`analytics.confidence.${level}`)} ${format.number(levels[level]!, 0)}`).join(', '),
           t(`analytics.stop_cause.${cause}.hypothesis`),
         ]];
       }),
@@ -1469,14 +1485,17 @@ function deltaByClass(context: Context): Block[] {
   return [{ kind: 'heading', text: tr('thermal.delta_by') }, {
     kind: 'table',
     columns: [
-      { label: `${tr('series.outdoor')} (°C)`, width: 30 },
-      { label: `${tr('series.waterTarget')} (°C)`, width: 30 },
+      { label: tr('series.outdoor'), width: 30 },
+      { label: tr('series.waterTarget'), width: 30 },
       { label: `${tr('series.deltaT')} (${format.symbol('temperature_delta')})`, width: 20, align: 'right' },
       { label: tr('thermal.hours'), width: 20, align: 'right' },
     ],
     rows: rows.map(([key, item]) => {
       const [outdoor, target] = key.split('|');
-      return [classText(outdoor!), classText(target!), format.plain(item.sum / item.n, 'temperature_delta'), format.number(item.ms / HOUR)];
+      return [
+        format.classLabel(outdoor!, 'temperature'), format.classLabel(target!, 'temperature'),
+        format.plain(item.sum / item.n, 'temperature_delta'), format.number(item.ms / HOUR),
+      ];
     }),
   }];
 }
@@ -1519,8 +1538,13 @@ function thermalSection(context: Context): ReportSection {
     .filter((change) => change.kind === 'heating_curve' && change.time >= data.start && change.time < readFrom);
   for (const change of [...noted, ...data.changes]) {
     let text: string;
-    if (change.kind === 'pump_speed') text = `${t('monitoring.observed.pump_speed')}${t('report.render.colon')}${change.from} % → ${change.to} %`;
-    else text = tr('thermal.curve_changed', { from: sanitizeText(change.from, 80) ?? '', to: sanitizeText(change.to, 80) ?? '' });
+    if (change.kind === 'pump_speed') {
+      const speed = (value: string | number) => format.percentOf(format.number(Number(value), 0));
+      text = `${t('monitoring.observed.pump_speed')}${t('report.render.colon')}${tr('change', { from: speed(change.from), to: speed(change.to) })}`;
+    } else {
+      const curve = (value: string | number) => curveWords(format, String(value), change.key);
+      text = tr('thermal.curve_changed', { from: curve(change.from), to: curve(change.to) });
+    }
     const seen = repeated.get(text);
     if (seen) {
       seen.count += 1;
@@ -1540,8 +1564,11 @@ function thermalSection(context: Context): ReportSection {
     .filter((item) => item.type === 'pump_speed_change' || item.type === 'water_law_change' || item.type === 'balancing')
     .map((item) => ({
       time: item.time,
-      text: [t(`interventions.type.${item.type}`), item.oldValue && item.newValue ? `${item.oldValue} → ${item.newValue}` : item.newValue, item.description]
-        .filter(Boolean).join(' — '),
+      text: [
+        t(`interventions.type.${item.type}`),
+        item.oldValue && item.newValue ? tr('change', { from: item.oldValue, to: item.newValue }) : item.newValue,
+        item.description,
+      ].filter(Boolean).join(' — '),
       origin: tr('thermal.declared'),
     }));
   const rows = [...observed, ...declared].sort((a, b) => a.time - b.time).slice(-30);
@@ -1569,7 +1596,7 @@ function monthlyEnergy(context: Context): Block[] {
   }
   if (months.size === 0) return [];
   const cop = (heat: number, electricity: number) => (electricity >= 1 ? format.number(heat / electricity, 2) : '–');
-  const label = (month: string) => `${month.slice(5)}/${month.slice(0, 4)}`;
+  const label = (month: string) => format.month(month);
   const last = [...months].sort((a, b) => a[0].localeCompare(b[0])).slice(-12);
   const total = last.reduce((sum, [, item]) => ({
     electricity: sum.electricity + item.electricity, heat: sum.heat + item.heat, days: sum.days + item.days,
@@ -1584,14 +1611,14 @@ function monthlyEnergy(context: Context): Block[] {
       { label: tr('energy.counted'), width: 15, align: 'right' },
     ],
     rows: last.map(([month, item]) => [
-      label(month), format.number(item.electricity), format.number(item.heat), cop(item.heat, item.electricity), String(item.days),
+      label(month), format.number(item.electricity), format.number(item.heat), cop(item.heat, item.electricity), format.number(item.days, 0),
     ]),
   }, {
     kind: 'keyValues',
     entries: [{
       key: tr('energy.rolling'),
-      value: tr('energy.rolling_value', {
-        cop: cop(total.heat, total.electricity), from: label(last[0]![0]), to: label(last[last.length - 1]![0]), days: total.days,
+      value: format.tn('energy.rolling_value', total.days, {
+        cop: cop(total.heat, total.electricity), from: label(last[0]![0]), to: label(last[last.length - 1]![0]),
       }),
     }],
   }];
@@ -1683,7 +1710,7 @@ function dhwSection(context: Context): ReportSection {
       kind: 'keyValues',
       columns: 2,
       entries: [
-        { key: tr('dhw.cycles'), value: String(dhw.cycles) },
+        { key: tr('dhw.cycles'), value: format.number(dhw.cycles, 0) },
         { key: tr('dhw.time'), value: format.duration(dhw.dhwMinutes * MINUTE) },
         { key: tr('dhw.boost'), value: format.duration(dhw.boostMinutes * MINUTE) },
         { key: tr('dhw.reheat'), value: dhw.reheatMinutes.median === null ? null : format.duration(dhw.reheatMinutes.median * MINUTE) },
@@ -1703,8 +1730,7 @@ function dhwSection(context: Context): ReportSection {
     daily('defrost_minutes', 'min', (day) => day.defrostMinutes);
     blocks.push({
       kind: 'paragraph',
-      text: tr('defrost.summary', {
-        count: defrost.episodes,
+      text: format.tn('defrost.summary', defrost.episodes, {
         rate: defrost.perRunningHour === null ? '–' : format.number(defrost.perRunningHour, 2),
         median: defrost.minutes.median === null ? '–' : format.number(defrost.minutes.median),
       }),
@@ -1712,13 +1738,13 @@ function dhwSection(context: Context): ReportSection {
       kind: 'keyValues',
       columns: 2,
       entries: [
-        { key: tr('defrost.mean'), value: defrost.minutes.mean === null ? null : `${format.number(defrost.minutes.mean)} min` },
-        { key: tr('defrost.longest'), value: defrost.minutes.max === null ? null : `${format.number(defrost.minutes.max)} min` },
+        { key: tr('defrost.mean'), value: defrost.minutes.mean === null ? null : `${format.number(defrost.minutes.mean)}\u00a0min` },
+        { key: tr('defrost.longest'), value: defrost.minutes.max === null ? null : `${format.number(defrost.minutes.max)}\u00a0min` },
         { key: tr('defrost.total'), value: format.duration(data.days.reduce((sum, day) => sum + (day.defrostMinutes ?? 0), 0) * MINUTE) },
         {
           key: tr('defrost.recovery'),
           value: defrost.recoveryMinutes.median === null ? null
-            : tr('defrost.recovery_value', { median: format.number(defrost.recoveryMinutes.median), count: defrost.recoveryMinutes.n }),
+            : format.tn('defrost.recovery_value', defrost.recoveryMinutes.n, { median: format.number(defrost.recoveryMinutes.median) }),
         },
       ],
     }, {
@@ -1730,8 +1756,8 @@ function dhwSection(context: Context): ReportSection {
         { label: tr('defrost.median'), width: 25, align: 'right' },
       ],
       rows: defrost.byOutdoor.map((row) => [
-        row.label === 'unknown' ? format.t('report.render.unknown') : `${classText(row.label)} °C`,
-        String(row.episodes),
+        row.label === 'unknown' ? format.t('report.render.unknown') : format.classLabel(row.label, 'temperature'),
+        format.number(row.episodes, 0),
         format.number(row.runningHours),
         row.medianMinutes === null ? '–' : format.number(row.medianMinutes),
       ]),
@@ -1794,12 +1820,12 @@ async function eventsSection(context: Context): Promise<ReportSection> {
       const linked = linkedInterventions(context, event, context.interventions);
       return [
         [
-          `${format.dateTime(group.first)} → ${format.dateTime(group.last)}`,
-          tr('priority.observed', { duration: format.duration(group.observedMs) }),
-          group.occurrences > 1 ? `${shown.join(', ')}${more > 0 ? ` ${tr('events.more', { count: more })}` : ''}` : null,
+          group.first === group.last ? format.dateTime(group.first) : `${format.dateTime(group.first)} – ${format.dateTime(group.last)}`,
+          group.observedMs >= MINUTE ? tr('priority.observed', { duration: format.duration(group.observedMs) }) : null,
+          group.occurrences > 1 ? `${shown.join(', ')}${more > 0 ? ` ${format.tn('events.more', more)}` : ''}` : null,
         ].filter(Boolean).join('\n'),
         [
-          event.code.startsWith('alarm:') ? displayCode(event.nativeCode) : eventTitle(context, event),
+          unitAlarm(event) ? displayCode(event.nativeCode) : eventTitle(context, event),
           t(`monitoring.origin.${event.origin}`),
           t(`monitoring.level.${group.level}`),
           `${tr('detail.confidence')}${t('report.render.colon')}${t(`monitoring.confidence.${event.confidence}`)}`,
@@ -1812,7 +1838,7 @@ async function eventsSection(context: Context): Promise<ReportSection> {
         [value ?? '–', middle ? `${tr('detail.median')}${t('report.render.colon')}${middle}` : null, eventReference(context, event)]
           .filter(Boolean).join('\n'),
         [
-          tr('events.times', { count: group.occurrences }),
+          format.tn('events.times', group.occurrences),
           eventState(context, event),
           event.resolvedAt !== null ? format.dateTime(event.resolvedAt) : null,
         ].filter(Boolean).join('\n'),
@@ -1820,7 +1846,7 @@ async function eventsSection(context: Context): Promise<ReportSection> {
       ];
     }),
   });
-  if (groups.length > EVENT_ROWS) blocks.push({ kind: 'paragraph', text: tr('events.truncated', { count: groups.length - EVENT_ROWS }), small: true });
+  if (groups.length > EVENT_ROWS) blocks.push({ kind: 'paragraph', text: format.tn('events.truncated', groups.length - EVENT_ROWS), small: true });
 
   const significant = groups.filter((group) => group.level <= 2).slice(0, SIGNIFICANT_EVENTS);
   for (const group of significant) {
@@ -1924,12 +1950,12 @@ function eventsCsv(context: Context): string {
     tr('csv.resolved'), tr('detail.resolution'), tr('detail.interventions'),
   ];
   const rows = [...context.events].sort((a, b) => a.firstSeen - b.firstSeen).map((event): CsvValue[] => [
-    new Date(event.firstSeen).toISOString(),
-    new Date(event.lastSeen).toISOString(),
-    event.code.startsWith('alarm:') ? displayCode(event.nativeCode) : event.code,
+    format.dateTime(event.firstSeen),
+    format.dateTime(event.lastSeen),
+    unitAlarm(event) ? displayCode(event.nativeCode) : null,
     eventTitle(context, event),
     t(`monitoring.origin.${event.origin}`),
-    event.level,
+    t(`monitoring.level.${event.level}`),
     eventState(context, event),
     eventDescription(context, event),
     eventValue(context, event),
@@ -1943,11 +1969,11 @@ function eventsCsv(context: Context): string {
     eventCause(context, event),
     eventChecks(context, event),
     eventContextText(context, event),
-    event.resolvedAt === null ? null : new Date(event.resolvedAt).toISOString(),
-    event.resolution ? t(`monitoring.resolution.${event.resolution}`) : null,
+    event.resolvedAt === null ? null : format.dateTime(event.resolvedAt),
+    resolutionText(context, event),
     linkedInterventions(context, event, context.interventions).join('; '),
   ]);
-  return toCsv(header, rows);
+  return toCsv(header, rows, csvDialect(format.language));
 }
 
 /**
@@ -1981,6 +2007,7 @@ function dataCsv(context: Context): string {
     `${tr('energy.electricity')} (kWh)`, `${tr('energy.heat')} (kWh)`, tr('csv.defrosts'), tr('csv.dhw_minutes'), tr('csv.backup_minutes'),
   ];
   const days = new Map(data.days.map((day) => [day.day, day]));
+  const dialect = csvDialect(format.language);
   const rounded = (value: number | null) => (value === null ? null : Math.round(value * 100) / 100);
   const lines = data.data.flatMap((block) => {
     const day = days.get(block.day);
@@ -1996,17 +2023,18 @@ function dataCsv(context: Context): string {
         const quantity = quantities[j];
         return rounded(quantity ? format.convert(value, quantity) : value);
       });
-      return csvRow([new Date(time).toISOString(), kind, ...values, ...i === 0 ? totals : []]);
+      return csvRow([new Date(time).toISOString(), kind, ...values, ...i === 0 ? totals : []], dialect);
     });
   });
-  return toCsv(header, []) + lines.join('');
+  return toCsv(header, [], dialect) + lines.join('');
 }
 
 /** The file name of a report, without its extension. */
-export function reportBasename(model: string, from: string, to: string): string {
-  const clean = model.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^A-Za-z0-9.]+/g, '-').replace(/^[-.]+|[-.]+$/g, '')
+export function reportBasename(model: string, from: string, to: string, prefix = 'Maintenance'): string {
+  // a decimal comma stays one, accents do not
+  const clean = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^A-Za-z0-9.,]+/g, '-').replace(/^[-.,]+|[-.,]+$/g, '')
     .slice(0, 60);
-  return `CSNET_Maintenance_${clean || 'Model'}_${from}_${to}`;
+  return `CSNET_${clean(prefix) || 'Maintenance'}_${clean(model) || 'Model'}_${from}_${to}`;
 }
 
 export async function buildReport(
@@ -2022,6 +2050,7 @@ export async function buildReport(
     && event.firstSeen < data.end && (isOpen(event) ? event.lastSeen : event.resolvedAt ?? event.lastSeen) >= data.start;
   const interventions = sources.interventions().filter((item) => item.unit === sources.unit).sort((a, b) => a.time - b.time);
   const context: Context = {
+    technician: true,
     sources,
     request,
     data,
@@ -2094,8 +2123,8 @@ export async function buildReport(
 
   const period = `${format.day(data.period.from)} – ${format.day(data.period.to)}`;
   const report: ReportModel = {
-    language: sources.language,
-    format: { decimal: format.decimal, timeZone: format.timeZone },
+    language: format.language,
+    format: { decimal: format.decimal, language: format.language, timeZone: format.timeZone },
     labels: reportLabels((key) => sources.t(key)),
     title: {
       title: tr('title'),
@@ -2106,7 +2135,7 @@ export async function buildReport(
         { key: tr('fact.maintenance'), value: maintenance ? format.day(maintenance) : null },
         {
           key: tr('fact.coverage'),
-          value: tr('fact.coverage_value', { coverage: format.percent(context.coverage), days: data.days.length, total }),
+          value: format.tn('fact.coverage_value', total, { coverage: format.percent(context.coverage), days: data.days.length }),
         },
         // last: the PDF sets the second half in its wider column, the longer values
         ...model.facts,
@@ -2122,7 +2151,7 @@ export async function buildReport(
   };
   return {
     model: report,
-    basename: reportBasename(model.short, data.period.from, data.period.to),
+    basename: reportBasename(model.short, data.period.from, data.period.to, tr('file.prefix')),
     eventsCsv: eventsCsv(context),
     dataCsv: dataCsv(context),
   };

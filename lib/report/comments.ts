@@ -14,16 +14,31 @@ import {
 import { DAY, HOUR, MINUTE } from './chartData.js';
 import type { DayStats } from './collect.js';
 
+const LOCALES = {
+  en: 'en-GB', fr: 'fr-FR', nl: 'nl-NL', de: 'de-DE',
+} as const;
+
+export type ReportLanguage = keyof typeof LOCALES;
+
 export interface Format {
-  language: string;
+  /** The language the report is written in: the Homey's when the app has it, else English. */
+  language: ReportLanguage;
+  /** False when the Homey's language is one the app does not speak. */
+  native: boolean;
   decimal: string;
   timeZone: string;
   units: Units;
   /** A key of locales/*.json. */
   t(key: string, values?: Record<string, string | number>): string;
-  /** A key under report.doc. */
+  /** A key under report.doc; numbers given as values are written as the language writes them. */
   tr(key: string, values?: Record<string, string | number>): string;
+  /** A key under report.doc with a `one` and an `other` form, chosen by `count` (__n__ unless given). */
+  tn(key: string, count: number, values?: Record<string, string | number>): string;
   number(value: number, digits?: number): string;
+  /** A number already written, as a percentage: "98%" or "98 %". */
+  percentOf(text: string): string;
+  /** A class of readings ('<-10', '-10..-5', '>=15'), in the unit shown. */
+  classLabel(label: string, unit: Quantity | '%'): string;
   /** A canonical value in the unit shown, without and with its symbol. */
   plain(value: number | null, quantity: Quantity): string | null;
   value(value: number | null, quantity: Quantity): string | null;
@@ -32,14 +47,30 @@ export interface Format {
   percent(fraction: number): string;
   /** YYYY-MM-DD as the language writes a date. */
   day(day: string): string;
+  /** 'YYYY-MM' as the language writes a month. */
+  month(month: string): string;
   date(time: number): string;
   dateTime(time: number): string;
   duration(ms: number): string;
 }
 
-const LOCALES: Readonly<Record<string, string>> = {
-  en: 'en-GB', fr: 'fr-FR', nl: 'nl-NL', de: 'de-DE',
-};
+/** The language a report is written in for a Homey in `language`: English for one the app lacks. */
+export const reportLanguage = (language: string): ReportLanguage => (
+  Object.hasOwn(LOCALES, language) ? language as ReportLanguage : 'en');
+
+export const localeOf = (language: string): string => LOCALES[reportLanguage(language)];
+
+export const decimalOf = (language: string): '.' | ',' => (reportLanguage(language) === 'en' ? '.' : ',');
+
+/** What stands between a number and "%": nothing in English and Dutch. */
+export const percentSign = (language: string): string => (['en', 'nl'].includes(reportLanguage(language)) ? '%' : '\u00a0%');
+
+/** A number as the language writes it, thousands grouped. */
+export function localNumber(language: string, value: number, digits = 3): string {
+  const factor = 10 ** digits;
+  // + 0: a value rounded to zero from below is not "-0"
+  return new Intl.NumberFormat(localeOf(language), { maximumFractionDigits: digits }).format(Math.round(value * factor) / factor + 0);
+}
 
 export function formatFor(
   language: string,
@@ -47,8 +78,9 @@ export function formatFor(
   units: Units,
   translate: (key: string, values?: Record<string, string | number>) => string,
 ): Format {
-  const locale = LOCALES[language] ?? 'en-GB';
-  const decimal = locale === 'en-GB' ? '.' : ',';
+  const own = reportLanguage(language);
+  const locale = LOCALES[own];
+  const decimal = decimalOf(own);
   let zone = timeZone;
   try {
     new Intl.DateTimeFormat(locale, { timeZone }).format(0);
@@ -64,26 +96,49 @@ export function formatFor(
   const days = new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric',
   });
-  const tr: Format['tr'] = (key, values) => translate(`report.doc.${key}`, values);
-  const number = (value: number, digits = 1) => String(Math.round(value * 10 ** digits) / 10 ** digits).replace('.', decimal);
+  const months = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: '2-digit', year: 'numeric' });
+  const number = (value: number, digits = 1) => localNumber(own, value, digits);
+  const tr: Format['tr'] = (key, values) => translate(`report.doc.${key}`, values && Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [name, typeof value === 'number' ? number(value, 3) : value]),
+  ));
+  const plurals = new Intl.PluralRules(locale);
+  const tn: Format['tn'] = (key, count, values = {}) => tr(`${key}.${plurals.select(count) === 'one' ? 'one' : 'other'}`, { n: count, ...values });
   const plain = (value: number | null, quantity: Quantity) => (
-    value === null || !Number.isFinite(value) ? null : String(toDisplay(value, quantity, units)).replace('.', decimal));
+    value === null || !Number.isFinite(value) ? null : number(toDisplay(value, quantity, units), 3));
+  // German writes a temperature difference in kelvins
+  const symbol = (quantity: Quantity) => (
+    quantity === 'temperature_delta' && own === 'de' && units.temperature === 'celsius' ? 'K' : symbolOf(quantity, units));
+  const percentOf = (text: string) => `${text}${percentSign(own)}`;
+  const classLabel: Format['classLabel'] = (label, unit) => {
+    const bound = (value: string) => (unit === '%' ? value : number(toDisplay(Number(value), unit, units), 1));
+    const suffixed = (value: string) => (unit === '%' ? percentOf(value) : `${value}\u00a0${symbol(unit)}`);
+    if (label.startsWith('<')) return `< ${suffixed(bound(label.slice(1)))}`;
+    if (label.startsWith('>=')) return tr('class.from', { value: suffixed(bound(label.slice(2))) });
+    const [low, high] = label.split('..');
+    // "50..60" reads badly, and a dash would be taken for a minus sign
+    return high === undefined ? label : `${bound(low!)} … ${suffixed(bound(high))}`;
+  };
   return {
-    language,
+    language: own,
+    native: own === language,
     decimal,
     timeZone: zone,
     units,
     t: translate,
     tr,
+    tn,
     number,
+    percentOf,
+    classLabel,
     plain,
     value: (value, quantity) => {
       const text = plain(value, quantity);
-      return text === null ? null : `${text}\u00a0${symbolOf(quantity, units)}`;
+      return text === null ? null : `${text}\u00a0${symbol(quantity)}`;
     },
     convert: (value, quantity) => toDisplay(value, quantity, units),
-    symbol: (quantity) => symbolOf(quantity, units),
-    percent: (fraction) => `${Math.floor(fraction * 100 + 1e-9)}\u00a0%`,
+    symbol,
+    percent: (fraction) => percentOf(String(Math.floor(fraction * 100 + 1e-9))),
+    month: (month) => months.format(Date.parse(`${month}-01T00:00:00Z`)),
     day: (day) => days.format(Date.parse(`${day}T12:00:00Z`)),
     date: (time) => dates.format(time),
     dateTime: (time) => `${dates.format(time)} ${clock.format(time)}`,
@@ -105,11 +160,11 @@ export function periodConfidence(coverage: number, days: number): Confidence {
   return coverage >= 0.5 && days >= 2 ? 'medium' : 'low';
 }
 
-/** "50..60" reads badly, and a dash would be taken for a minus sign. */
-export const classText = (label: string): string => label.replace('..', ' … ');
-
-const sure = (format: Format, sentence: string, confidence: Confidence) => (
-  `${sentence} ${format.tr('comment.confidence', { level: format.t(`monitoring.confidence.${confidence}`).toLocaleLowerCase(format.language) })}`);
+/** The sentence and how sure it is, in one. */
+const sure = (format: Format, sentence: string, confidence: Confidence) => format.tr('comment.confidence', {
+  sentence: sentence.replace(/\.$/, ''),
+  level: format.t(`monitoring.confidence.${confidence}`).toLocaleLowerCase(format.language),
+});
 
 /** A change of the daily median pressure worth a sentence (bar). */
 export const PRESSURE_STEP = 0.2;
@@ -137,11 +192,10 @@ export function pressureComments(format: Format, facts: PressureFacts): string[]
   const confidence = periodConfidence(facts.coverage, days.length);
   const min = Math.min(...days.map((day) => day.pressure!.min));
   const max = Math.max(...days.map((day) => day.pressure!.max));
-  const sentences = [format.tr('comment.pressure_level', {
+  const sentences = [format.tn('comment.pressure_level', days.length, {
     min: format.value(min, 'pressure')!,
     max: format.value(max, 'pressure')!,
     median: format.value(median(days.map((day) => day.pressure!.median)), 'pressure')!,
-    days: days.length,
   })];
 
   const steps: { day: string; before: number; after: number }[] = [];
@@ -213,9 +267,9 @@ export function flowComments(format: Format, summary: PeriodSummary | null, cove
     const low = steps[0]!;
     const high = steps[steps.length - 1]!;
     return [sure(format, format.tr('comment.flow_steps', {
-      low: classText(low.label),
+      low: format.classLabel(low.label, '%'),
       lowFlow: format.value(low.flow.median, 'flow')!,
-      high: classText(high.label),
+      high: format.classLabel(high.label, '%'),
       highFlow: format.value(high.flow.median, 'flow')!,
     }), periodConfidence(coverage, summary.days.length))];
   }
@@ -227,14 +281,13 @@ export function compressorComments(format: Format, summary: PeriodSummary | null
   if (!summary || !run || run.observableHours <= 0) return [];
   const sentences: string[] = [];
   if (run.startsPerObservableHour !== null) {
-    sentences.push(sure(format, format.tr('comment.starts', {
-      starts: run.starts,
+    sentences.push(sure(format, format.tn('comment.starts', run.starts, {
       hours: format.number(run.observableHours),
       rate: format.number(run.startsPerObservableHour, 2),
     }), periodConfidence(coverage, summary.days.length)));
   }
   if (summary.shortCycling.length > 0) {
-    sentences.push(format.tr('comment.short_cycling', { count: summary.shortCycling.length }));
+    sentences.push(format.tn('comment.short_cycling', summary.shortCycling.length));
   }
   return sentences;
 }
@@ -244,17 +297,17 @@ export function energyComments(format: Format, summary: PeriodSummary | null): s
   if (!csnet || csnet.days === 0) return [];
   const sentences: string[] = [];
   if (csnet.cop !== null) {
-    sentences.push(format.tr('comment.cop', {
-      cop: format.number(csnet.cop, 2), heat: format.number(csnet.heatKwh), electricity: format.number(csnet.electricityKwh), days: csnet.days,
+    sentences.push(format.tn('comment.cop', csnet.days, {
+      cop: format.number(csnet.cop, 2), heat: format.number(csnet.heatKwh), electricity: format.number(csnet.electricityKwh),
     }));
   }
   const excluded = Object.values(csnet.excludedDays).reduce((a, b) => a + b, 0);
-  if (excluded > 0) sentences.push(format.tr('comment.energy_excluded', { count: excluded }));
+  if (excluded > 0) sentences.push(format.tn('comment.energy_excluded', excluded));
   return sentences;
 }
 
 export function alarmComments(format: Format, alarms: number, hasData: boolean): string[] {
-  if (alarms > 0) return [format.tr('comment.alarms', { count: alarms })];
+  if (alarms > 0) return [format.tn('comment.alarms', alarms)];
   return hasData ? [format.tr('comment.no_alarm')] : [];
 }
 

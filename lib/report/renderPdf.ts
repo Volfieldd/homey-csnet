@@ -39,12 +39,12 @@ interface Fit {
   shrink: number;
   /** Ruled lines of a block of notes, at most. */
   lines: number;
-  /** How much of each finding is cut: 0, 1 or 2 (TIGHT). */
+  /** How much of each finding is cut: an index of TIGHT. */
   tight: number;
 }
 
 /** Lines of a compact finding: what was seen, what to check, the hypothesis. */
-const TIGHT: readonly (readonly [number, number, number])[] = [[2, 2, 1], [1, 2, 1], [1, 1, 0]];
+const TIGHT: readonly (readonly [number, number, number])[] = [[4, 3, 2], [3, 2, 1], [2, 2, 1], [1, 2, 1], [1, 1, 0]];
 
 const AS_WRITTEN: Fit = { shrink: 0, lines: Number.POSITIVE_INFINITY, tight: 0 };
 
@@ -242,7 +242,10 @@ function clamped(value: string, width: number, size: number, max: number): strin
   const lines = wrapText(value, width, size);
   if (lines.length <= max) return lines;
   if (max <= 0) return [];
-  return [...lines.slice(0, max - 1), fitText(`${lines[max - 1]} ${lines.slice(max).join(' ')}`, width, size)];
+  // cut between two words: half a word reads as another one, or as nothing
+  let last = lines[max - 1]!;
+  while (textWidth(`${last}…`, size) > width && last.includes(' ')) last = last.slice(0, last.lastIndexOf(' '));
+  return [...lines.slice(0, max - 1), fitText(`${last.replace(/[\s,;:.·(—–-]+$/, '')}…`, width, size)];
 }
 
 /** A finding in a few lines: what it is, what was seen, what to check. Never split. */
@@ -316,11 +319,38 @@ function itemChunks(item: Item, model: ReportModel): Chunk[] {
   return kept;
 }
 
+/**
+ * The width of each column, in points: as asked, unless a word of the column would then be
+ * split, which longer words of some languages do; the other columns give the room.
+ */
+export function columnWidths(table: Extract<Block, { kind: 'table' }>): number[] {
+  const longest = (value: string, bold: boolean) => Math.max(0, ...wrapText(value, Number.POSITIVE_INFINITY, 8, bold)
+    .flatMap((line) => line.split(' ')).map((word) => textWidth(word, 8, bold)));
+  const least = table.columns.map((column, i) => 8.5 + Math.max(
+    longest(column.label, true),
+    ...table.rows.map((row) => longest(row[i] ?? '', false)),
+  ));
+  const fixed = new Set<number>();
+  for (;;) {
+    const room = CONTENT_WIDTH - [...fixed].reduce((sum, i) => sum + least[i]!, 0);
+    const total = table.columns.reduce((sum, column, i) => sum + (fixed.has(i) ? 0 : column.width), 0);
+    const widths = table.columns.map((column, i) => (fixed.has(i) ? least[i]! : (room * column.width) / total));
+    const short = widths.findIndex((width, i) => !fixed.has(i) && width < least[i]!);
+    // words that cannot all be whole keep the widths asked for
+    if (short < 0) return room >= 0 ? widths : table.columns.map((column) => (CONTENT_WIDTH * column.width) / total);
+    fixed.add(short);
+    if (fixed.size === table.columns.length) {
+      const all = table.columns.reduce((sum, column) => sum + column.width, 0);
+      return table.columns.map((column) => (CONTENT_WIDTH * column.width) / all);
+    }
+  }
+}
+
 function tableChunks(table: Extract<Block, { kind: 'table' }>, model: ReportModel, maxHeight: number): Chunk[] {
-  const total = table.columns.reduce((sum, column) => sum + column.width, 0);
+  const widths = columnWidths(table);
   let left = MARGIN;
-  const columns = table.columns.map((column) => {
-    const width = (CONTENT_WIDTH * column.width) / total;
+  const columns = table.columns.map((column, i) => {
+    const width = widths[i]!;
     const placed = { ...column, x: left, w: width };
     left += width;
     return placed;

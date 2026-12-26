@@ -10,7 +10,7 @@ import { classOf, PUMP_EDGES } from '../analytics/statistics.js';
 import type { Intervention } from '../monitoring/interventions.js';
 import type { Quantity } from '../units.js';
 import { addDays, daysBetween } from './chartData.js';
-import { classText, type Format } from './comments.js';
+import type { Format } from './comments.js';
 import type { Block } from './model.js';
 import type { ComparisonRequest } from './request.js';
 
@@ -78,15 +78,16 @@ const METRIC_QUANTITIES: Readonly<Partial<Record<ComparisonMetric, Quantity>>> =
   waterAboveTarget: 'temperature_delta',
 };
 const METRIC_SYMBOLS: Readonly<Partial<Record<ComparisonMetric, string>>> = {
-  compressorHz: 'Hz', pumpSpeed: '%', estimatedHeatKw: 'kW', electricityKwhPerDay: 'kWh', heatKwhPerDay: 'kWh',
+  compressorHz: 'Hz', pumpSpeed: '%', estimatedHeatKw: 'kW',
 };
 
 export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: Comparison): Block[] {
   const { t, tr } = format;
   const range = (days: readonly string[]) => `${format.day(days[0]!)} – ${format.day(days[days.length - 1]!)}`;
   let context: string;
-  if (plan.mode === 'pump_speed') context = tr('comparison.pump_speed', { first: classText(plan.first), second: classText(plan.second) });
-  else if (plan.intervention) {
+  if (plan.mode === 'pump_speed') {
+    context = tr('comparison.pump_speed', { first: format.classLabel(plan.first, '%'), second: format.classLabel(plan.second, '%') });
+  } else if (plan.intervention) {
     context = tr('comparison.intervention', {
       type: t(`interventions.type.${plan.intervention.type}`),
       date: format.day(plan.intervention.day),
@@ -99,8 +100,8 @@ export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: C
     { kind: 'paragraph', text: context },
     {
       kind: 'paragraph',
-      text: tr('comparison.samples', {
-        before: format.number(result.beforeHours), after: format.number(result.afterHours), cells: result.matchedCells,
+      text: format.tn('comparison.samples', result.matchedCells, {
+        before: format.number(result.beforeHours), after: format.number(result.afterHours),
       }),
       small: true,
     },
@@ -119,14 +120,14 @@ export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: C
       return signed && value > 0 ? `+${text}` : text;
     };
     let relative = '–';
-    if (item.relative !== null) relative = `${item.relative > 0 ? '+' : ''}${format.number(item.relative * 100)}\u00a0%`;
+    if (item.relative !== null) relative = `${item.relative > 0 ? '+' : ''}${format.percentOf(format.number(item.relative * 100))}`;
     return [
       `${t(`analytics.metric.${item.metric}`)}${symbol ? ` (${symbol})` : ''}`,
       show(item.before),
       show(item.after),
       item.difference === null ? '–' : show(item.difference, true),
       relative,
-      `${item.nBefore} / ${item.nAfter}`,
+      `${format.number(item.nBefore, 0)} / ${format.number(item.nAfter, 0)}`,
       t(`analytics.confidence.${item.confidence}`),
     ];
   });

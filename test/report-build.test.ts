@@ -273,7 +273,7 @@ describe('report contents', () => {
       assert.equal(Math.min(...values.flatMap((value) => value ?? [])), 0.42, chart.meta.resolution);
     }
     assert.ok(charts[1]!.series[0]!.envelope, 'the long period keeps an envelope');
-    assert.ok(dataCsv.includes('0.42'));
+    assert.ok(dataCsv.includes('0,42'), 'the French export has a decimal comma');
   });
 
   it('draws documented thresholds only for a confirmed model', async () => {
@@ -410,10 +410,10 @@ describe('report service', () => {
     assert.equal(await finish(reports, job), 'done');
     assert.equal(reports.status(job).progress, 1);
     const pdf = reports.file(job, 'pdf');
-    assert.match(pdf.filename, /^CSNET_Maintenance_Yutaki-S-Combi-4\.0-HP-R410A_2026-03-25_2026-03-31\.pdf$/);
+    assert.match(pdf.filename, /^CSNET_report\.doc\.file\.prefix_Yutaki-S-Combi-4-HP-R410A_2026-03-25_2026-03-31\.pdf$/);
     assert.equal(Buffer.from(pdf.base64, 'base64').subarray(0, 5).toString(), '%PDF-');
     assert.equal(reports.file(job, 'html').mime, 'text/html');
-    assert.ok(reports.file(job, 'events_csv').filename.endsWith('_events.csv'));
+    assert.ok(reports.file(job, 'events_csv').filename.endsWith('_report.doc.file.events.csv'));
     assert.ok(Buffer.from(reports.file(job, 'data_csv').base64, 'base64').toString().split('\r\n').length >= 8);
     assert.ok(reports.preview(job).html.includes('</html>'));
     assert.ok(!reports.preview(job).html.includes(job), 'the job id is not in the report');
