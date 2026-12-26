@@ -23,7 +23,12 @@ Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for th
 - Water pressure above your maximum is noted, and raised as a problem from 3 bar. A silent unit is noted after 30 minutes and raised after 2 hours.
 - A pressure drop is judged against the median of comparable earlier readings.
 - An alarm of the unit now writes a timeline notification.
-- The flow trend compares the flow at the same pump speed step on earlier days; it no longer assumes that the flow follows the pump speed. It starts afresh after the update.
+- The flow trend compares the flow at the same pump speed step on earlier days, in space heating only; it no longer assumes that the flow follows the pump speed. It starts afresh after the update, closing a warning in progress, and closes one whose speed step is no longer used.
+- Short cycling no longer counts cooling.
+- Report: beyond 10 days, the technical charts show one value a day, from the readings where the measure means something; the refrigerant measures have a chart each.
+- Report: a day whose energy counters were not read up to its end, today included, is left out of the energy totals.
+- Report: more on alarms (unit concerned, severity, trigger, consequence), cycles by week or month, times the electric heaters switched on, how far under target the tank ends, latest pressure, flow and compressor values, more lines on the intervention sheet.
+- A candidate event takes no comment or intervention until it is confirmed.
 - Every alarm the catalogue rates critical is a level 1 event.
 - A problem Flow card no longer runs again for a value hovering around its limit, and the card telling its end waits 15 minutes.
 - Settings changes seen are kept 400 days; how long interventions are kept can be chosen.
@@ -32,6 +37,10 @@ Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for th
 ### Fixed
 
 - A single high pressure reading could leave a pressure drop alert that never cleared.
+- A new pressure drop while a repeated one awaited the next visit ran no Flow card and sent no notification.
+- A value missing or a defrost during a confirmation delay could lose when an anomaly had first been seen.
+- A warning carried over from 0.3.0 could stay without the values and duration of what was still happening.
+- Report: counts of short cycles were off by one or more; a few among many read as 0 %.
 - The observed duration and median of an event no longer count the readings after the anomaly had gone; an anomaly in its confirmation delay is kept as a candidate.
 - With the recording off, the report no longer says that 15 minute means are kept.
 - The model suggestion asks to check the nameplate once.
