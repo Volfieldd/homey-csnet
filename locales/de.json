@@ -83,7 +83,8 @@
     "none": "Kein Problem erkannt",
     "notify": {
       "raised": "**__device__**: __title__. __message__",
-      "resolved": "**__device__**: __title__, wieder normal."
+      "resolved": "**__device__**: __title__, wieder normal.",
+      "aggravated": "**__device__**: __title__ hat sich verschlimmert. __message__"
     },
     "unit_silent": {
       "title": "Gerät meldet sich nicht",
@@ -95,7 +96,7 @@
     },
     "pressure_drop": {
       "title": "Abfall des Wasserdrucks",
-      "message": "Der Wasserdruck ist um __drop__ gefallen (von __reference__ auf __pressure__) bei gleicher Wassertemperatur. Suchen Sie ein Leck oder ein tropfendes Sicherheitsventil."
+      "message": "Der Wasserdruck ist um __drop__ gefallen (von __reference__ auf __pressure__) unter vergleichbaren Bedingungen. Prüfen Sie das Manometer, den Ablauf des Sicherheitsventils, das Ausdehnungsgefäß und die Verbindungen."
     },
     "pressure_high": {
       "title": "Hoher Wasserdruck",
@@ -143,7 +144,7 @@
     },
     "flow_trend": {
       "title": "Durchfluss sinkt",
-      "message": "Bei gleicher Pumpendrehzahl lässt der Kreis __drop__ % weniger Wasser durch als in der Vorwoche (__flow__ bei voller Drehzahl, vorher __reference__). Filter oder Schlammabscheider des Heizkreises reinigen und entlüften."
+      "message": "Bei gleicher Pumpendrehzahl (__speed__ %) lässt der Kreis __drop__ % weniger Wasser durch als an früheren Tagen (__flow__, vorher __reference__). Filter oder Schlammabscheider des Heizkreises reinigen und entlüften."
     },
     "cop_trend": {
       "title": "Effizienz sinkt",
@@ -152,7 +153,8 @@
     "dhw_cold": {
       "title": "Speicher unter Sollwert",
       "message": "Der Speicher bleibt seit __hours__ h bei __temperature__ bei einem Sollwert von __target__. Prüfen Sie, ob die Warmwasserbereitung nicht gesperrt ist, das Dreiwegeventil und den Heizstab."
-    }
+    },
+    "cannot_tell_cycles": "Kurze Takte sind bei einer Abfrage alle __minutes__ min nicht erkennbar."
   },
   "settings": {
     "title": "CSNet Home",
@@ -193,7 +195,238 @@
     "tiles": "Die Temperaturen auf den Kacheln der Geräte erscheinen immer in der Einheit des Homey selbst.",
     "thresholds": "Die Einstellungen der Geräte und Widgets (Überwachungsschwellen, Warmwasser-Maximum, Farbgrenzen der Widgets) bleiben in °C, bar und L/min.",
     "user_agent": "An CSNet Manager gemeldeter Browser (erweitert)",
-    "user_agent_hint": "Leer lassen. Nur ändern, wenn CSNet Manager die App abweist: den User-Agent Ihres eigenen Browsers einfügen."
+    "user_agent_hint": "Leer lassen. Nur ändern, wenn CSNet Manager die App abweist: den User-Agent Ihres eigenen Browsers einfügen.",
+    "maintenance": {
+      "title": "Wartung und Diagnose",
+      "intro": "Aus den auf Ihrem Homey gespeicherten Messwerten erstellt. Die App ändert hier nie eine Einstellung der Wärmepumpe.",
+      "locale": "de-DE",
+      "loading": "Wird geladen…",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "retry": "Erneut versuchen",
+      "error": "Fehler: __message__",
+      "no_unit": "Noch keine Wärmepumpe gefunden: Gerät hinzufügen und auf den ersten Messwert warten.",
+      "unit": "Wärmepumpe",
+      "percent": "__value__ %",
+      "count": "(__count__)",
+      "range": "__from__ bis __to__",
+      "profile": {
+        "title": "Modell der Wärmepumpe",
+        "current": "Aktuelles Modell: __name__. Status: __status__.",
+        "suggestion": "Vorschlag aus den CSNet-Manager-Messwerten, bitte am Typenschild prüfen: __label__",
+        "no_suggestion": "CSNet Manager liefert zu wenig Angaben, um ein Modell vorzuschlagen.",
+        "use_suggestion": "Vorgeschlagenes Modell wählen",
+        "suggestion_chosen": "Vorgeschlagenes Modell ausgewählt: Typenschild prüfen, dann speichern.",
+        "model": "Modell",
+        "confirmed": "Ich habe das Typenschild geprüft",
+        "confirmed_hint": "Nur ein bestätigtes Modell wendet seine eigenen Grenzwerte an (Druck, Durchfluss). Sonst gelten nur die allgemeinen Regeln.",
+        "indoor": "Typ der Inneneinheit (Typenschild)",
+        "outdoor": "Typ der Außeneinheit (Typenschild)",
+        "last_maintenance": "Datum der letzten Wartung",
+        "save": "Modell speichern"
+      },
+      "status": {
+        "unchosen": "Noch kein Modell gewählt: es gelten nur die allgemeinen Regeln.",
+        "detected": {
+          "name": "erkannt",
+          "source": "Erkannt: aus CSNet Manager gelesen, nicht von Ihnen geprüft."
+        },
+        "declared": {
+          "name": "angegeben",
+          "source": "Angegeben: von Ihnen gewählt, nicht am Typenschild geprüft."
+        },
+        "probable": {
+          "name": "wahrscheinlich",
+          "source": "Wahrscheinlich: aus den Angaben von CSNet Manager abgeleitet. Typenschild prüfen."
+        },
+        "confirmed": {
+          "name": "bestätigt",
+          "source": "Bestätigt: von Ihnen am Typenschild geprüft."
+        }
+      },
+      "report": {
+        "title": "Wartungsbericht",
+        "period": "Zeitraum",
+        "from": "Von",
+        "to": "Bis",
+        "clamped": "Der Bericht ist auf __max__ Tage begrenzt: die ältesten Tage seit der Wartung entfallen.",
+        "journal_off_title": "Die Aufzeichnung ist ausgeschaltet",
+        "journal_off": "Es wird nicht jede Minute ein Messwert gespeichert. Der Bericht kann nur Gespeichertes verwenden: Takte, Abtauungen, Druck und Durchfluss der fehlenden Tage lassen sich nicht auswerten, und Vergangenes lässt sich nicht nachholen. Die Aufzeichnung bleibt auf Ihrem Homey und zeigt, wann geheizt und Warmwasser genutzt wird.",
+        "journal_on": "Aufzeichnung einschalten",
+        "journal_on_done": "Die Aufzeichnung ist eingeschaltet: ab jetzt werden Messwerte gespeichert.",
+        "kind": "Art des Berichts",
+        "summary": "Kurzfassung",
+        "detailed": "Ausführlich",
+        "sections": "Abschnitte des ausführlichen Berichts",
+        "note": "Persönliche Notiz (im Bericht gedruckt)",
+        "technician_note": "Notiz für den Techniker",
+        "generate": "Wartungsbericht erstellen",
+        "generating": "Der Bericht wird erstellt…",
+        "cancel": "Abbrechen",
+        "cancelled": "Abgebrochen.",
+        "failed": "Der Bericht konnte nicht erstellt werden.",
+        "preview_loading": "Vorschau wird geladen…",
+        "preview": "Vorschau des Berichts",
+        "ready": "Der Bericht ist fertig: Vorschau und Dateien unten."
+      },
+      "preset": {
+        "h24": "24 Stunden (gestern und heute)",
+        "d7": "7 Tage",
+        "d30": "30 Tage",
+        "d90": "90 Tage",
+        "m12": "12 Monate",
+        "maintenance": "Seit der letzten Wartung",
+        "custom": "Eigene Daten"
+      },
+      "availability": {
+        "title": "Was der Bericht nutzen kann",
+        "loading": "Gespeicherte Daten werden geprüft…",
+        "ready": "Für diesen Zeitraum sind Daten vorhanden.",
+        "empty": "Keine Messwerte in diesem Zeitraum: der Bericht wäre fast leer.",
+        "requested": "Gewünschter Zeitraum",
+        "available": "Tatsächlicher Zeitraum",
+        "nothing": "nichts aufgezeichnet",
+        "rows": "Messwerte",
+        "coverage": "Abdeckung",
+        "unknown": "unbekannt",
+        "usable_days": "Auswertbare Tage",
+        "events": "Ereignisse",
+        "unavailable": "Fehlende Messgrößen",
+        "none": "keine",
+        "resolution": "Auflösung",
+        "quality": "Datenqualität",
+        "rated": "__rating__: __metrics__."
+      },
+      "resolution": {
+        "minute": "ein Messwert je Minute",
+        "quarter": "Zusammenfassungen je 15 Minuten",
+        "mixed": "Minuten und 15-Minuten-Werte",
+        "none": "keine Daten"
+      },
+      "section": {
+        "priorities": "Prioritäten",
+        "hydraulic": "Wasserkreis",
+        "compressor": "Verdichter",
+        "thermal": "Temperaturen",
+        "energy": "Energie",
+        "dhw_defrost": "Warmwasser und Abtauungen",
+        "refrigerant": "Kältekreis",
+        "events": "Ereignisse und Alarme",
+        "comparison": "Vergleich",
+        "checklist": "Checkliste für den Techniker"
+      },
+      "comparison": {
+        "title": "Vergleich",
+        "none": "Keiner",
+        "periods": "Zwei Zeiträume",
+        "intervention": "Rund um einen Eingriff",
+        "pump_speed": "Zwei Pumpendrehzahlen",
+        "before_from": "Erster Zeitraum, von",
+        "before_to": "Erster Zeitraum, bis",
+        "after_from": "Zweiter Zeitraum, von",
+        "after_to": "Zweiter Zeitraum, bis",
+        "which": "Eingriff",
+        "window": "Verglichene Tage davor und danach",
+        "no_intervention": "Kein Eingriff erfasst: unter Eingriffe hinzufügen.",
+        "speed_hint": "Drehzahlen wie von der Wärmepumpe gemeldet, in %. Die App vergleicht nur Beobachtetes: die Pumpe wird nicht verstellt.",
+        "first": "Erste Drehzahl (%)",
+        "second": "Zweite Drehzahl (%)",
+        "changes": "Zwei Einstellungsänderungen",
+        "first_change": "Erste Einstellungsänderung",
+        "second_change": "Zweite Einstellungsänderung",
+        "no_changes": "Dafür sind zwei Einstellungsänderungen nötig (Pumpendrehzahl, Heizkurve oder Abgleich): erfassen Sie sie unter Eingriffe.",
+        "observed_speeds": "Im gewählten Zeitraum beobachtete Drehzahlen: __speeds__ %."
+      },
+      "problem": {
+        "dates_missing": "Bitte beide Daten angeben.",
+        "dates_order": "Das erste Datum darf nicht nach dem zweiten liegen.",
+        "dates_future": "Der Zeitraum kann nicht in der Zukunft enden.",
+        "too_long": "Ein Zeitraum umfasst höchstens __max__ Tage.",
+        "no_maintenance": "Datum der letzten Wartung unter Modell der Wärmepumpe angeben oder eine Jahreswartung erfassen.",
+        "no_section": "Mindestens einen Abschnitt wählen.",
+        "no_intervention": "Einen Eingriff für den Vergleich wählen.",
+        "window": "Verglichene Tage: eine ganze Zahl von 1 bis __max__.",
+        "speeds": "Zwei verschiedene Drehzahlen von 1 bis 100 angeben.",
+        "intervention_date": "Ein Datum angeben, das nicht in der Zukunft liegt.",
+        "intervention_retention": "Aufbewahrung der Eingriffe: eine ganze Zahl von __min__ bis __max__ Tagen, oder leer.",
+        "retention": "Aufbewahrte Tage: ganze Zahlen von __min__ bis __max__.",
+        "changes": "Wählen Sie zwei Einstellungsänderungen an verschiedenen Tagen, beide vor heute."
+      },
+      "file": {
+        "title": "Herunterladen",
+        "pdf": "PDF-Bericht",
+        "events_csv": "Ereignisse (CSV)",
+        "data_csv": "Daten (CSV)",
+        "preparing": "Datei wird vorbereitet…",
+        "ready": "Datei bereit: __name__. Unten tippen, um sie abzurufen.",
+        "share": "Datei teilen",
+        "share_failed": "Teilen fehlgeschlagen: Datei speichern verwenden.",
+        "save": "Datei speichern",
+        "explain": "Die mobile Homey-App lässt Downloads nicht immer zu. Passiert nichts, öffnen Sie my.homey.app an einem Computer, gehen Sie zu den Einstellungen dieser App und erstellen Sie den Bericht dort."
+      },
+      "events": {
+        "title": "Ereignisse",
+        "none": "Kein Ereignis für diese Wärmepumpe erfasst.",
+        "level": "Stufe __level__: __name__",
+        "state": "Status: __state__",
+        "dates": "Erstmals __first__. Zuletzt __last__. Häufigkeit: __count__.",
+        "acknowledge": "Quittieren",
+        "acknowledged": "Ereignis quittiert.",
+        "comment": "Kommentar",
+        "save_comment": "Kommentar speichern",
+        "details": "Alle Angaben"
+      },
+      "interventions": {
+        "title": "Eingriffe",
+        "hint": "Notieren Sie, was an der Anlage getan wurde: es erscheint im Bericht und kann vorher und nachher verglichen werden.",
+        "type": "Art des Eingriffs",
+        "date": "Datum",
+        "time": "Uhrzeit (optional)",
+        "description": "Beschreibung",
+        "old_value": "Alter Wert",
+        "new_value": "Neuer Wert",
+        "comment": "Kommentar",
+        "add": "Eingriff hinzufügen",
+        "added": "Eingriff hinzugefügt.",
+        "deleted": "Eingriff gelöscht.",
+        "none": "Kein Eingriff erfasst.",
+        "values": "Wert: __old__ → __new__",
+        "not_given": "nicht angegeben",
+        "comment_line": "Kommentar: __comment__",
+        "choice": "__type__, __when__",
+        "delete": "Diesen Eingriff löschen",
+        "delete_confirm": "Diesen Eingriff löschen? Das lässt sich nicht rückgängig machen.",
+        "events": "Betroffene Ereignisse",
+        "no_events": "Kein Ereignis zum Verknüpfen.",
+        "linked": "Verknüpfte Ereignisse: __events__",
+        "edit": "Diesen Eingriff ändern",
+        "save": "Änderungen speichern",
+        "saved": "Eingriff gespeichert.",
+        "cancel_edit": "Änderung abbrechen",
+        "editing": "Felder oben ändern und speichern."
+      },
+      "data": {
+        "title": "Auf Homey gespeicherte Daten",
+        "used": "Belegter Speicher",
+        "estimated": "Schätzung mit diesen Einstellungen",
+        "size": "__mb__ MB",
+        "journal_days": "Tage mit Minutenwerten aufbewahren (7 bis 400)",
+        "history_days": "Tage Langzeitverlauf aufbewahren (7 bis 400)",
+        "intervention_days": "Tage, die erfasste Eingriffe aufbewahrt werden (400 bis 3650; leer: alle bleiben)",
+        "retention_hint": "Ältere Daten werden endgültig gelöscht. Ein kleinerer Wert entfernt die Tage darüber hinaus.",
+        "save": "Aufbewahrung speichern",
+        "delete": "Alle Wartungsdaten löschen",
+        "delete_confirm": "Aufzeichnung, Verlauf, Ereignisse und Eingriffe aller Wärmepumpen löschen? Das lässt sich nicht rückgängig machen.",
+        "deleted": "Alle Wartungsdaten wurden gelöscht.",
+        "capped": "Die Größenbegrenzung behält weniger Tage als gewünscht: die ältesten werden zuerst gelöscht."
+      },
+      "journal_label": "Jede Minute einen Messwert speichern",
+      "journal_label_hint": "Die Messwerte der Wärmepumpe werden auf Ihrem Homey gespeichert, eine Datei pro Tag, um Takte zu zählen, Einstellungen zu vergleichen und den Wartungsbericht zu erstellen. Sie zeigen, wann geheizt und Warmwasser genutzt wird. Nichts wird versendet. Ausschalten behält das Gespeicherte, bis die unter Auf Homey gespeicherte Daten eingestellte Dauer abläuft oder Sie es löschen.",
+      "changes": {
+        "title": "Von der App beobachtete Einstellungsänderungen",
+        "none": "Noch keine Einstellungsänderung beobachtet."
+      }
+    }
   },
   "curve": {
     "none": "Aus",
@@ -201,5 +434,1153 @@
     "gradient": "Kurve über Steigung",
     "fixed": "Feste Wassertemperatur",
     "eco": "Eco -__offset__"
+  },
+  "analytics": {
+    "phase": {
+      "heating": "Heizen",
+      "cooling": "Kühlen",
+      "dhw": "Warmwasser",
+      "dhw_boost": "Warmwasser-Boost",
+      "legionella": "Legionellenschaltung",
+      "defrost": "Abtauen",
+      "standby": "Bereitschaft",
+      "transition": "Übergang",
+      "unknown": "Unbekannt",
+      "offline": "Keine aktuellen Daten"
+    },
+    "stop_cause": {
+      "native_alarm": {
+        "label": "Gerätealarm",
+        "hypothesis": "Der Stopp kann mit dem Gerätealarm zusammenhängen."
+      },
+      "defrost": {
+        "label": "Abtauung",
+        "hypothesis": "Der Lauf endete mit einer Abtauung."
+      },
+      "dhw_transition": {
+        "label": "Wechsel zu Warmwasser",
+        "hypothesis": "Das Heizen wich der Warmwasserbereitung."
+      },
+      "user_action": {
+        "label": "Geänderte Einstellung",
+        "hypothesis": "Eine Änderung von Betriebsart oder Einstellung kann den Stopp erklären."
+      },
+      "min_power_above_demand": {
+        "label": "Mindestleistung über dem Bedarf",
+        "hypothesis": "Vereinbar mit einer Mindestleistung über der Abnahme des Hauses; nicht belegt."
+      },
+      "water_target_reached": {
+        "label": "Wassersollwert erreicht",
+        "hypothesis": "Das Gerät hat möglicherweise gestoppt, weil das Wasser warm genug war."
+      },
+      "room_demand_satisfied": {
+        "label": "Raumanforderung erfüllt",
+        "hypothesis": "Der Stopp kann dem Ende der Raumanforderung folgen."
+      },
+      "insufficient_flow_possible": {
+        "label": "Möglicherweise zu geringer Durchfluss",
+        "hypothesis": "Vor dem Stopp fiel der Durchfluss; zu prüfen."
+      },
+      "undetermined": {
+        "label": "Unbestimmt",
+        "hypothesis": "Die Messwerte weisen auf keine Ursache hin."
+      }
+    },
+    "fact": {
+      "alarm_appeared": "Alarm __code__ trat um den Stopp herum auf.",
+      "defrost_at_stop": "Am Ende des Laufs fand eine Abtauung statt.",
+      "hot_water_at_stop": "Am Ende des Laufs wurde Warmwasser bereitet.",
+      "mode_changed": "Die Betriebsart wurde geändert.",
+      "circuit_turned_off": "Kreis __circuit__ wurde ausgeschaltet.",
+      "target_lowered": "Der Sollwert von Kreis __circuit__ wurde gesenkt.",
+      "water_over_target": "Das Vorlaufwasser lag __delta__ auf oder über dem Sollwert.",
+      "frequency_at_floor": "Der Verdichter lief mit __hz__ Hz; der niedrigste Wert des Tages ist __min__ Hz.",
+      "demand_off": "Kreis __circuit__ meldete keine Anforderung mehr.",
+      "room_at_target": "Der Raum von Kreis __circuit__ hatte den Sollwert erreicht.",
+      "flow_fell": "Der Durchfluss fiel auf __flow__ (üblich: __usual__)."
+    },
+    "missing": {
+      "stop_code": "CSNet Manager liefert keinen Stoppcode des Verdichters.",
+      "who_changed": "Wer oder was die Änderung vorgenommen hat (Person, Zeitprogramm, Automation).",
+      "min_frequency": "Die Mindestfrequenz dieses Geräts ist nicht bekannt.",
+      "water_outlet": "Keine Vorlauftemperatur oder kein Sollwert.",
+      "room_temperature": "Keine Raumtemperatur.",
+      "flow": "Kein Durchflusswert.",
+      "flow_switch": "Der Zustand des Strömungswächters wird nicht gemeldet."
+    },
+    "confidence": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig",
+      "none": "Zu wenig Daten"
+    },
+    "energy_excluded": {
+      "no_data": "Kein Zählerstand",
+      "reset": "Zähler lief zurück",
+      "heat_without_electricity": "Wärme ohne Strom",
+      "implausible_ratio": "Unplausibles Verhältnis",
+      "desynchronised": "Zähler nicht synchron",
+      "stale": "Zähler nicht aktualisiert",
+      "incomplete": "Tag nicht bis zum Ende erfasst (einschließlich heute)"
+    },
+    "metric": {
+      "compressorHz": "Verdichterfrequenz",
+      "flow": "Wasserdurchfluss",
+      "pumpSpeed": "Pumpendrehzahl",
+      "pressure": "Wasserdruck",
+      "exchangerRise": "Temperaturerhöhung im Wärmetauscher",
+      "outletRise": "Temperaturerhöhung Rücklauf-Vorlauf",
+      "estimatedHeatKw": "Wärmeleistung (Schätzung)",
+      "waterAboveTarget": "Vorlauf über dem Sollwert",
+      "flowMedian": "Durchfluss, Median",
+      "waterOut": "Vorlauftemperatur",
+      "waterIn": "Rücklauftemperatur",
+      "roomTemperature": "Raumtemperatur",
+      "outdoor": "Außentemperatur (ganze Tage)",
+      "startsPerHour": "Starts pro beobachteter Heizstunde",
+      "medianRunMinutes": "Mittlere Laufzeit, Median (min)",
+      "medianStopMinutes": "Mittlere Stillstandszeit, Median (min)",
+      "dutyPercent": "Laufzeitanteil beim Heizen (%)",
+      "electricityKwhPerDay": "Strom pro Tag, inkl. Warmwasser (kWh)",
+      "heatKwhPerDay": "Wärme pro Tag, inkl. Warmwasser (kWh)",
+      "cop": "COP, inkl. Warmwasser"
+    }
+  },
+  "manufacturer": {
+    "profile": {
+      "generic": "Allgemein (ohne Modellgrenzen)"
+    },
+    "severity": {
+      "critical": "Gerät stoppt",
+      "major": "Teilabschaltung",
+      "minor": "Ersatzregelung",
+      "unspecified": "Folge nicht dokumentiert"
+    },
+    "origin": {
+      "indoor": "Innengerät",
+      "outdoor": "Außengerät",
+      "controller": "Regler",
+      "communication": "Kommunikation",
+      "system": "System"
+    }
+  },
+  "monitoring": {
+    "level": {
+      "1": "Baldiger Eingriff",
+      "2": "Auffälligkeit prüfen",
+      "3": "Für die nächste Wartung",
+      "4": "Beobachtung"
+    },
+    "origin": {
+      "MANUFACTURER_ALARM": "Alarm des Geräts",
+      "MANUFACTURER_PROTECTION": "Schutzwert des Herstellers",
+      "MANUFACTURER_OPERATING_RANGE": "Betriebsbereich des Herstellers",
+      "INSTALLER_SETTING": "Einstellung des Installateurs",
+      "APPLICATION_HEURISTIC": "Regel dieser App",
+      "STATISTICAL_DEVIATION": "Abweichung von den üblichen Werten dieser Anlage",
+      "DATA_QUALITY": "Datenqualität"
+    },
+    "confidence": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "state": {
+      "CANDIDATE": "Zu bestätigen",
+      "ACTIVE": "Aktiv",
+      "ACKNOWLEDGED": "Zur Kenntnis genommen",
+      "RESOLVED": "Behoben",
+      "INCONCLUSIVE": "Ohne Ergebnis"
+    },
+    "resolution": {
+      "recovered": "Wieder normal",
+      "stabilised": "Stabilisiert",
+      "quiet": "7 Tage nicht wiederholt",
+      "alarm_cleared": "Das Gerät meldet den Alarm nicht mehr",
+      "manual": "Vom Benutzer geschlossen",
+      "data_loss": "Daten verloren",
+      "disabled": "Prüfung deaktiviert"
+    },
+    "cause": {
+      "unit_silent": "Stromausfall, WLAN oder CSNet Manager nicht erreichbar",
+      "pressure_low": "Zu wenig Wasser oder Druck im Heizkreis",
+      "pressure_drop": "Entlüften, Sicherheitsventil, Ausdehnungsgefäß oder Wasserverlust: Die Messwerte lassen keine Unterscheidung zu",
+      "pressure_high": "Ausdehnungsgefäß oder überfüllter Kreis",
+      "circulation": "Verschmutzter Filter, Luft, geschlossene Ventile oder Pumpe",
+      "flow_high": "Durchfluss über dem Bereich des Modells: Pumpendrehzahl oder Bypass",
+      "no_heat": "Verdichter oder Kältekreis liefert keine Wärme",
+      "slow_heating": "Wärmebedarf über der Leistung oder eine Einstellung",
+      "dhw_cold": "Warmwasserbereitung blockiert oder hohe Entnahme",
+      "short_cycling": "Leistung über dem Bedarf, wenig Wasservolumen oder Durchfluss, Einstellungen",
+      "discharge_high": "Hohe Wassertemperatur, verschmutzter Außenwärmetauscher oder Kältemittel",
+      "refrigerant": "Möglicher Kältemittelmangel (experimentell)",
+      "defrost_long": "Eis, Ablauf, Außenventilator oder Fühler",
+      "defrost_frequent": "Feuchtes Wetter, verschmutzter Außenwärmetauscher oder Fühler",
+      "backup_heater": "Wärmepumpe reicht nicht oder Zuheizer startet zu früh",
+      "pressure_trend": "Langsamer Wasserverlust oder Ausdehnungsgefäß verliert Vordruck",
+      "flow_trend": "Filter setzt sich zu, Luft, Schlamm oder geschlossene Kreise",
+      "cop_trend": "Verschmutzter Außenwärmetauscher, geänderte Einstellungen oder Verschleiß"
+    },
+    "check": {
+      "unit_silent": {
+        "1": "Prüfen Sie die Stromversorgung der Wärmepumpe",
+        "2": "Prüfen Sie das WLAN des ATW-IOT-01-Moduls"
+      },
+      "pressure_low": {
+        "1": "Lesen Sie das Manometer des Kreises ab",
+        "2": "Suchen Sie nach Feuchtigkeit an Verbindungen, Heizkörpern und Ventilen",
+        "3": "Prüfen Sie den Ablauf des Sicherheitsventils"
+      },
+      "pressure_drop": {
+        "1": "Lesen Sie das Manometer des Kreises ab",
+        "2": "Prüfen Sie den Ablauf des Sicherheitsventils",
+        "3": "Lassen Sie den Vordruck des Ausdehnungsgefäßes prüfen"
+      },
+      "pressure_high": {
+        "1": "Lassen Sie den Vordruck des Ausdehnungsgefäßes prüfen",
+        "2": "Prüfen Sie den Ablauf des Sicherheitsventils"
+      },
+      "circulation": {
+        "1": "Lassen Sie den Filter oder Schmutzfänger reinigen",
+        "2": "Entlüften Sie den Kreis",
+        "3": "Prüfen Sie, ob die Ventile des Kreises offen sind"
+      },
+      "no_heat": {
+        "1": "Lassen Sie das Gerät vom Installateur prüfen",
+        "2": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen"
+      },
+      "slow_heating": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "dhw_cold": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "short_cycling": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Prüfen Sie, ob die Ventile des Kreises offen sind"
+      },
+      "discharge_high": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "refrigerant": {
+        "1": "Lassen Sie den Kreis von einem Kältetechniker prüfen"
+      },
+      "defrost_long": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Prüfen Sie, ob das Kondensat abfließen kann"
+      },
+      "defrost_frequent": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "backup_heater": {
+        "1": "Lassen Sie Temperatur- und Regelungseinstellungen prüfen",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      },
+      "pressure_trend": {
+        "1": "Lesen Sie das Manometer des Kreises ab",
+        "2": "Prüfen Sie den Ablauf des Sicherheitsventils",
+        "3": "Lassen Sie den Vordruck des Ausdehnungsgefäßes prüfen"
+      },
+      "flow_trend": {
+        "1": "Lassen Sie den Filter oder Schmutzfänger reinigen",
+        "2": "Entlüften Sie den Kreis",
+        "3": "Prüfen Sie, ob die Ventile des Kreises offen sind"
+      },
+      "cop_trend": {
+        "1": "Prüfen Sie Außenwärmetauscher und Ventilator auf Schmutz und Eis",
+        "2": "Lassen Sie das Gerät vom Installateur prüfen"
+      }
+    },
+    "message": {
+      "short_cycle_days": "An __days__ Tagen innerhalb von 14 Tagen wurden viele kurze Verdichterläufe beobachtet: Lassen Sie die Einstellungen bei der nächsten Wartung prüfen.",
+      "flow_high": "Durchfluss __flow__ über dem Höchstwert des Modells (__max__).",
+      "flow_below_min": "Durchfluss __flow__ unter dem Mindestwert des Modells (__min__).",
+      "zero_flow": "Kein Durchfluss, obwohl Umwälzung angefordert ist.",
+      "recurrence": "__recurrence__ Mal innerhalb von 7 Tagen festgestellt."
+    },
+    "coverage": {
+      "high": "Hoch",
+      "partial": "Teilweise",
+      "insufficient": "Unzureichend",
+      "unavailable": "Nicht verfügbar"
+    },
+    "observed": {
+      "pump_speed": "Beobachtetes Drehzahlniveau der Pumpe",
+      "heating_curve": "Beobachtete Änderung der Heizkurve",
+      "app_threshold": "Schwellenwert in der App geändert"
+    }
+  },
+  "interventions": {
+    "type": {
+      "refill": "Wasser nachgefüllt",
+      "bleed": "Entlüftung",
+      "expansion_vessel": "Ausdehnungsgefäß",
+      "filter_cleaning": "Filterreinigung",
+      "pump_speed_change": "Pumpendrehzahl geändert",
+      "water_law_change": "Heizkurve geändert",
+      "balancing": "Hydraulischer Abgleich",
+      "radiator_change": "Heizkörper getauscht",
+      "annual_maintenance": "Jahreswartung",
+      "part_replacement": "Teiletausch",
+      "power_cut": "Stromausfall",
+      "hydraulic_incident": "Hydraulikstörung",
+      "other": "Sonstiges"
+    },
+    "error": {
+      "unit": "Wählen Sie eine Wärmepumpe.",
+      "type": "Wählen Sie die Art des Eingriffs.",
+      "date": "Geben Sie ein gültiges Datum an, nicht in der Zukunft."
+    }
+  },
+  "report": {
+    "render": {
+      "page": "Seite {page} von {pages}",
+      "continued": "(Fortsetzung)",
+      "colon": ": ",
+      "unknown": "unbekannt",
+      "none": "keine",
+      "checkPoint": "Prüfpunkt",
+      "conform": "In Ordnung",
+      "toFix": "Zu beheben",
+      "notChecked": "Nicht geprüft",
+      "fact": "Befund",
+      "date": "Datum",
+      "duration": "Dauer",
+      "value": "Wert",
+      "reference": "Referenz",
+      "state": "Zustand",
+      "hypothesis": "Mögliche Ursache",
+      "check": "Zu prüfen",
+      "priorityHigh": "Priorität 1: handeln",
+      "priorityMedium": "Priorität 2: beobachten",
+      "priorityLow": "Priorität 3: bei der nächsten Wartung",
+      "priorityInfo": "Zur Information",
+      "source": "Quelle",
+      "period": "Zeitraum",
+      "resolution": "Auflösung",
+      "points": "Nutzbare Messpunkte",
+      "coverage": "Abdeckung",
+      "exclusions": "Ausgeschlossen",
+      "noData": "Keine nutzbaren Daten",
+      "missingData": "Fehlende Daten",
+      "minMax": "Minimum bis Maximum"
+    },
+    "doc": {
+      "title": "WARTUNGSBERICHT",
+      "subtitle_summary": "Vorbereitung des Wartungsbesuchs — Kurzfassung",
+      "subtitle_detailed": "Vorbereitung des Wartungsbesuchs — ausführlicher Bericht",
+      "notice": "Erstellt von einer unabhängigen App aus den Messwerten von CSNet Manager. Er ist weder ein Zertifikat noch eine Diagnose noch ein Hitachi-Dokument und ersetzt nicht die Prüfung durch eine Fachkraft.",
+      "footer": "Unabhängige App, nicht mit Hitachi verbunden. Nur lesend: keine Einstellung der Wärmepumpe wird geändert. CSNet Home __version__ · Analyse __engine__ · Modellprofile __profiles__",
+      "no_data_for": "__title__: keine auswertbaren Daten im Zeitraum.",
+      "section": {
+        "visit": "Vorbereitung des Wartungsbesuchs",
+        "cycles": "Takte, Durchfluss und Energie",
+        "hydraulic": "Wasserkreis",
+        "compressor": "Verdichter",
+        "thermal": "Temperaturen und Heizkurve",
+        "energy": "Energie",
+        "dhw_defrost": "Warmwasser und Abtauungen",
+        "refrigerant": "Kältekreis",
+        "events": "Ereignisse und Alarme",
+        "comparison": "Vergleich",
+        "checklist": "Einsatzblatt"
+      },
+      "heading": {
+        "priorities": "Prioritäten für den Besuch",
+        "variations": "Was die Daten zeigen",
+        "technician": "Prüfliste für die Fachkraft",
+        "observations": "Bemerkungen",
+        "user_note": "Notiz des Nutzers",
+        "technician_note": "Notiz für die Fachkraft",
+        "energy": "Energie",
+        "temperatures_at": "Werte der letzten gültigen Messung (__date__)",
+        "temperatures": "Zuletzt bekannte Werte",
+        "reservations": "Vorbehalte zu den Daten",
+        "references": "Quellen",
+        "stops": "Warum der Verdichter stoppte (Hypothesen)",
+        "settings": "Beobachtete oder gemeldete Einstellungsänderungen",
+        "defrost": "Abtauungen"
+      },
+      "fact": {
+        "date": "Bericht erstellt am",
+        "period": "Zeitraum",
+        "installation": "Anlage",
+        "model": "Modell",
+        "power": "Nennleistung, Kältemittel",
+        "indoor": "Typ Innengerät",
+        "outdoor": "Typ Außengerät",
+        "maintenance": "Letzte gemeldete Wartung",
+        "coverage": "Datenabdeckung",
+        "coverage_value": {
+          "one": "__coverage__ der erwarteten Messwerte, Daten an __days__ von __n__ Tag",
+          "other": "__coverage__ der erwarteten Messwerte, Daten an __days__ von __n__ Tagen"
+        },
+        "typed": "__value__ (vom Typenschild eingegeben)",
+        "to_confirm": "__value__ (am Typenschild zu prüfen)"
+      },
+      "status": {
+        "generic": "nicht bestimmt: keine Modellgrenzen angewendet",
+        "detected": "erkannt, nicht bestätigt",
+        "declared": "angegeben, nicht bestätigt",
+        "probable": "wahrscheinlich, nicht bestätigt",
+        "confirmed": "vom Nutzer bestätigt"
+      },
+      "kpi": {
+        "at": "Messung vom __date__",
+        "alarms": "Aktive Herstelleralarme",
+        "alarms_seen": "Siehe Prioritäten unten",
+        "alarms_none": "Kein Alarm beweist nicht, dass kein Fehler vorliegt",
+        "alarms_act": "Zu bearbeiten",
+        "pressure": "Wasserdruck, letzte Messung",
+        "out_of_range": "Außerhalb des dokumentierten Bereichs",
+        "dhw": "Speichertemperatur Warmwasser",
+        "starts_per_hour": "Starts je beobachtete Stunde (Heizen)",
+        "starts_note": {
+          "one": "__n__ Start in __hours__ h",
+          "other": "__n__ Starts in __hours__ h"
+        },
+        "median_run": "Mittlere Laufzeit (Median)",
+        "runs_note": {
+          "one": "__n__ vollständiger Lauf",
+          "other": "__n__ vollständige Läufe"
+        },
+        "outdoor": "Mittlere Außentemperatur"
+      },
+      "priority": {
+        "column_item": "Priorität und Befund",
+        "column_facts": "Fakten",
+        "column_check": "Vermutung und Prüfung",
+        "seen": {
+          "one": "__n__ Mal erfasst",
+          "other": "__n__ Mal erfasst"
+        },
+        "observed": "__duration__ beobachtet",
+        "none": "In diesen Daten fällt nichts auf. Das beweist nicht, dass kein Fehler vorliegt.",
+        "caution": "Die Reihenfolge folgt Schwere, Wiederholung, Dauer und Verlässlichkeit des Erfassten. Vermutungen sind keine Diagnosen.",
+        "pressure_below": "Wasserdruck unter dem dokumentierten Minimum",
+        "pressure_above": "Wasserdruck über dem dokumentierten Maximum",
+        "flow_below": "Wasserdurchfluss unter dem Arbeitsbereich",
+        "excursions": {
+          "one": "__n__ Abschnitt außerhalb des Bereichs",
+          "other": "__n__ Abschnitte außerhalb des Bereichs"
+        },
+        "still": "Bei der letzten Messung noch so",
+        "not_last": "Bei der letzten Messung nicht festgestellt",
+        "short_cycling": {
+          "one": "__n__ Zeitraum mit Kurztakten, __starts__ Starts",
+          "other": "__n__ Zeiträume mit Kurztakten, __starts__ Starts"
+        },
+        "hours_concerned": "__duration__ betroffen",
+        "median_run": "Median-Laufzeit __n__ min",
+        "history": "Im Zeitraum beobachtet",
+        "long_defrosts": {
+          "one": "__n__ ungewöhnlich lange Abtauung",
+          "other": "__n__ ungewöhnlich lange Abtauungen"
+        },
+        "episodes": {
+          "one": "__n__ Episode",
+          "other": "__n__ Episoden"
+        },
+        "maintenance": "Jährliche Wartung",
+        "maintenance_overdue": "Letzte gemeldete Wartung: __date__, vor mehr als einem Jahr",
+        "maintenance_unknown": "In der App ist kein Wartungsdatum eingetragen",
+        "to_plan": "Zu planen",
+        "to_check": "Zu prüfen",
+        "maintenance_check": "Anlage von einer Fachkraft warten lassen und das Datum eintragen",
+        "pressure_reading": "Wasserdruck vor Ort ablesen",
+        "last_reading": "Letzte Messung: __value__",
+        "coverage": "Lückenhafte Daten",
+        "coverage_fact": "__coverage__ der erwarteten Messwerte liegen vor",
+        "coverage_check": "Prüfen, ob das App-Protokoll aktiv ist und das Modul verbunden bleibt",
+        "seen_inline": {
+          "one": "__n__ Mal erfasst",
+          "other": "__n__ Mal erfasst"
+        }
+      },
+      "reference": {
+        "alarm": "Ref. __document__, S. __page__",
+        "document": "__value__ (__document__, S. __page__)",
+        "application": "Regel der App, keine Hitachi-Grenze",
+        "yearly": "Innengerät mindestens einmal jährlich prüfen (PMML0575, S. 160)",
+        "yearly_pressure": "Jahresprüfung: 1,5 bis 2,0 bar (PMML0575, S. 160)",
+        "manual_iom": "Hitachi PMML0575 Rev.1, Installations- und Bedienungsanleitung der Innengeräte, Kap. 10 (S. 159-162)",
+        "manual_sm": "Hitachi SMGB0146 Rev.0, Servicehandbuch, Kap. 7 (S. 762-781)",
+        "manual_tc": "Hitachi TCGB0146 Rev.1, technischer Katalog, S. 128",
+        "not_confirmed": "Modell nicht bestätigt: Diese Unterlagen gelten für Yutaki S und S Combi R410A; bitte Gültigkeit prüfen."
+      },
+      "event": {
+        "cloud_lost": "Verbindung zu CSNet unterbrochen",
+        "alarm": "Herstelleralarm __code__",
+        "other": "Sonstiges Ereignis",
+        "undocumented": "Code in den gelesenen Unterlagen nicht beschrieben",
+        "starts_per_hour": {
+          "one": "__value__ Start in einer Stunde",
+          "other": "__value__ Starts in einer Stunde"
+        },
+        "check_manual": "Code im Servicehandbuch nachschlagen",
+        "cause_unknown": "Aus den Daten nicht bestimmbar",
+        "context_dhw": "während der Warmwasserbereitung",
+        "context_cooling": "im Kühlbetrieb",
+        "cloud_detail": "Das IoT-Modul kommuniziert nicht mehr mit dem CSNet-Server.",
+        "cloud_check": "WLAN, Internetverbindung und Stromversorgung des Moduls ATW-IOT-01 prüfen.",
+        "cloud_restored": "Verbindung wiederhergestellt",
+        "reported": "Text von CSNet Manager: „__text__“"
+      },
+      "threshold": {
+        "pressure_min": "Dokumentiertes Minimum __value__ (S. __page__)",
+        "pressure_max": "Dokumentiertes Maximum __value__ (S. __page__)",
+        "pressure_yearly": "Sollbereich bei der Jahresprüfung (PMML0575 S. 160)",
+        "flow_min": "Minimum des Arbeitsbereichs __value__"
+      },
+      "chart": {
+        "pressure": "Wasserdruck",
+        "pressure_period": "Gesamter Zeitraum.",
+        "pressure_event": "Ausschnitt gewählt um: __title__.",
+        "frequency": "Verdichterfrequenz",
+        "flow_pump": "Durchfluss nach Pumpendrehzahl",
+        "pressure_full": "Wasserdruck im Zeitraum",
+        "pressure_return": "Wasserdruck gegen Rücklauftemperatur",
+        "flow": "Wasserdurchfluss",
+        "pump": "Gemeldete Pumpendrehzahl",
+        "delta": "Spreizung am Wärmetauscher (Delta T)",
+        "starts_day": "Verdichterstarts je Tag (Heizen)",
+        "starts_hour": "Starts je beobachtete Stunde",
+        "run_histogram": "Verteilung der Laufzeiten",
+        "stop_histogram": "Verteilung der Stillstandszeiten",
+        "run_outdoor": "Median-Laufzeit nach Außentemperatur",
+        "duty": "Laufanteil des Verdichters je Tag",
+        "air": "Außen- und Raumtemperatur",
+        "water": "Wassertemperaturen",
+        "heat": "Berechnete Heizleistung (Durchfluss und Temperaturen)",
+        "water_law": "Beobachteter Vorlaufsollwert nach Außentemperatur",
+        "energy_daily": "Stromverbrauch und Wärmeabgabe je Tag",
+        "cop_daily": "COP je Tag und über 7 Tage",
+        "cop_outdoor": "Tages-COP nach Außentemperatur",
+        "backup": "Laufzeit des Zuheizers je Tag",
+        "dhw": "Speichertemperatur Warmwasser",
+        "refrigerant": "Temperaturen im Kältekreis",
+        "refrigerant_pressure": "Kältemitteldrücke",
+        "event": "__title__ — Messwerte um den __date__",
+        "cycle_water": "Beispiellauf: Wassertemperaturen",
+        "cycle_flow": "Beispiellauf: Durchfluss",
+        "cycle_frequency": "Beispiellauf: Verdichterfrequenz",
+        "dhw_daily": "Warmwasserbereitung pro Tag",
+        "defrost_count": "Abtauungen pro Tag",
+        "defrost_minutes": "Abtaudauer pro Tag",
+        "compressor_current": "Stromaufnahme des Verdichters",
+        "refrigerant_frequency": "Verdichterfrequenz im Zeitraum",
+        "note_running": "Nur Messwerte bei laufendem Verdichter.",
+        "note_water": "Nur Messwerte bei laufendem Verdichter, ohne Warmwasser und Abtauungen.",
+        "note_established": "Nur eingeschwungener Heizbetrieb: Verdichter läuft stetig, kein Warmwasser und keine Abtauung.",
+        "note_not_dhw": "Ohne Warmwasserbereitung.",
+        "mark_start": "Ereignisbeginn",
+        "mark_end": "Ereignisende",
+        "mark_setting": "beobachtete Einstellungsänderung",
+        "markers_omitted": {
+          "one": "__n__ früherer Eingriff ist hier nicht markiert.",
+          "other": "__n__ frühere Eingriffe sind hier nicht markiert."
+        }
+      },
+      "axis": {
+        "pump": "Gemeldete Pumpendrehzahl (%)"
+      },
+      "series": {
+        "pressure": "Wasserdruck",
+        "flow": "Durchfluss",
+        "pumpSpeed": "Pumpendrehzahl",
+        "compressorHz": "Verdichterfrequenz",
+        "waterOut": "Vorlauf",
+        "waterIn": "Rücklauf",
+        "waterTarget": "Vorlaufsollwert",
+        "exchangerOut": "Austritt Wärmetauscher",
+        "deltaT": "Delta T Wärmetauscher",
+        "outdoor": "Außentemperatur",
+        "room": "Raumtemperatur",
+        "roomTarget": "Raumsollwert",
+        "dhw": "Warmwasserspeicher",
+        "dhwTarget": "Warmwassersollwert",
+        "dhwTop": "Speicher oben",
+        "dhwBottom": "Speicher unten",
+        "heatKw": "Heizleistung (berechnet)",
+        "electricKw": "Elektrische Leistung (geschätzt)",
+        "discharge": "Heißgas",
+        "evaporator": "Außenwärmetauscher",
+        "gas": "Gasleitung",
+        "liquid": "Flüssigkeitsleitung",
+        "dischargePressure": "Hochdruck",
+        "suctionPressure": "Saugdruck",
+        "runs": "Vollständige Läufe",
+        "stops": "Stillstände",
+        "median_run": "Median-Laufzeit (min)",
+        "cop_day": "Tages-COP",
+        "cop_week": "COP über 7 Tage",
+        "compressorA": "Stromaufnahme Verdichter"
+      },
+      "source": {
+        "journal": "von der App gespeicherte CSNet-Messwerte",
+        "history": "Tages- und Viertelstundenwerte der App",
+        "none": "keine",
+        "statistics": "von der App aus den Messwerten berechnet"
+      },
+      "resolution": {
+        "day": "ein Wert je Tag (Median, Minimum bis Maximum)",
+        "hours": "__n__ h (Median, Minimum bis Maximum)",
+        "quarter": "15 Minuten",
+        "mixed": "jeder Messwert, Viertelstundenmittel für ältere Tage",
+        "readings": "jeder Messwert",
+        "period": "gesamter Zeitraum",
+        "day_median": "ein Wert je Tag (Median)",
+        "day_total": "ein Wert je Tag"
+      },
+      "exclusion": {
+        "stale": {
+          "one": "__n__ veralteter oder übernommener Messwert",
+          "other": "__n__ veraltete oder übernommene Messwerte"
+        },
+        "days": {
+          "one": "__n__ Tag ohne Daten",
+          "other": "__n__ Tage ohne Daten"
+        }
+      },
+      "window": {
+        "buckets": "Letzter Tag mit Daten; nur Viertelstundenmittel vorhanden.",
+        "short_cycling": "Tag gewählt, weil er die meisten Kurztakte enthält.",
+        "median_starts": "Repräsentativer Tag: Die Zahl der Starts (__starts__) liegt dem Median des Zeitraums am nächsten.",
+        "most_readings": "Tag mit den meisten Messwerten; der Verdichter lief nicht.",
+        "hot_water": "Keine Raumheizung: Tag, an dem der Verdichter am längsten lief (Warmwasser oder Kühlen)."
+      },
+      "steps": {
+        "speed": "Drehzahlstufe",
+        "median": "Median-Durchfluss (__unit__)",
+        "spread": "P10 bis P90",
+        "readings": "Messwerte"
+      },
+      "energy": {
+        "electricity": "Stromverbrauch",
+        "heat": "Abgegebene Wärme",
+        "cop": "COP im Zeitraum",
+        "backup": "Laufzeit des Zuheizers",
+        "reliability": "Verlässlichkeit der Zahlen",
+        "days": {
+          "one": "Zählerstände von __n__ Tag genutzt, von __total__ mit Daten",
+          "other": "Zählerstände von __n__ Tagen genutzt, von __total__ mit Daten"
+        },
+        "counters": "CSNet zählt in ganzen kWh: ein einzelner Tag ist ungenau",
+        "none": "Kein auswertbarer Energiezähler im Zeitraum",
+        "no_scop": "Diese Zahlen sind kein normgerechter SCOP.",
+        "cop_note": "Kein COP für Tage unter 1 kWh; der 7-Tage-Wert braucht 4 Tage.",
+        "no_backup": "Kein Betrieb des Zuheizers in den Messwerten.",
+        "monthly": "Energie pro Monat (CSNet-Zähler)",
+        "month": "Monat",
+        "counted": "Gezählte Tage",
+        "rolling": "COP über die letzten 12 Monate des Berichts",
+        "rolling_value": {
+          "one": "__cop__ (__from__ – __to__, __n__ Zählertag)",
+          "other": "__cop__ (__from__ – __to__, __n__ Zählertage)"
+        }
+      },
+      "table": {
+        "measure": "Messgröße",
+        "value": "Wert",
+        "min": "Min.",
+        "max": "Max.",
+        "mean": "Mittel",
+        "median": "Median",
+        "out_of_range": "Zeit außerhalb",
+        "episodes": "Episoden",
+        "no_range": "kein Bereich belegt",
+        "date": "Datum",
+        "change": "Änderung",
+        "origin": "Quelle",
+        "quality": "Datenqualität"
+      },
+      "check": {
+        "pressure_gauge": "Kaltdruck am Manometer ablesen und mit der App vergleichen",
+        "filter": "Wasserfilter bzw. Sieb prüfen und reinigen",
+        "safety_valve": "Sicherheitsventil und Ablauf prüfen",
+        "leaks": "Auf Wasserspuren an Anschlüssen und Bauteilen achten"
+      },
+      "reservation": {
+        "coverage": {
+          "one": "__coverage__ der erwarteten Messwerte im Zeitraum, Daten an __n__ Tag",
+          "other": "__coverage__ der erwarteten Messwerte im Zeitraum, Daten an __n__ Tagen"
+        },
+        "digest_days": {
+          "one": "__n__ Tag nur aus gespeicherter Zusammenfassung und Viertelstundenwerten bekannt",
+          "other": "__n__ Tage nur aus gespeicherter Zusammenfassung und Viertelstundenwerten bekannt"
+        },
+        "quarter_days": {
+          "one": "__n__ Tag nur mit Viertelstundenwerten: dafür keine Starts, Stopps oder Dauern gezählt",
+          "other": "__n__ Tage nur mit Viertelstundenwerten: dafür keine Starts, Stopps oder Dauern gezählt"
+        },
+        "journal_off": "Das Minutenprotokoll ist ausgeschaltet: Es wird nichts aufgezeichnet",
+        "values": "Die Werte stammen von CSNet Manager; elektrische Leistung und Heizleistung sind Schätzungen der App, keine Messungen"
+      },
+      "hydraulic": {
+        "note": "Außerhalb des Bereichs wird nur gegen die dokumentierten Grenzen eines bestätigten Modells gezählt. Der Durchfluss zählt bei laufender Pumpe; sein Bereich gilt für die Raumheizung und wird erst nach 5 Minuten Heizbetrieb bewertet.",
+        "pressure_above": "Der Druck über den gesamten Zeitraum ist am Anfang des Berichts dargestellt.",
+        "partial": "Die Statistiken (Mittelwert, Median, Zeit außerhalb) beruhen auf den Tagen mit Einzelmesswerten (__judged__ von __days__ mit Daten); von den übrigen sind nur 15-Minuten-Zusammenfassungen bekannt."
+      },
+      "unit": {
+        "count": "Anzahl",
+        "per_hour": "je Stunde"
+      },
+      "compressor": {
+        "note": "Starts und Zeiten werden im Heizbetrieb aus lückenlosen Messwerten gezählt. Die Frequenzgrafik steht unter „Takte, Durchfluss und Energie“.",
+        "no_runs": "Kein vollständiger Lauf vom Start bis zum Stopp im Zeitraum."
+      },
+      "stops": {
+        "cause": "Vermutlicher Grund",
+        "count": "Lauf-Enden",
+        "confidence": "Verlässlichkeit",
+        "meaning": "Bedeutung",
+        "caution": "CSNet liefert keinen Stoppcode: Diese Gründe sind aus den Messwerten um jeden Stopp abgeleitet.",
+        "facts": "beobachtet",
+        "missing": "Fehlt für eine genauere Aussage",
+        "no_fact": "nichts Auffälliges in den Messwerten.",
+        "endings": "Jedes Ende eines Laufs zählt, auch wenn Warmwasser oder eine Abtauung übernahm: Die Summe kann die Zahl der Stopps übersteigen."
+      },
+      "cycle": {
+        "none": "Aus den Minutenwerten lässt sich kein vollständiger Lauf darstellen.",
+        "title": "Beispiel eines typischen Laufs: __date__, __duration__"
+      },
+      "thermal": {
+        "curve_changed": "Von CSNet gemeldete Heizkurve geändert von „__from__“ auf „__to__“",
+        "repeated": "__count__ Mal, zuletzt am __date__",
+        "observed": "in den Messwerten gesehen",
+        "declared": "vom Nutzer gemeldet",
+        "law_note": "Dies sind beobachtete Sollwerte, nicht die eingestellte Heizkurve, die CSNet nicht liefert.",
+        "no_changes": "Keine Einstellungsänderung im Zeitraum beobachtet oder gemeldet.",
+        "eco_unknown": "Die Messwerte sagen nicht, wann Komfort oder Eco aktiv war: keine Trennung.",
+        "delta_by": "Delta T nach Außentemperatur und Wassersollwert (eingeschwungener Heizbetrieb)",
+        "hours": "Stunden",
+        "circuit": "Kreis __n__: __curve__"
+      },
+      "dhw": {
+        "cycles": "Beobachtete Ladevorgänge",
+        "time": "Zeit Warmwasserbereitung",
+        "boost": "Davon Boost",
+        "reheat": "Median-Ladedauer",
+        "legionella": "Zeit Legionellenschutz",
+        "heater": "Laufzeit Heizstab Speicher",
+        "shortfall": "Unter Sollwert am Ende eines Ladevorgangs (Median)",
+        "shortfall_value": {
+          "one": "__median__ bei __n__ Ladevorgang",
+          "other": "__median__ bei __n__ Ladevorgängen"
+        },
+        "heater_starts": "Heizstab Speicher eingeschaltet (Male)",
+        "backup_starts": "Zusatzheizung eingeschaltet (Male, alle Betriebsarten)"
+      },
+      "defrost": {
+        "summary": {
+          "one": "__n__ Abtauung, __rate__ je Verdichterlaufstunde, Median-Dauer __median__ min.",
+          "other": "__n__ Abtauungen, __rate__ je Verdichterlaufstunde, Median-Dauer __median__ min."
+        },
+        "count": "Abtauungen",
+        "hours": "Laufstunden",
+        "median": "Median (min)",
+        "note": "Hitachi nennt keine erwartete Häufigkeit oder Dauer: Die Zahlen dienen dem zeitlichen Vergleich.",
+        "none": "Kein Abtaubeginn im Zeitraum beobachtet.",
+        "unknown": "Weder Minutenwerte noch Zusammenfassungen, um Abtauungen zu zählen.",
+        "mean": "Mittlere Dauer",
+        "longest": "Längste",
+        "total": "Gesamte Abtauzeit",
+        "recovery": "Erholzeit der Wassertemperatur",
+        "recovery_value": {
+          "one": "Median __median__ min bei __n__ Abtauung",
+          "other": "Median __median__ min bei __n__ Abtauungen"
+        },
+        "hours_all": "Laufstunden (alle Betriebsarten)"
+      },
+      "refrigerant": {
+        "note": "Diese Temperaturen messen die Füllmenge nicht. Nur eine Kältefachkraft kann den Kreis prüfen.",
+        "none": "Keine Messwerte des Kältekreises im Zeitraum."
+      },
+      "events": {
+        "when": "Datum und beobachtete Dauer",
+        "code": "Code, Herkunft, Stufe",
+        "description": "Beschreibung",
+        "value": "Wert und Grenze",
+        "state": "Häufigkeit und Status",
+        "check": "Vorgeschlagene Prüfung",
+        "more": {
+          "one": "und __n__ weiteres",
+          "other": "und __n__ weitere"
+        },
+        "comment": "Kommentar",
+        "times": {
+          "one": "__n__ Mal",
+          "other": "__n__ Mal"
+        },
+        "truncated": {
+          "one": "__n__ weiterer Code steht im CSV-Export der Ereignisse.",
+          "other": "__n__ weitere Codes stehen im CSV-Export der Ereignisse."
+        },
+        "none": "Kein Ereignis oder Alarm im Zeitraum erfasst. Das beweist nicht, dass kein Fehler vorliegt.",
+        "documents": "Herstelleralarme: was die Unterlagen sagen"
+      },
+      "comparison": {
+        "none": "Für diesen Bericht wurde kein Vergleich angefordert.",
+        "pump_speed": "Pumpenstufe __first__ (vorher) gegen __second__ (nachher) im Berichtszeitraum. Starts, Laufzeiten, Stillstände, Laufanteil, Energie, COP und Außentemperatur stammen aus den ganzen Tagen auf einer Stufe (mindestens 90 % ihres eingeschwungenen Heizbetriebs).",
+        "intervention": "__type__ vom __date__: vorher (__before__) gegen nachher (__after__), der Tag selbst ausgenommen.",
+        "periods": "Vorher: __before__. Nachher: __after__.",
+        "samples": {
+          "one": "Eingeschwungener Heizbetrieb in gleichen Klassen von Außentemperatur und Vorlaufsollwert: __before__ h vorher, __after__ h nachher, __n__ gemeinsame Klasse.",
+          "other": "Eingeschwungener Heizbetrieb in gleichen Klassen von Außentemperatur und Vorlaufsollwert: __before__ h vorher, __after__ h nachher, __n__ gemeinsame Klassen."
+        },
+        "insufficient": "Zu wenig vergleichbare Daten auf beiden Seiten: keine Aussage möglich.",
+        "not_enough": "zu wenig",
+        "metric": "Messgröße",
+        "before": "Vorher",
+        "after": "Nachher",
+        "difference": "Differenz",
+        "relative": "Relativ",
+        "size": "Stichprobe vorher / nachher",
+        "confidence": "Verlässlichkeit",
+        "caution": "Ein Unterschied ist keine Verbesserung, und nichts davon benennt die Ursache.",
+        "unit_readings": "Messwerte",
+        "unit_runs": "Läufe",
+        "unit_stops": "Stopps",
+        "unit_days": "Tage"
+      },
+      "sheet": {
+        "documented": "Von Hitachi dokumentierte wiederkehrende Prüfungen",
+        "documented_source": "In eigenen Worten zusammengefasst aus SMGB0146 Rev.0, Kap. 7 (S. 762-777) und PMML0575 Rev.1, Kap. 10 (S. 159-162), für Yutaki S und S Combi. Vor dem Öffnen spannungsfrei schalten und warten; maßgeblich ist das Herstellerdokument.",
+        "pressure_range": "zwischen 1,5 und 2,0 bar",
+        "pressure_model": "im für dieses Modell angegebenen Bereich",
+        "indoor_cabinet": "Innen: Gehäuse und Befestigungen, Gerät lotrecht",
+        "indoor_water": "Innen: Wasseranschlüsse dicht, Dichtungen bei Bedarf ersetzt",
+        "indoor_flow": "Innen: Durchfluss und Warmwasserzirkulation; Wasserdruck __range__",
+        "indoor_earth": "Innen: Durchgang des Schutzleiters",
+        "indoor_dhw_valve": "Innen: Funktion des Warmwasser-Sicherheitsventils (Druck und Temperatur)",
+        "indoor_tank": "Innen: Revisionsöffnung des Speichers",
+        "indoor_filter": "Innen: Wasserfilter und Kugelhahnsieb gereinigt",
+        "indoor_safety_valve": "Innen: Heizungs-Sicherheitsventil von Hand betätigt",
+        "indoor_air": "Innen: Entlüfter mindestens zweimal gedreht",
+        "indoor_pump": "Innen: Pumpe (Förderung nach Kennlinie, Verdrahtung, Feuchte)",
+        "indoor_refrigerant": "Innen: Kältemittelverbindungen und Plattentauscher dicht",
+        "indoor_electric": "Innen: Schaltfunktionen und Zustand der Zuleitung",
+        "indoor_settings": "Innen: Einstellungen nach Servicehandbuch geprüft",
+        "outdoor_fan": "Außen: Ventilator und Motor (Geräusch, Schwingung, Lauf, Isolation)",
+        "outdoor_coil": "Außen: Luftwärmetauscher sauber und frei",
+        "outdoor_refrigerant": "Außen: Kältemitteldichtheit und Druck an den Prüfanschlüssen",
+        "outdoor_electric": "Außen: Elektrik (Klemmen, Spannung, Strom, Isolation, Erdung)",
+        "outdoor_compressor": "Außen: Verdichter (Geräusch, Schwingung), Umschaltventil, Sieb, Kurbelwannenheizung",
+        "outdoor_drain": "Außen: Gehäuse, Dämmung und Kondensatablauf",
+        "suggested": "Von der App vorgeschlagene zusätzliche Prüfungen",
+        "suggested_source": "Aus den Befunden dieses Berichts abgeleitet. Keine Herstellervorgaben.",
+        "app_readings": "Druck kalt und warm, Durchfluss, Temperaturen und Fühler, neben der App",
+        "app_events": "Alarmhistorie am Regler; Gerätekennzeichnungen",
+        "app_expansion": "Vordruck des Ausdehnungsgefäßes",
+        "observations": "Bemerkungen",
+        "work": "Ausgeführte Arbeiten",
+        "settings": "Geänderte Einstellungen",
+        "recommendations": "Empfehlungen",
+        "date": "Datum des Einsatzes",
+        "next": "Nächster Besuch",
+        "signature": "Unterschrift",
+        "app_law": "Elektrische Zusatzheizungen, Regelung und Heizkurve"
+      },
+      "csv": {
+        "first": "Erstmals gesehen",
+        "last": "Zuletzt gesehen",
+        "code": "Code",
+        "title": "Titel",
+        "origin": "Herkunft",
+        "level": "Stufe",
+        "state": "Status",
+        "description": "Beschreibung",
+        "value": "Ungünstigster Wert",
+        "reference": "Referenz",
+        "occurrences": "Häufigkeit",
+        "minutes": "Beobachtete Minuten",
+        "comment": "Kommentar",
+        "day": "Tag",
+        "basis": "Daten",
+        "readings": "Messwerte",
+        "pressure_min": "Druck min.",
+        "pressure_median": "Druck Median",
+        "pressure_max": "Druck max.",
+        "starts": "Starts",
+        "observable_hours": "Beobachtete Stunden",
+        "running_hours": "Laufstunden",
+        "median_run": "Median-Laufzeit (min)",
+        "defrosts": "Abtauungen",
+        "dhw_minutes": "Warmwasser (min)",
+        "backup_minutes": "Zuheizer (min)",
+        "time": "Zeitpunkt (UTC)",
+        "compressorOn": "Verdichter an (Anteil)",
+        "defrost": "Abtauen (Anteil)",
+        "dhwOn": "Warmwasserbereitung (Anteil)",
+        "alarmCode": "Alarmcode",
+        "calendar_minutes": "Kalenderminuten",
+        "resolved": "Abgeschlossen am"
+      },
+      "basis": {
+        "minute": "jeder Messwert",
+        "digest": "Tageszusammenfassung",
+        "quarter": "Viertelstundenwerte"
+      },
+      "availability": {
+        "journal_off": "Das Protokoll ist aus: Es wird kein Messwert aufgezeichnet. Der Bericht enthält nur, was vorher aufgezeichnet wurde.",
+        "no_data": "Keine Daten in diesem Zeitraum.",
+        "summaries": "Manche Tage sind älter als das Protokoll: Die Grafiken nutzen Viertelstundenwerte.",
+        "no_cycles": "Tage ohne gespeicherte Zusammenfassung haben keine gezählten Starts, Stopps oder Dauern.",
+        "partial": "Ein Teil der erwarteten Messwerte fehlt."
+      },
+      "error": {
+        "unknown_job": "Diesen Bericht gibt es nicht mehr. Bitte neu erstellen.",
+        "not_ready": "Der Bericht ist noch nicht fertig.",
+        "busy": "Es wird bereits ein Bericht erstellt. Bitte warten oder abbrechen.",
+        "failed": "Der Bericht konnte nicht erstellt werden.",
+        "period": "Bitte einen gültigen Zeitraum wählen, der nicht in der Zukunft beginnt.",
+        "period_long": "Zeitraum zu lang für einen Bericht (höchstens 400 Tage).",
+        "comparison": "Vergleich nicht möglich: Daten oder gewählten Eingriff prüfen.",
+        "request": "Die Berichtsanfrage ist ungültig.",
+        "note_long": "Eine Notiz ist zu lang (höchstens 2000 Zeichen)."
+      },
+      "duration": {
+        "minutes": "__n__ min",
+        "hours": "__n__ h",
+        "hours_minutes": "__n__ h __minutes__ min",
+        "days": "__n__ Tage"
+      },
+      "comment": {
+        "confidence": "__sentence__ — Verlässlichkeit: __level__.",
+        "pressure_level": {
+          "one": "Der Wasserdruck lag zwischen __min__ und __max__ (Median der Tage __median__) an __n__ Tag mit Daten.",
+          "other": "Der Wasserdruck lag zwischen __min__ und __max__ (Median der Tage __median__) an __n__ Tagen mit Daten."
+        },
+        "pressure_step_up": "Am __date__ stieg der Tagesmedian des Drucks von __before__ auf __after__.",
+        "pressure_step_down": "Am __date__ sank der Tagesmedian des Drucks von __before__ auf __after__.",
+        "intervention_near": "Damals wurde ein Eingriff gemeldet: __type__ (__date__).",
+        "pressure_rise_cause": "Nachfüllen kann so einen Anstieg erklären; die Daten allein belegen das nicht. Beim Nutzer erfragen.",
+        "pressure_fall_cause": "Die Ursache lässt sich aus den Daten nicht bestimmen. Vor Ort prüfen.",
+        "pressure_drift": "Der Median der ersten 7 Tage lag bei __first__, der letzten 7 Tage bei __last__ (ohne Temperaturkorrektur).",
+        "pressure_temperature": "Innerhalb eines Tages folgte der Druck der Rücklauftemperatur (Korrelation __r__). Das sagt nichts über einen Wasserverlust über längere Zeit.",
+        "range_out": "__duration__ außerhalb des dokumentierten Bereichs __range__ beobachtet (__share__ der bewerteten Zeit).",
+        "range_in": "Kein Messwert außerhalb des dokumentierten Bereichs __range__ beobachtet.",
+        "flow_steps": "Der Median-Durchfluss betrug __lowFlow__ bei Pumpenstufe __low__ und __highFlow__ bei Stufe __high__.",
+        "flow_median": "Median-Durchfluss bei laufender Pumpe: __flow__.",
+        "starts": {
+          "one": "Der Verdichter startete __n__ Mal in __hours__ h beobachtetem Heizbetrieb, also __rate__ je Stunde.",
+          "other": "Der Verdichter startete __n__ Mal in __hours__ h beobachtetem Heizbetrieb, also __rate__ je Stunde."
+        },
+        "short_cycling": {
+          "one": "__n__ Zeitraum mit wiederholten Kurzläufen gezählt (Regel der App, keine Hitachi-Grenze).",
+          "other": "__n__ Zeiträume mit wiederholten Kurzläufen gezählt (Regel der App, keine Hitachi-Grenze)."
+        },
+        "cop": {
+          "one": "COP von __cop__ über __n__ Zählertag: __heat__ kWh Wärme für __electricity__ kWh Strom.",
+          "other": "COP von __cop__ über __n__ Zählertage: __heat__ kWh Wärme für __electricity__ kWh Strom."
+        },
+        "energy_excluded": {
+          "one": "__n__ Zählertag wurde als unstimmig oder fehlend ausgelassen.",
+          "other": "__n__ Zählertage wurden als unstimmig oder fehlend ausgelassen."
+        },
+        "alarms": {
+          "one": "__n__ Herstelleralarm am Ende des Zeitraums aktiv.",
+          "other": "__n__ Herstelleralarme am Ende des Zeitraums aktiv."
+        },
+        "no_alarm": "Kein aktiver Herstelleralarm in den Daten am Periodenende; das beweist nicht, dass kein Fehler vorliegt.",
+        "no_data": "Keine Messwerte im Zeitraum: Über die Anlage lässt sich nichts sagen.",
+        "coverage_partial": "Nur __coverage__ der erwarteten Messwerte vorhanden: Die Zahlen beschreiben das Beobachtete, nicht den ganzen Zeitraum.",
+        "flow_dhw": "Während der Warmwasserbereitung lag der Median des Durchflusses bei __flow__: der Bereich für den Heizbetrieb gilt dafür nicht, er wird also nicht bewertet.",
+        "range_in_partial": "An den Tagen mit Einzelmesswerten (__judged__ von __days__) lag keiner außerhalb des dokumentierten Bereichs __range__; die übrigen sind nur als 15-Minuten-Zusammenfassung bekannt.",
+        "range_out_summaries": "In den 15-Minuten-Zusammenfassungen älterer Tage lag der Druck ganze Viertelstunden außerhalb des dokumentierten Bereichs __range__, insgesamt __duration__.",
+        "short_runs": "__count__ der __total__ vollständigen Läufe (__share__) dauerten weniger als 10 Minuten.",
+        "short_runs_class": "Am höchsten war der Anteil in der Außentemperaturklasse __class__: __share__ von __total__ Läufen.",
+        "short_cycling_check": "Die Daten nennen keine Ursache. Zu prüfen: __check__."
+      },
+      "stats": {
+        "title": "Laufzeiten, Stillstände und Frequenz",
+        "run": "Vollständiger Lauf (min)",
+        "stop": "Stillstand (min)",
+        "complete": "Vollständige Zyklen",
+        "complete_value": {
+          "one": "__n__ (__cut__ durch fehlende Daten unterbrochen)",
+          "other": "__n__ (__cut__ durch fehlende Daten unterbrochen)"
+        },
+        "observed": "Beobachtete Heizzeit",
+        "running": "Gesamtlaufzeit",
+        "stopped": "Gesamte Stillstandszeit",
+        "per_hour": "Starts pro beobachteter Heizstunde",
+        "per_running_hour": "Starts pro Laufstunde des Verdichters",
+        "rate": {
+          "one": "__rate__ (__n__ Start in __hours__ h)",
+          "other": "__rate__ (__n__ Starts in __hours__ h)"
+        },
+        "share": {
+          "one": "__share__ (__count__ von __n__ vollständigen Zyklus)",
+          "other": "__share__ (__count__ von __n__ vollständigen Zyklen)"
+        },
+        "duty": "Laufanteil an der beobachteten Heizzeit",
+        "very_short": "Sehr kurze Zyklen (unter 5 min)",
+        "under5": "Zyklen unter 5 min",
+        "under10": "Zyklen unter 10 min",
+        "under15": "Zyklen unter 15 min",
+        "by_outdoor": "Nach Außentemperatur",
+        "by_waterTarget": "Nach Wassersolltemperatur",
+        "by_pumpSpeed": "Nach Pumpendrehzahl",
+        "class": "Klasse",
+        "starts": "Starts",
+        "by_month": "Takte je Monat (Median-Dauern)",
+        "by_week": "Takte je Woche (Median-Dauern)",
+        "week": "Woche ab"
+      },
+      "detail": {
+        "first": "Erstmals gesehen",
+        "last": "Zuletzt gesehen",
+        "duration": "Beobachtete Dauer",
+        "calendar": "Kalenderdauer",
+        "occurrences": "Vorkommen",
+        "value": "Extremwert",
+        "median": "Medianwert",
+        "context": "Kontext",
+        "level": "Stufe",
+        "confidence": "Verlässlichkeit",
+        "cause": "Mögliche Ursache",
+        "check": "Vorgeschlagene Prüfungen",
+        "source": "Art der Regel",
+        "reference": "Referenz",
+        "resolution": "Abschlussgrund",
+        "interventions": "Verknüpfte Eingriffe",
+        "comment": "Kommentar",
+        "unit": "Betroffenes Gerät",
+        "severity": "Schwere laut Unterlagen",
+        "trigger": "Wird ausgelöst, wenn",
+        "consequence": "Was das Gerät tut",
+        "reported": "CSNet-Bezeichnung"
+      },
+      "data_basis": {
+        "reading": "Messwert",
+        "quarter": "15-Minuten-Mittel",
+        "hour": "Stundenmittel",
+        "day": "nur Tagessummen"
+      },
+      "class": {
+        "from": "ab __value__"
+      },
+      "bins": {
+        "under": "< __n__ min",
+        "range": "__from__–__to__ min",
+        "over": "ab __n__ min"
+      },
+      "change": "von __from__ auf __to__",
+      "file": {
+        "prefix": "Wartung",
+        "generic": "Allgemein",
+        "events": "ereignisse",
+        "data": "daten"
+      },
+      "action": {
+        "unit_silent": {
+          "1": "Stromversorgung der Wärmepumpe prüfen",
+          "2": "WLAN des Moduls ATW-IOT-01 prüfen"
+        },
+        "pressure_low": {
+          "1": "Manometer des Kreises ablesen",
+          "2": "Verschraubungen, Heizkörper und Ventile auf Feuchtigkeit prüfen",
+          "3": "Ablauf des Sicherheitsventils prüfen"
+        },
+        "pressure_drop": {
+          "1": "Manometer des Kreises ablesen",
+          "2": "Ablauf des Sicherheitsventils prüfen",
+          "3": "Vordruck des Ausdehnungsgefäßes prüfen"
+        },
+        "pressure_high": {
+          "1": "Vordruck des Ausdehnungsgefäßes prüfen",
+          "2": "Ablauf des Sicherheitsventils prüfen"
+        },
+        "circulation": {
+          "1": "Filter oder Schlammabscheider reinigen",
+          "2": "Kreis entlüften",
+          "3": "Prüfen, ob die Ventile des Kreises offen sind"
+        },
+        "no_heat": {
+          "1": "Gerät prüfen",
+          "2": "Temperatur- und Regelungseinstellungen prüfen"
+        },
+        "slow_heating": {
+          "1": "Temperatur- und Regelungseinstellungen prüfen",
+          "2": "Gerät prüfen"
+        },
+        "dhw_cold": {
+          "1": "Temperatur- und Regelungseinstellungen prüfen",
+          "2": "Gerät prüfen"
+        },
+        "short_cycling": {
+          "1": "Temperatur- und Regelungseinstellungen prüfen",
+          "2": "Prüfen, ob die Ventile des Kreises offen sind"
+        },
+        "discharge_high": {
+          "1": "Außenwärmetauscher und Ventilator auf Schmutz und Eis prüfen",
+          "2": "Gerät prüfen"
+        },
+        "refrigerant": {
+          "1": "Kältekreis von einem Kältetechniker prüfen lassen"
+        },
+        "defrost_long": {
+          "1": "Außenwärmetauscher und Ventilator auf Schmutz und Eis prüfen",
+          "2": "Prüfen, ob das Kondensat abfließt"
+        },
+        "defrost_frequent": {
+          "1": "Außenwärmetauscher und Ventilator auf Schmutz und Eis prüfen",
+          "2": "Gerät prüfen"
+        },
+        "backup_heater": {
+          "1": "Temperatur- und Regelungseinstellungen prüfen",
+          "2": "Gerät prüfen"
+        },
+        "pressure_trend": {
+          "1": "Manometer des Kreises ablesen",
+          "2": "Ablauf des Sicherheitsventils prüfen",
+          "3": "Vordruck des Ausdehnungsgefäßes prüfen"
+        },
+        "flow_trend": {
+          "1": "Filter oder Schlammabscheider reinigen",
+          "2": "Kreis entlüften",
+          "3": "Prüfen, ob die Ventile des Kreises offen sind"
+        },
+        "cop_trend": {
+          "1": "Außenwärmetauscher und Ventilator auf Schmutz und Eis prüfen",
+          "2": "Gerät prüfen"
+        }
+      },
+      "alarm_origin": {
+        "indoor": "Innengerät",
+        "outdoor": "Außengerät",
+        "controller": "Fernbedienung",
+        "communication": "Kommunikation zwischen den Geräten",
+        "system": "Anlage"
+      },
+      "alarm_severity": {
+        "critical": "kritisch: alles stoppt",
+        "major": "schwer: Stopp, die Pumpe kann weiterlaufen oder ein Kreis fällt weg",
+        "minor": "leicht: die Regelung läuft im Notbetrieb weiter",
+        "unspecified": "Folge nicht dokumentiert"
+      }
+    }
+  },
+  "maintenance": {
+    "alarm_title": "Alarm __code__",
+    "suggestion": {
+      "probable": "Wahrscheinlich __name__",
+      "series": "__series__, Leistung noch zu wählen"
+    },
+    "error": {
+      "unit": "Wählen Sie eine Wärmepumpe dieser App.",
+      "period": "Geben Sie einen gültigen Zeitraum an, nicht in der Zukunft und höchstens 400 Tage.",
+      "request": "Diese Anfrage ist ungültig.",
+      "note": "Dieser Text ist zu lang.",
+      "event": "Dieses Ereignis gibt es nicht mehr.",
+      "intervention": "Diesen Eingriff gibt es nicht mehr.",
+      "profile": "Wählen Sie ein Modell und wie sicher Sie sind.",
+      "full": "Die Liste der Eingriffe ist voll: löschen Sie zuerst alte."
+    }
   }
 }

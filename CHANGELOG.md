@@ -4,8 +4,54 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for the thresholds, their origin and the rollback. Nothing here changes a setting of the heat pump.
+
+### Added
+
+- App settings, **Maintenance and diagnosis**: a maintenance report (short or detailed) as PDF, built on Homey from the recorded readings, with a preview and CSV exports of the events and the data.
+- **Model profiles** (Yutaki S and S Combi, R410A) with sourced figures, applied only once you have confirmed the model; an alarm catalogue with the manual's page for each code.
+- An **event log** with four levels, states, occurrences, comments and the interventions linked to it.
+- **Interventions** (refill, filter, pump speed, water law…), shown on the charts, and a before / after comparison.
+- **Longer history**: more columns in the daily journal, 15 minute summaries and daily summaries for 400 days.
+- Device settings: notifications for maintenance items, and the limits of the short cycle rule.
+
+### Changed
+
+- Monitoring messages are graded. Observations are kept in the log without a warning or a Flow; items for the next visit do not notify unless you ask.
+- Water pressure above your maximum is noted, and raised as a problem from 3 bar. A silent unit is noted after 30 minutes and raised after 2 hours.
+- A pressure drop is judged against the median of comparable earlier readings.
+- An alarm of the unit now writes a timeline notification.
+- The flow trend compares the flow at the same pump speed step on earlier days, in space heating only; it no longer assumes that the flow follows the pump speed. It starts afresh after the update, closing a warning in progress, and closes one whose speed step is no longer used.
+- Short cycling no longer counts cooling.
+- Report: beyond 10 days, the technical charts show one value a day, from the readings where the measure means something; the refrigerant measures have a chart each.
+- Report: a day whose energy counters were not read up to its end, today included, is left out of the energy totals.
+- Report: more on alarms (unit concerned, severity, trigger, consequence), cycles by week or month, times the electric heaters switched on, how far under target the tank ends, latest pressure, flow and compressor values, more lines on the intervention sheet.
+- A candidate event takes no comment or intervention until it is confirmed.
+- Every alarm the catalogue rates critical is a level 1 event.
+- A problem Flow card no longer runs again for a value hovering around its limit, and the card telling its end waits 15 minutes.
+- Settings changes seen are kept 400 days; how long interventions are kept can be chosen.
+- The detailed report is shorter: tighter layout, and what two charts side by side share is printed once.
+
 ### Fixed
 
+- A single high pressure reading could leave a pressure drop alert that never cleared.
+- A new pressure drop while a repeated one awaited the next visit ran no Flow card and sent no notification.
+- A value missing or a defrost during a confirmation delay could lose when an anomaly had first been seen.
+- A warning carried over from 0.3.0 could stay without the values and duration of what was still happening.
+- Report: counts of short cycles were off by one or more; a few among many read as 0 %.
+- The observed duration and median of an event no longer count the readings after the anomaly had gone; an anomaly in its confirmation delay is kept as a candidate.
+- With the recording off, the report no longer says that 15 minute means are kept.
+- The model suggestion asks to check the nameplate once.
+- **Since the last maintenance** also counts the annual maintenances declared as interventions.
+- The comparison of two pump speeds gives whole day figures (starts, run time) from the days held at one speed.
+- `<` and `>` typed in notes and comments are kept.
+- The heating curve text uses a decimal point for languages the app does not speak.
+- The report's short cycle rule follows the chosen number of starts, as the monitoring does.
+- Short cycle alerts could raise and resolve again and again.
+- A compressor start seen with the running flag on at 0 Hz was not counted.
+- The weekly anti-legionella follow-up used the values of absent tank probes.
 - Heat pump: on an already added device, a reading could stop partway while applying the units, so that the values after the water flow (estimated electric power, heating curve, monitoring) were no longer updated.
 - Heat pump: the reading Flow cards now run when the **compressor starts per hour** or the **compressor run length** change (they were evaluated before the new figures were computed).
 

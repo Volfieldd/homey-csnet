@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
-import { describe, it } from 'node:test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it, mock } from 'node:test';
+import { HistoryStore } from '../lib/history/store.js';
+import { Journal } from '../lib/journal.js';
+import { Maintenance } from '../lib/maintenance/maintenance.js';
+import { METRIC_UNITS } from '../lib/units.js';
 import { fixture } from './helpers/fakeCsnet.js';
 
 // the 'homey' module only exists on a Homey: the device classes need no more than these
@@ -46,6 +53,7 @@ describe('heat pump reading Flow cards', () => {
       hasCapability: (id: string) => values.has(id),
       getCapabilityValue: (id: string) => values.get(id),
       homey: {
+        clock: { getTimezone: () => 'Europe/Paris' },
         flow: {
           getDeviceTriggerCard: (card: string) => ({
             trigger: async (_device: unknown, _tokens: unknown, state: { reading: string; previous: number; value: number }) => {
@@ -55,6 +63,7 @@ describe('heat pump reading Flow cards', () => {
         },
       },
       // the app's `app` getter reads homey.app
+      currentValue: () => null,
       show: nothing,
       showWater: nothing,
       change: nothing,
@@ -78,5 +87,161 @@ describe('heat pump reading Flow cards', () => {
     });
 
     assert.deepEqual(triggered, [['starts_per_hour', 2, 3], ['run_duration', 7, 9]]);
+  });
+});
+
+interface Fake {
+  [key: string]: unknown;
+  registerListeners(): Promise<void>;
+  applySnapshot(snapshot: unknown): Promise<string | null>;
+  forgetMonitoring(): Promise<void>;
+}
+
+describe('a whole reading of the heat pump', () => {
+  it('logs what it finds, notifies it, keeps the reading and survives a restart', async (context) => {
+    // eslint-disable-next-line node/no-unsupported-features/es-syntax
+    const { default: HeatPumpDevice } = await import('../drivers/heatpump/device.js');
+    const folder = await mkdtemp(join(tmpdir(), 'csnet-device-'));
+    context.after(() => rm(folder, { recursive: true, force: true }));
+    const settings = new Map<string, unknown>([['journal', true]]);
+    const store = new Map<string, unknown>();
+    const capabilities = new Map<string, unknown>();
+    const notifications: string[] = [];
+    const triggered: string[] = [];
+    let now = Date.parse('2026-01-15T08:00:00Z');
+    mock.timers.enable({ apis: ['Date'], now });
+    context.after(() => mock.timers.reset());
+
+    const t = (key: string) => key;
+    const journal = new Journal(join(folder, 'journal'));
+    const maintenance = new Maintenance({
+      host: {
+        settings: {
+          get: (key) => settings.get(key), set: (key, value) => settings.set(key, value), unset: (key) => settings.delete(key),
+        },
+        units: () => [{
+          id: 6996, name: 'Heat pump', unitModel: 1, ouCapacityCode: 40,
+        }],
+        t,
+        language: () => 'en',
+        timeZone: () => 'Europe/Paris',
+        appVersion: () => '1.0.0',
+        displayUnits: () => METRIC_UNITS,
+        now: () => Date.now(),
+        pollIntervalMs: () => 60_000,
+        error: (message, err) => assert.fail(`${message} ${err as string}`),
+      },
+      journal,
+      history: new HistoryStore(join(folder, 'history')),
+      createReports: () => ({}) as never,
+    });
+    const app = {
+      maintenance, pollInterval: 60_000, hasCredentials: false, units: METRIC_UNITS, record: maintenance.record.bind(maintenance),
+    };
+
+    const start = async () => {
+      const device = new (HeatPumpDevice as unknown as new () => Fake)();
+      Object.assign(device, {
+        getStore: () => ({ indoorId: 6996 }),
+        getStoreValue: (key: string) => store.get(key) ?? null,
+        setStoreValue: async (key: string, value: unknown) => store.set(key, JSON.parse(JSON.stringify(value))),
+        unsetStoreValue: async (key: string) => store.delete(key),
+        hasCapability: (id: string) => capabilities.has(id),
+        addCapability: async (id: string) => capabilities.set(id, null),
+        removeCapability: async (id: string) => capabilities.delete(id),
+        getCapabilityValue: (id: string) => capabilities.get(id) ?? null,
+        setCapabilityValue: async (id: string, value: unknown) => capabilities.set(id, value),
+        getCapabilityOptions: () => ({}),
+        setCapabilityOptions: async () => {},
+        getSettings: () => ({}),
+        getName: () => 'Heat pump',
+        getId: () => 'device',
+        getAvailable: () => true,
+        setWarning: async () => {},
+        unsetWarning: async () => {},
+        log: () => {},
+        error: (...args: unknown[]) => assert.fail(args.join(' ')),
+        homey: {
+          app,
+          __: t,
+          i18n: { getLanguage: () => 'en' },
+          clock: { getTimezone: () => 'Europe/Paris' },
+          api: { realtime: async () => {} },
+          flow: { getDeviceTriggerCard: (card: string) => ({ trigger: async () => triggered.push(card) }) },
+          notifications: { createNotification: async ({ excerpt }: { excerpt: string }) => notifications.push(excerpt) },
+        },
+      });
+      for (const id of ['alarm_generic', 'csnet_alarm_code']) capabilities.set(id, capabilities.get(id) ?? null);
+      await device.registerListeners();
+      return device;
+    };
+
+    const installation = fixture('ha-yutaki-s/installation_devices.json') as { data: { lastComm: number; indoors: {
+      id: number; heatingStatus: Record<string, unknown>;
+    }[] }[] };
+    const indoor = installation.data.flatMap((item) => item.indoors).find((item) => item.id === 6996)!;
+    // 0.6 bar, and an alarm 70
+    indoor.heatingStatus.waterPressure = 30;
+    indoor.heatingStatus.alarmNumber = 70;
+    const read = async (device: Fake, minute: number) => {
+      mock.timers.setTime(now + minute * 60_000);
+      for (const item of installation.data) item.lastComm = Date.now();
+      await device.applySnapshot({
+        devices: installation, devicesAt: Date.now(), at: Date.now(), elements: { zones: [] }, energy: null,
+      });
+    };
+
+    const device = await start();
+    for (let minute = 0; minute <= 3; minute += 1) await read(device, minute);
+    assert.deepEqual(maintenance.data.eventsOf(6996).map((event) => [event.code, event.level]).sort(), [['alarm:70', 1], ['pressure_low', 2]]);
+    assert.equal(notifications.length, 2);
+    assert.ok(triggered.includes('heatpump_health_problem'));
+    assert.equal(capabilities.get('csnet_health'), 'problem');
+    assert.equal((await journal.days()).length, 1);
+    assert.equal(maintenance.events({ unit: '6996' }).length, 2);
+
+    // restarted: nothing is notified twice, and the alarm that goes ends its event
+    const again = await start();
+    now += 4 * 60_000;
+    indoor.heatingStatus.alarmNumber = 0;
+    for (let minute = 0; minute <= 1; minute += 1) await read(again, minute);
+    assert.equal(maintenance.data.eventsOf(6996).find((event) => event.code === 'alarm:70')?.state, 'RESOLVED');
+    // the end is told once it has lasted
+    assert.deepEqual(notifications.slice(2), []);
+    for (let minute = 2; minute <= 17; minute += 1) await read(again, minute);
+    assert.deepEqual(notifications.slice(2), ['health.notify.resolved']);
+
+    // CSNet losing the cloud shows no alarm on the device, but the log has it
+    indoor.heatingStatus.alarmNumber = -1;
+    await read(again, 18);
+    assert.equal(capabilities.get('alarm_generic'), false);
+    assert.equal(maintenance.data.eventsOf(6996).find((event) => event.code === 'alarm:-1')?.level, 4);
+
+    // the data deleted: the monitoring's memory goes with it
+    assert.ok(store.size > 0);
+    await again.forgetMonitoring();
+    assert.deepEqual([...store.keys()], []);
+  });
+});
+
+describe('heating curve text', () => {
+  it('writes its decimals as the report does, also for a language the app does not speak', async () => {
+    // eslint-disable-next-line node/no-unsupported-features/es-syntax
+    const { default: HeatPumpDevice } = await import('../drivers/heatpump/device.js');
+    for (const [language, expected] of [['en', '40.5'], ['sv', '40.5'], ['fr', '40,5'], ['de', '40,5']] as const) {
+      let shown = '';
+      const device = Object.create(HeatPumpDevice.prototype) as Record<string, unknown>;
+      Object.defineProperty(device, 'units', { value: METRIC_UNITS });
+      Object.assign(device, {
+        homey: { __: (key: string) => key, i18n: { getLanguage: () => language } },
+        showOptional: async () => false,
+        show: async (_id: string, value: string) => {
+          shown = value;
+        },
+      });
+      const showCurve = device.showCurve as (...args: unknown[]) => Promise<void>;
+      await showCurve.call(device, 'csnet_curve', { type: 'fixed', fixed: 40.5, ecoOffset: 0 }, true);
+      assert.ok(shown.includes(expected), `${language}: ${shown}`);
+    }
   });
 });

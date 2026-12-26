@@ -204,19 +204,20 @@ De app controleert de warmtepomp bij elke uitlezing en laat je weten als hij nie
 
 | Controle | Wanneer de app hem meldt | Ernst | Wat het kan betekenen |
 | --- | --- | --- | --- |
-| Toestel meldt zich niet | CSNet Manager heeft al 30 min niets van het toestel gehoord | Probleem | Stroomstoring, wifi, module ATW-IOT-01. De andere controles pauzeren: de waarden zijn niet meer actueel. |
-| Lage waterdruk | 5 min onder de laagste druk | Probleem | Druk bijvullen, lek |
-| Daling van de waterdruk | Een daling van 0,2 bar of meer binnen 3 u, bij een vergelijkbare watertemperatuur, gedurende 10 min | Probleem | Lek, druppelend overdrukventiel |
-| Hoge waterdruk | 10 min boven de hoogste druk | In de gaten houden | Expansievat zonder voordruk, te vol circuit |
-| Slechte watercirculatie | De pomp draait maar het debiet blijft 5 min onder het minimum | Probleem | Verstopt filter, lucht in het circuit, gesloten kraan |
+| Toestel meldt zich niet | CSNet Manager heeft al 2 u niets van het toestel gehoord (vanaf 30 min alleen genoteerd) | Probleem | Stroomstoring, wifi, module ATW-IOT-01. De andere controles pauzeren: de waarden zijn niet meer actueel. |
+| Lage waterdruk | Onder de laagste druk bij twee metingen met een minuut ertussen | Probleem | Druk bijvullen, lek |
+| Daling van de waterdruk | Een daling van 0,5 bar binnen een uur. Een kleinere (0,2 bar of meer onder de gewone druk van de laatste 3 u) wordt alleen genoteerd; twee keer in 7 dagen: *In de gaten houden* | Probleem, of In de gaten houden | Lek, druppelend overdrukventiel, ontluchten |
+| Hoge waterdruk | 3 bar of meer, waar het overdrukventiel opent. 10 min boven de hoogste druk (2,5 bar) wordt alleen genoteerd | Probleem | Expansievat zonder voordruk, te vol circuit |
+| Slechte watercirculatie | De pomp draait maar het debiet blijft 5 min onder het minimum. Met een bevestigd model: ook onder de beveiligingswaarde van Hitachi (13,3 L/min bij 4 tot 6 pk) na 5 min verwarmen, en helemaal geen debiet vanaf de tweede meting | Probleem | Verstopt filter, lucht in het circuit, gesloten kraan |
+| Debiet buiten het bereik van het model (bevestigd model) | 5 min stabiel verwarmen onder of boven het bereik: alleen genoteerd; drie keer in 7 dagen eronder: *In de gaten houden* | In de gaten houden | Watercircuit nakijken |
 | Geen warmte geproduceerd | Compressor draait 45 min met minder dan 1 °C verschil tussen aanvoer- en retourwater | Probleem | De warmtepomp draait zonder te verwarmen |
 | Water haalt doel niet | Aanvoerwater na 2 u draaien meer dan 5 °C onder het doel | In de gaten houden | Te weinig vermogen, instellingen nakijken |
-| Korte cycli | Meer compressorstarts in een uur dan de grens (6), warm water en ontdooien niet meegeteld | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
+| Korte cycli | Meer compressorstarts in een uur dan de grens (6), warm water en ontdooien niet meegeteld. Ook herhaalde korte looptijden: twee uur na elkaar met 4 starts per uur of meer en een mediane looptijd van hooguit 10 min worden alleen genoteerd; op 3 van 14 dagen: *In de gaten houden* | In de gaten houden | Slijtage van de compressor, instellingen nakijken |
 | Boiler haalt zijn doel niet | De boiler 6 uur lang 8 °C of meer onder zijn doel, warm water aan en geen weekprogramma | In de gaten houden | Geblokkeerde warmwaterbereiding, driewegklep of element |
-| Persgas compressor te heet | Persgas boven de grens (100 °C) gedurende 10 min | In de gaten houden | Tekort aan koudemiddel, vuile buitenunit, te hoge watertemperatuur |
+| Persgas compressor te heet | 10 min persgas boven de grens (100 °C): alleen genoteerd; drie keer in 7 dagen: *In de gaten houden* | In de gaten houden | Tekort aan koudemiddel, vuile buitenunit, te hoge watertemperatuur |
 | Tekenen van koudemiddeltekort (experimenteel, standaard uit) | Gedurende een uur stabiel draaien: persgas meer dan 50 °C boven het water **en** buitenunit meer dan 14 °C onder de lucht | In de gaten houden | Koudemiddellek: bel een koeltechnicus |
-| Ontdooibeurt te lang | Een ontdooibeurt van meer dan 15 min | In de gaten houden | Buitenunit bevroren of ondergesneeuwd, condenswater kan niet weg |
-| Te vaak ontdooien | Meer dan 4 ontdooibeurten in 2 uur | In de gaten houden | Vuile of bevroren buitenunit, ventilator, ontdooisensor |
+| Ontdooibeurt te lang | Een ontdooibeurt van meer dan 15 min wordt alleen genoteerd; drie keer in 7 dagen: *In de gaten houden* | In de gaten houden | Buitenunit bevroren of ondergesneeuwd, condenswater kan niet weg |
+| Te vaak ontdooien | Meer dan 4 ontdooibeurten in 2 uur worden alleen genoteerd; drie keer in 7 dagen: *In de gaten houden* | In de gaten houden | Vuile of bevroren buitenunit, ventilator, ontdooisensor |
 | Bijverwarming bij zacht weer | Bijverwarming een uur aan terwijl de buitentemperatuur boven een grens ligt (5 °C) | In de gaten houden | Warmtepomp redt het niet, bijverwarming staat te vroeg ingesteld |
 | Waterdruk daalt langzaam | De laagste druk van elke dag daalt gestaag (0,07 bar per week of meer) en zou binnen 60 dagen de laagste druk bereiken | In de gaten houden | Klein lek, druppelend overdrukventiel, expansievat dat opgepompt moet worden |
 | Waterdebiet daalt | 20 % minder water bij dezelfde pompsnelheid dan de week ervoor | In de gaten houden | Filter of vuilafscheider slibt dicht, lucht, slib |
@@ -225,22 +226,25 @@ De app controleert de warmtepomp bij elke uitlezing en laat je weten als hij nie
 Hoe het werkt:
 
 - **Geen melding voor een kortstondige hapering.** Elke afwijking moet de aangegeven tijd duren voordat ze gemeld wordt, en een probleem wordt één keer gemeld, tot het voorbij is.
-- **Uitzetting is geen lek.** Warm water verhoogt de druk: de drukdaling vergelijkt alleen metingen bij een vergelijkbare watertemperatuur (hooguit 3 °C verschil). Na het starten van de app is er eerst een uur aan metingen nodig.
+- **Alleen genoteerd.** Wat *alleen genoteerd* wordt, staat bij de gebeurtenissen onder [Onderhoud en diagnose](#onderhoud-en-diagnose). De **Gezondheid** verandert niet, er verschijnt geen waarschuwing, er start geen Flow-kaart en er komt niets in de tijdlijn.
+- **Uitzetting is geen lek.** Warm water verhoogt de druk: de drukdaling vergelijkt alleen metingen bij een vergelijkbare watertemperatuur (hooguit 3 °C verschil), in dezelfde bedrijfsstand, met de pomp in dezelfde toestand en op een vergelijkbare snelheid. Er is een uur aan zulke metingen nodig.
 - **Ontdooien en koelen** tellen niet als verwarmen.
-- **Wanneer een probleem voorbij is.** De druk moet iets boven het minimum uitkomen (0,05 bar); na een daling moet hij terug in de buurt van de waarde van vóór de daling. Bij verwarmen moet er weer minstens 2 °C verschil zijn tussen aanvoer- en retourwater.
+- **Wanneer een probleem voorbij is.** Een lage druk moet 5 min iets boven het minimum blijven (0,05 bar). Na een daling moet de druk terug in de buurt van de waarde van vóór de daling komen, of een uur stabiel blijven tussen de twee grenzen. Bij verwarmen moet er weer minstens 2 °C verschil zijn tussen aanvoer- en retourwater. Wat gemeld wordt omdat het zich herhaalde, blijft staan tot er 7 dagen zonder nieuwe keer voorbij zijn. Een ontbrekende of verouderde meting beëindigt niets.
+- **Na werken aan de installatie.** Noteer ze onder Onderhoud en diagnose: wat met het verleden wordt vergeleken (druk, debiet of COP, naargelang het werk), begint opnieuw.
 - Lopende problemen blijven bewaard als de app herstart: ze worden geen tweede keer gemeld.
-- **Trends over meerdere dagen.** Om middernacht vat de app de dag samen: de laagste waterdruk (bij het koudste water, zodat uitzetting geen lek verbergt), het debiet dat de pomp op volle snelheid zou geven, de COP van de dag, de gemiddelde buitentemperatuur, de looptijd, de ontdooibeurten en de minuten bijverwarming. 45 dagen worden op de Homey bewaard. De druktrend heeft 5 dagen nodig, de debiettrend 6 dagen, de COP-trend 2 recente dagen en 4 eerdere dagen bij vergelijkbare buitentemperatuur: deze controles beginnen na de eerste dagen. De druktrend vertelt over hoeveel dagen de druk in het huidige tempo de laagste druk bereikt.
+- **Trends over meerdere dagen.** Om middernacht vat de app de dag samen: de laagste waterdruk (bij het koudste water, zodat uitzetting geen lek verbergt), het debiet bij elke snelheidsstap van de pomp, de COP van de dag, de gemiddelde buitentemperatuur, de looptijd, de ontdooibeurten en de minuten bijverwarming. 45 dagen worden op de Homey bewaard. De druktrend heeft 5 dagen nodig, de debiettrend 6 dagen, de COP-trend 2 recente dagen en 4 eerdere dagen bij vergelijkbare buitentemperatuur: deze controles beginnen na de eerste dagen. De druktrend vertelt over hoeveel dagen de druk in het huidige tempo de laagste druk bereikt.
 - **De waarden van het koudemiddelcircuit zijn grof.** De controle op koudemiddeltekort gebruikt eenvoudige temperatuurverschillen die ook van het weer en de watertemperatuur afhangen: hij staat standaard uit; zet hem aan om het te proberen, en laat ons weten wat je ziet.
 
 **Op de hoogte blijven**
 
-- De capability **Gezondheid** springt op *In de gaten houden* of *Probleem*, en **Details gezondheid** zegt wat je moet controleren.
+- De capability **Gezondheid** springt op *In de gaten houden* of *Probleem*, en **Details gezondheid** zegt wat je moet controleren. Wat alleen genoteerd is, verandert die niet.
 - Het alarm **Probleem gedetecteerd** (het *Probleem*-alarm van Homey) gaat aan bij een *Probleem* (niet bij *In de gaten houden*) en als het toestel zelf een alarm geeft. Zet de statusindicator van het apparaat op dit alarm: de tegel van de warmtepomp toont dan "Probleem". Homey kiest de kleur van de tegel. Dit alarm brengt ook de Flow-kaarten van Homey mee: *Er is een probleem gedetecteerd*, *Het probleem is opgelost* en *Er is een probleem*.
 - Zolang er een probleem of een punt *In de gaten houden* loopt, toont het apparaat een Homey-**waarschuwing** met de details; die verdwijnt zodra alles weer normaal is.
 - **Dashboard-widget: Gezondheid van de warmtepomp.** Zet hem op een dashboard en kies je warmtepomp. Hij toont een groen (*Alles in orde*), oranje (*In de gaten houden*) of rood (*Probleem*) label, elk lopend probleem met het begintijdstip en wat je moet controleren, het eigen alarm van het toestel als het er een geeft, en de waterdruk en het debiet.
 
   ![Widget Gezondheid van de warmtepomp](images/widget-heatpump-health.png)
-- Elk probleem, en het einde ervan, komt in de Homey-**tijdlijn** (uit te zetten in de instellingen van het apparaat).
+- Elk *Probleem*, en het einde ervan, komt in de Homey-**tijdlijn**, net als de alarmen van het toestel. Punten *In de gaten houden* komen er alleen in als **Ook punten voor de volgende onderhoudsbeurt melden** aanstaat. **Melden in de tijdlijn** zet alles uit.
+- De kaart *Probleem gedetecteerd* loopt niet steeds opnieuw voor een waarde die rond zijn grens schommelt, en *Probleem voorbij* wacht tot het probleem 15 minuten niet is teruggekomen.
 - Flow-kaarten, om een pushmelding of een bericht te sturen of een lamp aan te zetten:
 
 | Kaart | Type |
@@ -248,6 +252,8 @@ Hoe het werkt:
 | Probleem gedetecteerd: *elk probleem* of een bepaald probleem (tokens: Probleem, Details, Ernst) | Wanneer |
 | Probleem voorbij: *elk probleem* of een bepaald probleem (dezelfde tokens) | Wanneer |
 | Een probleem is (niet) gaande | En |
+
+**Probleem gedetecteerd** start bij *Problemen* en bij punten *In de gaten houden* (zie de token *Ernst*), en opnieuw als een punt een *Probleem* wordt.
 
 Bijvoorbeeld: *Wanneer* er een probleem is gedetecteerd (*elk probleem*), *dan* stuur een pushmelding met de tokens *Probleem* en *Details*.
 
@@ -257,11 +263,11 @@ Niet elk probleem verdient dezelfde melding. Een lek, of een warmtepomp die midd
 
 | Flow | Wanneer | En | Dan |
 | --- | --- | --- | --- |
-| **1. Dringend: lek of verwarming uitgevallen** | Probleem gedetecteerd: *daling van de waterdruk*, *lage waterdruk*, *slechte watercirculatie*, *geen warmte geproduceerd* (één Flow per probleem, of één Flow met meerdere *Wanneer*-kaarten) | | Pushmelding naar alle gebruikers: *Probleem* en *Details*; een lamp rood zetten |
-| **2. Vorstgevaar** | Probleem gedetecteerd: *toestel meldt zich niet* | Buitentemperatuur is niet hoger dan 3 | Dringende pushmelding: "De warmtepomp reageert niet meer en het vriest: controleer de stroomonderbreker en de wifi-module" |
+| **1. Dringend: lek of verwarming uitgevallen** | Probleem gedetecteerd: *daling van de waterdruk*, *lage waterdruk*, *hoge waterdruk*, *slechte watercirculatie*, *geen warmte geproduceerd* (één Flow per probleem, of één Flow met meerdere *Wanneer*-kaarten) | | Pushmelding naar alle gebruikers: *Probleem* en *Details*; een lamp rood zetten |
+| **2. Vorstgevaar** | Probleem gedetecteerd: *toestel meldt zich niet* (na 2 u stilte) | Buitentemperatuur is niet hoger dan 3 | Dringende pushmelding: "De warmtepomp reageert niet meer en het vriest: controleer de stroomonderbreker en de wifi-module" |
 | **3. Alarm van het toestel** | Er is een alarm | | Pushmelding met *Alarmcode*, *Beschrijving* en *Te controleren* |
 | **4. Binnenkort druk bijvullen** | Waterdruk is gedaald onder 1,2 | | Gewone melding: "Vul binnenkort de druk van het verwarmingscircuit bij" (vóór de grens van 1 bar) |
-| **5. In de gaten houden** | Probleem gedetecteerd: *hoge waterdruk*, *water haalt doel niet*, *korte cycli* | | Gewone melding, of alleen een bericht in de tijdlijn |
+| **5. In de gaten houden** | Probleem gedetecteerd: *water haalt doel niet*, *korte cycli*, *boiler haalt zijn doel niet* | | Gewone melding, of alleen een bericht in de tijdlijn |
 | **6. Weer normaal** | Probleem voorbij: *elk probleem* | | Gewone melding: *Probleem* "voorbij"; de rode lamp uitzetten |
 | **7. Dagelijkse herinnering** | Elke dag om 9:00 | Een probleem is gaande | Gewone melding met *Details gezondheid* van de warmtepomp |
 
@@ -276,16 +282,20 @@ Tips:
 
 | Instelling | Standaard | |
 | --- | --- | --- |
-| Melden in de tijdlijn | ja | |
+| Melden in de tijdlijn | ja | Problemen en alarmen van het toestel |
+| Ook punten voor de volgende onderhoudsbeurt melden | nee | Ook punten *In de gaten houden* in de tijdlijn |
 | Waterdruk bewaken | ja | Laag, hoog en daling |
 | Laagste druk | 1 bar | De waarde van je installateur is het beste: die staat vaak op de manometer of in het onderhoudsboekje. |
-| Hoogste druk | 2,5 bar | Het overdrukventiel opent meestal bij 3 bar. |
-| Drukdaling | 0,2 bar | Binnen 3 uur. |
+| Hoogste druk | 2,5 bar | Erboven wordt alleen genoteerd. Een *Probleem* wordt gemeld bij 3 bar, waar het overdrukventiel opent. |
+| Drukdaling | 0,2 bar | Onder de gewone druk van de laatste 3 uur: alleen genoteerd. |
 | Watercirculatie bewaken | ja | |
-| Laagste debiet | 5 L/min | Je toestel geeft het debiet in stappen van ongeveer 1,7 L/min. |
+| Laagste debiet | 5 L/min | Je toestel geeft het debiet in stappen van ongeveer 1,7 L/min. Een bevestigd model voegt de beveiligingswaarde van Hitachi toe. |
 | Warmteproductie bewaken | ja | Geen warmte geproduceerd, water haalt doel niet |
 | Korte cycli bewaken | ja | |
 | Maximaal aantal starts per uur | 6 | |
+| Korte cycli: starts per uur | 4 | In elk van twee uren na elkaar |
+| Korte cycli: mediane looptijd (minuten) | 10 | |
+| Korte cycli: dagen voor een waarschuwing | 3 | Van de 14 dagen |
 | Verbinding van het toestel bewaken | ja | |
 | Compressor en ontdooien bewaken | ja | Persgas te heet, ontdooibeurt te lang of te vaak |
 | Hoogste persgastemperatuur | 100 °C | |
@@ -294,13 +304,24 @@ Tips:
 | Bijverwarming niet nodig boven | 5 °C | Je installateur heeft misschien een lager punt ingesteld (vaak -5 tot 0 °C). |
 | Trends over meerdere dagen bewaken | ja | Druk, debiet en COP die dalen |
 
-De standaardgrenzen zijn gangbare waarden voor een lucht-waterwarmtepomp, geen waarden van Hitachi. Kijk na een week of twee naar de gewone waarden van je installatie (waterdruk, debiet) in de geschiedenis van Homey en pas de grenzen aan als dat nodig is. Met één meting per minuut zie je een compressorstart van minder dan een minuut niet.
+De standaardgrenzen zijn gangbare waarden voor een lucht-waterwarmtepomp, geen waarden van Hitachi; alleen een bevestigd model voegt de cijfers van Hitachi toe. Kijk na een week of twee naar de gewone waarden van je installatie (waterdruk, debiet) in de geschiedenis van Homey en pas de grenzen aan als dat nodig is. Met één meting per minuut zie je een compressorstart van minder dan een minuut niet.
 
 **Minder vaak uitlezen.** In de instellingen van de app (Homey-app → Meer → Apps → CSNet Home → Instellingen) kan CSNet Manager elke 1, 2, 5 of 10 minuten worden uitgelezen. Elke minuut geeft de nauwkeurigste bewaking; bij 5 of 10 minuten kunnen korte cycli en korte ontdooibeurten onopgemerkt blijven, en worden problemen een uitlezing later gemeld. De trends hebben er geen last van.
 
 **Als CSNet Manager de app weigert.** In de instellingen van de app kun je de gemelde browser (user agent) wijzigen. Laat anders leeg.
 
-**Elke minuut een meting.** In dezelfde instellingen bewaart *Elke minuut een meting bewaren (90 dagen)* de metingen van de warmtepomp op je Homey, één CSV-bestand per dag, om het tellen van cycli te controleren of twee instellingen te vergelijken. Standaard uit. Kies een dag en dan **Deze dag exporteren**: kopieer de tekst of download het bestand (downloaden werkt mogelijk niet in de mobiele app). Tijden in UTC, waarden gescheiden door puntkomma's met een decimale punt, onbekend blijft leeg. De bestandsnamen zijn niet te raden, maar Homey vraagt geen aanmelding voor bestanden van een app: exporteer via de instellingen en deel geen bestandsadres. **Alle opnames wissen** verwijdert alle dagen.
+**Elke minuut een meting.** In dezelfde instellingen bewaart *Elke minuut een meting bewaren* de metingen van de warmtepomp op je Homey, één CSV-bestand per dag, om het tellen van cycli te controleren of twee instellingen te vergelijken. Standaard uit. Kies een dag en dan **Deze dag exporteren**: kopieer de tekst of download het bestand (downloaden werkt mogelijk niet in de mobiele app). Tijden in UTC, waarden gescheiden door puntkomma's met een decimale punt, onbekend blijft leeg. De bestandsnamen zijn niet te raden, maar Homey vraagt geen aanmelding voor bestanden van een app: exporteer via de instellingen en deel geen bestandsadres. **Alle opnames wissen** verwijdert alle dagen, en ook de lange geschiedenis die daaruit is samengevat.
+
+## Onderhoud en diagnose
+
+In de instellingen van de app. Dit deel leest alleen: geen enkele instelling van de warmtepomp wordt gewijzigd. De rapporten steunen op de metingen per minuut: zet eerst **Elke minuut een meting bewaren** aan; wat niet is opgeslagen, kan niet worden getoond.
+
+- **Model van de warmtepomp.** Kies het en vink **Ik heb het typeplaatje gecontroleerd** alleen aan als je dat gedaan hebt: alleen een bevestigd model gebruikt de grenzen van Hitachi. De profielen dekken de Yutaki S en S Combi op R410A.
+- **Onderhoudsrapport.** Kies een periode en **Beknopt** (2 pagina's, 3 bij lange notities) of **Uitgebreid** (met alle onderdelen ongeveer 11 pagina's), voeg je notities toe, bekijk het voorbeeld en haal dan de pdf, de csv van de gebeurtenissen of de csv van de gegevens op. Het uitgebreide rapport kan twee perioden, de dagen rond een ingreep, twee waargenomen pompsnelheden of twee vastgelegde instellingswijzigingen vergelijken. De csv-bestanden van een rapport volgen de taal van je Homey (komma's en decimale punten in het Engels; puntkomma's en decimale komma's in het Frans, Nederlands en Duits), net als hun namen. Zolang het model niet bevestigd is, zegt het rapport alleen welk het waarschijnlijk is. Lukt downloaden niet in de mobiele app, open dan de instellingen op my.homey.app.
+- **Gebeurtenissen en ingrepen.** Gebeurtenissen zijn ingedeeld in niveaus: 1 een alarm dat het toestel stillegt of een ernstige elektrische of koeltechnische storing meldt; 2 een probleem of een ander alarm; 3 een punt voor de volgende onderhoudsbeurt; 4 alleen genoteerd. Bevestig en becommentarieer ze. Noteer wat er is gedaan (bijvullen, filter reinigen, nieuwe pompsnelheid…), koppel het aan gebeurtenissen en wijzig het later.
+- **Gegevens op Homey.** Hoelang de metingen per minuut (standaard 90 dagen) en de lange geschiedenis (400 dagen) worden bewaard, hoelang ingrepen worden bewaard (allemaal, tenzij je een duur kiest), de gebruikte ruimte en **Alle onderhoudsgegevens verwijderen**: metingen, geschiedenis, gebeurtenissen en ingrepen van alle warmtepompen.
+
+Het rapport bevat geen account of apparaatnaam; je notities worden afgedrukt zoals je ze schrijft. Alles, met elke drempel en de bekende beperkingen, staat in [maintenance.md](maintenance.md) (Frans).
 
 ## Energie en COP
 
