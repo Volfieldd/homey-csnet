@@ -13,16 +13,18 @@ import {
 } from '../manufacturer/profiles.js';
 import type { UnitProfile } from '../manufacturer/types.js';
 import { isOpen } from '../monitoring/events.js';
-import { parseIntervention, type Intervention } from '../monitoring/interventions.js';
+import { parseIntervention, type Intervention, type ObservedChange } from '../monitoring/interventions.js';
 import type {
   Availability, EventView, JobStatus, MaintenanceState, ReportFile, ReportService, ReportSources,
 } from '../report/request.js';
 import type { Units } from '../units.js';
 import { MaintenanceData, type SettingsStore } from './data.js';
 import { localDay } from './days.js';
+import { digestJournalDays } from './digests.js';
 import {
   readFormat, readId, readPeriod, readReportRequest, readUnit, record, type InputContext,
 } from './input.js';
+import { eventDetails } from '../report/eventView.js';
 import { createSources } from './sources.js';
 import { eventTitle, type Translate } from './texts.js';
 
@@ -32,6 +34,8 @@ export const SETTING_JOURNAL_DAYS = 'retention_journal_days';
 export const SETTING_HISTORY_DAYS = 'retention_history_days';
 /** The journal of an earlier version has been summed up into the history. */
 const SETTING_IMPORTED = 'history_imported';
+/** The last day of the journal summed up into its daily summary. */
+const SETTING_DIGESTED = 'digested_through';
 /** Report jobs remembered, to cancel them when the data is deleted. */
 const MAX_JOBS = 50;
 
@@ -42,6 +46,8 @@ export interface UnitInfo {
   /** heatingStatus of CSNet, when read. */
   unitModel: number | null;
   ouCapacityCode: number | null;
+  /** The short cycle limits of the device's settings. */
+  shortCycling?: ReportSources['shortCycling'];
 }
 
 /** What the app gives. */
@@ -56,6 +62,15 @@ export interface MaintenanceHost {
   now(): number;
   pollIntervalMs(): number;
   error(message: string, err: unknown): void;
+  /** The data is deleted: the devices forget what their monitoring remembers. */
+  forgetMonitoring?(): Promise<void>;
+}
+
+/** A settings change seen, as the settings page lists it. */
+export interface ChangeView {
+  time: number;
+  kind: ObservedChange['kind'];
+  text: string;
 }
 
 export interface MaintenanceOptions {
@@ -75,6 +90,9 @@ export class Maintenance {
   private readonly jobs = new Set<string>();
   /** Raised when data is deleted, so that nothing running writes it back. */
   private generation = 0;
+  /** The daily upkeep, and the day it was last asked for. */
+  private upkeep: Promise<void> = Promise.resolve();
+  private upkeptOn = '';
 
   constructor({
     host, journal, history, createReports,
@@ -102,12 +120,43 @@ export class Maintenance {
   }
 
   /** Apply the retention chosen, then drop what is past it (also with the journal off). */
-  async applyRetention(): Promise<void> {
+  applyRetention(): Promise<void> {
     const { retention } = this;
+    // at once: the next reading must not be purged by the old figures
     this.journal.configure({ days: retention.journalDays, maxBytes: retention.journalMaxBytes });
     this.history.configure(retention);
-    await this.journal.purge(this.today).catch((err) => this.host.error('Could not purge the journal', err));
-    await this.history.purge(this.today);
+    this.upkeptOn = '';
+    return this.maintain();
+  }
+
+  /**
+   * Once a day: sum up the finished days of the journal, then drop what is past its
+   * retention, whether the journal is on or not.
+   */
+  private maintain(): Promise<void> {
+    const { today } = this;
+    if (this.upkeptOn === today) return this.upkeep;
+    this.upkeptOn = today;
+    this.upkeep = this.upkeep
+      .then(() => this.summariseDays(today))
+      .catch((err) => this.host.error('Could not sum up the days', err))
+      .then(() => this.journal.purge(today))
+      .catch((err) => this.host.error('Could not purge the journal', err))
+      .then(() => this.history.purge(today));
+    return this.upkeep;
+  }
+
+  private async summariseDays(today: string): Promise<void> {
+    const { generation } = this;
+    const after = this.host.settings.get(SETTING_DIGESTED);
+    await digestJournalDays({
+      journal: this.journal,
+      history: this.history,
+      profileOf: (unit) => this.data.profileOf(unit),
+      shortCyclingOf: (unit) => this.host.units().find((item) => item.id === unit)?.shortCycling,
+      keep: () => generation === this.generation,
+      error: (message, err) => this.host.error(message, err),
+    }, typeof after === 'string' ? after : '', today, (day) => this.host.settings.set(SETTING_DIGESTED, day));
   }
 
   /**
@@ -115,8 +164,11 @@ export class Maintenance {
    * disk must not stop the monitoring.
    */
   async record(row: JournalRow): Promise<void> {
+    const { today } = this;
+    // first: appending purges the journal, and a day must be summed up before it goes
+    await this.maintain();
     if (!this.journalEnabled) return;
-    await this.journal.append(this.today, row).catch((err) => this.host.error('Could not write the journal', err));
+    await this.journal.append(today, row).catch((err) => this.host.error('Could not write the journal', err));
     const sample = sampleFromRow(row);
     if (sample) await this.history.record(sample);
   }
@@ -150,12 +202,17 @@ export class Maintenance {
     this.jobs.clear();
     await this.journal.clear();
     await this.history.clear();
+    // after what was being summed up has stopped
+    await this.upkeep;
+    this.upkeptOn = '';
+    this.host.settings.unset(SETTING_DIGESTED);
   }
 
-  /** Delete the readings, the events and the interventions. */
+  /** Delete the readings, the events, the interventions and the devices' monitoring memory. */
   async clearData(): Promise<true> {
     await this.clearReadings();
     this.data.clear();
+    await this.host.forgetMonitoring?.();
     return true;
   }
 
@@ -183,6 +240,7 @@ export class Maintenance {
       journalEnabled: this.journalEnabled,
       pollIntervalMs: this.host.pollIntervalMs(),
       unitProfile: this.data.profileOf(unit),
+      shortCycling: info?.shortCycling,
       journal: this.journal,
       history: this.history,
       data: this.data,
@@ -218,6 +276,7 @@ export class Maintenance {
         used: await this.journal.size() + usage.total,
         estimated: Math.min(estimate.journal, retention.journalMaxBytes)
           + Math.min(estimate.quarters + estimate.digests, retention.historyMaxBytes),
+        capped: estimate.capped,
       },
       today: this.today,
     };
@@ -275,6 +334,8 @@ export class Maintenance {
   events(query: unknown): EventView[] {
     const unit = readUnit(record(query).unit, this.input());
     const { t } = this.host;
+    const unitProfile = this.data.profileOf(unit);
+    const interventions = this.data.interventionsOf(unit);
     return this.data.eventsOf(unit)
       .sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)) || b.lastSeen - a.lastSeen)
       .map((event) => ({
@@ -288,6 +349,10 @@ export class Maintenance {
         lastSeen: event.lastSeen,
         occurrences: event.occurrences,
         comment: event.comment,
+        details: eventDetails(event, {
+          t, language: this.host.language(), timeZone: this.host.timeZone(), units: this.host.displayUnits(), unitProfile, interventions,
+        }),
+        interventions: event.interventions,
       }));
   }
 
@@ -311,6 +376,19 @@ export class Maintenance {
     if (typeof comment !== 'string' || comment.length > 2000) throw new Error(context.t('maintenance.error.note'));
     this.data.comment(id, comment);
     return true;
+  }
+
+  /** The settings changes seen in the readings and in the app, latest first. */
+  changes(query: unknown): ChangeView[] {
+    const unit = readUnit(record(query).unit, this.input());
+    const { t } = this.host;
+    return this.data.observedChanges(unit).map(({
+      time, kind, key, from, to,
+    }) => ({
+      time,
+      kind,
+      text: `${t(`monitoring.observed.${kind}`)}${kind === 'app_threshold' && key ? ` (${key})` : ''}${t('report.render.colon')}${from} → ${to}`,
+    })).sort((a, b) => b.time - a.time);
   }
 
   interventions(query: unknown): Intervention[] {

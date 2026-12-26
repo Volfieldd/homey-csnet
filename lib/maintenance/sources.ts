@@ -6,12 +6,13 @@ import { parseCsv } from '../history/schema.js';
 import type { HistoryStore } from '../history/store.js';
 import type { QuarterBucket } from '../history/types.js';
 import type { Journal } from '../journal.js';
+import type { ObservedChange } from '../monitoring/interventions.js';
 import type { ReportSources } from '../report/request.js';
 import { addDays, dayStart, localDay } from './days.js';
 import type { MaintenanceData } from './data.js';
 
 export interface SourceContext extends Pick<ReportSources,
-'unit' | 'unitName' | 'appVersion' | 'language' | 'timeZone' | 'units' | 't' | 'now' | 'journalEnabled' | 'pollIntervalMs' | 'unitProfile'> {
+'unit' | 'unitName' | 'appVersion' | 'language' | 'timeZone' | 'units' | 't' | 'now' | 'journalEnabled' | 'pollIntervalMs' | 'unitProfile' | 'shortCycling'> {
   journal: Journal;
   history: HistoryStore;
   data: MaintenanceData;
@@ -19,7 +20,8 @@ export interface SourceContext extends Pick<ReportSources,
   keep(): boolean;
 }
 
-export function createSources(context: SourceContext): ReportSources {
+/** `observedChanges`: the settings changes seen, kept longer than the minute journal. */
+export function createSources(context: SourceContext): ReportSources & { observedChanges(): ObservedChange[] } {
   const {
     journal, history, data, keep, ...facts
   } = context;
@@ -65,5 +67,6 @@ export function createSources(context: SourceContext): ReportSources {
     digestDays: () => history.digestDays(unit),
     events: () => data.eventsOf(unit),
     interventions: () => data.interventionsOf(unit),
+    observedChanges: () => data.observedChanges(unit),
   };
 }

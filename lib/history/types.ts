@@ -11,9 +11,12 @@ export type Phase =
   | 'heating' | 'cooling' | 'dhw' | 'dhw_boost' | 'legionella' | 'defrost'
   | 'standby' | 'transition' | 'unknown' | 'offline';
 
-/** Where a series of values comes from. */
-export type SeriesSource =
-  | 'CSNET_JOURNAL' | 'HOMEY_INSIGHTS' | 'CSNET_NATIVE_COUNTER' | 'DERIVED' | 'USER_DECLARED';
+/*
+ * Every reading here comes from the app's own journal of CSNet. Homey Insights was looked
+ * at and is not imported: an app's SDK only reaches the Insights logs it created itself,
+ * not those Homey keeps of the devices' capabilities, and reading them would ask for full
+ * access to the Homey (homey:manager:api) and another dependency.
+ */
 
 /** The status of a zone, as lib/mapping.ts names operation statuses. */
 export type ZoneStatus = string;

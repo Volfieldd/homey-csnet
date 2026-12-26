@@ -4,6 +4,7 @@ import {
 import { localDay } from '../../lib/maintenance/days.js';
 import type { Notice } from '../../lib/maintenance/data.js';
 import { eventTitle, issueTexts } from '../../lib/maintenance/texts.js';
+import { referenceRestarts } from '../../lib/monitoring/interventions.js';
 import { applicableProfile } from '../../lib/manufacturer/profiles.js';
 import { journalRow } from '../../lib/journalRow.js';
 import { describeAlarm, type AlarmUnit } from '../../lib/alarm.js';
@@ -96,6 +97,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   private trendsSavedAt = 0;
   private cyclesSavedAt = 0;
   private memorySavedAt = 0;
+  /** Raised when the data is deleted: a poll under way does not bring the memory back. */
+  private memoryGeneration = 0;
   /** What of the monitoring's memory was last saved without waiting. */
   private memoryKey = '';
   /** The circuits' heating curves of the last reading, to show again in other units. */
@@ -123,6 +126,17 @@ export default class HeatPumpDevice extends CsnetDevice {
       cycles: storedCycles(this.getStoreValue(CYCLES_STORE)),
     };
     this.trends = storedTrends(this.getStoreValue(TRENDS_STORE));
+  }
+
+  /** The user deleted the maintenance data: the monitoring starts over. */
+  async forgetMonitoring(): Promise<void> {
+    this.memoryGeneration += 1;
+    this.health = emptyHealthState();
+    this.trends = emptyTrendState();
+    this.memoryKey = '';
+    for (const key of ['health', MEMORY_STORE, CYCLES_STORE, TRENDS_STORE]) {
+      await this.unsetStoreValue(key).catch((err) => this.error('Could not delete the monitoring memory', err));
+    }
   }
 
   override async onUninit(): Promise<void> {
@@ -285,6 +299,8 @@ export default class HeatPumpDevice extends CsnetDevice {
     const { pollInterval } = this.app;
     // a missed poll or two breaks the series, whatever the reading interval
     const maxGapMs = Math.max(DEFAULT_MAX_GAP_MS, pollInterval * 1.5 + 5_000);
+    const { memoryGeneration } = this;
+    const timeZone = this.homey.clock.getTimezone();
     const result = checkHealth(this.health, {
       time,
       lastContact,
@@ -312,12 +328,14 @@ export default class HeatPumpDevice extends CsnetDevice {
       backupHeater: readings.backupHeater,
       history: this.trends.history,
       today,
+      restarts: referenceRestarts(this.app.maintenance.data.interventionsOf(unit), time, (at) => localDay(at, timeZone)),
     }, options);
     const {
       state, raised, resolved, aggravated,
     } = result;
     // a silent or unread unit sends old values: they would skew the days
     if (result.fresh && !isUnitSilent(state)) await this.recordTrends(readings, time, today);
+    if (memoryGeneration !== this.memoryGeneration) return;
     const counted = this.health.cycles;
     this.health = state;
     await this.showCycles(time, counted.starts.length !== state.cycles.starts.length || counted.runs.length !== state.cycles.runs.length);
@@ -362,7 +380,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       for (const notice of notices) await this.notify(notice);
     }
 
-    if (result.fresh) this.observeSettings(unit, time, readings, options);
+    if (result.fresh) this.observeSettings(unit, time, readings, options, dhw);
   }
 
   /** What the unit's own alarm says, for the event log; null without one. */
@@ -373,11 +391,12 @@ export default class HeatPumpDevice extends CsnetDevice {
   }
 
   /** Note the settings changes the readings and the app's own settings show. */
-  private observeSettings(unit: number, time: number, readings: UnitReadings, options: ReturnType<typeof healthSettings>): void {
+  private observeSettings(unit: number, time: number, readings: UnitReadings, options: ReturnType<typeof healthSettings>, dhw: boolean): void {
     const curve = (value: HeatingCurve | null) => (value ? [value.type, value.fixed, value.ecoOffset].join(' ') : null);
     this.app.maintenance.data.observe(unit, {
       time,
-      pumpSpeed: readings.pumpSpeed,
+      // hot water and defrosts have their own pump speed: not a change of setting
+      pumpSpeed: dhw || readings.defrosting === true ? null : readings.pumpSpeed,
       pumpRunning: readings.pumpRunning,
       curves: { c1: curve(readings.curveC1), c2: curve(readings.curveC2) },
       thresholds: {
@@ -386,6 +405,9 @@ export default class HeatPumpDevice extends CsnetDevice {
         pressureDrop: options.pressureDrop,
         flowMin: options.flowMin,
         startsPerHour: options.startsPerHour,
+        shortRunStarts: options.shortRunStarts!,
+        shortRunMinutes: options.shortRunMinutes!,
+        shortRunDays: options.shortRunDays!,
         dischargeMax: options.dischargeMax,
         backupOutdoorMin: options.backupOutdoorMin,
       },
@@ -468,12 +490,15 @@ export default class HeatPumpDevice extends CsnetDevice {
     const issue = this.health.active[event.code as HealthCheck];
     let title = eventTitle(event, (key, values) => this.homey.__(key, values), this.homey.i18n.getLanguage());
     let message = typeof event.context.description === 'string' ? event.context.description : '';
-    if (issue) ({ title, message } = this.issueTexts(issue));
+    if (issue && kind !== 'resolved') ({ title, message } = this.issueTexts(issue));
+    // an alarm the catalogue does not know already has its text in the title
+    else if (title.includes(message)) message = '';
     const template = { opened: 'raised', aggravated: 'aggravated', resolved: 'resolved' }[kind];
-    const excerpt = this.homey.__(`health.notify.${template}`, { device: this.getName(), title, message });
+    const excerpt = this.homey.__(`health.notify.${template}`, { device: this.getName(), title, message }).trim();
     try {
       await this.homey.notifications.createNotification({ excerpt });
-      this.app.maintenance.data.notified(event.id);
+      // an end is already marked as told
+      if (kind !== 'resolved') this.app.maintenance.data.notified(event.id);
     } catch (err) {
       this.error('Could not write the notification', err);
     }

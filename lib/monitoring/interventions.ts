@@ -47,6 +47,36 @@ const record = (value: unknown): Record<string, unknown> => (
   typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {});
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
+/** When each of the monitoring's references starts over: the instant and the local day. */
+export type ReferenceRestarts = Partial<Record<'pressure' | 'flow' | 'cop', { time: number; day: string }>>;
+
+/** Which references an intervention makes obsolete; a free one or a power cut: none. */
+const RESTARTS: Readonly<Partial<Record<InterventionType, readonly (keyof ReferenceRestarts)[]>>> = {
+  refill: ['pressure'],
+  bleed: ['pressure', 'flow'],
+  expansion_vessel: ['pressure'],
+  hydraulic_incident: ['pressure', 'flow'],
+  filter_cleaning: ['flow'],
+  balancing: ['flow', 'cop'],
+  radiator_change: ['pressure', 'flow', 'cop'],
+  pump_speed_change: ['flow', 'cop'],
+  water_law_change: ['cop'],
+  annual_maintenance: ['pressure', 'flow', 'cop'],
+  part_replacement: ['pressure', 'flow', 'cop'],
+};
+
+/** The latest intervention, among those done by `now`, for each reference. */
+export function referenceRestarts(list: readonly Intervention[], now: number, dayOf: (time: number) => string): ReferenceRestarts {
+  const restarts: ReferenceRestarts = {};
+  for (const { type, time } of list) {
+    if (time > now) continue;
+    for (const group of RESTARTS[type] ?? []) {
+      if (time > (restarts[group]?.time ?? 0)) restarts[group] = { time, day: dayOf(time) };
+    }
+  }
+  return restarts;
+}
+
 /** 'YYYY-MM-DD' at noon UTC (the same day anywhere in Europe), or null when no such date. */
 function dayTime(date: unknown): number | null {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;

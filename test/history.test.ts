@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import {
   after, before, describe, it,
 } from 'node:test';
+import { digestDay } from '../lib/analytics/digest.js';
 import { CsnetClient } from '../lib/csnet/index.js';
 import { CsnetService, DEVICES_STALE_MS, type Timers } from '../lib/CsnetService.js';
 import { dateParts } from '../lib/energy.js';
@@ -26,6 +27,7 @@ import {
 import {
   FakeClock, FakeCsnet, fixture, json,
 } from './helpers/fakeCsnet.js';
+import { plusDays, syntheticRows } from './helpers/reportSources.js';
 
 const DAY_MS = 86_400_000;
 const at = (iso: string) => Date.parse(iso);
@@ -423,6 +425,21 @@ describe('measured size', () => {
     t.diagnostic(`quarters: ${quarterBytes} B a day, ${mb(90 * quarterBytes)} for 90 days, ${mb(400 * quarterBytes)} for 400`);
     assert.ok(journalBytes <= BYTES_PER_UNIT_DAY.journal && journalBytes > BYTES_PER_UNIT_DAY.journal / 2);
     assert.ok(quarterBytes <= BYTES_PER_UNIT_DAY.quarters && quarterBytes > BYTES_PER_UNIT_DAY.quarters / 2);
+  });
+
+  it('stays within the figure of a daily summary, over the seasons', (t) => {
+    let previous: Sample[] = [];
+    let total = 0;
+    const days = 24;
+    for (let i = 0; i < days; i += 1) {
+      const day = plusDays('2030-01-01', i * 15);
+      const samples = parseCsv(`${JOURNAL_HEADER}\n${syntheticRows(day, { from: '2030-01-01' }).map(journalLine).join('\n')}\n`);
+      total += JSON.stringify(digestDay(samples, { day, context: previous.slice(-200) })).length;
+      previous = samples;
+    }
+    const bytes = Math.round(total / days);
+    t.diagnostic(`digests: ${bytes} B a day, ${((400 * bytes) / 1024 / 1024).toFixed(1)} MB for 400 days`);
+    assert.ok(bytes <= BYTES_PER_UNIT_DAY.digest && bytes > BYTES_PER_UNIT_DAY.digest / 2);
   });
 });
 

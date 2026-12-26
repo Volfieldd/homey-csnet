@@ -24,6 +24,20 @@ export const IN_SCOPE: Readonly<Record<Scope, (reading: Reading) => boolean>> = 
   all: (r) => r.running !== null && r.phase !== 'offline',
 };
 
+/**
+ * A pause counts as heating time only with a heating circuit on: with every circuit off
+ * (summer, hot water only) nothing asks the compressor to start. Circuits not known: it
+ * counts.
+ */
+function heatingAsked(sample: Sample): boolean {
+  const statuses = [sample.c1?.status, sample.c2?.status].filter((status): status is string => typeof status === 'string');
+  return statuses.length === 0 || statuses.some((status) => status !== 'off' && !status.startsWith('cool_'));
+}
+
+/** Whether the stretch starting at this reading is time the compressor could have started in. */
+const observable = (scope: Scope, reading: Reading) => (
+  scope === 'all' || reading.running === true || heatingAsked(reading.sample));
+
 /** Bin of the frequency histogram (Hz). */
 export const HZ_BIN = 1;
 
@@ -136,7 +150,7 @@ export function analyseRuns(series: Series, scope: Scope): { aggregate: RunAggre
       return;
     }
     const stretch = current.time - previous.time;
-    if (counted) {
+    if (counted && observable(scope, previous)) {
       const runningMs = previous.running ? stretch : 0;
       aggregate.observableMs += stretch;
       aggregate.runningMs += runningMs;
@@ -275,6 +289,13 @@ export const SHORT_CYCLING: ShortCyclingConfig = {
   startsPerHour: 4, observableMinutes: 50, medianRunMinutes: 10, runs: 6, veryShortMinutes: 5,
 };
 
+export interface ShortCyclingHour {
+  at: number;
+  starts: number;
+  /** Lengths (minutes) of the complete runs started in it. */
+  runs: number[];
+}
+
 export interface ShortCyclingEpisode {
   start: number;
   end: number;
@@ -282,6 +303,51 @@ export interface ShortCyclingEpisode {
   completeRuns: number;
   medianRunMinutes: number;
   veryShortRuns: number;
+  /** Its clock hours, so that two days seeing one stretch count each hour once. */
+  hours?: ShortCyclingHour[];
+}
+
+function episodeOf(hours: ShortCyclingHour[], veryShortMinutes: number): ShortCyclingEpisode {
+  const runs = hours.flatMap((hour) => hour.runs);
+  return {
+    start: hours[0]!.at,
+    end: hours[hours.length - 1]!.at + HOUR_MS,
+    starts: hours.reduce((sum, hour) => sum + hour.starts, 0),
+    completeRuns: runs.length,
+    medianRunMinutes: round(median(runs)!, 1),
+    veryShortRuns: runs.filter((minutes) => minutes < veryShortMinutes).length,
+    hours,
+  };
+}
+
+/**
+ * Join the episodes that overlap or touch: a stretch over midnight is seen by both days,
+ * each with the hours before as context.
+ */
+export function uniteShortCycling(
+  episodes: readonly ShortCyclingEpisode[],
+  veryShortMinutes = SHORT_CYCLING.veryShortMinutes,
+): ShortCyclingEpisode[] {
+  const result: ShortCyclingEpisode[] = [];
+  for (const episode of [...episodes].sort((a, b) => a.start - b.start)) {
+    const last = result[result.length - 1];
+    if (!last || !last.hours || !episode.hours || episode.start > last.end) {
+      result.push(episode);
+      continue;
+    }
+    const hours = new Map(last.hours.map((hour) => [hour.at, hour]));
+    for (const hour of episode.hours) {
+      const seen = hours.get(hour.at);
+      // the day that saw the hour whole: a run over midnight is only complete on the later one
+      hours.set(hour.at, seen ? {
+        at: hour.at,
+        starts: Math.max(seen.starts, hour.starts),
+        runs: hour.runs.length > seen.runs.length ? hour.runs : seen.runs,
+      } : hour);
+    }
+    result[result.length - 1] = episodeOf([...hours.values()].sort((a, b) => a.at - b.at), veryShortMinutes);
+  }
+  return result;
 }
 
 export function detectShortCycling(series: Series, config: ShortCyclingConfig = SHORT_CYCLING): ShortCyclingEpisode[] {
@@ -299,7 +365,7 @@ export function detectShortCycling(series: Series, config: ShortCyclingConfig = 
   readings.forEach((current, i) => {
     const previous = readings[i - 1];
     if (!previous || !continuous(series, previous, current) || !inScope(previous) || !inScope(current)) return;
-    hour(previous.time).observableMs += current.time - previous.time;
+    if (observable('heating', previous)) hour(previous.time).observableMs += current.time - previous.time;
     if (!previous.running && current.running) hour(current.time).starts += 1;
   });
   for (const run of aggregate.runs) hour(run.start).runs.push(run.minutes);
@@ -317,18 +383,10 @@ export function detectShortCycling(series: Series, config: ShortCyclingConfig = 
     if (last && last[last.length - 1]! >= key - 1) last.push(...[key - 1, key].filter((at) => !last.includes(at)));
     else windows.push([key - 1, key]);
   }
-  return windows.map((keys) => {
-    const entries = keys.map((key) => hours.get(key)!);
-    const runs = entries.flatMap((entry) => entry.runs);
-    return {
-      start: keys[0]! * HOUR_MS,
-      end: (keys[keys.length - 1]! + 1) * HOUR_MS,
-      starts: entries.reduce((sum, entry) => sum + entry.starts, 0),
-      completeRuns: runs.length,
-      medianRunMinutes: round(median(runs)!, 1),
-      veryShortRuns: runs.filter((minutes) => minutes < config.veryShortMinutes).length,
-    };
-  });
+  return windows.map((keys) => episodeOf(
+    keys.map((key) => ({ at: key * HOUR_MS, starts: hours.get(key)!.starts, runs: hours.get(key)!.runs })),
+    config.veryShortMinutes,
+  ));
 }
 
 /* Why a run ended. */

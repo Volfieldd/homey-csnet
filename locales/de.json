@@ -293,7 +293,9 @@
         "events": "Ereignisse",
         "unavailable": "Fehlende Messgrößen",
         "none": "keine",
-        "resolution": "Auflösung"
+        "resolution": "Auflösung",
+        "quality": "Datenqualität",
+        "rated": "__rating__: __metrics__."
       },
       "resolution": {
         "minute": "ein Messwert je Minute",
@@ -328,7 +330,12 @@
         "no_intervention": "Kein Eingriff erfasst: unter Eingriffe hinzufügen.",
         "speed_hint": "Drehzahlen wie von der Wärmepumpe gemeldet, in %. Die App vergleicht nur Beobachtetes: die Pumpe wird nicht verstellt.",
         "first": "Erste Drehzahl (%)",
-        "second": "Zweite Drehzahl (%)"
+        "second": "Zweite Drehzahl (%)",
+        "changes": "Zwei Einstellungsänderungen",
+        "first_change": "Erste Einstellungsänderung",
+        "second_change": "Zweite Einstellungsänderung",
+        "no_changes": "Dafür sind zwei Einstellungsänderungen nötig (Pumpendrehzahl, Heizkurve oder Abgleich): erfassen Sie sie unter Eingriffe.",
+        "observed_speeds": "Im gewählten Zeitraum beobachtete Drehzahlen: __speeds__ %."
       },
       "problem": {
         "dates_missing": "Bitte beide Daten angeben.",
@@ -341,7 +348,8 @@
         "window": "Verglichene Tage: eine ganze Zahl von 1 bis __max__.",
         "speeds": "Zwei verschiedene Drehzahlen von 1 bis 100 angeben.",
         "intervention_date": "Ein Datum angeben, das nicht in der Zukunft liegt.",
-        "retention": "Aufbewahrte Tage: ganze Zahlen von __min__ bis __max__."
+        "retention": "Aufbewahrte Tage: ganze Zahlen von __min__ bis __max__.",
+        "changes": "Wählen Sie zwei Einstellungsänderungen an verschiedenen Tagen, beide vor heute."
       },
       "file": {
         "title": "Herunterladen",
@@ -364,7 +372,8 @@
         "acknowledge": "Quittieren",
         "acknowledged": "Ereignis quittiert.",
         "comment": "Kommentar",
-        "save_comment": "Kommentar speichern"
+        "save_comment": "Kommentar speichern",
+        "details": "Alle Angaben"
       },
       "interventions": {
         "title": "Eingriffe",
@@ -385,7 +394,15 @@
         "comment_line": "Kommentar: __comment__",
         "choice": "__type__, __when__",
         "delete": "Diesen Eingriff löschen",
-        "delete_confirm": "Diesen Eingriff löschen? Das lässt sich nicht rückgängig machen."
+        "delete_confirm": "Diesen Eingriff löschen? Das lässt sich nicht rückgängig machen.",
+        "events": "Betroffene Ereignisse",
+        "no_events": "Kein Ereignis zum Verknüpfen.",
+        "linked": "Verknüpfte Ereignisse: __events__",
+        "edit": "Diesen Eingriff ändern",
+        "save": "Änderungen speichern",
+        "saved": "Eingriff gespeichert.",
+        "cancel_edit": "Änderung abbrechen",
+        "editing": "Felder oben ändern und speichern."
       },
       "data": {
         "title": "Auf Homey gespeicherte Daten",
@@ -398,10 +415,15 @@
         "save": "Aufbewahrung speichern",
         "delete": "Alle Wartungsdaten löschen",
         "delete_confirm": "Aufzeichnung, Verlauf, Ereignisse und Eingriffe aller Wärmepumpen löschen? Das lässt sich nicht rückgängig machen.",
-        "deleted": "Alle Wartungsdaten wurden gelöscht."
+        "deleted": "Alle Wartungsdaten wurden gelöscht.",
+        "capped": "Die Größenbegrenzung behält weniger Tage als gewünscht: die ältesten werden zuerst gelöscht."
       },
       "journal_label": "Jede Minute einen Messwert speichern",
-      "journal_label_hint": "Die Messwerte der Wärmepumpe werden auf Ihrem Homey gespeichert, eine Datei pro Tag, um Takte zu zählen, Einstellungen zu vergleichen und den Wartungsbericht zu erstellen. Sie zeigen, wann geheizt und Warmwasser genutzt wird. Nichts wird versendet. Ausschalten behält das Gespeicherte, bis die unter Auf Homey gespeicherte Daten eingestellte Dauer abläuft oder Sie es löschen."
+      "journal_label_hint": "Die Messwerte der Wärmepumpe werden auf Ihrem Homey gespeichert, eine Datei pro Tag, um Takte zu zählen, Einstellungen zu vergleichen und den Wartungsbericht zu erstellen. Sie zeigen, wann geheizt und Warmwasser genutzt wird. Nichts wird versendet. Ausschalten behält das Gespeicherte, bis die unter Auf Homey gespeicherte Daten eingestellte Dauer abläuft oder Sie es löschen.",
+      "changes": {
+        "title": "Von der App beobachtete Einstellungsänderungen",
+        "none": "Noch keine Einstellungsänderung beobachtet."
+      }
     }
   },
   "curve": {
@@ -506,7 +528,19 @@
       "exchangerRise": "Temperaturerhöhung im Wärmetauscher",
       "outletRise": "Temperaturerhöhung Rücklauf-Vorlauf",
       "estimatedHeatKw": "Wärmeleistung (Schätzung)",
-      "waterAboveTarget": "Vorlauf über dem Sollwert"
+      "waterAboveTarget": "Vorlauf über dem Sollwert",
+      "flowMedian": "Durchfluss, Median",
+      "waterOut": "Vorlauftemperatur",
+      "waterIn": "Rücklauftemperatur",
+      "roomTemperature": "Raumtemperatur",
+      "outdoor": "Außentemperatur (ganze Tage)",
+      "startsPerHour": "Starts pro beobachteter Heizstunde",
+      "medianRunMinutes": "Mittlere Laufzeit, Median (min)",
+      "medianStopMinutes": "Mittlere Stillstandszeit, Median (min)",
+      "dutyPercent": "Laufzeitanteil beim Heizen (%)",
+      "electricityKwhPerDay": "Strom pro Tag, inkl. Warmwasser (kWh)",
+      "heatKwhPerDay": "Wärme pro Tag, inkl. Warmwasser (kWh)",
+      "cop": "COP, inkl. Warmwasser"
     }
   },
   "manufacturer": {
@@ -737,7 +771,7 @@
       "subtitle_summary": "Vorbereitung des Wartungsbesuchs — Kurzfassung",
       "subtitle_detailed": "Vorbereitung des Wartungsbesuchs — ausführlicher Bericht",
       "notice": "Erstellt von einer unabhängigen App aus den Messwerten von CSNet Manager. Er ist weder ein Zertifikat noch eine Diagnose noch ein Hitachi-Dokument und ersetzt nicht die Prüfung durch eine Fachkraft.",
-      "footer": "Unabhängige App ohne Verbindung zu Hitachi. Nur lesend: an der Wärmepumpe wird nichts verstellt. CSNet Home __version__",
+      "footer": "Unabhängige App, nicht mit Hitachi verbunden. Nur lesend: keine Einstellung der Wärmepumpe wird geändert. CSNet Home __version__ · Analyse __engine__ · Modellprofile __profiles__",
       "no_data_for": "__title__: keine auswertbaren Daten im Zeitraum.",
       "section": {
         "visit": "Vorbereitung des Wartungsbesuchs",
@@ -853,7 +887,10 @@
         "other": "Sonstiges Ereignis",
         "undocumented": "Code in den gelesenen Unterlagen nicht beschrieben",
         "starts_per_hour": "__n__ Starts in einer Stunde",
-        "check_manual": "Code im Servicehandbuch nachschlagen"
+        "check_manual": "Code im Servicehandbuch nachschlagen",
+        "cause_unknown": "Aus den Daten nicht bestimmbar",
+        "context_dhw": "während der Warmwasserbereitung",
+        "context_cooling": "im Kühlbetrieb"
       },
       "threshold": {
         "pressure_min": "Dokumentiertes Minimum __value__ (S. __page__)",
@@ -892,7 +929,12 @@
         "event": "__title__ — Messwerte um den __date__",
         "cycle_water": "Beispiellauf: Wassertemperaturen",
         "cycle_flow": "Beispiellauf: Durchfluss",
-        "cycle_frequency": "Beispiellauf: Verdichterfrequenz"
+        "cycle_frequency": "Beispiellauf: Verdichterfrequenz",
+        "dhw_daily": "Warmwasserbereitung pro Tag",
+        "defrost_count": "Abtauungen pro Tag",
+        "defrost_minutes": "Abtaudauer pro Tag",
+        "compressor_current": "Stromaufnahme des Verdichters",
+        "refrigerant_frequency": "Verdichterfrequenz im Zeitraum"
       },
       "axis": {
         "pump": "Gemeldete Pumpendrehzahl (%)"
@@ -926,7 +968,8 @@
         "stops": "Stillstände",
         "median_run": "Median-Laufzeit (min)",
         "cop_day": "Tages-COP",
-        "cop_week": "COP über 7 Tage"
+        "cop_week": "COP über 7 Tage",
+        "compressorA": "Stromaufnahme Verdichter"
       },
       "source": {
         "journal": "von der App gespeicherte CSNet-Messwerte",
@@ -950,7 +993,8 @@
         "buckets": "Letzter Tag mit Daten; nur Viertelstundenmittel vorhanden.",
         "short_cycling": "Tag gewählt, weil er die meisten Kurztakte enthält.",
         "median_starts": "Repräsentativer Tag: Die Zahl der Starts (__starts__) liegt dem Median des Zeitraums am nächsten.",
-        "most_readings": "Tag mit den meisten Messwerten; der Verdichter lief nicht."
+        "most_readings": "Tag mit den meisten Messwerten; der Verdichter lief nicht.",
+        "hot_water": "Keine Raumheizung: Tag, an dem der Verdichter am längsten lief (Warmwasser oder Kühlen)."
       },
       "steps": {
         "speed": "Drehzahlstufe",
@@ -969,7 +1013,12 @@
         "none": "Kein auswertbarer Energiezähler im Zeitraum",
         "no_scop": "Diese Zahlen sind kein normgerechter SCOP.",
         "cop_note": "Kein COP für Tage unter 1 kWh; der 7-Tage-Wert braucht 4 Tage.",
-        "no_backup": "Keine Zusatzheizung in den Messwerten."
+        "no_backup": "Keine Zusatzheizung in den Messwerten.",
+        "monthly": "Energie pro Monat (CSNet-Zähler)",
+        "month": "Monat",
+        "counted": "Gezählte Tage",
+        "rolling": "COP über die letzten 12 Monate des Berichts",
+        "rolling_value": "__cop__ (__from__ – __to__, __days__ Zählertag(e))"
       },
       "table": {
         "measure": "Messgröße",
@@ -983,7 +1032,8 @@
         "no_range": "kein Bereich belegt",
         "date": "Datum",
         "change": "Änderung",
-        "origin": "Quelle"
+        "origin": "Quelle",
+        "quality": "Datenqualität"
       },
       "check": {
         "pressure_gauge": "Kaltdruck am Manometer ablesen und mit der App vergleichen",
@@ -999,8 +1049,9 @@
         "values": "Die Werte stammen von CSNet Manager; elektrische Leistung und Heizleistung sind Schätzungen der App, keine Messungen"
       },
       "hydraulic": {
-        "note": "Zeit außerhalb wird nur mit den dokumentierten Grenzen eines bestätigten Modells gezählt. Durchfluss zählt bei laufender Pumpe.",
-        "pressure_above": "Der Druck über den gesamten Zeitraum ist am Anfang des Berichts dargestellt."
+        "note": "Außerhalb des Bereichs wird nur gegen die dokumentierten Grenzen eines bestätigten Modells gezählt. Der Durchfluss zählt bei laufender Pumpe; sein Bereich gilt für die Raumheizung und wird erst nach 5 Minuten Heizbetrieb bewertet.",
+        "pressure_above": "Der Druck über den gesamten Zeitraum ist am Anfang des Berichts dargestellt.",
+        "partial": "Die Statistiken (Mittelwert, Median, Zeit außerhalb) beruhen auf __judged__ von __days__ Tagen mit Daten; von den übrigen sind nur 15-Minuten-Zusammenfassungen bekannt."
       },
       "unit": {
         "count": "Anzahl",
@@ -1015,7 +1066,10 @@
         "count": "Stopps",
         "confidence": "Sicherheit",
         "meaning": "Bedeutung",
-        "caution": "CSNet liefert keinen Stoppcode: Diese Gründe sind aus den Messwerten um jeden Stopp abgeleitet."
+        "caution": "CSNet liefert keinen Stoppcode: Diese Gründe sind aus den Messwerten um jeden Stopp abgeleitet.",
+        "facts": "beobachtet",
+        "missing": "Fehlt für eine genauere Aussage",
+        "no_fact": "nichts Auffälliges in den Messwerten."
       },
       "cycle": {
         "none": "Aus den Minutenwerten lässt sich kein vollständiger Lauf darstellen.",
@@ -1028,7 +1082,9 @@
         "declared": "vom Nutzer gemeldet",
         "law_note": "Dies sind beobachtete Sollwerte, nicht die eingestellte Heizkurve, die CSNet nicht liefert.",
         "no_changes": "Keine Einstellungsänderung im Zeitraum beobachtet oder gemeldet.",
-        "eco_unknown": "Die Messwerte sagen nicht, wann Komfort oder Eco aktiv war: keine Trennung."
+        "eco_unknown": "Die Messwerte sagen nicht, wann Komfort oder Eco aktiv war: keine Trennung.",
+        "delta_by": "Delta T nach Außentemperatur und Wassersollwert (eingeschwungener Heizbetrieb)",
+        "hours": "Stunden"
       },
       "dhw": {
         "cycles": "Beobachtete Ladevorgänge",
@@ -1045,7 +1101,12 @@
         "median": "Median (min)",
         "note": "Hitachi nennt keine erwartete Häufigkeit oder Dauer: Die Zahlen dienen dem zeitlichen Vergleich.",
         "none": "Kein Abtaubeginn im Zeitraum beobachtet.",
-        "unknown": "Weder Minutenwerte noch Zusammenfassungen, um Abtauungen zu zählen."
+        "unknown": "Weder Minutenwerte noch Zusammenfassungen, um Abtauungen zu zählen.",
+        "mean": "Mittlere Dauer",
+        "longest": "Längste",
+        "total": "Gesamte Abtauzeit",
+        "recovery": "Erholzeit der Wassertemperatur",
+        "recovery_value": "Median __median__ min bei __count__ Abtauung(en)"
       },
       "refrigerant": {
         "note": "Diese Temperaturen messen die Füllmenge nicht. Nur eine Kältefachkraft kann den Kreis prüfen.",
@@ -1144,7 +1205,14 @@
         "median_run": "Median-Laufzeit (min)",
         "defrosts": "Abtauungen",
         "dhw_minutes": "Warmwasser (min)",
-        "backup_minutes": "Zusatzheizung (min)"
+        "backup_minutes": "Zusatzheizung (min)",
+        "time": "Zeitpunkt (UTC)",
+        "compressorOn": "Verdichter an (Anteil)",
+        "defrost": "Abtauen (Anteil)",
+        "dhwOn": "Warmwasserbereitung (Anteil)",
+        "alarmCode": "Alarmcode",
+        "calendar_minutes": "Kalenderminuten",
+        "resolved": "Behoben am"
       },
       "basis": {
         "minute": "jeder Messwert",
@@ -1184,7 +1252,7 @@
         "pressure_rise_cause": "Nachfüllen kann so einen Anstieg erklären; die Daten allein belegen das nicht. Beim Nutzer erfragen.",
         "pressure_fall_cause": "Die Ursache lässt sich aus den Daten nicht bestimmen. Vor Ort prüfen.",
         "pressure_drift": "Der Median der ersten 7 Tage lag bei __first__, der letzten 7 Tage bei __last__ (ohne Temperaturkorrektur).",
-        "pressure_temperature": "Der Druck folgte der Rücklauftemperatur (Korrelation __r__): Ausdehnung des Wassers, im geschlossenen Kreis zu erwarten.",
+        "pressure_temperature": "Innerhalb eines Tages folgte der Druck der Rücklauftemperatur (Korrelation __r__). Das sagt nichts über einen Wasserverlust über längere Zeit.",
         "range_out": "__duration__ außerhalb des dokumentierten Bereichs __range__ beobachtet (__share__ der bewerteten Zeit).",
         "range_in": "Kein Messwert außerhalb des dokumentierten Bereichs __range__ beobachtet.",
         "flow_steps": "Der Median-Durchfluss betrug __lowFlow__ bei Pumpenstufe __low__ % und __highFlow__ bei Stufe __high__ %.",
@@ -1196,7 +1264,59 @@
         "alarms": "__count__ Herstelleralarm(e) am Ende des Zeitraums aktiv.",
         "no_alarm": "Kein aktiver Herstelleralarm in den Daten am Periodenende; das beweist nicht, dass kein Fehler vorliegt.",
         "no_data": "Keine Messwerte im Zeitraum: Über die Anlage lässt sich nichts sagen.",
-        "coverage_partial": "Nur __coverage__ der erwarteten Messwerte vorhanden: Die Zahlen beschreiben das Beobachtete, nicht den ganzen Zeitraum."
+        "coverage_partial": "Nur __coverage__ der erwarteten Messwerte vorhanden: Die Zahlen beschreiben das Beobachtete, nicht den ganzen Zeitraum.",
+        "flow_dhw": "Während der Warmwasserbereitung lag der Median des Durchflusses bei __flow__: der Bereich für den Heizbetrieb gilt dafür nicht, er wird also nicht bewertet.",
+        "range_in_partial": "An den __judged__ von __days__ Tagen mit Einzelmesswerten lag keiner außerhalb des dokumentierten Bereichs __range__; die übrigen sind nur als 15-Minuten-Zusammenfassung bekannt.",
+        "range_out_summaries": "In den 15-Minuten-Zusammenfassungen älterer Tage lag der Druck ganze Viertelstunden außerhalb des dokumentierten Bereichs __range__, insgesamt __duration__."
+      },
+      "stats": {
+        "title": "Laufzeiten, Stillstände und Frequenz",
+        "run": "Vollständiger Lauf (min)",
+        "stop": "Stillstand (min)",
+        "complete": "Vollständige Zyklen",
+        "complete_value": "__count__ (__cut__ durch fehlende Daten unterbrochen)",
+        "observed": "Beobachtete Heizzeit",
+        "running": "Gesamtlaufzeit",
+        "stopped": "Gesamte Stillstandszeit",
+        "per_hour": "Starts pro beobachteter Heizstunde",
+        "per_running_hour": "Starts pro Laufstunde des Verdichters",
+        "rate": "__rate__ (__starts__ Starts in __hours__ h)",
+        "share": "__share__ (__count__ von __total__ vollständigen Zyklen)",
+        "duty": "Laufanteil an der beobachteten Heizzeit",
+        "very_short": "Sehr kurze Zyklen (unter 5 min)",
+        "under5": "Zyklen unter 5 min",
+        "under10": "Zyklen unter 10 min",
+        "under15": "Zyklen unter 15 min",
+        "by_outdoor": "Nach Außentemperatur",
+        "by_waterTarget": "Nach Wassersolltemperatur",
+        "by_pumpSpeed": "Nach Pumpendrehzahl",
+        "class": "Klasse",
+        "starts": "Starts"
+      },
+      "detail": {
+        "first": "Erstmals gesehen",
+        "last": "Zuletzt gesehen",
+        "duration": "Beobachtete Dauer",
+        "calendar": "Kalenderdauer",
+        "occurrences": "Vorkommen",
+        "value": "Extremwert",
+        "median": "Medianwert",
+        "context": "Kontext",
+        "level": "Stufe",
+        "confidence": "Vertrauen",
+        "cause": "Mögliche Ursache",
+        "check": "Vorgeschlagene Prüfungen",
+        "source": "Art der Regel",
+        "reference": "Referenz",
+        "resolution": "Behoben",
+        "interventions": "Verknüpfte Eingriffe",
+        "comment": "Kommentar"
+      },
+      "data_basis": {
+        "reading": "Messwert",
+        "quarter": "15-Minuten-Mittel",
+        "hour": "Stundenmittel",
+        "day": "nur Tagessummen"
       }
     }
   },

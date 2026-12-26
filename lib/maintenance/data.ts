@@ -7,9 +7,9 @@ import { levelOf, type HealthCheck, type HealthResult } from '../health.js';
 import { parseUnitProfile } from '../manufacturer/profiles.js';
 import { GENERIC_PROFILE_ID, type UnitProfile } from '../manufacturer/types.js';
 import {
-  acknowledgeEvent, applyAlarm, applyHealth, commentEvent, DATA_LOSS_MS, emptyEventStore, isOpen, markDataLoss,
-  markNotified, notificationFor, openEvent, pruneEvents, storedEvents, type EventContext, type EventStore,
-  type MonitoringEvent,
+  acknowledgeEvent, applyAlarm, applyHealth, commentEvent, DATA_LOSS_MS, emptyEventStore, endTold, isOpen, lostEvent,
+  markDataLoss, markEndTold, markNotified, notifiable, notificationFor, openEvent, PERSISTENT_MS, pruneEvents,
+  RESOLVED_QUIET_MS, storedEvents, type EventContext, type EventStore, type MonitoringEvent,
 } from '../monitoring/events.js';
 import {
   detectChanges, emptyObservedState, removeIntervention, saveIntervention, storedInterventions, type Intervention,
@@ -31,8 +31,10 @@ export const DATA_KEYS = {
   lastData: 'maintenance_last_data',
 } as const;
 
-/** Changes are written at once; what only grows with time, this often. */
+/** Changes are written at once; what only grows with time, this often, and only if it changed. */
 export const SAVE_EVERY_MS = 10 * 60_000;
+/** The time of the last reading only matters to tell a gap of hours. */
+const SAVE_LAST_DATA_MS = 3_600_000;
 /** Past this, the oldest closed events go. */
 export const MAX_EVENTS_BYTES = 1024 * 1024;
 export const MAX_OBSERVED_CHANGES = 100;
@@ -92,7 +94,10 @@ export class MaintenanceData {
   /** When each unit's last fresh reading was. */
   private lastData: Record<string, number> = {};
   private eventsSavedAt = 0;
-  private observedSavedAt = 0;
+  private lastDataSavedAt = 0;
+  /** What the settings hold, not to write the same again. */
+  private savedEvents: string;
+  private savedObserved: string;
 
   constructor(private readonly settings: SettingsStore, private readonly now: () => number) {
     this.events = storedEvents(settings.get(DATA_KEYS.events));
@@ -107,6 +112,8 @@ export class MaintenanceData {
     for (const [unit, time] of Object.entries(record(settings.get(DATA_KEYS.lastData)))) {
       if (finite(time)) this.lastData[unit] = time;
     }
+    this.savedEvents = JSON.stringify(this.events);
+    this.savedObserved = this.observedKey();
   }
 
   /** Take one poll of a unit into the event log; what to notify. */
@@ -124,7 +131,8 @@ export class MaintenanceData {
     let next = health.store;
     let code = alarm?.code ?? null;
     // old readings add nothing, but never hide an alarm not yet logged
-    if (code !== null && !result.fresh && (code <= 0 || openEvent(next, unit, `alarm:${code}`))) code = null;
+    if (code !== null && !result.fresh
+      && (code <= 0 || openEvent(next, unit, `alarm:${code}`) || lostEvent(next, unit, `alarm:${code}`))) code = null;
     const native = applyAlarm(next, unit, time, code, { description: alarm?.description, context, maxGapMs });
     next = native.store;
     this.events = next;
@@ -133,17 +141,47 @@ export class MaintenanceData {
     const news = new Set<string>([...result.raised, ...result.aggravated].map((issue) => issue.check));
     const notices: Notice[] = [];
     for (const { change, event } of changes) {
-      if (change === 'inconclusive') continue;
-      if (change !== 'resolved' && !event.code.startsWith('alarm:') && !news.has(event.code)) {
-        // a problem already there before the log knew it (update of the app, log deleted): told then
+      // an end is told later, once it has lasted (below)
+      if (change === 'inconclusive' || change === 'resolved') continue;
+      if (!event.code.startsWith('alarm:') && !news.has(event.code)) {
+        // a problem already there before the log knew it (update of the app, log deleted): told
+        // then. An earlier version stored no level, and notified all of them.
         const issue = result.state.active[event.code as HealthCheck];
-        if (change === 'opened' && issue && levelOf(issue) <= 2) this.events = markNotified(this.events, event.id);
+        if (change === 'opened' && issue && (issue.level === undefined || levelOf(issue) <= 2)) {
+          this.events = markNotified(this.events, event.id, time);
+        }
         continue;
       }
       const kind = notificationFor(change, event, { maintenance: options.maintenance });
       if (kind) notices.push({ kind: kind === 'aggravated' && event.notifiedLevel === null ? 'opened' : kind, event });
     }
-    if (lost || changes.length > 0 || time - this.eventsSavedAt >= SAVE_EVERY_MS) this.saveEvents(time);
+    const late = this.lateNotices(unit, time, result.fresh, options.maintenance);
+    notices.push(...late);
+    if (lost || changes.length > 0 || late.length > 0 || time - this.eventsSavedAt >= SAVE_EVERY_MS) this.saveEvents(time);
+    if (result.fresh && time - this.lastDataSavedAt >= SAVE_LAST_DATA_MS) this.saveLastData(time);
+    return notices;
+  }
+
+  /**
+   * The ends that have lasted RESOLVED_QUIET_MS, and what came back after its end was told
+   * and has lasted PERSISTENT_MS. Marked here: each is given once.
+   */
+  private lateNotices(unit: number, time: number, fresh: boolean, maintenance?: boolean): Notice[] {
+    const notices: Notice[] = [];
+    for (const event of this.eventsOf(unit)) {
+      if (event.state === 'RESOLVED') {
+        if (event.resolution !== 'manual' && event.notifiedAt !== null && !endTold(event)
+          && time - (event.resolvedAt ?? event.lastSeen) >= RESOLVED_QUIET_MS && notificationFor('resolved', event)) {
+          this.events = markEndTold(this.events, event.id, time);
+          notices.push({ kind: 'resolved', event });
+        }
+      } else if (fresh && isOpen(event) && event.state !== 'CANDIDATE' && endTold(event)
+        && notifiable(event.level, { maintenance })
+        && time - (event.episodes[event.episodes.length - 1]?.start ?? time) >= PERSISTENT_MS) {
+        this.events = markNotified(this.events, event.id, time);
+        notices.push({ kind: 'opened', event });
+      }
+    }
     return notices;
   }
 
@@ -169,7 +207,7 @@ export class MaintenanceData {
   }
 
   notified(id: string): void {
-    this.events = markNotified(this.events, id);
+    this.events = markNotified(this.events, id, this.now());
     this.saveEvents(this.now());
   }
 
@@ -238,11 +276,7 @@ export class MaintenanceData {
     const before = this.observed[unit] ?? { state: emptyObservedState(), changes: [] };
     const { state, changes } = detectChanges(before.state, sample);
     this.observed[unit] = { state, changes: [...before.changes, ...changes].slice(-MAX_OBSERVED_CHANGES) };
-    const known = ({ plateau, curves, thresholds }: ObservedState) => JSON.stringify([plateau, curves, thresholds]);
-    if (changes.length > 0 || known(state) !== known(before.state) || sample.time - this.observedSavedAt >= SAVE_EVERY_MS) {
-      this.observedSavedAt = sample.time;
-      this.settings.set(DATA_KEYS.observed, this.observed);
-    }
+    this.saveObserved();
     return changes;
   }
 
@@ -256,13 +290,35 @@ export class MaintenanceData {
     this.list = [];
     this.observed = {};
     this.lastData = {};
+    this.lastDataSavedAt = 0;
+    this.savedEvents = JSON.stringify(this.events);
+    this.savedObserved = this.observedKey();
     for (const key of [DATA_KEYS.events, DATA_KEYS.interventions, DATA_KEYS.observed, DATA_KEYS.lastData]) this.settings.unset(key);
   }
 
   /** Write what is only in memory: before the app stops. */
   flush(): void {
     this.saveEvents(this.now());
-    if (Object.keys(this.observed).length > 0) this.settings.set(DATA_KEYS.observed, this.observed);
+    this.saveObserved();
+    if (Object.keys(this.lastData).length > 0) this.saveLastData(this.now());
+  }
+
+  /** What was observed, without the readings of the speed stretch in progress. */
+  private observedKey(): string {
+    return JSON.stringify(Object.entries(this.observed).map(([unit, { state, changes }]) => (
+      [unit, state.plateau, state.curves, state.thresholds, changes])));
+  }
+
+  private saveObserved(): void {
+    const key = this.observedKey();
+    if (key === this.savedObserved) return;
+    this.savedObserved = key;
+    this.settings.set(DATA_KEYS.observed, this.observed);
+  }
+
+  private saveLastData(time: number): void {
+    this.lastDataSavedAt = time;
+    this.settings.set(DATA_KEYS.lastData, this.lastData);
   }
 
   private saveEvents(time: number): void {
@@ -279,8 +335,10 @@ export class MaintenanceData {
       events = events.filter((event) => !gone.has(event.id));
     }
     this.events = { version: 1, events };
+    const text = JSON.stringify(this.events);
+    if (text === this.savedEvents) return;
+    this.savedEvents = text;
     this.settings.set(DATA_KEYS.events, this.events);
-    this.settings.set(DATA_KEYS.lastData, this.lastData);
   }
 
 }

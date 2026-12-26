@@ -293,7 +293,9 @@
         "events": "Gebeurtenissen",
         "unavailable": "Niet beschikbare meetwaarden",
         "none": "geen",
-        "resolution": "Resolutie"
+        "resolution": "Resolutie",
+        "quality": "Datakwaliteit",
+        "rated": "__rating__: __metrics__."
       },
       "resolution": {
         "minute": "een meting per minuut",
@@ -328,7 +330,12 @@
         "no_intervention": "Geen ingreep geregistreerd: voeg er een toe onder Ingrepen.",
         "speed_hint": "Snelheden zoals de warmtepomp ze meldt, in %. De app vergelijkt alleen wat is waargenomen: de pomp wordt niet gewijzigd.",
         "first": "Eerste snelheid (%)",
-        "second": "Tweede snelheid (%)"
+        "second": "Tweede snelheid (%)",
+        "changes": "Twee instellingswijzigingen",
+        "first_change": "Eerste instellingswijziging",
+        "second_change": "Tweede instellingswijziging",
+        "no_changes": "Er zijn twee instellingswijzigingen nodig (pompsnelheid, stooklijn of inregelen): leg ze vast onder Ingrepen.",
+        "observed_speeds": "Waargenomen snelheden in de gekozen periode: __speeds__ %."
       },
       "problem": {
         "dates_missing": "Vul beide data in.",
@@ -341,7 +348,8 @@
         "window": "Vergeleken dagen: een geheel getal van 1 tot __max__.",
         "speeds": "Geef twee verschillende snelheden van 1 tot 100.",
         "intervention_date": "Geef een datum die niet in de toekomst ligt.",
-        "retention": "Bewaarde dagen: gehele getallen van __min__ tot __max__."
+        "retention": "Bewaarde dagen: gehele getallen van __min__ tot __max__.",
+        "changes": "Kies twee instellingswijzigingen op verschillende dagen, beide vóór vandaag."
       },
       "file": {
         "title": "Downloaden",
@@ -364,7 +372,8 @@
         "acknowledge": "Bevestigen",
         "acknowledged": "Gebeurtenis bevestigd.",
         "comment": "Opmerking",
-        "save_comment": "Opmerking opslaan"
+        "save_comment": "Opmerking opslaan",
+        "details": "Volledige gegevens"
       },
       "interventions": {
         "title": "Ingrepen",
@@ -385,7 +394,15 @@
         "comment_line": "Opmerking: __comment__",
         "choice": "__type__, __when__",
         "delete": "Deze ingreep verwijderen",
-        "delete_confirm": "Deze ingreep verwijderen? Dit kan niet ongedaan worden gemaakt."
+        "delete_confirm": "Deze ingreep verwijderen? Dit kan niet ongedaan worden gemaakt.",
+        "events": "Betrokken gebeurtenissen",
+        "no_events": "Geen gebeurtenis om te koppelen.",
+        "linked": "Gekoppelde gebeurtenissen: __events__",
+        "edit": "Deze ingreep wijzigen",
+        "save": "Wijzigingen opslaan",
+        "saved": "Ingreep opgeslagen.",
+        "cancel_edit": "Niet wijzigen",
+        "editing": "Pas de velden hierboven aan en sla op."
       },
       "data": {
         "title": "Gegevens op Homey",
@@ -398,10 +415,15 @@
         "save": "Bewaartermijnen opslaan",
         "delete": "Alle onderhoudsgegevens verwijderen",
         "delete_confirm": "Logboek, geschiedenis, gebeurtenissen en ingrepen van alle warmtepompen verwijderen? Dit kan niet ongedaan worden gemaakt.",
-        "deleted": "Alle onderhoudsgegevens zijn verwijderd."
+        "deleted": "Alle onderhoudsgegevens zijn verwijderd.",
+        "capped": "De groottelimiet bewaart minder dagen dan gevraagd: de oudste worden eerst verwijderd."
       },
       "journal_label": "Elke minuut een meting bewaren",
-      "journal_label_hint": "De metingen van de warmtepomp worden op uw Homey bewaard, een bestand per dag, om cycli te tellen, instellingen te vergelijken en het onderhoudsrapport te maken. Ze tonen wanneer uw woning verwarmd en warm water gebruikt wordt. Er wordt niets verstuurd. Uitschakelen bewaart wat is geregistreerd tot de termijn onder Gegevens op Homey verstreken is, of tot u het verwijdert."
+      "journal_label_hint": "De metingen van de warmtepomp worden op uw Homey bewaard, een bestand per dag, om cycli te tellen, instellingen te vergelijken en het onderhoudsrapport te maken. Ze tonen wanneer uw woning verwarmd en warm water gebruikt wordt. Er wordt niets verstuurd. Uitschakelen bewaart wat is geregistreerd tot de termijn onder Gegevens op Homey verstreken is, of tot u het verwijdert.",
+      "changes": {
+        "title": "Door de app waargenomen instellingswijzigingen",
+        "none": "Nog geen instellingswijziging waargenomen."
+      }
     }
   },
   "curve": {
@@ -506,7 +528,19 @@
       "exchangerRise": "Temperatuurstijging over de wisselaar",
       "outletRise": "Temperatuurstijging retour-vertrek",
       "estimatedHeatKw": "Warmtevermogen (schatting)",
-      "waterAboveTarget": "Vertrekwater boven gewenste waarde"
+      "waterAboveTarget": "Vertrekwater boven gewenste waarde",
+      "flowMedian": "Waterdebiet, mediaan",
+      "waterOut": "Aanvoertemperatuur water",
+      "waterIn": "Retourtemperatuur water",
+      "roomTemperature": "Kamertemperatuur",
+      "outdoor": "Buitentemperatuur (hele dagen)",
+      "startsPerHour": "Starts per waargenomen verwarmingsuur",
+      "medianRunMinutes": "Mediane looptijd (min)",
+      "medianStopMinutes": "Mediane stilstand (min)",
+      "dutyPercent": "Aandeel draaitijd bij verwarmen (%)",
+      "electricityKwhPerDay": "Elektriciteit per dag, incl. warm water (kWh)",
+      "heatKwhPerDay": "Warmte per dag, incl. warm water (kWh)",
+      "cop": "COP, incl. warm water"
     }
   },
   "manufacturer": {
@@ -737,7 +771,7 @@
       "subtitle_summary": "Voorbereiding van het onderhoudsbezoek — samenvatting",
       "subtitle_detailed": "Voorbereiding van het onderhoudsbezoek — uitgebreid rapport",
       "notice": "Opgesteld door een onafhankelijke app uit de meetwaarden van CSNet Manager. Het is geen certificaat, geen diagnose en geen document van Hitachi, en vervangt de controle door een vakman niet.",
-      "footer": "Onafhankelijke app, niet verbonden met Hitachi. Alleen lezen: er wordt geen instelling van de warmtepomp gewijzigd. CSNet Home __version__",
+      "footer": "Onafhankelijke app, niet verbonden met Hitachi. Alleen lezen: geen instelling van de warmtepomp wordt gewijzigd. CSNet Home __version__ · analyse __engine__ · modelprofielen __profiles__",
       "no_data_for": "__title__: geen bruikbare gegevens in deze periode.",
       "section": {
         "visit": "Voorbereiding van het onderhoudsbezoek",
@@ -853,7 +887,10 @@
         "other": "Andere gebeurtenis",
         "undocumented": "Code niet beschreven in de geraadpleegde documenten",
         "starts_per_hour": "__n__ starts in een uur",
-        "check_manual": "Zoek de code op in het servicehandboek"
+        "check_manual": "Zoek de code op in het servicehandboek",
+        "cause_unknown": "Niet uit de gegevens af te leiden",
+        "context_dhw": "tijdens warmwaterbereiding",
+        "context_cooling": "tijdens koelen"
       },
       "threshold": {
         "pressure_min": "Gedocumenteerd minimum __value__ (p. __page__)",
@@ -892,7 +929,12 @@
         "event": "__title__ — metingen rond __date__",
         "cycle_water": "Voorbeeldcyclus: watertemperaturen",
         "cycle_flow": "Voorbeeldcyclus: waterdebiet",
-        "cycle_frequency": "Voorbeeldcyclus: compressorfrequentie"
+        "cycle_frequency": "Voorbeeldcyclus: compressorfrequentie",
+        "dhw_daily": "Warmwaterbereiding per dag",
+        "defrost_count": "Ontdooiingen per dag",
+        "defrost_minutes": "Ontdooitijd per dag",
+        "compressor_current": "Stroom van de compressor",
+        "refrigerant_frequency": "Compressorfrequentie over de periode"
       },
       "axis": {
         "pump": "Gemelde pompsnelheid (%)"
@@ -926,7 +968,8 @@
         "stops": "Stilstanden",
         "median_run": "Mediane looptijd (min)",
         "cop_day": "COP van de dag",
-        "cop_week": "COP over 7 dagen"
+        "cop_week": "COP over 7 dagen",
+        "compressorA": "Stroom compressor"
       },
       "source": {
         "journal": "CSNet-metingen bewaard door de app",
@@ -950,7 +993,8 @@
         "buckets": "Laatste dag met gegevens; alleen kwartiergemiddelden beschikbaar.",
         "short_cycling": "Dag gekozen omdat die de meeste korte cycli bevat.",
         "median_starts": "Representatieve dag: het aantal starts (__starts__) ligt het dichtst bij de mediaan van de periode.",
-        "most_readings": "Dag met de meeste metingen; de compressor draaide niet."
+        "most_readings": "Dag met de meeste metingen; de compressor draaide niet.",
+        "hot_water": "Geen ruimteverwarming: dag waarop de compressor het meest draaide (warm water of koeling)."
       },
       "steps": {
         "speed": "Pompsnelheidstrap",
@@ -969,7 +1013,12 @@
         "none": "Geen bruikbare energieteller in deze periode",
         "no_scop": "Deze cijfers zijn geen wettelijke SCOP.",
         "cop_note": "Geen COP voor een dag onder 1 kWh; de 7-daagse waarde vraagt 4 dagen.",
-        "no_backup": "Geen bijverwarming gezien in de metingen."
+        "no_backup": "Geen bijverwarming gezien in de metingen.",
+        "monthly": "Energie per maand (CSNet-tellers)",
+        "month": "Maand",
+        "counted": "Getelde dagen",
+        "rolling": "COP over de laatste 12 maanden van het rapport",
+        "rolling_value": "__cop__ (__from__ – __to__, __days__ dag(en) tellers)"
       },
       "table": {
         "measure": "Grootheid",
@@ -983,7 +1032,8 @@
         "no_range": "geen bereik bekend",
         "date": "Datum",
         "change": "Wijziging",
-        "origin": "Bron"
+        "origin": "Bron",
+        "quality": "Datakwaliteit"
       },
       "check": {
         "pressure_gauge": "Lees de koude waterdruk af op de manometer en vergelijk met de app",
@@ -999,8 +1049,9 @@
         "values": "De waarden komen van CSNet Manager; elektrisch en verwarmingsvermogen zijn schattingen van de app, geen metingen"
       },
       "hydraulic": {
-        "note": "Tijd buiten bereik wordt alleen geteld met de gedocumenteerde grenzen van een bevestigd model. Debiet telt terwijl de pomp draait.",
-        "pressure_above": "De druk over de hele periode staat aan het begin van het rapport."
+        "note": "Buiten bereik wordt alleen geteld tegen de gedocumenteerde grenzen van een bevestigd model. Debiet wordt geteld terwijl de pomp draait; het bereik geldt voor ruimteverwarming en wordt pas beoordeeld na 5 minuten verwarmen.",
+        "pressure_above": "De druk over de hele periode staat aan het begin van het rapport.",
+        "partial": "De statistieken (gemiddelde, mediaan, tijd buiten bereik) berusten op __judged__ van de __days__ dagen met gegevens; van de andere dagen zijn alleen samenvattingen per 15 minuten bekend."
       },
       "unit": {
         "count": "aantal",
@@ -1015,7 +1066,10 @@
         "count": "Stops",
         "confidence": "Vertrouwen",
         "meaning": "Wat het betekent",
-        "caution": "CSNet geeft geen stopcode: deze redenen zijn afgeleid uit de metingen rond elke stop."
+        "caution": "CSNet geeft geen stopcode: deze redenen zijn afgeleid uit de metingen rond elke stop.",
+        "facts": "waargenomen",
+        "missing": "Ontbreekt om meer te zeggen",
+        "no_fact": "niets bijzonders in de metingen."
       },
       "cycle": {
         "none": "Er kan geen volledige cyclus uit de minuutmetingen worden getoond.",
@@ -1028,7 +1082,9 @@
         "declared": "opgegeven door de gebruiker",
         "law_note": "Dit zijn waargenomen setpoints, niet de ingestelde stooklijn, die CSNet niet levert.",
         "no_changes": "Geen instellingswijziging gezien of opgegeven in deze periode.",
-        "eco_unknown": "De metingen zeggen niet wanneer comfort of eco actief was: ze zijn niet gescheiden."
+        "eco_unknown": "De metingen zeggen niet wanneer comfort of eco actief was: ze zijn niet gescheiden.",
+        "delta_by": "Delta T naar buitentemperatuur en watersetpoint (stabiel verwarmen)",
+        "hours": "Uren"
       },
       "dhw": {
         "cycles": "Waargenomen opwarmbeurten",
@@ -1045,7 +1101,12 @@
         "median": "Mediaan (min)",
         "note": "Hitachi documenteert geen verwachte frequentie of duur: deze cijfers dienen om in de tijd te vergelijken.",
         "none": "Geen ontdooiing zien beginnen in deze periode.",
-        "unknown": "Geen minuutmetingen of overzichten om ontdooiingen te tellen."
+        "unknown": "Geen minuutmetingen of overzichten om ontdooiingen te tellen.",
+        "mean": "Gemiddelde duur",
+        "longest": "Langste",
+        "total": "Totale ontdooitijd",
+        "recovery": "Hersteltijd van de watertemperatuur",
+        "recovery_value": "mediaan __median__ min over __count__ ontdooiing(en)"
       },
       "refrigerant": {
         "note": "Deze temperaturen meten de koudemiddelvulling niet. Alleen een erkende monteur kan het circuit controleren.",
@@ -1144,7 +1205,14 @@
         "median_run": "Mediane looptijd (min)",
         "defrosts": "Ontdooiingen",
         "dhw_minutes": "Tapwater (min)",
-        "backup_minutes": "Bijverwarming (min)"
+        "backup_minutes": "Bijverwarming (min)",
+        "time": "Tijdstip (UTC)",
+        "compressorOn": "Compressor aan (aandeel)",
+        "defrost": "Ontdooien (aandeel)",
+        "dhwOn": "Warmwaterbereiding (aandeel)",
+        "alarmCode": "Alarmcode",
+        "calendar_minutes": "Minuten van eerste tot laatste",
+        "resolved": "Opgelost op"
       },
       "basis": {
         "minute": "elke meting",
@@ -1184,7 +1252,7 @@
         "pressure_rise_cause": "Bijvullen kan zo’n stijging geven; de gegevens alleen zeggen dat niet. Na te vragen.",
         "pressure_fall_cause": "De gegevens laten de oorzaak niet vaststellen. Ter plaatse te controleren.",
         "pressure_drift": "De mediaan van de eerste 7 dagen was __first__ en van de laatste 7 dagen __last__ (niet gecorrigeerd voor watertemperatuur).",
-        "pressure_temperature": "De druk bewoog mee met de retourtemperatuur (correlatie __r__): uitzetting van het water, verwacht in een gesloten circuit.",
+        "pressure_temperature": "Binnen dezelfde dag volgde de druk de retourtemperatuur (correlatie __r__). Dit zegt niets over waterverlies over langere tijd.",
         "range_out": "__duration__ waargenomen buiten het gedocumenteerde bereik __range__ (__share__ van de beoordeelde tijd).",
         "range_in": "Geen meting buiten het gedocumenteerde bereik __range__ waargenomen.",
         "flow_steps": "Het mediane debiet was __lowFlow__ bij pompstand __low__ % en __highFlow__ bij stand __high__ %.",
@@ -1196,7 +1264,59 @@
         "alarms": "__count__ fabrikantalarm(en) actief aan het einde van de periode.",
         "no_alarm": "Geen actief fabrikantalarm in de gegevens aan het einde van de periode; dat bewijst niet dat er geen fout is.",
         "no_data": "Geen metingen in deze periode: over de installatie kan niets worden gezegd.",
-        "coverage_partial": "Slechts __coverage__ van de verwachte metingen aanwezig: cijfers beschrijven wat is waargenomen, niet de hele periode."
+        "coverage_partial": "Slechts __coverage__ van de verwachte metingen aanwezig: cijfers beschrijven wat is waargenomen, niet de hele periode.",
+        "flow_dhw": "Tijdens warmwaterbereiding was het mediane debiet __flow__: het debietbereik voor verwarmen geldt daar niet, dus wordt het niet beoordeeld.",
+        "range_in_partial": "Op de __judged__ van __days__ dagen die meting voor meting zijn beoordeeld, lag niets buiten het gedocumenteerde bereik __range__; de andere dagen zijn alleen als 15-minutensamenvatting bekend.",
+        "range_out_summaries": "In de 15-minutensamenvattingen van oudere dagen bleef de druk hele kwartieren buiten het gedocumenteerde bereik __range__, in totaal __duration__."
+      },
+      "stats": {
+        "title": "Looptijden, stilstand en frequentie",
+        "run": "Volledige looptijd (min)",
+        "stop": "Stilstand (min)",
+        "complete": "Volledige cycli",
+        "complete_value": "__count__ (__cut__ onderbroken door ontbrekende gegevens)",
+        "observed": "Waargenomen verwarmingstijd",
+        "running": "Totale looptijd",
+        "stopped": "Totale stilstand",
+        "per_hour": "Starts per waargenomen verwarmingsuur",
+        "per_running_hour": "Starts per draaiuur van de compressor",
+        "rate": "__rate__ (__starts__ starts over __hours__ u)",
+        "share": "__share__ (__count__ van __total__ volledige cycli)",
+        "duty": "Aandeel draaitijd in de waargenomen verwarmingstijd",
+        "very_short": "Zeer korte cycli (korter dan 5 min)",
+        "under5": "Cycli korter dan 5 min",
+        "under10": "Cycli korter dan 10 min",
+        "under15": "Cycli korter dan 15 min",
+        "by_outdoor": "Naar buitentemperatuur",
+        "by_waterTarget": "Naar gewenste watertemperatuur",
+        "by_pumpSpeed": "Naar pompsnelheid",
+        "class": "Klasse",
+        "starts": "Starts"
+      },
+      "detail": {
+        "first": "Eerst gezien",
+        "last": "Laatst gezien",
+        "duration": "Waargenomen duur",
+        "calendar": "Van eerste tot laatste",
+        "occurrences": "Aantal keren",
+        "value": "Uiterste waarde",
+        "median": "Mediaanwaarde",
+        "context": "Context",
+        "level": "Niveau",
+        "confidence": "Betrouwbaarheid",
+        "cause": "Mogelijke oorzaak",
+        "check": "Voorgestelde controles",
+        "source": "Soort regel",
+        "reference": "Referentie",
+        "resolution": "Opgelost",
+        "interventions": "Gekoppelde ingrepen",
+        "comment": "Opmerking"
+      },
+      "data_basis": {
+        "reading": "meting",
+        "quarter": "gemiddelde over 15 minuten",
+        "hour": "uurgemiddelde",
+        "day": "alleen dagtotalen"
       }
     }
   },

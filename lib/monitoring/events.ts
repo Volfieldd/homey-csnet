@@ -5,7 +5,7 @@
  *
  * One record per unit and code while it is open, or closed less than a week ago: it
  * comes back as a further episode. A problem whose data stopped is inconclusive, never
- * resolved. Everything is bounded: episodes, measured values, comments, records, age.
+ * resolved by that; readings that come back and show it over resolve it. Everything is bounded: episodes, measured values, comments, records, age.
  *
  * Everything here is pure: the caller gives the store and gets the new one back.
  */
@@ -37,6 +37,12 @@ export const MAX_COMMENT = 500;
 export const REOPEN_MS = 7 * 86_400_000;
 /** Without a fresh reading this long, an open record cannot be followed any more. */
 export const DATA_LOSS_MS = 6 * 3_600_000;
+/** What comes back within this of the last notice is not notified again. */
+export const RENOTIFY_MS = 24 * 3_600_000;
+/** An end is told once the record has stayed closed this long: a flapping one tells nothing. */
+export const RESOLVED_QUIET_MS = 15 * 60_000;
+/** Back after its end was told, and lasting this long: told again, whatever RENOTIFY_MS. */
+export const PERSISTENT_MS = 3_600_000;
 /** Two readings further apart than this do not add to the observed duration. */
 const DEFAULT_GAP_MS = 95_000;
 
@@ -83,6 +89,9 @@ export interface MonitoringEvent {
   interventions: string[];
   /** The level the user was last notified of, or null when never. */
   notifiedLevel: EventLevel | null;
+  /** When that notice was, and when its end was last told. */
+  notifiedAt: number | null;
+  resolvedToldAt: number | null;
 }
 
 export interface EventStore {
@@ -134,6 +143,18 @@ export function eventDurations(event: MonitoringEvent): { observedMs: number; ca
 
 export function eventMedian(event: MonitoringEvent): number | null {
   return median(event.samples);
+}
+
+/** Whether the user was told it is over, and nothing since. */
+export function endTold(event: MonitoringEvent): boolean {
+  return event.notifiedAt !== null && event.resolvedToldAt !== null && event.resolvedToldAt >= event.notifiedAt;
+}
+
+/** A unit's latest record of a code, when it stopped being followed for lack of readings. */
+export function lostEvent(store: EventStore, unit: number, code: string): MonitoringEvent | null {
+  const latest = store.events.filter((event) => event.unit === unit && event.code === code)
+    .sort((a, b) => b.lastSeen - a.lastSeen)[0];
+  return latest && latest.state === 'INCONCLUSIVE' && latest.resolution === 'data_loss' ? latest : null;
 }
 
 /** The open record of a unit's code, if any. */
@@ -195,6 +216,8 @@ export function observeEvent(store: EventStore, observation: Observation): Event
       comment: null,
       interventions: [],
       notifiedLevel: null,
+      notifiedAt: null,
+      resolvedToldAt: null,
     };
     return { store: replace(store, event), change: 'opened', event };
   }
@@ -209,6 +232,8 @@ export function observeEvent(store: EventStore, observation: Observation): Event
     ? [...found.episodes, { start: time, end: null, extreme: value }].slice(-MAX_EPISODES)
     : [...found.episodes.slice(0, -1), { ...last, extreme: worst(found.extremum ?? extremum, last.extreme, value) }];
   const aggravated = !again && level < found.level;
+  // back soon after the last notice, it stays notified; a protection stop said over is news
+  const renotify = again && (found.notifiedAt === null || time - found.notifiedAt >= RENOTIFY_MS || (level === 1 && endTold(found)));
   let { state } = found;
   if (again || resumed || state === 'CANDIDATE') state = observation.candidate ? 'CANDIDATE' : 'ACTIVE';
   // a worse level wants to be seen again
@@ -233,7 +258,7 @@ export function observeEvent(store: EventStore, observation: Observation): Event
     checks: observation.checks ?? found.checks,
     resolvedAt: null,
     resolution: null,
-    notifiedLevel: again ? null : found.notifiedLevel,
+    notifiedLevel: renotify ? null : found.notifiedLevel,
   };
   let change: EventChange = 'updated';
   if (again) change = 'opened';
@@ -258,10 +283,17 @@ function close(
   return { store: replace(store, closed), change: state === 'RESOLVED' ? 'resolved' : 'inconclusive', event: closed };
 }
 
-/** End the open record of a code; a candidate never confirmed is simply dropped. */
+/**
+ * End the open record of a code; a candidate never confirmed is simply dropped. A record
+ * lost for lack of readings, and now read as over, is resolved too.
+ */
 export function resolveEvent(store: EventStore, unit: number, code: string, time: number, resolution: EventResolution): EventUpdate {
   const event = openEvent(store, unit, code);
-  if (!event) return { store, change: 'none', event: null };
+  if (!event) {
+    const lost = lostEvent(store, unit, code);
+    return lost && time - lost.lastSeen < REOPEN_MS
+      ? close(store, lost, time, 'RESOLVED', resolution) : { store, change: 'none', event: null };
+  }
   if (event.state === 'CANDIDATE') {
     return { store: { version: 1, events: store.events.filter((item) => item.id !== event.id) }, change: 'none', event: null };
   }
@@ -450,9 +482,12 @@ export function applyAlarm(
   const changes: HealthUpdate['changes'] = [];
   const current = code === 0 ? null : `alarm:${code}`;
   // without the cloud the unit's alarms are not known: none of them is over
-  for (const event of code === CLOUD_LOST_CODE ? [] : store.events) {
-    if (event.unit !== unit || !isOpen(event) || !event.code.startsWith('alarm:') || event.code === current) continue;
-    const update = resolveEvent(next, unit, event.code, time, 'alarm_cleared');
+  const gone = new Set(code === CLOUD_LOST_CODE ? [] : store.events
+    .filter((event) => event.unit === unit && event.code.startsWith('alarm:') && event.code !== current
+      && (isOpen(event) || lostEvent(store, unit, event.code) !== null))
+    .map((event) => event.code));
+  for (const lost of gone) {
+    const update = resolveEvent(next, unit, lost, time, 'alarm_cleared');
     next = update.store;
     if (update.event) changes.push({ change: 'resolved', event: update.event });
   }
@@ -484,9 +519,14 @@ export function applyAlarm(
   return { store: next, changes };
 }
 
+/** Levels 1 and 2 are always notified, level 3 only when asked, level 4 never. */
+export function notifiable(level: EventLevel, options: { maintenance?: boolean } = {}): boolean {
+  return level <= 2 || (level === 3 && options.maintenance === true);
+}
+
 /**
- * Whether to notify a change: levels 1 and 2 always, level 3 only when asked, level 4 and
- * candidates never; an end only when the problem was notified.
+ * Whether to notify a change: by level (notifiable), candidates never; an end only when
+ * the problem was notified. What is still marked notified is not told as new.
  */
 export function notificationFor(
   change: EventChange,
@@ -495,12 +535,10 @@ export function notificationFor(
 ): 'opened' | 'aggravated' | 'resolved' | null {
   if (change === 'resolved') return event.notifiedLevel === null ? null : 'resolved';
   if (change !== 'opened' && change !== 'aggravated') return null;
-  if (event.state === 'CANDIDATE') return null;
-  const wanted = event.level <= 2 || (event.level === 3 && options.maintenance === true);
-  if (!wanted) return null;
-  // the same thing back again at the same level is news only once it had ended
-  if (change === 'aggravated' && event.notifiedLevel !== null && event.level >= event.notifiedLevel) return null;
-  return change;
+  if (event.state === 'CANDIDATE' || !notifiable(event.level, options)) return null;
+  // the same thing again at the same level is not news (see RENOTIFY_MS)
+  if (event.notifiedLevel === null) return change;
+  return event.level < event.notifiedLevel ? 'aggravated' : null;
 }
 
 function update(store: EventStore, id: string, apply: (event: MonitoringEvent) => MonitoringEvent): EventStore {
@@ -508,8 +546,12 @@ function update(store: EventStore, id: string, apply: (event: MonitoringEvent) =
   return event ? replace(store, apply(event)) : store;
 }
 
-export function markNotified(store: EventStore, id: string): EventStore {
-  return update(store, id, (event) => ({ ...event, notifiedLevel: event.level }));
+export function markNotified(store: EventStore, id: string, time?: number): EventStore {
+  return update(store, id, (event) => ({ ...event, notifiedLevel: event.level, notifiedAt: time ?? event.lastSeen }));
+}
+
+export function markEndTold(store: EventStore, id: string, time: number): EventStore {
+  return update(store, id, (event) => ({ ...event, resolvedToldAt: time }));
 }
 
 export function acknowledgeEvent(store: EventStore, id: string): EventStore {
@@ -605,6 +647,8 @@ function storedEvent(value: unknown): MonitoringEvent | null {
     comment: sanitizeText(item.comment),
     interventions: list(item.interventions).filter((entry): entry is string => typeof entry === 'string').slice(-MAX_EPISODES),
     notifiedLevel: level(item.notifiedLevel),
+    notifiedAt: number(item.notifiedAt),
+    resolvedToldAt: number(item.resolvedToldAt),
   };
 }
 

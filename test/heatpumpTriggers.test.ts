@@ -94,6 +94,7 @@ interface Fake {
   [key: string]: unknown;
   registerListeners(): Promise<void>;
   applySnapshot(snapshot: unknown): Promise<string | null>;
+  forgetMonitoring(): Promise<void>;
 }
 
 describe('a whole reading of the heat pump', () => {
@@ -144,6 +145,7 @@ describe('a whole reading of the heat pump', () => {
         getStore: () => ({ indoorId: 6996 }),
         getStoreValue: (key: string) => store.get(key) ?? null,
         setStoreValue: async (key: string, value: unknown) => store.set(key, JSON.parse(JSON.stringify(value))),
+        unsetStoreValue: async (key: string) => store.delete(key),
         hasCapability: (id: string) => capabilities.has(id),
         addCapability: async (id: string) => capabilities.set(id, null),
         removeCapability: async (id: string) => capabilities.delete(id),
@@ -204,12 +206,20 @@ describe('a whole reading of the heat pump', () => {
     indoor.heatingStatus.alarmNumber = 0;
     for (let minute = 0; minute <= 1; minute += 1) await read(again, minute);
     assert.equal(maintenance.data.eventsOf(6996).find((event) => event.code === 'alarm:70')?.state, 'RESOLVED');
+    // the end is told once it has lasted
+    assert.deepEqual(notifications.slice(2), []);
+    for (let minute = 2; minute <= 17; minute += 1) await read(again, minute);
     assert.deepEqual(notifications.slice(2), ['health.notify.resolved']);
 
     // CSNet losing the cloud shows no alarm on the device, but the log has it
     indoor.heatingStatus.alarmNumber = -1;
-    await read(again, 2);
+    await read(again, 18);
     assert.equal(capabilities.get('alarm_generic'), false);
     assert.equal(maintenance.data.eventsOf(6996).find((event) => event.code === 'alarm:-1')?.level, 4);
+
+    // the data deleted: the monitoring's memory goes with it
+    assert.ok(store.size > 0);
+    await again.forgetMonitoring();
+    assert.deepEqual([...store.keys()], []);
   });
 });

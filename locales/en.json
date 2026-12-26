@@ -293,7 +293,9 @@
         "events": "Events",
         "unavailable": "Unavailable metrics",
         "none": "none",
-        "resolution": "Resolution"
+        "resolution": "Resolution",
+        "quality": "Data quality",
+        "rated": "__rating__: __metrics__."
       },
       "resolution": {
         "minute": "a reading a minute",
@@ -328,7 +330,12 @@
         "no_intervention": "No intervention recorded: add one under Interventions.",
         "speed_hint": "Speeds as the heat pump reports them, in %. The app only compares what was observed: it does not change the pump.",
         "first": "First speed (%)",
-        "second": "Second speed (%)"
+        "second": "Second speed (%)",
+        "changes": "Two setting changes",
+        "first_change": "First setting change",
+        "second_change": "Second setting change",
+        "no_changes": "Two setting changes are needed (pump speed, heating curve or balancing): record them under Interventions.",
+        "observed_speeds": "Speeds observed over the chosen period: __speeds__ %."
       },
       "problem": {
         "dates_missing": "Give both dates.",
@@ -341,7 +348,8 @@
         "window": "Days compared: a whole number from 1 to __max__.",
         "speeds": "Give two different speeds from 1 to 100.",
         "intervention_date": "Give a date that is not in the future.",
-        "retention": "Days kept: whole numbers from __min__ to __max__."
+        "retention": "Days kept: whole numbers from __min__ to __max__.",
+        "changes": "Choose two setting changes on different days, both before today."
       },
       "file": {
         "title": "Download",
@@ -364,7 +372,8 @@
         "acknowledge": "Acknowledge",
         "acknowledged": "Event acknowledged.",
         "comment": "Comment",
-        "save_comment": "Save the comment"
+        "save_comment": "Save the comment",
+        "details": "Full record"
       },
       "interventions": {
         "title": "Interventions",
@@ -385,7 +394,15 @@
         "comment_line": "Comment: __comment__",
         "choice": "__type__, __when__",
         "delete": "Delete this intervention",
-        "delete_confirm": "Delete this intervention? This cannot be undone."
+        "delete_confirm": "Delete this intervention? This cannot be undone.",
+        "events": "Events concerned",
+        "no_events": "No event recorded to link.",
+        "linked": "Linked events: __events__",
+        "edit": "Change this intervention",
+        "save": "Save the changes",
+        "saved": "Intervention saved.",
+        "cancel_edit": "Do not change it",
+        "editing": "Change the fields above, then save."
       },
       "data": {
         "title": "Data stored on Homey",
@@ -398,10 +415,15 @@
         "save": "Save the durations",
         "delete": "Delete all maintenance data",
         "delete_confirm": "Delete the journal, the history, the events and the interventions of every heat pump? This cannot be undone.",
-        "deleted": "All maintenance data deleted."
+        "deleted": "All maintenance data deleted.",
+        "capped": "The size limit keeps fewer days than asked for: the oldest are removed first."
       },
       "journal_label": "Keep a reading a minute",
-      "journal_label_hint": "The heat pump’s readings are kept on your Homey, one file a day, to check cycle counts, compare settings and build the maintenance report. They show when your home is heated and hot water used. Nothing is sent anywhere. Turning this off keeps what is recorded until it is older than the duration set under Data stored on Homey, or until you delete it."
+      "journal_label_hint": "The heat pump’s readings are kept on your Homey, one file a day, to check cycle counts, compare settings and build the maintenance report. They show when your home is heated and hot water used. Nothing is sent anywhere. Turning this off keeps what is recorded until it is older than the duration set under Data stored on Homey, or until you delete it.",
+      "changes": {
+        "title": "Setting changes seen by the app",
+        "none": "No setting change seen yet."
+      }
     }
   },
   "curve": {
@@ -506,7 +528,19 @@
       "exchangerRise": "Temperature rise across the exchanger",
       "outletRise": "Temperature rise return to outlet",
       "estimatedHeatKw": "Heat output (estimate)",
-      "waterAboveTarget": "Outlet water above target"
+      "waterAboveTarget": "Outlet water above target",
+      "flowMedian": "Water flow, median",
+      "waterOut": "Outlet water temperature",
+      "waterIn": "Return water temperature",
+      "roomTemperature": "Room temperature",
+      "outdoor": "Outdoor temperature (whole days)",
+      "startsPerHour": "Starts per observed heating hour",
+      "medianRunMinutes": "Median run (min)",
+      "medianStopMinutes": "Median stop (min)",
+      "dutyPercent": "Running share of heating time (%)",
+      "electricityKwhPerDay": "Electricity per day, hot water included (kWh)",
+      "heatKwhPerDay": "Heat per day, hot water included (kWh)",
+      "cop": "COP, hot water included"
     }
   },
   "manufacturer": {
@@ -737,7 +771,7 @@
       "subtitle_summary": "Preparing the service visit — summary",
       "subtitle_detailed": "Preparing the service visit — detailed report",
       "notice": "Made by an independent app from the readings of CSNet Manager. It is neither a certificate, nor a diagnosis, nor a Hitachi document, and it does not replace the check of a qualified technician.",
-      "footer": "Independent app, not affiliated with Hitachi. Read only: no setting of the heat pump is changed. CSNet Home __version__",
+      "footer": "Independent app, not affiliated with Hitachi. Read only: no setting of the heat pump is changed. CSNet Home __version__ · analysis __engine__ · model profiles __profiles__",
       "no_data_for": "__title__: no usable data over the period.",
       "section": {
         "visit": "Preparing the service visit",
@@ -853,7 +887,10 @@
         "other": "Other event",
         "undocumented": "Code not described in the documents read",
         "starts_per_hour": "__n__ starts in an hour",
-        "check_manual": "Look up the code in the service manual"
+        "check_manual": "Look up the code in the service manual",
+        "cause_unknown": "Not determined from the data",
+        "context_dhw": "during hot water production",
+        "context_cooling": "while cooling"
       },
       "threshold": {
         "pressure_min": "Documented minimum __value__ (p. __page__)",
@@ -892,7 +929,12 @@
         "event": "__title__ — readings around __date__",
         "cycle_water": "Example run: water temperatures",
         "cycle_flow": "Example run: water flow",
-        "cycle_frequency": "Example run: compressor frequency"
+        "cycle_frequency": "Example run: compressor frequency",
+        "dhw_daily": "Hot water production per day",
+        "defrost_count": "Defrosts per day",
+        "defrost_minutes": "Defrost time per day",
+        "compressor_current": "Compressor current",
+        "refrigerant_frequency": "Compressor frequency over the period"
       },
       "axis": {
         "pump": "Pump speed reported (%)"
@@ -926,7 +968,8 @@
         "stops": "Stops",
         "median_run": "Median run (min)",
         "cop_day": "COP of the day",
-        "cop_week": "COP over 7 days"
+        "cop_week": "COP over 7 days",
+        "compressorA": "Compressor current"
       },
       "source": {
         "journal": "CSNet readings kept by the app",
@@ -950,7 +993,8 @@
         "buckets": "Latest day with data; only 15 minute means are left.",
         "short_cycling": "Day chosen because it holds the most short cycles.",
         "median_starts": "Representative day: its number of starts (__starts__) is closest to the median of the period.",
-        "most_readings": "Day with the most readings; the compressor did not run."
+        "most_readings": "Day with the most readings; the compressor did not run.",
+        "hot_water": "No space heating: day when the compressor ran the most (hot water or cooling)."
       },
       "steps": {
         "speed": "Pump speed step",
@@ -969,7 +1013,12 @@
         "none": "No usable energy counter over the period",
         "no_scop": "These figures are not a regulatory seasonal performance (SCOP).",
         "cop_note": "A day under 1 kWh of electricity has no COP; the 7 day value needs 4 days.",
-        "no_backup": "No backup heater time seen in the readings."
+        "no_backup": "No backup heater time seen in the readings.",
+        "monthly": "Energy by month (CSNet counters)",
+        "month": "Month",
+        "counted": "Days counted",
+        "rolling": "COP over the last 12 months of the report",
+        "rolling_value": "__cop__ (__from__ – __to__, __days__ day(s) of counters)"
       },
       "table": {
         "measure": "Measure",
@@ -983,7 +1032,8 @@
         "no_range": "no documented range",
         "date": "Date",
         "change": "Change",
-        "origin": "How it is known"
+        "origin": "How it is known",
+        "quality": "Data quality"
       },
       "check": {
         "pressure_gauge": "Read the cold water pressure on the gauge and compare it with the app",
@@ -999,8 +1049,9 @@
         "values": "Values are those CSNet Manager reports; electric power and heat output are estimates of the app, not measurements"
       },
       "hydraulic": {
-        "note": "Out of range is only counted against the documented limits of a confirmed model. Flow is counted while the pump runs.",
-        "pressure_above": "The pressure over the whole period is drawn at the start of the report."
+        "note": "Out of range is only counted against the documented limits of a confirmed model. Flow is counted while the pump runs; its range is documented for space heating and judged only once heating has run 5 minutes.",
+        "pressure_above": "The pressure over the whole period is drawn at the start of the report.",
+        "partial": "Statistics (mean, median, time out of range) rest on __judged__ of __days__ days with data; the other days are only known by 15 minute summaries."
       },
       "unit": {
         "count": "number",
@@ -1015,7 +1066,10 @@
         "count": "Stops",
         "confidence": "Confidence",
         "meaning": "What it rests on",
-        "caution": "CSNet gives no stop code: these reasons are deduced from the readings around each stop."
+        "caution": "CSNet gives no stop code: these reasons are deduced from the readings around each stop.",
+        "facts": "observed",
+        "missing": "Missing to say more",
+        "no_fact": "nothing distinctive in the readings."
       },
       "cycle": {
         "none": "No complete run can be shown from the minute readings.",
@@ -1028,7 +1082,9 @@
         "declared": "declared by the user",
         "law_note": "These are the targets seen, not the configured water law, which CSNet does not give.",
         "no_changes": "No setting change seen or declared over the period.",
-        "eco_unknown": "The readings do not say when comfort or eco was in use: they are not separated."
+        "eco_unknown": "The readings do not say when comfort or eco was in use: they are not separated.",
+        "delta_by": "Delta T by outdoor temperature and water target (established heating)",
+        "hours": "Hours"
       },
       "dhw": {
         "cycles": "Heating sessions seen to start",
@@ -1045,7 +1101,12 @@
         "median": "Median (min)",
         "note": "Hitachi documents no expected frequency or duration: these figures are for comparison over time.",
         "none": "No defrost seen to start over the period.",
-        "unknown": "No minute readings or summaries to count defrosts."
+        "unknown": "No minute readings or summaries to count defrosts.",
+        "mean": "Mean duration",
+        "longest": "Longest",
+        "total": "Total time defrosting",
+        "recovery": "Recovery of the water temperature",
+        "recovery_value": "median __median__ min over __count__ defrost(s)"
       },
       "refrigerant": {
         "note": "These temperatures do not measure the refrigerant charge. Only a qualified technician can check the circuit.",
@@ -1144,7 +1205,14 @@
         "median_run": "Median run (min)",
         "defrosts": "Defrosts",
         "dhw_minutes": "Hot water (min)",
-        "backup_minutes": "Backup heater (min)"
+        "backup_minutes": "Backup heater (min)",
+        "time": "Time (UTC)",
+        "compressorOn": "Compressor running (share)",
+        "defrost": "Defrost (share)",
+        "dhwOn": "Hot water production (share)",
+        "alarmCode": "Alarm code",
+        "calendar_minutes": "Minutes from first to last",
+        "resolved": "Resolved on"
       },
       "basis": {
         "minute": "every reading",
@@ -1184,7 +1252,7 @@
         "pressure_rise_cause": "A top-up can cause such a rise; the data alone do not tell. To confirm with the user.",
         "pressure_fall_cause": "The data do not allow the cause to be determined. To check on site.",
         "pressure_drift": "The median of the first 7 days was __first__ and that of the last 7 days __last__ (not corrected for water temperature).",
-        "pressure_temperature": "Pressure rose and fell with the return water temperature (correlation __r__): expansion of the water, expected in a closed circuit.",
+        "pressure_temperature": "Within the same day, the pressure moved with the return water temperature (correlation __r__). This says nothing about a loss of water over longer periods.",
         "range_out": "__duration__ were observed outside the documented range __range__ (__share__ of the judged time).",
         "range_in": "No reading outside the documented range __range__ was observed.",
         "flow_steps": "Median water flow was __lowFlow__ at pump step __low__ % and __highFlow__ at step __high__ %.",
@@ -1196,7 +1264,59 @@
         "alarms": "__count__ manufacturer alarm(s) active at the end of the period.",
         "no_alarm": "No manufacturer alarm is active in the data at the end of the period; this does not show that there is no fault.",
         "no_data": "No readings over this period: nothing can be said about the installation.",
-        "coverage_partial": "Only __coverage__ of the expected readings are there: figures describe what was observed, not the whole period."
+        "coverage_partial": "Only __coverage__ of the expected readings are there: figures describe what was observed, not the whole period.",
+        "flow_dhw": "During hot water production, the median flow was __flow__: the heating flow range does not apply to it, so it is not judged.",
+        "range_in_partial": "On the __judged__ of __days__ days judged reading by reading, none was outside the documented range __range__; the other days are only known by 15 minute summaries.",
+        "range_out_summaries": "In the 15 minute summaries of the older days, the pressure stayed outside the documented range __range__ for whole quarters, __duration__ in all."
+      },
+      "stats": {
+        "title": "Runs, stops and frequency",
+        "run": "Complete run (min)",
+        "stop": "Stop (min)",
+        "complete": "Complete cycles",
+        "complete_value": "__count__ (__cut__ cut short by missing data)",
+        "observed": "Observed heating time",
+        "running": "Total running time",
+        "stopped": "Total stopped time",
+        "per_hour": "Starts per observed heating hour",
+        "per_running_hour": "Starts per compressor running hour",
+        "rate": "__rate__ (__starts__ starts over __hours__ h)",
+        "share": "__share__ (__count__ of __total__ complete cycles)",
+        "duty": "Running share of observed heating time",
+        "very_short": "Very short cycles (under 5 min)",
+        "under5": "Cycles under 5 min",
+        "under10": "Cycles under 10 min",
+        "under15": "Cycles under 15 min",
+        "by_outdoor": "By outdoor temperature",
+        "by_waterTarget": "By water target temperature",
+        "by_pumpSpeed": "By pump speed",
+        "class": "Class",
+        "starts": "Starts"
+      },
+      "detail": {
+        "first": "First seen",
+        "last": "Last seen",
+        "duration": "Observed duration",
+        "calendar": "From first to last",
+        "occurrences": "Occurrences",
+        "value": "Worst value",
+        "median": "Median value",
+        "context": "Context",
+        "level": "Level",
+        "confidence": "Confidence",
+        "cause": "Possible cause",
+        "check": "Proposed checks",
+        "source": "Kind of rule",
+        "reference": "Reference",
+        "resolution": "Resolved",
+        "interventions": "Linked interventions",
+        "comment": "Comment"
+      },
+      "data_basis": {
+        "reading": "reading",
+        "quarter": "15 minute mean",
+        "hour": "hourly mean",
+        "day": "daily totals only"
       }
     }
   },

@@ -396,7 +396,9 @@ describe('the settings page\'s routes', () => {
       await delay(10);
     }
     assert.deepEqual(maintenance.reportStatus({ job }), { state: 'done', progress: 1, error: null });
-    assert.ok(maintenance.reportPreview({ job }).html.includes('Heat pump'));
+    // the name the user gave the unit stays out of the report
+    const { html } = maintenance.reportPreview({ job });
+    assert.ok(html.includes('HOMEY / CSNET') && !html.includes('Heat pump'));
     assert.equal(maintenance.reportFile({ job, format: 'pdf' }).mime, 'application/pdf');
     maintenance.cancelReport({ job });
   });

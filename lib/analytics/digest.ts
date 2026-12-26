@@ -4,9 +4,11 @@
  * source readings; only histograms, sums and lists of runs and events are kept.
  */
 import type { Phase, Sample } from '../history/types.js';
-import { establishedCells, mergeCells, type Cells } from './comparison.js';
 import {
-  analyseRuns, classifyStops, detectShortCycling, mergeRuns, STOP_CAUSES, summariseRuns,
+  establishedCells, mergeCells, totalsCell, type Cells,
+} from './comparison.js';
+import {
+  analyseRuns, classifyStops, detectShortCycling, mergeRuns, STOP_CAUSES, summariseRuns, uniteShortCycling,
   type RunAggregate, type RunSummary, type ShortCyclingConfig, type ShortCyclingEpisode, type StopCause,
   type StopConfidence, type StopEvent,
 } from './compressor.js';
@@ -88,6 +90,7 @@ function stopDigest(events: readonly StopEvent[]): StopDigest {
 export function digestDay(samples: readonly Sample[], options: DigestOptions): Digest {
   const series = buildSeries(samples, options);
   const heating = analyseRuns(series, 'heating');
+  const energy = analyseEnergy(options.day, series, options.meterKwh ?? null);
   return {
     version: DIGEST_VERSION,
     unit: samples[0]?.unit ?? 0,
@@ -102,8 +105,8 @@ export function digestDay(samples: readonly Sample[], options: DigestOptions): D
     thermal: analyseThermal(series, options),
     defrost: analyseDefrost(series),
     dhw: analyseDhw(series),
-    energy: [analyseEnergy(options.day, series, options.meterKwh ?? null)],
-    cells: establishedCells(series, options),
+    energy: [energy],
+    cells: { ...establishedCells(series, options), ...totalsCell(series, heating.aggregate, energy) },
   };
 }
 
@@ -125,7 +128,7 @@ function merge(a: Digest, b: Digest): Digest {
       heating: mergeRuns(a.compressor.heating, b.compressor.heating),
       all: mergeRuns(a.compressor.all, b.compressor.all),
     },
-    shortCycling: a.shortCycling.concat(b.shortCycling),
+    shortCycling: uniteShortCycling(a.shortCycling.concat(b.shortCycling)),
     stops: { counts, examples: latest(a.stops.examples.concat(b.stops.examples)) },
     hydraulic: mergeHydraulic(a.hydraulic, b.hydraulic),
     thermal: mergeThermal(a.thermal, b.thermal),

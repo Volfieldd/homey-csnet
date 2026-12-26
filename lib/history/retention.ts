@@ -36,7 +36,7 @@ export const DEFAULT_RETENTION: Readonly<Retention> = {
   quarterDays: 400,
   digestDays: 400,
   journalMaxBytes: 256 * MB,
-  historyMaxBytes: 100 * MB,
+  historyMaxBytes: 200 * MB,
 };
 
 function bound(value: unknown, fallback: number, { min, max }: { min: number; max: number }): number {
@@ -96,12 +96,13 @@ export function filesToDelete(files: readonly DatedFile[], today: string, maxByt
 
 /**
  * Bytes per unit and per day, measured on synthetic readings (a row a minute, every
- * column filled; see test/history.test.ts). A digest's size depends on its author.
+ * column filled; see test/history.test.ts). A digest (lib/analytics/digest.ts) grows with
+ * the runs and events of its day.
  */
 export const BYTES_PER_UNIT_DAY = {
   journal: 600_000,
   quarters: 85_000,
-  digest: 2_000,
+  digest: 20_000,
 } as const;
 
 export interface SizeEstimate {

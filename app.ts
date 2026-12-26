@@ -4,6 +4,7 @@ import Homey from 'homey';
 import { CsnetClient } from './lib/csnet/CsnetClient.js';
 import { AUTH_FAILED_RETRY_MS } from './lib/csnet/constants.js';
 import { num } from './lib/csnet/parse.js';
+import { healthSettings } from './lib/health.js';
 import {
   boundPollInterval, CsnetService, type CsnetFailure, type CsnetSnapshot,
 } from './lib/CsnetService.js';
@@ -86,6 +87,7 @@ export default class CsnetApp extends Homey.App {
         now: () => Date.now(),
         pollIntervalMs: () => this.pollInterval,
         error: (message, err) => this.error(message, err),
+        forgetMonitoring: () => this.forgetMonitoring(),
       },
       journal: this.journal,
       history: new HistoryStore(this.privateFolder(SETTING_HISTORY_TOKEN, 'history'), {
@@ -109,13 +111,26 @@ export default class CsnetApp extends Homey.App {
       const id = num((device.getStore() as Record<string, unknown>).indoorId);
       if (id === null || this.deleted.has(device.getId())) return [];
       const indoor = installation ? indoorUnitById(installation, id) : null;
+      const { shortRunStarts, shortRunMinutes } = healthSettings(device.getSettings() as Record<string, unknown>);
       return [{
         id,
         name: device.getName(),
+        shortCycling: { startsPerHour: shortRunStarts!, medianRunMinutes: shortRunMinutes! },
         unitModel: indoor ? alarmUnit(indoor).unitModel ?? null : null,
         ouCapacityCode: indoor ? num((indoor.heatingStatus as Record<string, unknown>).ouCapacityCode) : null,
       }];
     });
+  }
+
+  /** Have every heat pump forget what its monitoring remembers (the data was deleted). */
+  private async forgetMonitoring(): Promise<void> {
+    let devices: (Homey.Device & { forgetMonitoring?(): Promise<void> })[];
+    try {
+      devices = this.homey.drivers.getDriver('heatpump').getDevices();
+    } catch {
+      return;
+    }
+    for (const device of devices) await device.forgetMonitoring?.();
   }
 
   /** Keep a reading, when the journal is on. */
@@ -145,9 +160,12 @@ export default class CsnetApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
-    // the retention chosen first; old days go even when the journal has been turned off since
-    await this.maintenance.applyRetention().catch((err) => this.error('Could not apply the retention', err));
-    this.maintenance.importJournal().catch((err) => this.error('Could not build the history from the journal', err));
+    // the retention chosen first; old days go even when the journal has been turned off since.
+    // Not awaited: summing up months of journal takes a while, readings wait for it.
+    this.maintenance.applyRetention()
+      .catch((err) => this.error('Could not apply the retention', err))
+      .then(() => this.maintenance.importJournal())
+      .catch((err) => this.error('Could not build the history from the journal', err));
     this.homey.settings.on('set', (key: string) => {
       if (key !== SETTING_JOURNAL_DAYS && key !== SETTING_HISTORY_DAYS) return;
       this.maintenance.applyRetention().catch((err) => this.error('Could not apply the retention', err));

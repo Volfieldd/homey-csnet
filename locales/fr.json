@@ -293,7 +293,9 @@
         "events": "Événements",
         "unavailable": "Mesures indisponibles",
         "none": "aucune",
-        "resolution": "Résolution"
+        "resolution": "Résolution",
+        "quality": "Qualité des données",
+        "rated": "__rating__ : __metrics__."
       },
       "resolution": {
         "minute": "un relevé par minute",
@@ -328,7 +330,12 @@
         "no_intervention": "Aucune intervention enregistrée : ajoutez-en une dans Interventions.",
         "speed_hint": "Vitesses telles que la pompe à chaleur les indique, en %. L’application compare uniquement ce qui a été observé : elle ne modifie pas la pompe.",
         "first": "Première vitesse (%)",
-        "second": "Seconde vitesse (%)"
+        "second": "Seconde vitesse (%)",
+        "changes": "Deux changements de réglage",
+        "first_change": "Premier changement de réglage",
+        "second_change": "Deuxième changement de réglage",
+        "no_changes": "Il faut deux changements de réglage (vitesse de pompe, loi d’eau ou équilibrage) : enregistrez-les dans Interventions.",
+        "observed_speeds": "Vitesses observées sur la période choisie : __speeds__ %."
       },
       "problem": {
         "dates_missing": "Indiquez les deux dates.",
@@ -341,7 +348,8 @@
         "window": "Jours comparés : un nombre entier de 1 à __max__.",
         "speeds": "Indiquez deux vitesses différentes, de 1 à 100.",
         "intervention_date": "Indiquez une date qui n’est pas dans le futur.",
-        "retention": "Jours conservés : des nombres entiers de __min__ à __max__."
+        "retention": "Jours conservés : des nombres entiers de __min__ à __max__.",
+        "changes": "Choisissez deux changements de réglage à des jours différents, tous deux avant aujourd’hui."
       },
       "file": {
         "title": "Télécharger",
@@ -364,7 +372,8 @@
         "acknowledge": "Acquitter",
         "acknowledged": "Événement acquitté.",
         "comment": "Commentaire",
-        "save_comment": "Enregistrer le commentaire"
+        "save_comment": "Enregistrer le commentaire",
+        "details": "Fiche complète"
       },
       "interventions": {
         "title": "Interventions",
@@ -385,7 +394,15 @@
         "comment_line": "Commentaire : __comment__",
         "choice": "__type__, __when__",
         "delete": "Supprimer cette intervention",
-        "delete_confirm": "Supprimer cette intervention ? Cette action est irréversible."
+        "delete_confirm": "Supprimer cette intervention ? Cette action est irréversible.",
+        "events": "Événements concernés",
+        "no_events": "Aucun événement enregistré à associer.",
+        "linked": "Événements associés : __events__",
+        "edit": "Modifier cette intervention",
+        "save": "Enregistrer les modifications",
+        "saved": "Intervention enregistrée.",
+        "cancel_edit": "Annuler la modification",
+        "editing": "Modifiez les champs ci-dessus, puis enregistrez."
       },
       "data": {
         "title": "Données conservées sur Homey",
@@ -398,10 +415,15 @@
         "save": "Enregistrer les durées",
         "delete": "Supprimer toutes les données de maintenance",
         "delete_confirm": "Supprimer le journal, l’historique, les événements et les interventions de toutes les pompes à chaleur ? Cette action est irréversible.",
-        "deleted": "Toutes les données de maintenance ont été supprimées."
+        "deleted": "Toutes les données de maintenance ont été supprimées.",
+        "capped": "La limite de taille conserve moins de jours que demandé : les plus anciens sont supprimés en premier."
       },
       "journal_label": "Garder un relevé par minute",
-      "journal_label_hint": "Les relevés de la pompe à chaleur sont conservés sur votre Homey, un fichier par jour, pour compter les cycles, comparer des réglages et établir le rapport de maintenance. Ils montrent quand le logement est chauffé et l’eau chaude utilisée. Rien n’est envoyé ailleurs. Désactiver conserve ce qui est enregistré jusqu’à la durée fixée dans Données conservées sur Homey, ou jusqu’à leur suppression."
+      "journal_label_hint": "Les relevés de la pompe à chaleur sont conservés sur votre Homey, un fichier par jour, pour compter les cycles, comparer des réglages et établir le rapport de maintenance. Ils montrent quand le logement est chauffé et l’eau chaude utilisée. Rien n’est envoyé ailleurs. Désactiver conserve ce qui est enregistré jusqu’à la durée fixée dans Données conservées sur Homey, ou jusqu’à leur suppression.",
+      "changes": {
+        "title": "Changements de réglage vus par l’application",
+        "none": "Aucun changement de réglage vu pour l’instant."
+      }
     }
   },
   "curve": {
@@ -506,7 +528,19 @@
       "exchangerRise": "Élévation de température dans l’échangeur",
       "outletRise": "Élévation de température retour-départ",
       "estimatedHeatKw": "Puissance thermique (estimation)",
-      "waterAboveTarget": "Écart entre départ d’eau et consigne"
+      "waterAboveTarget": "Écart entre départ d’eau et consigne",
+      "flowMedian": "Débit d'eau, médiane",
+      "waterOut": "Température de départ d'eau",
+      "waterIn": "Température de retour d'eau",
+      "roomTemperature": "Température ambiante",
+      "outdoor": "Température extérieure (jours entiers)",
+      "startsPerHour": "Démarrages par heure de chauffage observée",
+      "medianRunMinutes": "Durée médiane des marches (min)",
+      "medianStopMinutes": "Durée médiane des arrêts (min)",
+      "dutyPercent": "Taux de fonctionnement en chauffage (%)",
+      "electricityKwhPerDay": "Électricité par jour, ECS comprise (kWh)",
+      "heatKwhPerDay": "Chaleur par jour, ECS comprise (kWh)",
+      "cop": "COP, ECS comprise"
     }
   },
   "manufacturer": {
@@ -737,7 +771,7 @@
       "subtitle_summary": "Préparation de la visite d’entretien — synthèse",
       "subtitle_detailed": "Préparation de la visite d’entretien — rapport détaillé",
       "notice": "Établi par une application indépendante à partir des relevés de CSNet Manager. Ce n’est ni un certificat, ni un diagnostic, ni un document Hitachi ; il ne remplace pas le contrôle d’un technicien qualifié.",
-      "footer": "Application indépendante, sans lien avec Hitachi. Lecture seule : aucun réglage de la pompe à chaleur n’est modifié. CSNet Home __version__",
+      "footer": "Application indépendante, sans lien avec Hitachi. Lecture seule : aucun réglage de la pompe à chaleur n’est modifié. CSNet Home __version__ · moteur d’analyse __engine__ · profils constructeur __profiles__",
       "no_data_for": "__title__ : aucune donnée exploitable sur la période.",
       "section": {
         "visit": "Préparation de la visite d’entretien",
@@ -853,7 +887,10 @@
         "other": "Autre événement",
         "undocumented": "Code non décrit dans les documents consultés",
         "starts_per_hour": "__n__ démarrages en une heure",
-        "check_manual": "Rechercher le code dans le manuel de service"
+        "check_manual": "Rechercher le code dans le manuel de service",
+        "cause_unknown": "Non déterminée par les données",
+        "context_dhw": "pendant la production d’eau chaude",
+        "context_cooling": "en rafraîchissement"
       },
       "threshold": {
         "pressure_min": "Minimum documenté __value__ (p. __page__)",
@@ -892,7 +929,12 @@
         "event": "__title__ — relevés autour du __date__",
         "cycle_water": "Cycle exemple : températures d’eau",
         "cycle_flow": "Cycle exemple : débit d’eau",
-        "cycle_frequency": "Cycle exemple : fréquence du compresseur"
+        "cycle_frequency": "Cycle exemple : fréquence du compresseur",
+        "dhw_daily": "Production d’eau chaude par jour",
+        "defrost_count": "Dégivrages par jour",
+        "defrost_minutes": "Durée de dégivrage par jour",
+        "compressor_current": "Intensité du compresseur",
+        "refrigerant_frequency": "Fréquence du compresseur sur la période"
       },
       "axis": {
         "pump": "Vitesse de pompe relevée (%)"
@@ -926,7 +968,8 @@
         "stops": "Arrêts",
         "median_run": "Marche médiane (min)",
         "cop_day": "COP du jour",
-        "cop_week": "COP sur 7 jours"
+        "cop_week": "COP sur 7 jours",
+        "compressorA": "Intensité compresseur"
       },
       "source": {
         "journal": "relevés CSNet conservés par l’application",
@@ -950,7 +993,8 @@
         "buckets": "Dernier jour avec des données ; seules des moyennes de 15 minutes sont disponibles.",
         "short_cycling": "Jour choisi parce qu’il contient le plus de cycles courts.",
         "median_starts": "Jour représentatif : son nombre de démarrages (__starts__) est le plus proche de la médiane de la période.",
-        "most_readings": "Jour avec le plus de relevés ; le compresseur n’a pas fonctionné."
+        "most_readings": "Jour avec le plus de relevés ; le compresseur n’a pas fonctionné.",
+        "hot_water": "Aucun chauffage : jour où le compresseur a le plus fonctionné (eau chaude ou rafraîchissement)."
       },
       "steps": {
         "speed": "Palier de vitesse",
@@ -969,7 +1013,12 @@
         "none": "Aucun compteur d’énergie exploitable sur la période",
         "no_scop": "Ces chiffres ne constituent pas un SCOP réglementaire.",
         "cop_note": "Pas de COP pour un jour à moins de 1 kWh d’électricité ; la valeur sur 7 jours demande 4 jours.",
-        "no_backup": "Aucun fonctionnement de l’appoint électrique dans les relevés."
+        "no_backup": "Aucun fonctionnement de l’appoint électrique dans les relevés.",
+        "monthly": "Énergie par mois (compteurs CSNet)",
+        "month": "Mois",
+        "counted": "Jours comptés",
+        "rolling": "COP sur les 12 derniers mois du rapport",
+        "rolling_value": "__cop__ (__from__ – __to__, __days__ jour(s) de compteurs)"
       },
       "table": {
         "measure": "Grandeur",
@@ -983,7 +1032,8 @@
         "no_range": "pas de plage documentée",
         "date": "Date",
         "change": "Changement",
-        "origin": "Source"
+        "origin": "Source",
+        "quality": "Qualité des données"
       },
       "check": {
         "pressure_gauge": "Relever la pression à froid au manomètre et la comparer avec l’application",
@@ -999,8 +1049,9 @@
         "values": "Les valeurs sont celles que transmet CSNet Manager ; les puissances électrique et calorifique sont des estimations de l’application, pas des mesures"
       },
       "hydraulic": {
-        "note": "Le temps hors plage n’est compté qu’avec les limites documentées d’un modèle confirmé. Le débit est compté pompe en marche.",
-        "pressure_above": "La pression sur l’ensemble de la période est tracée au début du rapport."
+        "note": "Le temps hors plage n’est compté qu’avec les limites documentées d’un modèle confirmé. Le débit est compté pompe en marche ; sa plage est documentée pour le chauffage et n’est jugée qu’après 5 minutes de chauffage établi.",
+        "pressure_above": "La pression sur l’ensemble de la période est tracée au début du rapport.",
+        "partial": "Les statistiques (moyenne, médiane, temps hors plage) portent sur __judged__ des __days__ jours avec données ; les autres ne sont connus que par des résumés de 15 minutes."
       },
       "unit": {
         "count": "nombre",
@@ -1015,7 +1066,10 @@
         "count": "Arrêts",
         "confidence": "Confiance",
         "meaning": "Ce que cela signifie",
-        "caution": "CSNet ne donne pas de code d’arrêt : ces motifs sont déduits des relevés autour de chaque arrêt."
+        "caution": "CSNet ne donne pas de code d’arrêt : ces motifs sont déduits des relevés autour de chaque arrêt.",
+        "facts": "observé",
+        "missing": "Éléments manquants pour en dire plus",
+        "no_fact": "rien de particulier dans les relevés."
       },
       "cycle": {
         "none": "Aucun cycle complet ne peut être montré à partir des relevés minute par minute.",
@@ -1028,7 +1082,9 @@
         "declared": "déclaré par l’utilisateur",
         "law_note": "Il s’agit des consignes observées, pas de la loi d’eau réglée, que CSNet ne transmet pas.",
         "no_changes": "Aucun changement de réglage observé ni déclaré sur la période.",
-        "eco_unknown": "Les relevés n’indiquent pas quand le mode confort ou éco était actif : ils ne sont pas séparés."
+        "eco_unknown": "Les relevés n’indiquent pas quand le mode confort ou éco était actif : ils ne sont pas séparés.",
+        "delta_by": "Delta T selon la température extérieure et la consigne d’eau (chauffage établi)",
+        "hours": "Heures"
       },
       "dhw": {
         "cycles": "Chauffes vues démarrer",
@@ -1045,7 +1101,12 @@
         "median": "Médiane (min)",
         "note": "Hitachi ne documente ni fréquence ni durée attendues : ces chiffres servent à comparer dans le temps.",
         "none": "Aucun dégivrage vu démarrer sur la période.",
-        "unknown": "Aucun relevé minute ni résumé pour compter les dégivrages."
+        "unknown": "Aucun relevé minute ni résumé pour compter les dégivrages.",
+        "mean": "Durée moyenne",
+        "longest": "La plus longue",
+        "total": "Durée totale de dégivrage",
+        "recovery": "Temps de récupération de la température d’eau",
+        "recovery_value": "médiane __median__ min sur __count__ dégivrage(s)"
       },
       "refrigerant": {
         "note": "Ces températures ne mesurent pas la charge en fluide. Seul un frigoriste qualifié peut contrôler le circuit.",
@@ -1144,7 +1205,14 @@
         "median_run": "Marche médiane (min)",
         "defrosts": "Dégivrages",
         "dhw_minutes": "Eau chaude (min)",
-        "backup_minutes": "Appoint électrique (min)"
+        "backup_minutes": "Appoint électrique (min)",
+        "time": "Horodatage (UTC)",
+        "compressorOn": "Compresseur en marche (part)",
+        "defrost": "Dégivrage (part)",
+        "dhwOn": "Production d’eau chaude (part)",
+        "alarmCode": "Code alarme",
+        "calendar_minutes": "Minutes calendaires",
+        "resolved": "Résolu le"
       },
       "basis": {
         "minute": "chaque relevé",
@@ -1184,7 +1252,7 @@
         "pressure_rise_cause": "Un appoint d’eau peut produire une telle hausse ; les données seules ne permettent pas de le dire. À confirmer avec l’utilisateur.",
         "pressure_fall_cause": "Les données ne permettent pas de déterminer la cause. À vérifier sur place.",
         "pressure_drift": "La médiane des 7 premiers jours était de __first__ et celle des 7 derniers de __last__ (sans correction de la température d’eau).",
-        "pressure_temperature": "La pression a varié avec la température de retour d’eau (corrélation __r__) : dilatation de l’eau, attendue dans un circuit fermé.",
+        "pressure_temperature": "Au cours d’une même journée, la pression a suivi la température de retour d’eau (corrélation __r__). Cela ne dit rien d’une perte d’eau sur une plus longue durée.",
         "range_out": "__duration__ observées hors de la plage documentée __range__ (__share__ du temps jugé).",
         "range_in": "Aucun relevé hors de la plage documentée __range__ n’a été observé.",
         "flow_steps": "Le débit médian était de __lowFlow__ au palier de pompe __low__ % et de __highFlow__ au palier __high__ %.",
@@ -1196,7 +1264,59 @@
         "alarms": "__count__ alarme(s) constructeur active(s) à la fin de la période.",
         "no_alarm": "Aucune alarme constructeur active dans les données à la fin de la période ; cela ne démontre pas l’absence de défaut.",
         "no_data": "Aucun relevé sur cette période : rien ne peut être dit de l’installation.",
-        "coverage_partial": "Seuls __coverage__ des relevés attendus sont présents : les chiffres décrivent ce qui a été observé, pas toute la période."
+        "coverage_partial": "Seuls __coverage__ des relevés attendus sont présents : les chiffres décrivent ce qui a été observé, pas toute la période.",
+        "flow_dhw": "Pendant la production d’eau chaude, le débit médian était de __flow__ : la plage de débit du chauffage ne s’y applique pas, il n’est donc pas jugé.",
+        "range_in_partial": "Sur les __judged__ jours (sur __days__) jugés relevé par relevé, aucun relevé hors de la plage documentée __range__ ; les autres jours ne sont connus que par des résumés de 15 minutes.",
+        "range_out_summaries": "Dans les résumés de 15 minutes des jours anciens, la pression est restée hors de la plage documentée __range__ sur des quarts d’heure entiers, soit __duration__ au total."
+      },
+      "stats": {
+        "title": "Marches, arrêts et fréquence",
+        "run": "Marche complète (min)",
+        "stop": "Arrêt (min)",
+        "complete": "Cycles complets",
+        "complete_value": "__count__ (__cut__ interrompus par des données manquantes)",
+        "observed": "Temps de chauffage observé",
+        "running": "Durée totale de marche",
+        "stopped": "Durée totale d’arrêt",
+        "per_hour": "Démarrages par heure de chauffage observée",
+        "per_running_hour": "Démarrages par heure de marche du compresseur",
+        "rate": "__rate__ (__starts__ démarrages sur __hours__ h)",
+        "share": "__share__ (__count__ sur __total__ cycles complets)",
+        "duty": "Taux de fonctionnement sur le temps de chauffage observé",
+        "very_short": "Cycles très courts (moins de 5 min)",
+        "under5": "Cycles de moins de 5 min",
+        "under10": "Cycles de moins de 10 min",
+        "under15": "Cycles de moins de 15 min",
+        "by_outdoor": "Selon la température extérieure",
+        "by_waterTarget": "Selon la consigne d’eau",
+        "by_pumpSpeed": "Selon la vitesse de pompe",
+        "class": "Classe",
+        "starts": "Démarrages"
+      },
+      "detail": {
+        "first": "Première observation",
+        "last": "Dernière observation",
+        "duration": "Durée observée",
+        "calendar": "Durée calendaire",
+        "occurrences": "Occurrences",
+        "value": "Valeur extrême",
+        "median": "Valeur médiane",
+        "context": "Contexte",
+        "level": "Niveau",
+        "confidence": "Confiance",
+        "cause": "Cause possible",
+        "check": "Vérifications proposées",
+        "source": "Nature de la règle",
+        "reference": "Référence",
+        "resolution": "Résolution",
+        "interventions": "Interventions liées",
+        "comment": "Commentaire"
+      },
+      "data_basis": {
+        "reading": "relevé",
+        "quarter": "moyenne de 15 minutes",
+        "hour": "moyenne horaire",
+        "day": "totaux du jour seulement"
       }
     }
   },

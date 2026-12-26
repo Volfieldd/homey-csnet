@@ -22,6 +22,7 @@ import {
 import type {
   Confidence, IdentificationStatus, ModelProfile, RuleOrigin,
 } from './manufacturer/types.js';
+import type { ReferenceRestarts } from './monitoring/interventions.js';
 import {
   copTrend, flowTrend, median, pressureTrend, type DaySummary,
 } from './trends.js';
@@ -169,7 +170,10 @@ export const STARTS_WINDOW_MS = 60 * 60_000;
 export const STARTS_COUNTED_MS = 45 * 60_000;
 /** And only once the count has stayed two thirds of the limit or less for this long. */
 export const STARTS_CLEAR_MS = 15 * 60_000;
-/** Short runs, many starts, two hours in a row. */
+/**
+ * Short runs, many starts, two hours in a row. Defaults: the starts per hour, the median
+ * run and the days are settings of the device.
+ */
 export const SHORT_CYCLES = {
   startsPerHour: 4, hours: 2, countedMs: 50 * 60_000, medianRunMinutes: 10, runs: 6, days: 3, withinDays: 14,
 } as const;
@@ -239,6 +243,10 @@ export interface HealthSettings {
   /** L/min */
   flowMin: number;
   startsPerHour: number;
+  /** Short cycling over two hours: starts in each of them, median run (min), and days of it in 14 for a warning. */
+  shortRunStarts?: number;
+  shortRunMinutes?: number;
+  shortRunDays?: number;
   /** °C */
   dischargeMax: number;
   /** °C: above it, the backup heater should not be needed. */
@@ -256,6 +264,9 @@ export const DEFAULT_HEALTH_SETTINGS: HealthSettings = {
   pressureDrop: 0.2,
   flowMin: 5,
   startsPerHour: 6,
+  shortRunStarts: SHORT_CYCLES.startsPerHour,
+  shortRunMinutes: SHORT_CYCLES.medianRunMinutes,
+  shortRunDays: SHORT_CYCLES.days,
   dischargeMax: 100,
   backupOutdoorMin: 5,
   // the refrigerant signs are experimental: off unless asked for
@@ -307,12 +318,14 @@ export interface HealthSample {
   /** As in the settings; the sample's wins. */
   profile?: ModelProfile | null;
   identification?: IdentificationStatus | null;
+  /** Interventions declared, after which references are built anew. */
+  restarts?: ReferenceRestarts;
 }
 
 export type HealthLevel = 1 | 2 | 3 | 4;
 
 /** How an episode ended. */
-export type HealthResolution = 'recovered' | 'stabilised' | 'quiet';
+export type HealthResolution = 'recovered' | 'stabilised' | 'quiet' | 'manual';
 
 /** A problem or an observation, with the values its text shows. */
 export interface HealthIssue {
@@ -786,23 +799,35 @@ export function observableStartsPerHour(pollMs: number): number {
   return Math.floor(3_600_000 / (2 * pollMs));
 }
 
+const shortRunLimits = (settings: HealthSettings) => {
+  const starts = settings.shortRunStarts ?? SHORT_CYCLES.startsPerHour;
+  return {
+    starts,
+    minutes: settings.shortRunMinutes ?? SHORT_CYCLES.medianRunMinutes,
+    days: settings.shortRunDays ?? SHORT_CYCLES.days,
+    // complete runs needed in the two hours: 6 at 4 starts an hour
+    runs: Math.round((starts * SHORT_CYCLES.runs) / SHORT_CYCLES.startsPerHour),
+  };
+};
+
 /** Short runs and many starts two hours in a row; null: it cannot tell. */
-function shortRuns(state: HealthState, sample: HealthSample): Tier {
+function shortRuns(state: HealthState, sample: HealthSample, settings: HealthSettings): Tier {
+  const limits = shortRunLimits(settings);
   const poll = pollInterval(sample);
-  if (observableStartsPerHour(poll) < SHORT_CYCLES.startsPerHour) return UNKNOWN;
+  if (observableStartsPerHour(poll) < limits.starts) return UNKNOWN;
   const span = SHORT_CYCLES.hours * STARTS_WINDOW_MS;
   const recent = cycleStats(state.cycles, sample.time, STARTS_WINDOW_MS);
   const both = cycleStats(state.cycles, sample.time, span);
   if (recent.countedMs < SHORT_CYCLES.countedMs || both.countedMs - recent.countedMs < SHORT_CYCLES.countedMs) return UNKNOWN;
   const minutes = state.cycles.runs.filter((run) => run.end > sample.time - span).map((run) => run.minutes);
   const middle = median(minutes);
-  const hit = recent.starts >= SHORT_CYCLES.startsPerHour && both.starts - recent.starts >= SHORT_CYCLES.startsPerHour
-    && minutes.length >= SHORT_CYCLES.runs && middle !== null && middle <= SHORT_CYCLES.medianRunMinutes;
+  const hit = recent.starts >= limits.starts && both.starts - recent.starts >= limits.starts
+    && minutes.length >= limits.runs && middle !== null && middle <= limits.minutes;
   return {
     hit,
     ok: !hit,
     values: {
-      starts: recent.starts, limit: SHORT_CYCLES.startsPerHour, runs: minutes.length, ...(middle === null ? {} : { minutes: round(middle, 1) }),
+      starts: recent.starts, limit: limits.starts, runs: minutes.length, ...(middle === null ? {} : { minutes: round(middle, 1) }),
     },
     delay: 0,
     clear: STARTS_CLEAR_MS,
@@ -820,7 +845,7 @@ function shortCycling(state: HealthState, sample: HealthSample, settings: Health
   const limit = settings.startsPerHour;
   // with readings this far apart, the limit itself can never be seen to be passed
   const observable = observableStartsPerHour(pollInterval(sample)) > limit;
-  const byDays = days >= SHORT_CYCLES.days;
+  const byDays = days >= shortRunLimits(settings).days;
   const raised = state.active.short_cycling;
   const fromDays = raised?.variant === 'short_cycle_days';
   const calm = counted && (observable ? starts <= Math.floor((limit * 2) / 3) : fromDays);
@@ -836,7 +861,7 @@ function shortCycling(state: HealthState, sample: HealthSample, settings: Health
     variant = 'starts_limit';
   } else if (byDays) {
     hit = true;
-    values = { starts, limit: SHORT_CYCLES.startsPerHour, days };
+    values = { starts, limit: shortRunLimits(settings).starts, days };
     variant = 'short_cycle_days';
   }
   const reference = variant === 'short_cycle_days' ? 'app.short_cycling.repeated_starts' : RULE_REFERENCES.short_cycling;
@@ -849,7 +874,7 @@ function shortCycling(state: HealthState, sample: HealthSample, settings: Health
     issue: rule('short_cycling', 3, {
       ...tier, hit, ok, values, reference, ...(variant ? { variant } : {}),
     }),
-    watch: shortRuns(state, sample),
+    watch: shortRuns(state, sample, settings),
   };
 }
 
@@ -955,12 +980,20 @@ function backupHeater(sample: HealthSample, settings: HealthSettings): Verdict {
   };
 }
 
+/** The checks that compare with a reference of the past, and which one. */
+const REFERENCE_OF: Readonly<Partial<Record<HealthCheck, keyof ReferenceRestarts>>> = {
+  pressure_drop: 'pressure', pressure_trend: 'pressure', circulation: 'flow', flow_trend: 'flow', cop_trend: 'cop',
+};
+
 /** A trend's verdict, or nothing when the sample carries no history. */
 function trend(check: HealthCheck, sample: HealthSample, judge: (history: readonly DaySummary[], today: string) => Tier): Verdict {
   if (!sample.history || !sample.today) return { issue: UNKNOWN };
+  // only the days after the last intervention that changes what is compared
+  const since = sample.restarts?.[REFERENCE_OF[check]!]?.day;
+  const history = since === undefined ? sample.history : sample.history.filter((item) => item.day > since);
   return {
     issue: rule(check, 3, {
-      ...judge(sample.history, sample.today),
+      ...judge(history, sample.today),
       origin: 'STATISTICAL_DEVIATION',
       confidence: check === 'cop_trend' ? 'low' : 'medium',
     }),
@@ -1079,9 +1112,36 @@ export function checkHealth(previous: HealthState, sample: HealthSample, setting
   const today = sample.today ?? new Date(time).toISOString().slice(0, 10);
   const oldestDay = new Date(Date.parse(`${today}T00:00:00Z`) - (SHORT_CYCLES.withinDays - 1) * 86_400_000).toISOString().slice(0, 10);
   let cycleDays = state.cycleDays.filter((day) => day >= oldestDay);
-  if (fresh && shortRuns(state, sample).hit === true && !cycleDays.includes(today)) cycleDays = [...cycleDays, today];
+  if (fresh && shortRuns(state, sample, settings).hit === true && !cycleDays.includes(today)) cycleDays = [...cycleDays, today];
 
-  const evaluated = { ...state, active, episodes };
+  // an intervention on what a reference is about ends what was judged against it
+  for (const [check, group] of Object.entries(REFERENCE_OF) as [HealthCheck, keyof ReferenceRestarts][]) {
+    const at = sample.restarts?.[group]?.time;
+    if (at === undefined || at > time) continue;
+    // circulation compares with a fixed minimum: only its count of repetitions is a memory
+    const remembered = (item: HealthIssue | undefined) => item !== undefined && item.since < at
+      && (check !== 'circulation' || item.values.recurrence !== undefined);
+    const item = active[check];
+    const observation = observations[check];
+    if (remembered(item)) {
+      delete active[check];
+      delete timers[`ok:${check}`];
+      resolved.push({ ...item!, resolution: 'manual' });
+    }
+    if (check === 'pressure_drop' && remembered(observation)) {
+      delete observations[check];
+      delete timers[`watch-ok:${check}`];
+      observationsEnded.push({ ...observation!, resolution: 'manual' });
+    }
+    const list = (episodes[check] ?? []).filter((episode) => episode.start >= at || (check === 'circulation' && episode.end === null));
+    if (list.length) episodes[check] = list;
+    else delete episodes[check];
+    if (check === 'pressure_drop') referenceFrom = Math.max(referenceFrom ?? 0, at);
+  }
+
+  const evaluated = {
+    ...state, active, episodes, referenceFrom,
+  };
   const judges: Record<HealthCheck, () => Verdict> = {
     unit_silent: () => unitSilent(sample),
     pressure_low: () => pressureLow(sample, settings),
@@ -1400,6 +1460,9 @@ export function healthSettings(settings: Record<string, unknown>): HealthSetting
     pressureDrop: number('health_pressure_drop', DEFAULT_HEALTH_SETTINGS.pressureDrop, 0.05, 2),
     flowMin: number('health_flow_min', DEFAULT_HEALTH_SETTINGS.flowMin, 0, 100),
     startsPerHour: number('health_starts_per_hour', DEFAULT_HEALTH_SETTINGS.startsPerHour, 1, 60),
+    shortRunStarts: number('health_cycles_starts', SHORT_CYCLES.startsPerHour, 2, 20),
+    shortRunMinutes: number('health_cycles_minutes', SHORT_CYCLES.medianRunMinutes, 1, 60),
+    shortRunDays: number('health_cycles_days', SHORT_CYCLES.days, 1, SHORT_CYCLES.withinDays),
     dischargeMax: number('health_discharge_max', DEFAULT_HEALTH_SETTINGS.dischargeMax, 60, 130),
     backupOutdoorMin: number('health_backup_outdoor', DEFAULT_HEALTH_SETTINGS.backupOutdoorMin, -20, 20),
     enabled: {

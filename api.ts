@@ -54,6 +54,9 @@ export default {
   async postEventComment({ homey, body }: WidgetRequest) {
     return maintenance(homey).comment(body);
   },
+  async getChanges({ homey, query }: WidgetRequest) {
+    return maintenance(homey).changes(query);
+  },
   async getInterventions({ homey, query }: WidgetRequest) {
     return maintenance(homey).interventions(query);
   },
