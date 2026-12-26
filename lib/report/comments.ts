@@ -118,8 +118,12 @@ export const PRESSURE_DRIFT = 0.15;
 export interface PressureFacts {
   days: readonly DayStats[];
   coverage: number;
-  /** Pearson's r of pressure and return water temperature, or null. */
+  /** Pearson's r of pressure and return water temperature around each day's means, or null. */
   correlation: number | null;
+  /** Days whose statistics come from readings; the others only from 15 minute summaries. */
+  statisticsDays: number;
+  /** Minutes of whole quarters outside the range on those other days. */
+  summaryMinutes: number;
   /** Interventions the user declared: day and translated type. */
   interventions: readonly { day: string; label: string }[];
   /** Time outside the documented range; only with a confirmed model. */
@@ -171,15 +175,33 @@ export function pressureComments(format: Format, facts: PressureFacts): string[]
       }), confidence));
     }
   }
-  if (facts.correlation !== null && facts.correlation >= 0.5) {
+  // what one day shows says nothing of a loss over weeks: not said when the level moved
+  const medians = days.map((day) => day.pressure!.median);
+  if (facts.correlation !== null && facts.correlation >= 0.5 && Math.max(...medians) - Math.min(...medians) < PRESSURE_DRIFT) {
     sentences.push(format.tr('comment.pressure_temperature', { r: format.number(facts.correlation, 2) }));
   }
-  if (facts.range && facts.limits && facts.range.observedMinutes > 0) {
-    const out = facts.range.belowMinutes + facts.range.aboveMinutes;
+  if (facts.limits) {
     const range = `${format.plain(facts.limits.min, 'pressure') ?? '…'} – ${format.value(facts.limits.max, 'pressure') ?? '…'}`;
-    sentences.push(sure(format, out > 0
-      ? format.tr('comment.range_out', { duration: format.duration(out * MINUTE), range, share: format.percent(facts.range.outShare ?? 0) })
-      : format.tr('comment.range_in', { range }), confidence));
+    const judged = facts.range && facts.range.observedMinutes > 0 ? facts.range : null;
+    if (judged) {
+      const out = judged.belowMinutes + judged.aboveMinutes;
+      const known = Math.min(facts.statisticsDays, days.length);
+      const sureness = periodConfidence(facts.coverage * (known / days.length), known);
+      if (out > 0) {
+        sentences.push(sure(format, format.tr('comment.range_out', {
+          duration: format.duration(out * MINUTE), range, share: format.percent(judged.outShare ?? 0),
+        }), sureness));
+      } else if (facts.summaryMinutes === 0) {
+        sentences.push(sure(format, known < days.length
+          ? format.tr('comment.range_in_partial', { range, judged: known, days: days.length })
+          : format.tr('comment.range_in', { range }), sureness));
+      }
+    }
+    if (facts.summaryMinutes > 0) {
+      sentences.push(sure(format, format.tr('comment.range_out_summaries', {
+        duration: format.duration(facts.summaryMinutes * MINUTE), range,
+      }), 'medium'));
+    }
   }
   return sentences;
 }

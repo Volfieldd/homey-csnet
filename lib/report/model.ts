@@ -82,6 +82,10 @@ export interface ChartSeries {
   maxGap: number | null;
   /** 'line' by default. */
   style?: 'line' | 'points' | 'bars';
+  /** 'right': read on the second axis (ChartSpec.y2). Lines only. */
+  axis?: 'right';
+  /** A line that holds its value until the next point: settings, speed steps. */
+  step?: boolean;
   /** [x, minimum, maximum], drawn as a band behind the series; broken like the points. */
   envelope?: readonly (readonly [number, number | null, number | null])[];
 }
@@ -98,11 +102,17 @@ export interface ChartSpec {
   x: ChartAxis;
   /** Ends of the value axis; taken from the data when left out. */
   y?: { min?: number; max?: number };
+  /** A second value axis on the right, with its own unit. */
+  y2?: { unit: string; min?: number; max?: number };
+  /** Height of the plot in points; 150 when left out. */
+  height?: number;
+  /** How low the plot may go for a section to hold on its page. */
+  minHeight?: number;
   series: readonly ChartSeries[];
   bands?: readonly { from: number; to: number; label: string }[];
   thresholds?: readonly { value: number; label: string }[];
-  /** Interventions and other instants, in x units. */
-  markers?: readonly { at: number; label: string }[];
+  /** Interventions and other instants, in x units; `short` is used on a narrow chart. */
+  markers?: readonly { at: number; label: string; short?: string }[];
   /** Stretches without data, hatched; no line is drawn across them. */
   gaps?: readonly { from: number; to: number }[];
   meta: {
@@ -113,6 +123,8 @@ export interface ChartSpec {
     points: number;
     /** 0..1, or null when unknown. */
     coverage: number | null;
+    /** The quality of the data in a word ('High', 'Partial'…), translated. */
+    rating?: string;
     exclusions: readonly string[];
   };
   note?: string;
@@ -122,20 +134,34 @@ export type Block =
   /** Cards, three to a row. */
   | { kind: 'kpis'; cards: readonly KpiCard[] }
   | { kind: 'heading'; text: string }
-  | { kind: 'paragraph'; text: string; small?: boolean }
-  | { kind: 'items'; items: readonly Item[] }
+  | { kind: 'paragraph'; text: string; small?: boolean; compact?: boolean }
+  /** `compact`: a few lines a finding in the PDF, long texts cut; the HTML keeps them whole. */
+  | { kind: 'items'; items: readonly Item[]; compact?: boolean }
   | { kind: 'table'; columns: readonly TableColumn[]; rows: readonly (readonly (string | null)[])[] }
-  | { kind: 'chart'; chart: ChartSpec }
-  /** Lines with three empty boxes to tick by hand: conform, to fix, not checked. */
-  | { kind: 'checklist'; lines: readonly string[] }
-  /** Ruled space to write in. */
-  | { kind: 'notes'; title: string; lines: number }
+  /** Two `half` charts that follow each other stand side by side. */
+  | { kind: 'chart'; chart: ChartSpec; half?: boolean }
+  /**
+   * Lines with three empty boxes to tick by hand: conform, to fix, not checked. `compact`:
+   * one box a line, under `title`, with the ruled space of `notes` beside the list.
+   */
+  | {
+    kind: 'checklist'; lines: readonly string[]; compact?: boolean; title?: string;
+    notes?: { title: string; lines: number };
+  }
+  /** Ruled space to write in; two `half` blocks that follow each other stand side by side. */
+  | { kind: 'notes'; title: string; lines: number; half?: boolean }
   | { kind: 'signature'; fields: readonly string[] }
-  | { kind: 'keyValues'; entries: readonly KeyValue[] };
+  /** `columns` 2: short entries go two to a row. */
+  | { kind: 'keyValues'; entries: readonly KeyValue[]; columns?: 2 };
 
 export interface ReportSection {
+  /** '' for no heading. */
   title: string;
   newPage?: boolean;
+  /** Meant to hold on one page: its charts and writing lines give way first. */
+  onePage?: boolean;
+  /** Follows a `onePage` section: held on the same page when short, else it flows on. */
+  tail?: boolean;
   blocks: readonly Block[];
 }
 

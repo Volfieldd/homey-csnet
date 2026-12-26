@@ -67,7 +67,7 @@ export function zoneOf(timeZone: string): Zone {
 }
 
 export const METRICS = [
-  'pressure', 'flow', 'pumpSpeed', 'compressorHz', 'waterOut', 'waterIn', 'waterTarget', 'exchangerOut', 'deltaT',
+  'pressure', 'flow', 'pumpSpeed', 'compressorHz', 'compressorA', 'waterOut', 'waterIn', 'waterTarget', 'exchangerOut', 'deltaT',
   'outdoor', 'room', 'roomTarget', 'dhw', 'dhwTarget', 'dhwTop', 'dhwBottom', 'heatKw', 'electricKw',
   'discharge', 'evaporator', 'gas', 'liquid', 'dischargePressure', 'suctionPressure',
 ] as const;
@@ -102,6 +102,7 @@ const BUCKET_NAMES: Readonly<Record<Exclude<Metric, 'deltaT'>, QuarterMetric>> =
   flow: 'flow',
   pumpSpeed: 'pumpSpeed',
   compressorHz: 'compressorHz',
+  compressorA: 'compressorA',
   waterOut: 'waterOut',
   waterIn: 'waterIn',
   waterTarget: 'waterTarget',
@@ -129,9 +130,10 @@ export function sampleValue(sample: Sample, metric: Metric): number | null {
     return sample.exchangerOut === null || sample.waterIn === null || sample.pumpRunning === false
       ? null : sample.exchangerOut - sample.waterIn;
   }
-  // a flow read with the pump stopped is no circulation figure
-  if (metric === 'flow' && sample.pumpRunning === false) return null;
-  return metricValue(sample, BUCKET_NAMES[metric]);
+  // a flow or a speed read with the pump stopped is no circulation figure
+  if ((metric === 'flow' || metric === 'pumpSpeed') && sample.pumpRunning === false) return null;
+  const value = metricValue(sample, BUCKET_NAMES[metric]);
+  return metric === 'pumpSpeed' && value === 0 ? null : value;
 }
 
 /** [minimum, mean, maximum] of a metric in a bucket. */
@@ -143,7 +145,18 @@ export function bucketValue(bucket: QuarterBucket, metric: Metric): readonly [nu
     const delta = out[1] - back[1];
     return [delta, delta, delta];
   }
-  return bucket.metrics[BUCKET_NAMES[metric]] ?? null;
+  const spread = bucket.metrics[BUCKET_NAMES[metric]] ?? null;
+  // A quarter the pump paused in: its zeros are no flow of the running pump. A pause shows
+  // as a stopped pump speed, or as a compressor that did not run all quarter; with the
+  // compressor on throughout, a zero is a reading to keep.
+  if (metric === 'flow' && spread && spread[0] <= 0) {
+    const stopped = (bucket.metrics.pumpSpeed?.[0] ?? 1) <= 0;
+    if (spread[2] > 0 && (stopped || bucket.compressorOn !== 1)) return [spread[2], spread[2], spread[2]];
+    if (spread[2] <= 0 && stopped) return null;
+  }
+  // the speed the pump ran at in that quarter: its pauses would pull a mean down
+  if (metric === 'pumpSpeed' && spread) return spread[2] > 0 ? [spread[2], spread[2], spread[2]] : null;
+  return spread;
 }
 
 /** 0: the readings themselves; else the width of a bin. */
@@ -189,8 +202,8 @@ export class SeriesCollector {
   private readonly from: number;
   private readonly zone: Zone;
   readonly binMs: number;
-  /** Longest gap between two minute readings of a line. */
-  private readonly minuteGap: number;
+  /** Longest gap between two readings of a line. */
+  private minuteGap = MINUTE_GAP;
   /** The local day of the last value binned by day: a year has millions of them. */
   private day = {
     from: 0, to: 0, key: 0, x: 0,
@@ -200,7 +213,12 @@ export class SeriesCollector {
     this.from = from;
     this.binMs = binMs;
     this.zone = zone;
-    this.minuteGap = Math.max(MINUTE_GAP, pollIntervalMs * 1.5 + 5_000);
+    this.expect(pollIntervalMs);
+  }
+
+  /** The interval the readings added from now on were recorded with. */
+  expect(intervalMs: number): void {
+    this.minuteGap = Math.max(MINUTE_GAP, intervalMs * 1.5 + 5_000);
   }
 
   add(metric: Metric, time: number, value: number, low: number, high: number, fromBucket: boolean): void {
@@ -315,6 +333,24 @@ export function lineSeries(
   if (options.style) series.style = options.style;
   if (options.envelope && points.some((point) => point.low !== point.high)) series.envelope = band;
   return series;
+}
+
+/** One point a local day: the median of the day's points, between its lowest and highest. */
+export function dailyPoints(points: readonly Point[], zone: Zone): Point[] {
+  const days = new Map<string, Point[]>();
+  for (const point of points) {
+    const day = zone.dayOf(point.x);
+    const list = days.get(day);
+    if (list) list.push(point);
+    else days.set(day, [point]);
+  }
+  return [...days].map(([day, list]) => ({
+    x: zone.startOf(day) + DAY / 2,
+    value: middle(list.map((point) => point.value)),
+    low: list.reduce((low, point) => Math.min(low, point.low), Infinity),
+    high: list.reduce((high, point) => Math.max(high, point.high), -Infinity),
+    gap: 1.5 * DAY,
+  }));
 }
 
 /** The stretches of [from, to] long enough without any point of any list to be shown. */

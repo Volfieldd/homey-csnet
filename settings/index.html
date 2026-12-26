@@ -196,6 +196,7 @@
           <label class="homey-form-label" for="m-technician" data-i18n="settings.maintenance.report.technician_note"></label>
           <textarea class="homey-form-input" id="m-technician" rows="3" maxlength="2000"></textarea>
         </div>
+        <div id="m-compare-box" hidden>
         <div class="homey-form-group">
           <label class="homey-form-label" for="m-comparison" data-i18n="settings.maintenance.comparison.title"></label>
           <select class="homey-form-select" id="m-comparison">
@@ -203,6 +204,7 @@
             <option value="periods" data-i18n="settings.maintenance.comparison.periods"></option>
             <option value="intervention" data-i18n="settings.maintenance.comparison.intervention"></option>
             <option value="pump_speed" data-i18n="settings.maintenance.comparison.pump_speed"></option>
+            <option value="changes" data-i18n="settings.maintenance.comparison.changes"></option>
           </select>
         </div>
         <fieldset id="m-compare-periods" hidden>
@@ -239,15 +241,34 @@
         <fieldset id="m-compare-speeds" hidden>
           <legend data-i18n="settings.maintenance.comparison.pump_speed"></legend>
           <p class="homey-form-hint" data-i18n="settings.maintenance.comparison.speed_hint"></p>
+          <p id="m-observed-speeds" class="homey-form-hint"></p>
+          <datalist id="m-speeds"></datalist>
           <div class="homey-form-group">
             <label class="homey-form-label" for="m-first" data-i18n="settings.maintenance.comparison.first"></label>
-            <input class="homey-form-input" type="number" id="m-first" min="1" max="100" step="1" inputmode="numeric">
+            <input class="homey-form-input" type="number" id="m-first" min="1" max="100" step="1" inputmode="numeric" list="m-speeds">
           </div>
           <div class="homey-form-group">
             <label class="homey-form-label" for="m-second" data-i18n="settings.maintenance.comparison.second"></label>
-            <input class="homey-form-input" type="number" id="m-second" min="1" max="100" step="1" inputmode="numeric">
+            <input class="homey-form-input" type="number" id="m-second" min="1" max="100" step="1" inputmode="numeric" list="m-speeds">
           </div>
         </fieldset>
+        <fieldset id="m-compare-changes" hidden>
+          <legend data-i18n="settings.maintenance.comparison.changes"></legend>
+          <p id="m-no-changes" class="m-message" data-i18n="settings.maintenance.comparison.no_changes" hidden></p>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-change-first" data-i18n="settings.maintenance.comparison.first_change"></label>
+            <select class="homey-form-select" id="m-change-first"></select>
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-change-second" data-i18n="settings.maintenance.comparison.second_change"></label>
+            <select class="homey-form-select" id="m-change-second"></select>
+          </div>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="m-changes-window" data-i18n="settings.maintenance.comparison.window"></label>
+            <input class="homey-form-input" type="number" id="m-changes-window" min="1" max="200" step="1" value="14" inputmode="numeric">
+          </div>
+        </fieldset>
+        </div>
 
         <button type="button" id="m-generate" class="homey-button-primary-full" data-i18n="settings.maintenance.report.generate" disabled></button>
         <div id="m-progress-box" hidden>
@@ -316,9 +337,18 @@
           <label class="homey-form-label" for="m-i-comment" data-i18n="settings.maintenance.interventions.comment"></label>
           <textarea class="homey-form-input" id="m-i-comment" rows="3" maxlength="500"></textarea>
         </div>
+        <fieldset>
+          <legend data-i18n="settings.maintenance.interventions.events"></legend>
+          <p id="m-i-no-events" class="homey-form-hint" data-i18n="settings.maintenance.interventions.no_events" hidden></p>
+          <div id="m-i-events"></div>
+        </fieldset>
         <button type="button" id="m-i-add" class="homey-button-primary-full" data-i18n="settings.maintenance.interventions.add"></button>
+        <button type="button" id="m-i-cancel" class="homey-button-secondary-full" data-i18n="settings.maintenance.interventions.cancel_edit" hidden></button>
         <p id="m-interventions-status" class="m-message" role="status"></p>
         <ul id="m-interventions" class="m-list"></ul>
+        <h3 data-i18n="settings.maintenance.changes.title"></h3>
+        <p id="m-changes-status" class="m-message" role="status"></p>
+        <ul id="m-changes"></ul>
       </details>
 
       <details>
@@ -337,6 +367,7 @@
           <label class="homey-form-label" for="m-history-days" data-i18n="settings.maintenance.data.history_days"></label>
           <input class="homey-form-input" type="number" id="m-history-days" min="7" max="400" step="1" inputmode="numeric">
         </div>
+        <p id="m-capped" class="m-message" data-i18n="settings.maintenance.data.capped" hidden></p>
         <p class="homey-form-hint" data-i18n="settings.maintenance.data.retention_hint"></p>
         <button type="button" id="m-retention-save" class="homey-button-secondary-full" data-i18n="settings.maintenance.data.save"></button>
         <button type="button" id="m-delete-data" class="homey-button-danger-full" data-i18n="settings.maintenance.data.delete"></button>

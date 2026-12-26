@@ -225,6 +225,49 @@ describe('charts', () => {
     assert.equal(new Set(paths.map((path) => JSON.stringify(path.dash))).size, 4);
   });
 
+  it('reads a second axis with its own unit, and draws steps as steps', () => {
+    const chart = spec({
+      unit: 'L/min',
+      y2: { unit: '%', min: 0, max: 100 },
+      series: [
+        { label: 'Flow', points: [[0, 20], [50_000, 22], [100_000, 21]], maxGap: null },
+        {
+          label: 'Speed', axis: 'right', step: true, points: [[0, 50], [50_000, 100], [100_000, 100]], maxGap: null,
+        },
+      ],
+    });
+    const parts = layoutChart(chart, 500, context);
+    const written = texts(parts[0]!.shapes);
+    assert.ok(written.some((shape) => shape.text === '%' && shape.anchor === 'end'));
+    const top = written.find((shape) => shape.text === '100')!;
+    assert.ok(top.x > 450, 'the ticks of the second axis stand on the right');
+    const [flow, speed] = flatten(parts[0]!.shapes)
+      .flatMap((shape) => (shape.type === 'path' && shape.points.length > 2 && !shape.close ? [shape] : []));
+    assert.equal(flow!.points.length, 3);
+    assert.equal(speed!.points.length, 5);
+    speed!.points.slice(1).forEach((point, i) => assert.ok(point[0] === speed!.points[i]![0] || point[1] === speed!.points[i]![1]));
+    // 100 % is at the top of the second scale, whatever the flow is
+    assert.ok(Math.abs(speed!.points[4]![1] - (top.y - 2.8)) < 0.01);
+    assert.notDeepEqual(flow!.dash, speed!.dash);
+    const all = parts.flatMap((part) => words(part.shapes));
+    assert.ok(all.includes('Flow') && all.includes('Speed'));
+  });
+
+  it('shows in the legend the style of what is plotted, each entry once', () => {
+    const chart = spec({
+      series: [{ label: 'Series', points: [[0, 1], [10_000, 2]], maxGap: null }],
+      thresholds: [{ value: 0.5, label: 'Lowest' }, { value: 2.5, label: 'Highest' }],
+      markers: [{ at: 2_000, label: 'Cleaned' }, { at: 8_000, label: 'Cleaned' }],
+    });
+    const parts = layoutChart(chart, 500, context);
+    const shapes = parts.flatMap((part) => flatten(part.shapes));
+    const thresholds = shapes.flatMap((shape) => (shape.type === 'path' && shape.stroke === THEME.orange ? [shape] : []));
+    assert.equal(thresholds.length, 3, 'two in the plot, one in the legend');
+    assert.equal(new Set(thresholds.map((shape) => JSON.stringify([shape.stroke, shape.width, shape.dash]))).size, 1);
+    const all = parts.flatMap((part) => words(part.shapes));
+    for (const word of [/^Series$/, /^Lowest +· +Highest$/, /^Cleaned$/]) assert.equal(all.filter((item) => word.test(item)).length, 1, String(word));
+  });
+
   it('puts time ticks on local midnights across a change of time', () => {
     const ticks = timeTicks(Date.UTC(2030, 2, 29), Date.UTC(2030, 3, 3), 6, 'Europe/Paris');
     assert.deepEqual(ticks.map((tick) => tick.label), ['30/03', '31/03', '01/04', '02/04', '03/04']);

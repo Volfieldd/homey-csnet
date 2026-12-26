@@ -61,6 +61,7 @@ const events: EventView[] = [
     lastSeen: Date.now() - 3_600_000,
     occurrences: 4,
     comment: null,
+    details: [{ key: 'Test field: confidence', value: 'medium' }, { key: 'Test field: checks', value: 'Look at the pressure gauge.' }],
   },
   {
     id: 'e2',
@@ -123,6 +124,8 @@ function availability(requested: Period): Availability {
     resolution: 'mixed',
     journalEnabled: settings.journal === true,
     notes: ['Test note: two days have no reading.'],
+    quality: [{ metric: 'Test metric: pressure', rating: 'High' }, { metric: 'Test metric: flow', rating: 'Partial' }],
+    speeds: [60, 70],
   };
 }
 
@@ -173,15 +176,17 @@ function api(method: string, url: URL, body: Record<string, unknown>): unknown {
       if (event) event.comment = String(body.comment);
       return true;
     }
+    case 'GET /changes':
+      return query('unit') === '1' ? [{ time: Date.now() - 20 * DAY_MS, kind: 'pump_speed', text: 'Test data: pump speed 60 to 80' }] : [];
     case 'GET /interventions': return interventions.filter((item) => String(item.unit) === query('unit'));
     case 'POST /interventions': {
       next += 1;
       const added = {
         ...(body as unknown as Intervention),
-        id: `i${next + 1}`,
+        id: typeof body.id === 'string' ? body.id : `i${next + 1}`,
         time: typeof body.time === 'number' ? body.time : Date.parse(`${String(body.date)}T12:00:00Z`),
       };
-      interventions = [...interventions, added];
+      interventions = [...interventions.filter((item) => item.id !== added.id), added];
       return added;
     }
     case 'DELETE /interventions':

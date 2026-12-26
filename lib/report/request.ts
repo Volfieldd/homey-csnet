@@ -26,8 +26,9 @@
 import type { Sample, QuarterBucket } from '../history/types.js';
 import type { ModelProfile, UnitProfile } from '../manufacturer/types.js';
 import type { MonitoringEvent } from '../monitoring/events.js';
-import type { Intervention } from '../monitoring/interventions.js';
+import type { Intervention, ObservedChange } from '../monitoring/interventions.js';
 import type { Units } from '../units.js';
+import type { KeyValue } from './model.js';
 
 export type ReportKind = 'summary' | 'detailed';
 
@@ -78,6 +79,10 @@ export interface Availability {
   journalEnabled: boolean;
   /** Translated limitations. */
   notes: string[];
+  /** Each measure seen, with its quality in a word, both translated. */
+  quality: { metric: string; rating: string }[];
+  /** Pump speeds held for a while outside hot water, to compare. */
+  speeds: number[];
 }
 
 export interface JobStatus {
@@ -107,6 +112,10 @@ export interface EventView {
   lastSeen: number;
   occurrences: number;
   comment: string | null;
+  /** Everything else recorded, translated, a line each. */
+  details?: KeyValue[];
+  /** Ids of the interventions linked. */
+  interventions?: string[];
 }
 
 export interface MaintenanceUnit {
@@ -123,7 +132,7 @@ export interface MaintenanceState {
   journalEnabled: boolean;
   retention: { journalDays: number; historyDays: number };
   /** Bytes used on Homey now, and the estimate at these settings. */
-  storage: { used: number; estimated: number };
+  storage: { used: number; estimated: number; capped?: boolean };
   /** Today, in Homey's time zone. */
   today: string;
 }
@@ -142,6 +151,8 @@ export interface ReportSources {
   journalEnabled: boolean;
   pollIntervalMs: number;
   unitProfile: UnitProfile;
+  /** The short cycle limits the user set; the defaults without. */
+  shortCycling?: { startsPerHour: number; medianRunMinutes: number };
   /** Days with minute readings, newest first. */
   journalDays(): Promise<string[]>;
   /** The minute readings of this unit for one day, oldest first; [] without any. */
@@ -154,6 +165,8 @@ export interface ReportSources {
   digestDays(): Promise<string[]>;
   events(): MonitoringEvent[];
   interventions(): Intervention[];
+  /** The settings changes the app noted as they happened, kept longer than the journal. */
+  observedChanges?(): ObservedChange[];
 }
 
 /** The report jobs of the app: one build at a time, results kept in memory a few minutes. */

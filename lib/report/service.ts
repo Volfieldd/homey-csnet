@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { isDay } from '../history/retention.js';
+import { coverageRating } from '../monitoring/quality.js';
 import { buildReport } from './build.js';
 import { daysBetween, METRICS, zoneOf } from './chartData.js';
 import { CancelledError, collect, survey } from './collect.js';
@@ -233,6 +234,11 @@ export function createReportService(sourcesFor: (unit: number) => ReportSources)
         resolution,
         journalEnabled: sources.journalEnabled,
         notes,
+        quality: METRICS.filter((metric) => seen.metrics.has(metric) && seen.spanMs > 0).map((metric) => ({
+          metric: t(`report.doc.series.${metric}`),
+          rating: t(`monitoring.coverage.${coverageRating(seen.metricMs[metric] ?? 0, seen.spanMs)}`),
+        })),
+        speeds: seen.speeds,
       };
     },
 

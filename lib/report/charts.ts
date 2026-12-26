@@ -4,7 +4,7 @@
  * never a zero, and series differ by dash, marker or pattern, not by colour alone.
  */
 import { splitSegments, thinSegment } from './decimate.js';
-import { fitText, textWidth, wrapText } from './fonts.js';
+import { textWidth, wrapText } from './fonts.js';
 import { THEME } from './model.js';
 import type {
   ChartSeries, ChartSpec, ReportFormat, ReportLabels,
@@ -28,6 +28,8 @@ export interface Tick {
 }
 
 const PLOT_HEIGHT = 150;
+/** Narrower than this, a chart names its instants by their dates only. */
+const NARROW = 300;
 const MISSING = '#8A9AA8';
 const GRID = '#DCE4EA';
 const BAND_FILL = '#E6EEF4';
@@ -46,9 +48,12 @@ const LINES: readonly { colour: string; width: number; dash: number[]; marker: M
     colour: THEME.grey, width: 1.7, dash: [1.5, 2], marker: 'triangle',
   },
   {
-    colour: THEME.orange, width: 1.3, dash: [8, 2, 1.5, 2], marker: 'diamond',
+    colour: THEME.navy, width: 1.3, dash: [8, 2, 1.5, 2], marker: 'diamond',
   },
 ];
+
+/** Drawn in the plot and in the legend from this one style: orange is for thresholds only. */
+const THRESHOLD = { colour: THEME.orange, width: 1.4, dash: [7, 3] };
 
 type Pattern = 'solid' | 'diagonal' | 'horizontal' | 'cross' | 'none';
 
@@ -97,20 +102,25 @@ function hatch(x: number, y: number, w: number, h: number, pattern: 'diagonal' |
   };
 }
 
-function markerShape(marker: Marker, cx: number, cy: number, colour: string): Shape {
-  const r = 2.4;
+function markerShape(marker: Marker, cx: number, cy: number, colour: string, scale = 1): Shape {
+  const r = 2.4 * scale;
   if (marker === 'circle') {
     return {
-      type: 'circle', cx, cy, r, fill: THEME.white, stroke: colour, width: 0.9,
+      type: 'circle', cx, cy, r, fill: THEME.white, stroke: colour, width: 0.9 * scale,
     };
   }
-  const points: Record<Exclude<Marker, 'circle'>, Point[]> = {
-    square: [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx + 2, cy + 2], [cx - 2, cy + 2]],
-    triangle: [[cx, cy - 3], [cx + 2.8, cy + 2], [cx - 2.8, cy + 2]],
-    diamond: [[cx, cy - 3.2], [cx + 3.2, cy], [cx, cy + 3.2], [cx - 3.2, cy]],
+  const corners: Record<Exclude<Marker, 'circle'>, Point[]> = {
+    square: [[-2, -2], [2, -2], [2, 2], [-2, 2]],
+    triangle: [[0, -3], [2.8, 2], [-2.8, 2]],
+    diamond: [[0, -3.2], [3.2, 0], [0, 3.2], [-3.2, 0]],
   };
   return {
-    type: 'path', points: points[marker], close: true, fill: marker === 'square' ? colour : THEME.white, stroke: colour, width: 0.9,
+    type: 'path',
+    points: corners[marker].map(([x, y]): Point => [cx + x * scale, cy + y * scale]),
+    close: true,
+    fill: marker === 'square' ? colour : THEME.white,
+    stroke: colour,
+    width: 0.9 * scale,
   };
 }
 
@@ -219,7 +229,7 @@ function legendParts(entries: readonly LegendEntry[], width: number): ChartPart[
   let x = 0;
   let lines = 1;
   const flush = () => {
-    if (shapes.length > 0) parts.push({ height: lines * 10 + 3, shapes });
+    if (shapes.length > 0) parts.push({ height: lines * 9.5 + 2.5, shapes });
     shapes = [];
     x = 0;
     lines = 1;
@@ -231,7 +241,7 @@ function legendParts(entries: readonly LegendEntry[], width: number): ChartPart[
     shapes.push(...entry.swatch(x, 1));
     for (const [i, line] of text.entries()) {
       shapes.push({
-        type: 'text', x: x + 24, y: 8 + i * 10, text: line, size: 8, colour: THEME.navy,
+        type: 'text', x: x + 24, y: 8 + i * 9.5, text: line, size: 8, colour: THEME.navy,
       });
     }
     lines = text.length;
@@ -273,34 +283,51 @@ function seriesValues(series: ChartSeries): number[] {
   ].filter(finite);
 }
 
+/** Each value held until the next point. */
+const asSteps = (points: readonly Point[]): Point[] => points.flatMap(([x, y], i): Point[] => (
+  i === 0 ? [[x, y]] : [[x, points[i - 1]![1]], [x, y]]));
+
 /** The chart in slices: the plot first, then the legend, the facts on the data and the note. */
 export function layoutChart(spec: ChartSpec, width: number, context: ChartContext): ChartPart[] {
   const { labels, format } = context;
   const { x: axis } = spec;
+  const plotHeight = spec.height ?? PLOT_HEIGHT;
+  const narrow = width < NARROW;
   const shapes: Shape[] = [];
-  const legend: LegendEntry[] = [];
+  // one entry a label
+  const legend = new Map<string, LegendEntry>();
+  const addLegend = (entry: LegendEntry) => legend.set(entry.label, entry);
   let top = 0;
-  for (const line of wrapText(spec.title, width, 10.5, true)) {
+  for (const line of wrapText(spec.title, width, 10, true)) {
     shapes.push({
-      type: 'text', x: 0, y: top + 10.5, text: line, size: 10.5, bold: true, colour: THEME.navy,
+      type: 'text', x: 0, y: top + 10, text: line, size: 10, bold: true, colour: THEME.navy,
     });
-    top += 13;
+    top += 12;
   }
+  // One row above the plot for the units of both axes and the flags of the instants.
+  const unitLine = top + 9;
   if (spec.unit) {
     shapes.push({
-      type: 'text', x: 0, y: top + 9, text: spec.unit, size: 8, colour: THEME.grey,
+      type: 'text', x: 0, y: unitLine, text: spec.unit, size: 7.5, colour: THEME.grey,
     });
-    top += 11;
+  }
+  if (spec.y2) {
+    shapes.push({
+      type: 'text', x: width, y: unitLine, text: spec.y2.unit, size: 7.5, colour: THEME.grey, anchor: 'end',
+    });
   }
   const markers = [...(spec.markers ?? [])].sort((a, b) => a.at - b.at);
-  top += markers.length > 0 ? 13 : 4;
+  top += 13;
 
   const thresholds = spec.thresholds ?? [];
   const bands = spec.bands ?? [];
+  const onRight = (series: ChartSeries) => spec.y2 !== undefined && series.axis === 'right';
+  const leftSeries = spec.series.filter((series) => !onRight(series));
+  const rightSeries = spec.series.filter(onRight);
   const hasData = spec.series.some((series) => seriesValues(series).length > 0);
   const hasBars = spec.series.some((series) => series.style === 'bars');
   const values = [
-    ...spec.series.flatMap(seriesValues),
+    ...leftSeries.flatMap(seriesValues),
     ...thresholds.map((threshold) => threshold.value),
     ...bands.flatMap((band) => [band.from, band.to]),
     ...(hasBars ? [0] : []),
@@ -312,11 +339,16 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
   if (thresholds.some((threshold) => threshold.value === highest)) highest += room;
   const yScale = linearScale(lowest, highest, spec.y ?? {}, format.decimal);
   const yTicks = hasData ? yScale.ticks : [];
+  const rightScale = spec.y2 ? linearScale(...extent(rightSeries.flatMap(seriesValues)), spec.y2, format.decimal, 4) : null;
+  const rightTicks = hasData && rightScale ? rightScale.ticks : [];
   const left = Math.max(24, ...yTicks.map((tick) => textWidth(tick.label, 8) + 6));
-  const right = width - 8;
+  const right = width - (rightScale ? Math.max(24, ...rightTicks.map((tick) => textWidth(tick.label, 8) + 6)) : 8);
   const plotW = right - left;
-  const bottom = top + PLOT_HEIGHT;
-  const py = (value: number) => bottom - ((value - yScale.min) / (yScale.max - yScale.min)) * PLOT_HEIGHT;
+  const bottom = top + plotHeight;
+  const scaled = (scale: Scale) => (value: number) => bottom - ((value - scale.min) / (scale.max - scale.min)) * plotHeight;
+  const py = scaled(yScale);
+  const pyRight = rightScale ? scaled(rightScale) : py;
+  const yOf = (series: ChartSeries) => (onRight(series) ? pyRight : py);
 
   /* The horizontal axis. */
   let px: (value: number) => number;
@@ -338,7 +370,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
       xTicks = timeTicks(from, to, Math.floor(plotW / 48), format.timeZone);
     } else {
       const xs = spec.series.flatMap((series) => series.points.map((point) => point[0])).filter(Number.isFinite);
-      const scale = linearScale(...extent(xs), { min: axis.from, max: axis.to }, format.decimal, 8);
+      const scale = linearScale(...extent(xs), { min: axis.from, max: axis.to }, format.decimal, narrow ? 5 : 8);
       from = scale.min;
       to = scale.max;
       xTicks = scale.ticks;
@@ -358,14 +390,15 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     shapes.push({
       type: 'rect', x: left, y: y1, w: plotW, h: y2 - y1, fill: BAND_FILL,
     });
-    for (const at of [y1, y2]) shapes.push(segmentLine(left, at, right, at, THEME.grey, 0.6, [4, 2]));
+    // solid edges: a dashed line in the plot is a threshold
+    for (const at of [y1, y2]) shapes.push(segmentLine(left, at, right, at, THEME.rule, 0.6));
   }
   for (const gap of gaps) {
     const x1 = inX(gap.from);
     const w = Math.max(0.8, inX(gap.to) - x1);
-    shapes.push(hatch(x1, top, w, PLOT_HEIGHT, 'diagonal', MISSING, 5));
+    shapes.push(hatch(x1, top, w, plotHeight, 'diagonal', MISSING, 5));
     shapes.push({
-      type: 'rect', x: x1, y: top, w, h: PLOT_HEIGHT, stroke: MISSING, width: 0.6, dash: [1.5, 1.5],
+      type: 'rect', x: x1, y: top, w, h: plotHeight, stroke: MISSING, width: 0.6, dash: [1.5, 1.5],
     });
   }
   for (const tick of yTicks) {
@@ -374,10 +407,16 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
       type: 'text', x: left - 4, y: py(tick.at) + 2.8, text: tick.label, size: 8, colour: THEME.grey, anchor: 'end',
     });
   }
+  for (const tick of rightTicks) {
+    shapes.push(segmentLine(right, pyRight(tick.at), right + 3, pyRight(tick.at), THEME.grey, 0.7));
+    shapes.push({
+      type: 'text', x: right + 5, y: pyRight(tick.at) + 2.8, text: tick.label, size: 8, colour: THEME.grey,
+    });
+  }
 
   /* The data. */
   const plot: Shape[] = [];
-  const lineSeries = spec.series.filter((series) => (series.style ?? 'line') === 'line');
+  const drawnLines = spec.series.filter((series) => (series.style ?? 'line') === 'line' && series.points.some((point) => finite(point[1])));
   const barSeries = spec.series.filter((series) => series.style === 'bars');
   const thresholdValues = thresholds.map((threshold) => threshold.value);
   const markTimes = markers.map((marker) => marker.at);
@@ -387,24 +426,26 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
   let enveloped = 0;
   spec.series.forEach((series) => {
     if (!series.envelope) return;
+    const at = yOf(series);
     const fill = enveloped === 0 ? ENVELOPE_FILL : undefined;
     enveloped += 1;
     const holes = spec.gaps ?? [];
     const low = splitSegments(series.envelope.map((p) => [p[0], p[2] === null ? null : p[1]] as const), series.maxGap, holes);
     const high = splitSegments(series.envelope.map((p) => [p[0], p[1] === null ? null : p[2]] as const), series.maxGap, holes);
     low.forEach((segment, i) => {
-      const upper = thinSegment(high[i]!, domain[0], bucket);
-      const lower = thinSegment(segment, domain[0], bucket);
+      let upper = thinSegment(high[i]!, domain[0], bucket).map(([x, y]): Point => [px(x), at(y)]);
+      let lower = thinSegment(segment, domain[0], bucket).map(([x, y]): Point => [px(x), at(y)]);
       if (segment.length === 1) {
-        plot.push(segmentLine(px(segment[0]![0]), py(segment[0]![1]), px(segment[0]![0]), py(high[i]![0]![1]), THEME.grey, 1.5));
+        plot.push(segmentLine(px(segment[0]![0]), at(segment[0]![1]), px(segment[0]![0]), at(high[i]![0]![1]), THEME.grey, 1.5));
         return;
+      }
+      if (series.step) {
+        upper = asSteps(upper);
+        lower = asSteps(lower);
       }
       plot.push({
         type: 'path',
-        points: [
-          ...upper.map(([x, y]): Point => [px(x), py(y)]),
-          ...lower.reverse().map(([x, y]): Point => [px(x), py(y)]),
-        ],
+        points: [...upper, ...lower.reverse()],
         close: true,
         fill,
         stroke: THEME.grey,
@@ -414,10 +455,10 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     });
   });
 
-  thresholds.forEach((threshold) => {
-    if (threshold.value < yScale.min || threshold.value > yScale.max) return;
-    plot.push(segmentLine(left, py(threshold.value), right, py(threshold.value), THEME.orange, 1.1, [7, 3]));
-  });
+  const drawnThresholds = thresholds.filter((threshold) => threshold.value >= yScale.min && threshold.value <= yScale.max);
+  for (const threshold of drawnThresholds) {
+    plot.push(segmentLine(left, py(threshold.value), right, py(threshold.value), THRESHOLD.colour, THRESHOLD.width, THRESHOLD.dash));
+  }
 
   barSeries.forEach((series, index) => {
     const style = BARS[index % BARS.length]!;
@@ -441,7 +482,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
       const h = Math.abs(base - end);
       plot.push(...barShapes(style, bx, h < 0.8 ? base - 0.8 : Math.min(base, end), Math.max(0.5, w - 1), Math.max(0.8, h)));
     }
-    legend.push({ label: series.label, swatch: (x, y) => barShapes(style, x, y, 14, 8) });
+    addLegend({ label: series.label, swatch: (x, y) => barShapes(style, x, y, 14, 8) });
   });
 
   let lineIndex = 0;
@@ -449,7 +490,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
   for (const series of spec.series) {
     if (series.style === 'bars') continue;
     if (series.style === 'points') {
-      const style = LINES[(lineSeries.length + pointIndex) % LINES.length]!;
+      const style = LINES[(drawnLines.length + pointIndex) % LINES.length]!;
       pointIndex += 1;
       const seen = new Set<string>();
       for (const [x, y] of series.points) {
@@ -458,20 +499,22 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
         const cell = `${Math.round(px(x) / 1.5)}:${Math.round(py(y) / 1.5)}`;
         if (seen.has(cell)) continue;
         seen.add(cell);
-        plot.push(markerShape(style.marker, px(x), py(y), style.colour));
+        plot.push(markerShape(style.marker, px(x), py(y), style.colour, narrow ? 0.65 : 1));
       }
-      legend.push({ label: series.label, swatch: (x, y) => [markerShape(style.marker, x + 10, y + 4, style.colour)] });
+      addLegend({ label: series.label, swatch: (x, y) => [markerShape(style.marker, x + 10, y + 4, style.colour)] });
       continue;
     }
+    if (!drawnLines.includes(series)) continue;
+    const at = yOf(series);
     const style = LINES[lineIndex % LINES.length]!;
     // Lines that share a plot also carry marks, shifted so that they do not sit on each other.
-    const marked = lineSeries.length > 1;
+    const marked = drawnLines.length > 1;
     let nextMark = left + 12 + lineIndex * 19;
     lineIndex += 1;
     const segments = splitSegments(series.points, series.maxGap, spec.gaps ?? []);
     for (const segment of segments) {
-      const kept = thinSegment(segment, domain[0], bucket, { thresholds: thresholdValues, marks: markTimes });
-      const points = kept.map(([x, y]): Point => [px(x), py(y)]);
+      const kept = thinSegment(segment, domain[0], bucket, { thresholds: onRight(series) ? [] : thresholdValues, marks: markTimes });
+      const points = kept.map(([x, y]): Point => [px(x), at(y)]);
       if (points.length === 1) {
         plot.push({
           type: 'circle', cx: points[0]![0], cy: points[0]![1], r: 1.4, fill: style.colour,
@@ -479,7 +522,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
         continue;
       }
       plot.push({
-        type: 'path', points, stroke: style.colour, width: style.width, dash: style.dash,
+        type: 'path', points: series.step ? asSteps(points) : points, stroke: style.colour, width: style.width, dash: style.dash,
       });
       if (!marked) continue;
       for (const [x, y] of points) {
@@ -488,7 +531,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
         nextMark = x + 60;
       }
     }
-    legend.push({
+    addLegend({
       label: series.label,
       swatch: (x, y) => [
         segmentLine(x, y + 4, x + 20, y + 4, style.colour, style.width, style.dash),
@@ -497,46 +540,30 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     });
   }
   shapes.push({
-    type: 'clip', x: left - 3, y: top - 3, w: plotW + 6, h: PLOT_HEIGHT + 6, shapes: plot,
+    type: 'clip', x: left - 3, y: top - 3, w: plotW + 6, h: plotHeight + 6, shapes: plot,
   });
 
-  /* Labels of thresholds and bands, kept apart from each other. */
-  const placed: number[] = [];
-  const taken = (at: number) => placed.some((other) => Math.abs(other - at) < 9.5);
-  const inPlot = (label: string, value: number, anchor: 'start' | 'end') => {
-    let baseline = Math.max(top + 8, py(value) - 2.5);
-    for (let tries = 0; tries < 12 && taken(baseline); tries += 1) baseline += 9.5;
-    if (baseline > bottom - 2) return;
-    placed.push(baseline);
-    const text = fitText(label, plotW * 0.7, 7.5);
-    const w = textWidth(text, 7.5);
-    const x = anchor === 'end' ? right - 3 : left + 3;
-    shapes.push({
-      type: 'rect', x: (anchor === 'end' ? x - w : x) - 1.5, y: baseline - 6.5, w: w + 3, h: 8.5, fill: THEME.white,
+  // Thresholds and bands are named once, in the legend: nothing written over the data.
+  if (drawnThresholds.length > 0) {
+    addLegend({
+      label: drawnThresholds.map((threshold) => threshold.label).join('  ·  '),
+      swatch: (x, y) => [segmentLine(x, y + 4, x + 20, y + 4, THRESHOLD.colour, THRESHOLD.width, THRESHOLD.dash)],
     });
-    shapes.push({
-      type: 'text', x, y: baseline, text, size: 7.5, colour: THEME.navy, anchor,
-    });
-  };
-  for (const threshold of thresholds) {
-    if (threshold.value >= yScale.min && threshold.value <= yScale.max) inPlot(threshold.label, threshold.value, 'end');
-    legend.push({ label: threshold.label, swatch: (x, y) => [segmentLine(x, y + 4, x + 20, y + 4, THEME.orange, 1.1, [7, 3])] });
   }
   for (const band of bands) {
-    inPlot(band.label, Math.min(yScale.max, Math.max(band.from, band.to)) - (yScale.max - yScale.min) * 0.06, 'start');
-    legend.push({
+    addLegend({
       label: band.label,
       swatch: (x, y) => [
         {
           type: 'rect', x, y, w: 20, h: 8, fill: BAND_FILL,
         },
-        segmentLine(x, y, x + 20, y, THEME.grey, 0.6, [4, 2]),
-        segmentLine(x, y + 8, x + 20, y + 8, THEME.grey, 0.6, [4, 2]),
+        segmentLine(x, y, x + 20, y, THEME.rule, 0.6),
+        segmentLine(x, y + 8, x + 20, y + 8, THEME.rule, 0.6),
       ],
     });
   }
   if (spec.series.some((series) => series.envelope)) {
-    legend.push({
+    addLegend({
       label: labels.minMax,
       swatch: (x, y) => [{
         type: 'rect', x, y, w: 20, h: 8, fill: ENVELOPE_FILL, stroke: THEME.grey, width: 0.4, dash: [1, 1.5],
@@ -544,7 +571,7 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     });
   }
   if (gaps.length > 0) {
-    legend.push({
+    addLegend({
       label: labels.missingData,
       swatch: (x, y) => [
         hatch(x, y, 20, 8, 'diagonal', MISSING, 5),
@@ -556,10 +583,15 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
   }
 
   /* Instants: a numbered flag above the plot, named in the legend. */
-  let flagEnd = left - 1;
-  markers.filter((marker) => marker.at >= domain[0] && marker.at <= domain[1]).forEach((marker, i) => {
+  let flagEnd = Math.max(left - 1, spec.unit ? textWidth(spec.unit, 7.5) + 2 : 0);
+  const numbers = new Map<string, number>();
+  for (const marker of markers.filter((item) => item.at >= domain[0] && item.at <= domain[1])) {
+    const name = (narrow ? marker.short : undefined) ?? marker.label;
+    // the same instant named twice keeps one number and one entry
+    const known = numbers.get(marker.label);
+    const number = String(known ?? numbers.size + 1);
+    numbers.set(marker.label, Number(number));
     const at = px(marker.at);
-    const number = String(i + 1);
     const w = textWidth(number, 7.5, true) + 5;
     const flag = (x: number, y: number): Shape[] => [
       {
@@ -573,15 +605,15 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     flagEnd = x + w;
     shapes.push(segmentLine(at, top, at, bottom, THEME.navy, 0.9, [2.5, 2]));
     shapes.push(...flag(x, top - 11.5));
-    legend.push({ label: marker.label, swatch: (lx, ly) => flag(lx + 10 - w / 2, ly - 1) });
-  });
+    if (known === undefined) legend.set(`${number} ${marker.label}`, { label: name, swatch: (lx, ly) => flag(lx + 10 - w / 2, ly - 1) });
+  }
 
   shapes.push({
-    type: 'rect', x: left, y: top, w: plotW, h: PLOT_HEIGHT, stroke: THEME.grey, width: 0.7,
+    type: 'rect', x: left, y: top, w: plotW, h: plotHeight, stroke: THEME.grey, width: 0.7,
   });
   if (!hasData) {
     shapes.push({
-      type: 'text', x: left + plotW / 2, y: top + PLOT_HEIGHT / 2, text: labels.noData, size: 10, colour: THEME.grey, anchor: 'middle',
+      type: 'text', x: left + plotW / 2, y: top + plotHeight / 2, text: labels.noData, size: 10, colour: THEME.grey, anchor: 'middle',
     });
   }
 
@@ -604,15 +636,15 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
       const half = textWidth(tick.label, 8) / 2;
       shapes.push(segmentLine(px(tick.at), bottom, px(tick.at), bottom + 3, THEME.grey, 0.7));
       shapes.push({
-        type: 'text', x: Math.min(width - half, Math.max(half, px(tick.at))), y: bottom + 12, text: tick.label, size: 8, colour: THEME.grey, anchor: 'middle',
+        type: 'text', x: Math.min(width - half, Math.max(half, px(tick.at))), y: bottom + 11, text: tick.label, size: 8, colour: THEME.grey, anchor: 'middle',
       });
     }
-    height += 11;
+    height += 10;
     if (axis.kind === 'linear') {
       shapes.push({
-        type: 'text', x: left + plotW / 2, y: bottom + 23, text: axis.label, size: 8, colour: THEME.grey, anchor: 'middle',
+        type: 'text', x: left + plotW / 2, y: bottom + 21, text: axis.label, size: 8, colour: THEME.grey, anchor: 'middle',
       });
-      height += 11;
+      height += 10;
     }
   }
 
@@ -624,15 +656,15 @@ export function layoutChart(spec: ChartSpec, width: number, context: ChartContex
     fact(labels.resolution, meta.resolution),
     fact(labels.points, String(meta.points)),
     // Rounded down: a coverage is never overstated.
-    fact(labels.coverage, meta.coverage === null ? labels.unknown : `${Math.floor(meta.coverage * 100 + 1e-9)}\u00a0%`),
+    fact(labels.coverage, meta.coverage === null ? labels.unknown
+      : `${Math.floor(meta.coverage * 100 + 1e-9)}\u00a0%${meta.rating ? ` (${meta.rating})` : ''}`),
+    fact(labels.exclusions, meta.exclusions.length > 0 ? meta.exclusions.join('; ') : labels.none),
   ].join('  ·  ');
-  const exclusions = fact(labels.exclusions, meta.exclusions.length > 0 ? meta.exclusions.join('; ') : labels.none);
   return [
-    { height: height + 5, shapes },
-    ...legendParts(legend, width),
-    ...textParts(facts, width, 7.5, THEME.grey),
-    ...textParts(exclusions, width, 7.5, THEME.grey),
-    ...(spec.note ? textParts(spec.note, width, 8, THEME.navy) : []),
+    { height: height + 4, shapes },
+    ...legendParts([...legend.values()], width),
+    ...textParts(facts, width, 7, THEME.grey),
+    ...(spec.note ? textParts(spec.note, width, 7.5, THEME.navy) : []),
   ];
 }
 

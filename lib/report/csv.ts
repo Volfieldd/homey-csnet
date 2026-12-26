@@ -18,6 +18,9 @@ export function csvCell(value: CsvValue): string {
   return /[;"\r\n\t]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+/** One line, ended. */
+export const csvRow = (row: readonly CsvValue[]): string => `${row.map(csvCell).join(SEPARATOR)}\r\n`;
+
 export function toCsv(header: readonly string[], rows: readonly (readonly CsvValue[])[]): string {
-  return `\uFEFF${[header, ...rows].map((row) => row.map(csvCell).join(SEPARATOR)).join('\r\n')}\r\n`;
+  return `\uFEFF${[header, ...rows].map(csvRow).join('')}`;
 }

@@ -26,6 +26,8 @@
   const RETENTION = { min: 7, max: 400 };
   /** App settings the retention is saved in. */
   const RETENTION_SETTINGS = { journalDays: 'retention_journal_days', historyDays: 'retention_history_days' };
+  /** Interventions that change a setting, to compare what followed each. */
+  const SETTING_CHANGES = ['pump_speed_change', 'water_law_change', 'balancing'];
   const PRESET_DAYS = {
     '24h': 2, 7: 7, 30: 30, 90: 90, '12m': 365,
   };
@@ -75,6 +77,18 @@
       if (!valid(form.first) || !valid(form.second) || Number(form.first) === Number(form.second)) return { error: 'speeds' };
       return { value: { mode: 'pump_speed', first: Number(form.first), second: Number(form.second) } };
     }
+    if (form.comparison === 'changes') {
+      // what followed each of two setting changes, the days of the changes left out
+      const days = Number(form.changesDays);
+      if (!Number.isInteger(days) || days < 1 || days > MAX_WINDOW_DAYS) return { error: 'window' };
+      const [a, b] = [form.changeFirst, form.changeSecond].sort();
+      if (!isDay(a) || !isDay(b) || a === b || b >= today) return { error: 'changes' };
+      const earlier = (x, y) => (x < y ? x : y);
+      const before = { from: addDays(a, 1), to: earlier(addDays(a, days), addDays(b, -1)) };
+      const after = { from: addDays(b, 1), to: earlier(addDays(b, days), today) };
+      if (before.from > before.to) return { error: 'changes' };
+      return { value: { mode: 'periods', before, after } };
+    }
     return { value: null };
   }
 
@@ -85,7 +99,8 @@
     const detailed = form.kind === 'detailed';
     const sections = SECTIONS.filter((id) => form.sections.includes(id));
     if (detailed && !sections.length) return { error: 'no_section' };
-    const comparison = comparisonFor(form, today);
+    // the summary holds no comparison
+    const comparison = detailed ? comparisonFor(form, today) : { value: null };
     if (comparison.error) return { error: comparison.error };
     return {
       request: {
@@ -147,6 +162,11 @@
     const dayText = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC' });
     const timeText = (time) => new Date(time).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
     const typeName = (type) => Homey.__(`interventions.type.${type}`);
+    const two = (n) => String(n).padStart(2, '0');
+    const localDay = (time) => {
+      const date = new Date(time);
+      return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+    };
     // an intervention given without a time is kept at noon UTC
     const whenText = (time) => (time % 86400000 === 43200000 ? dayText(new Date(time).toISOString().slice(0, 10)) : timeText(time));
 
@@ -154,6 +174,8 @@
     let datesSet = false;
     let unit = null;
     let interventions = [];
+    let recorded = [];
+    let editing = null;
     let availabilityRun = 0;
     let availabilityPending = true;
     let reportRun = 0;
@@ -259,7 +281,15 @@
         days: $('m-window').value,
         first: $('m-first').value,
         second: $('m-second').value,
+        changeFirst: changeDay($('m-change-first').value),
+        changeSecond: changeDay($('m-change-second').value),
+        changesDays: $('m-changes-window').value,
       };
+    }
+
+    function changeDay(id) {
+      const found = interventions.find((entry) => entry.id === id);
+      return found ? localDay(found.time) : '';
     }
 
     function chosenPeriod() {
@@ -289,6 +319,17 @@
       row(list, 'events', String(data.events));
       row(list, 'unavailable', data.unavailable.length ? data.unavailable.join(', ') : t('availability.none'));
       row(list, 'resolution', t(`resolution.${RESOLUTIONS.includes(data.resolution) ? data.resolution : 'none'}`));
+      // the measures under each rating, in the app's words
+      const ratings = new Map();
+      (data.quality || []).forEach((item) => ratings.set(item.rating, [...(ratings.get(item.rating) || []), item.metric]));
+      row(list, 'quality', ratings.size ? [...ratings].map(([rating, metrics]) => t('availability.rated', {
+        rating, metrics: metrics.join(', '),
+      })).join(' ') : t('availability.unknown'));
+      const speeds = data.speeds || [];
+      const choices = $('m-speeds');
+      choices.textContent = '';
+      speeds.forEach((speed) => choices.appendChild(option(String(speed), `${speed} %`)));
+      text('m-observed-speeds', speeds.length ? t('comparison.observed_speeds', { speeds: speeds.join(', ') }) : '');
       const notes = $('m-availability-notes');
       notes.textContent = '';
       data.notes.forEach((note) => notes.appendChild(element('li', note)));
@@ -347,6 +388,7 @@
 
     function syncKind() {
       show('m-sections', $('m-kind-detailed').checked);
+      show('m-compare-box', $('m-kind-detailed').checked);
     }
 
     function syncComparison() {
@@ -354,17 +396,28 @@
       show('m-compare-periods', mode === 'periods');
       show('m-compare-intervention', mode === 'intervention');
       show('m-compare-speeds', mode === 'pump_speed');
+      show('m-compare-changes', mode === 'changes');
       show('m-no-intervention', mode === 'intervention' && !interventions.length);
+      show('m-no-changes', mode === 'changes' && $('m-change-first').options.length < 2);
+    }
+
+    function fillChoices(id, list, fallback) {
+      const select = $(id);
+      const before = select.value;
+      select.textContent = '';
+      list.forEach((entry) => {
+        select.appendChild(option(entry.id, t('interventions.choice', { type: typeName(entry.type), when: whenText(entry.time) })));
+      });
+      if (list.some((entry) => entry.id === before)) select.value = before;
+      else if (list[fallback]) select.value = list[fallback].id;
     }
 
     function renderComparisonChoices() {
-      const select = $('m-comparison-intervention');
-      const before = select.value;
-      select.textContent = '';
-      [...interventions].sort((a, b) => b.time - a.time).forEach((entry) => {
-        select.appendChild(option(entry.id, t('interventions.choice', { type: typeName(entry.type), when: whenText(entry.time) })));
-      });
-      if (interventions.some((entry) => entry.id === before)) select.value = before;
+      const latest = [...interventions].sort((a, b) => b.time - a.time);
+      const changes = latest.filter((entry) => SETTING_CHANGES.includes(entry.type));
+      fillChoices('m-comparison-intervention', latest, 0);
+      fillChoices('m-change-first', changes, 1);
+      fillChoices('m-change-second', changes, 0);
       syncComparison();
     }
 
@@ -533,6 +586,17 @@
       item.appendChild(element('p', t('events.dates', {
         first: timeText(entry.firstSeen), last: timeText(entry.lastSeen), count: entry.occurrences,
       })));
+      if (entry.details && entry.details.length) {
+        const more = element('details');
+        more.appendChild(element('summary', t('events.details')));
+        const lines = element('dl');
+        entry.details.forEach((detail) => {
+          lines.appendChild(element('dt', detail.key));
+          lines.appendChild(element('dd', detail.value));
+        });
+        more.appendChild(lines);
+        item.appendChild(more);
+      }
       const status = element('p', null, 'm-message');
       status.setAttribute('role', 'status');
       const send = (path, body, done, control) => {
@@ -582,6 +646,9 @@
         if (asked !== unit) return;
         const list = $('m-events');
         list.textContent = '';
+        recorded = err ? [] : events;
+        renderEventChoices();
+        renderInterventions();
         if (err) {
           text('m-events-status', message(err));
           return;
@@ -595,6 +662,29 @@
 
     // ---- interventions
 
+    const eventLabel = (event) => t('interventions.choice', { type: event.title, when: timeText(event.firstSeen) });
+
+    /** The events an intervention can be linked to, those of `checked` ticked. */
+    function renderEventChoices(checked) {
+      const box = $('m-i-events');
+      const ticked = new Set(checked || linkedChoice());
+      box.textContent = '';
+      recorded.forEach((event) => {
+        const label = element('label', null, 'm-check');
+        const input = element('input');
+        input.type = 'checkbox';
+        input.value = event.id;
+        input.checked = ticked.has(event.id);
+        label.appendChild(input);
+        label.appendChild(element('span', eventLabel(event)));
+        box.appendChild(label);
+      });
+      show('m-i-no-events', !recorded.length);
+    }
+
+    const linkedChoice = () => Array.from($('m-i-events').querySelectorAll('input'))
+      .filter((input) => input.checked).map((input) => input.value);
+
     function interventionItem(entry) {
       const item = element('li', null, 'm-item');
       item.appendChild(element('h4', typeName(entry.type)));
@@ -606,13 +696,19 @@
         })));
       }
       if (entry.comment) item.appendChild(element('p', t('interventions.comment_line', { comment: entry.comment })));
+      const linked = recorded.filter((event) => (entry.events || []).includes(event.id));
+      if (linked.length) item.appendChild(element('p', t('interventions.linked', { events: linked.map(eventLabel).join('; ') })));
+      item.appendChild(button(t('interventions.edit'), 'homey-button-secondary-full', () => editIntervention(entry)));
       const remove = button(t('interventions.delete'), 'homey-button-danger-full', () => {
         const asked = unit;
         Homey.confirm(t('interventions.delete_confirm'), 'warning', (cancelled, yes) => {
           if (cancelled || !yes) return;
           call('DELETE', `/interventions?unit=${encodeURIComponent(asked)}&id=${encodeURIComponent(entry.id)}`, null, (err) => {
             if (err) text('m-interventions-status', message(err));
-            else if (asked === unit) loadInterventions(t('interventions.deleted'));
+            else if (asked === unit) {
+              if (editing === entry.id) clearIntervention();
+              loadInterventions(t('interventions.deleted'));
+            }
           });
         });
       });
@@ -620,22 +716,69 @@
       return item;
     }
 
+    function renderInterventions() {
+      const list = $('m-interventions');
+      list.textContent = '';
+      [...interventions].sort((a, b) => b.time - a.time).forEach((entry) => list.appendChild(interventionItem(entry)));
+    }
+
     function loadInterventions(done) {
       const asked = unit;
       call('GET', `/interventions?unit=${encodeURIComponent(asked)}`, null, (err, result) => {
         if (asked !== unit) return;
-        const list = $('m-interventions');
-        list.textContent = '';
         interventions = err ? [] : result;
         renderComparisonChoices();
+        renderInterventions();
         if (err) {
           text('m-interventions-status', message(err));
           return;
         }
         text('m-interventions-count', t('count', { count: interventions.length }));
-        [...interventions].sort((a, b) => b.time - a.time).forEach((entry) => list.appendChild(interventionItem(entry)));
         text('m-interventions-status', done || (interventions.length ? '' : t('interventions.none')));
       });
+      loadChanges();
+    }
+
+    /** The setting changes the app saw by itself. */
+    function loadChanges() {
+      const asked = unit;
+      call('GET', `/changes?unit=${encodeURIComponent(asked)}`, null, (err, changes) => {
+        if (asked !== unit) return;
+        const list = $('m-changes');
+        list.textContent = '';
+        (err ? [] : changes).forEach((change) => list.appendChild(element('li', `${timeText(change.time)} — ${change.text}`)));
+        if (err) text('m-changes-status', message(err));
+        else text('m-changes-status', changes.length ? '' : t('changes.none'));
+      });
+    }
+
+    function clearIntervention() {
+      editing = null;
+      ['m-i-time', 'm-i-description', 'm-i-old', 'm-i-new', 'm-i-comment'].forEach((id) => {
+        $(id).value = '';
+      });
+      renderEventChoices([]);
+      text('m-i-add', t('interventions.add'));
+      show('m-i-cancel', false);
+    }
+
+    function editIntervention(entry) {
+      editing = entry.id;
+      // an intervention given without a time is kept at noon UTC
+      const dateOnly = entry.time % 86400000 === 43200000;
+      $('m-i-type').value = entry.type;
+      $('m-i-date').value = dateOnly ? new Date(entry.time).toISOString().slice(0, 10) : localDay(entry.time);
+      const at = new Date(entry.time);
+      $('m-i-time').value = dateOnly ? '' : `${two(at.getHours())}:${two(at.getMinutes())}`;
+      $('m-i-description').value = entry.description || '';
+      $('m-i-old').value = entry.oldValue || '';
+      $('m-i-new').value = entry.newValue || '';
+      $('m-i-comment').value = entry.comment || '';
+      renderEventChoices(entry.events || []);
+      text('m-i-add', t('interventions.save'));
+      show('m-i-cancel', true);
+      text('m-interventions-status', t('interventions.editing'));
+      $('m-i-type').focus();
     }
 
     function addIntervention() {
@@ -652,10 +795,13 @@
         oldValue: $('m-i-old').value,
         newValue: $('m-i-new').value,
         comment: $('m-i-comment').value,
+        events: linkedChoice(),
       };
+      if (editing) input.id = editing;
       if (time) input.time = new Date(`${date}T${time}`).getTime();
       else input.date = date;
       const asked = unit;
+      const changed = Boolean(editing);
       $('m-i-add').disabled = true;
       call('POST', '/interventions', input, (err) => {
         $('m-i-add').disabled = false;
@@ -663,10 +809,9 @@
           text('m-interventions-status', message(err));
           return;
         }
-        ['m-i-time', 'm-i-description', 'm-i-old', 'm-i-new', 'm-i-comment'].forEach((id) => {
-          $(id).value = '';
-        });
-        if (asked === unit) loadInterventions(t('interventions.added'));
+        if (asked !== unit) return;
+        clearIntervention();
+        loadInterventions(changed ? t('interventions.saved') : t('interventions.added'));
       });
     }
 
@@ -676,6 +821,8 @@
       const size = (bytes) => t('data.size', { mb: (bytes / 1048576).toLocaleString(locale(), { maximumFractionDigits: 1 }) });
       text('m-used', size(state.storage.used));
       text('m-estimated', size(state.storage.estimated));
+      // the size limit keeps fewer days than asked for
+      show('m-capped', state.storage.capped === true);
       $('m-journal-days').value = state.retention.journalDays;
       $('m-history-days').value = state.retention.historyDays;
     }
@@ -729,9 +876,12 @@
       dropReport();
       unit = id;
       interventions = [];
+      recorded = [];
       drafts.clear();
       $('m-events').textContent = '';
       $('m-interventions').textContent = '';
+      $('m-changes').textContent = '';
+      clearIntervention();
       text('m-events-count', '');
       text('m-interventions-count', '');
       renderComparisonChoices();
@@ -835,6 +985,10 @@
     on('m-get-data', 'click', () => prepareFile('data_csv'));
     on('m-share', 'click', share);
     on('m-i-add', 'click', addIntervention);
+    on('m-i-cancel', 'click', () => {
+      clearIntervention();
+      text('m-interventions-status', '');
+    });
     on('m-retention-save', 'click', saveRetention);
     on('m-delete-data', 'click', deleteData);
 
@@ -852,6 +1006,7 @@
     init,
     SECTIONS,
     INTERVENTION_TYPES,
+    SETTING_CHANGES,
     STATUSES,
     RESOLUTIONS,
     PRESETS,

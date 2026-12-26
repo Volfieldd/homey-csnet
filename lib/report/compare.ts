@@ -67,13 +67,18 @@ export function runComparison(plan: ComparisonPlan, cells: ReadonlyMap<string, C
 
 const METRIC_QUANTITIES: Readonly<Partial<Record<ComparisonMetric, Quantity>>> = {
   flow: 'flow',
+  flowMedian: 'flow',
   pressure: 'pressure',
+  waterOut: 'temperature',
+  waterIn: 'temperature',
+  roomTemperature: 'temperature',
+  outdoor: 'temperature',
   exchangerRise: 'temperature_delta',
   outletRise: 'temperature_delta',
   waterAboveTarget: 'temperature_delta',
 };
 const METRIC_SYMBOLS: Readonly<Partial<Record<ComparisonMetric, string>>> = {
-  compressorHz: 'Hz', pumpSpeed: '%', estimatedHeatKw: 'kW',
+  compressorHz: 'Hz', pumpSpeed: '%', estimatedHeatKw: 'kW', electricityKwhPerDay: 'kWh', heatKwhPerDay: 'kWh',
 };
 
 export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: Comparison): Block[] {
@@ -100,11 +105,12 @@ export function comparisonBlocks(format: Format, plan: ComparisonPlan, result: C
       small: true,
     },
   ];
-  if (result.status === 'insufficient_data') {
-    blocks.push({ kind: 'paragraph', text: tr('comparison.insufficient') });
-    return blocks;
-  }
-  const rows = result.metrics.map((item) => {
+  const insufficient = result.status === 'insufficient_data';
+  if (insufficient) blocks.push({ kind: 'paragraph', text: tr('comparison.insufficient') });
+  // without enough matched heating, only what the whole days tell is left
+  const shown = result.metrics.filter((item) => !insufficient || item.before !== null || item.after !== null);
+  if (shown.length === 0) return blocks;
+  const rows = shown.map((item) => {
     const quantity = METRIC_QUANTITIES[item.metric];
     const symbol = quantity ? format.symbol(quantity) : METRIC_SYMBOLS[item.metric] ?? '';
     const show = (value: number | null, signed = false) => {

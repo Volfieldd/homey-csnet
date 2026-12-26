@@ -88,7 +88,7 @@ describe('report periods', () => {
         assert.equal(new Set(data.days.map((day) => day.day)).size, days, 'no day twice');
         assertCharts(model);
         const pages = paginate(model).length;
-        assert.ok(pages >= 2 && pages <= (kind === 'summary' ? 5 : 24), `${kind}: ${pages} pages`);
+        assert.ok(kind === 'summary' ? pages === 2 : pages > 2 && pages <= 12, `${kind}: ${pages} pages`);
         assert.ok(renderPdf(model).length < 1_000_000);
         assert.ok(renderHtml(model).startsWith('<!DOCTYPE html>') || renderHtml(model).startsWith('<!doctype html>'));
       }
@@ -139,6 +139,75 @@ describe('report periods', () => {
   });
 });
 
+describe('report layout', () => {
+  const HOUR = 3_600_000;
+  const NOTE = 'Bruit de circulation entendu le soir (note de test).';
+  const notes = { note: NOTE, technicianNote: NOTE };
+  const smallest = (model: ReportModel) => {
+    let size = Number.POSITIVE_INFINITY;
+    const visit = (shapes: ReturnType<typeof paginate>[number]) => {
+      for (const shape of shapes) {
+        if (shape.type === 'clip') visit(shape.shapes);
+        else if (shape.type === 'text') size = Math.min(size, shape.size);
+      }
+    };
+    paginate(model).forEach(visit);
+    return size;
+  };
+
+  for (const language of ['fr', 'en', 'de', 'nl']) {
+    it(`holds the summary on two pages, nothing under 7 points (${language})`, async () => {
+      for (const options of [{ settingsChanges: true }, { manyAlarms: 300 }, { profile: { profileId: 'generic' } }]) {
+        const { model } = await report(made(30, { language, ...options }), 30, notes);
+        assert.equal(paginate(model).length, 2, JSON.stringify(options));
+        assert.ok(smallest(model) >= 7);
+      }
+    });
+  }
+
+  it('gives long notes a third page, without cutting them', async () => {
+    const long = `${'Observation longue sur le bruit et les radiateurs. '.repeat(39)}fin-de-note`.slice(-2000);
+    const { model } = await report(made(40), 40, { note: long, technicianNote: long });
+    assert.equal(paginate(model).length, 3);
+    assert.equal(pdfText(renderPdf(model)).split('fin-de-note').length - 1, 2);
+  });
+
+  it('keeps the detailed report of 90 days within twelve pages, with all its charts', async () => {
+    const { model } = await report(made(90, { settingsChanges: true }), 90, { kind: 'detailed', ...notes });
+    const pages = paginate(model).length;
+    assert.ok(pages <= 12, `${pages} pages`);
+    assert.ok(chartsOf(model).length >= 25, `${chartsOf(model).length} charts`);
+    assert.ok(smallest(model) >= 7);
+  });
+
+  it('draws flow and pump speed over time, each on its axis, the speed as steps', async () => {
+    for (const days of [1, 90]) {
+      const { model } = await report(made(days, { settingsChanges: true }), days);
+      const chart = chartsOf(model).find((item) => item.y2)!;
+      assert.equal(chart.x.kind, 'time');
+      assert.equal(chart.y2!.unit, '%');
+      assert.notEqual(chart.unit, '%');
+      const [flow, speed] = chart.series;
+      assert.ok(flow!.axis === undefined && flow!.points.some((point) => point[1] !== null));
+      assert.ok(speed!.axis === 'right' && speed!.step);
+      const speeds = new Set(speed!.points.flatMap((point) => point[1] ?? []));
+      // the made up pump runs at 55 %, 80 % in hot water, and at 70 % after the change
+      for (const value of days === 1 ? [55, 80] : [55, 70]) assert.ok(speeds.has(value), `${days} day(s): ${[...speeds].join(' ')}`);
+    }
+  });
+
+  it('shows the compressor over a few hours, so that each cycle shows, and says why', async () => {
+    const { model } = await report(made(30), 30);
+    const chart = chartsOf(model).find((item) => item.unit === 'Hz')!;
+    assert.ok(chart.x.kind === 'time' && chart.x.to - chart.x.from === 6 * HOUR);
+    const values = chart.series[0]!.points.map((point) => point[1]);
+    const starts = values.filter((value, i) => value !== null && value > 0 && values[i - 1] === 0).length;
+    assert.ok(starts >= 2, `${starts} starts`);
+    assert.match(chart.note!, /6/);
+    assert.ok(chart.note!.length > 40, chart.note);
+  });
+});
+
 describe('report contents', () => {
   it('says there is nothing when there is no history, without inventing figures', async () => {
     const sources = made(7, { story: false });
@@ -170,8 +239,13 @@ describe('report contents', () => {
     const from = dayStart('2026-03-05') + 13 * 3_600_000;
     const to = from + 150 * 60_000;
     const inHole = (x: number) => x >= from && x < to;
-    const lines = chartsOf(model).filter((chart) => chart.x.kind === 'time');
+    const timed = chartsOf(model).filter((chart) => chart.x.kind === 'time');
+    // the compressor chart shows a few hours only, which may not be these
+    const lines = timed.filter((chart) => chart.x.kind === 'time' && chart.x.from <= from && chart.x.to >= to);
     assert.ok(lines.length >= 2);
+    for (const chart of timed) {
+      for (const series of chart.series) assert.ok(series.points.every((point) => !inHole(point[0]) || point[1] === null), chart.title);
+    }
     for (const chart of lines) {
       for (const series of chart.series) {
         assert.ok(series.points.every((point) => !inHole(point[0]) || point[1] === null), chart.title);
@@ -179,7 +253,7 @@ describe('report contents', () => {
       }
       assert.ok(chart.gaps?.some((gap) => gap.from <= from + 60_000 && gap.to >= to - 60_000), `${chart.title} shows its gap`);
     }
-    assert.ok(data.received < data.expected);
+    assert.ok(data.coveredMs < data.spanMs);
   });
 
   it('keeps the extreme values through the binning', async () => {
@@ -187,7 +261,7 @@ describe('report contents', () => {
     const day = plusDays(END, -40);
     const inner = sources.readDay;
     sources.readDay = async (asked) => (await inner(asked)).map((sample, i) => (
-      asked === day && i === 300 ? { ...sample, pressure: 0.42 } : sample));
+      asked === day && (i === 300 || i === 301) ? { ...sample, pressure: 0.42 } : sample));
     const { model, data, dataCsv } = await report(sources, 90, { kind: 'detailed', sections: ['priorities', 'hydraulic'] });
     assert.equal(data.days.find((item) => item.day === day)!.pressure!.min, 0.42);
     // the window chosen around the excursion, then the whole period: both show the value

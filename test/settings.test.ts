@@ -21,7 +21,7 @@ type Tree = { [key: string]: string | Tree };
 
 interface Form {
   unit: number; preset: string; from: string; to: string; kind: string; sections: string[];
-  note: string; technicianNote: string; comparison: string;
+  note: string; technicianNote: string; comparison: string; changeFirst: string; changeSecond: string; changesDays: string;
   beforeFrom: string; beforeTo: string; afterFrom: string; afterTo: string;
   interventionId: string; days: string; first: string; second: string;
 }
@@ -127,6 +127,9 @@ const form = (changes: Partial<Form> = {}): Form => ({
   days: '14',
   first: '',
   second: '',
+  changeFirst: '',
+  changeSecond: '',
+  changesDays: '14',
   ...changes,
 });
 
@@ -213,8 +216,19 @@ describe('settings page', () => {
     assert.equal(page.buildRequest(form({ kind: 'detailed', sections: [] }), TODAY, null).error, 'no_section');
   });
 
+  it('sends no comparison with a summary, and compares what followed two setting changes', () => {
+    assert.equal(page.buildRequest(form({ comparison: 'pump_speed', first: '60', second: '80' }), TODAY, null).request!.comparison, null);
+    const build = (changes: Partial<Form>) => page.buildRequest(form({ kind: 'detailed', comparison: 'changes', ...changes }), TODAY, null);
+    assert.deepEqual(build({ changeFirst: '2026-02-20', changeSecond: '2026-02-01' }).request!.comparison, {
+      mode: 'periods', before: { from: '2026-02-02', to: '2026-02-15' }, after: { from: '2026-02-21', to: '2026-03-06' },
+    });
+    assert.equal(build({ changeFirst: '2026-02-01', changeSecond: '2026-02-01' }).error, 'changes');
+    assert.equal(build({ changeFirst: '2026-02-01', changeSecond: '' }).error, 'changes');
+    assert.equal(build({ changeFirst: '2026-02-01', changeSecond: TODAY }).error, 'changes');
+  });
+
   it('builds each comparison, or says what is missing', () => {
-    const build = (changes: Partial<Form>) => page.buildRequest(form(changes), TODAY, null);
+    const build = (changes: Partial<Form>) => page.buildRequest(form({ kind: 'detailed', ...changes }), TODAY, null);
     const periods = {
       comparison: 'periods', beforeFrom: '2026-01-01', beforeTo: '2026-01-31', afterFrom: '2026-02-01', afterTo: '2026-02-28',
     };

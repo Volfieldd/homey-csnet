@@ -10,6 +10,7 @@ import type {
 
 /** Width of a chart in its own units: that of the PDF, so both read alike. */
 const CHART_WIDTH = 515;
+const HALF_CHART_WIDTH = 251;
 
 const STYLE = `
 @page { size: A4; margin: 14mm; }
@@ -54,12 +55,14 @@ tbody tr:nth-child(even) { background: ${THEME.background}; }
 .checklist td.box span { display: inline-block; width: 13px; height: 13px; border: 1.4px solid ${THEME.navy}; }
 .chart { margin: 14px 0; overflow-x: auto; break-inside: avoid; }
 .chart > svg { display: block; width: 100%; min-width: 480px; height: auto; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pair .chart > svg { min-width: 0; }
 .ruled div { height: 30px; border-bottom: 1px solid ${THEME.rule}; }
 .signature { display: flex; gap: 24px; margin: 24px 0 8px; break-inside: avoid; }
 .signature div { flex: 1; height: 62px; border-bottom: 1.4px solid ${THEME.navy}; font-weight: bold; color: ${THEME.grey}; font-size: 12px; }
 footer { margin-top: 24px; border-top: 1px solid ${THEME.grey}; padding-top: 6px; font-size: 11px; color: ${THEME.grey}; }
 .new-page { break-before: page; }
-@media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .cards, .pair { grid-template-columns: 1fr; } }
 @media print { main { max-width: none; padding: 0; } .chart { overflow: visible; } .chart > svg { min-width: 0; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 `;
@@ -123,13 +126,16 @@ function block(entry: Block, model: ReportModel): string {
       return `<table><colgroup>${columns}</colgroup><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
     }
     case 'chart':
-      return `<div class="chart">${chartToSvg(entry.chart, CHART_WIDTH, model)}</div>`;
+      return `<div class="chart">${chartToSvg(entry.chart, entry.half ? HALF_CHART_WIDTH : CHART_WIDTH, model)}</div>`;
     case 'checklist': {
       const head = [labels.conform, labels.toFix, labels.notChecked].map((label) => `<th class="box">${e(label)}</th>`).join('');
       const boxes = '<td class="box"><span></span></td>'.repeat(3);
-      return '<table class="checklist"><colgroup><col><col style="width:13%"><col style="width:13%"><col style="width:13%"></colgroup>'
+      const table = '<table class="checklist"><colgroup><col><col style="width:13%"><col style="width:13%"><col style="width:13%"></colgroup>'
         + `<thead><tr><th style="text-align:left">${e(labels.checkPoint)}</th>${head}</tr></thead>`
         + `<tbody>${entry.lines.map((line) => `<tr><td>${e(line)}</td>${boxes}</tr>`).join('')}</tbody></table>`;
+      const title = entry.title ? `<h3>${e(entry.title)}</h3>` : '';
+      const notes = entry.notes ? `<h3>${e(entry.notes.title)}</h3><div class="ruled">${'<div></div>'.repeat(entry.notes.lines)}</div>` : '';
+      return `${title}${table}${notes}`;
     }
     case 'notes':
       return `<h3>${e(entry.title)}</h3><div class="ruled">${'<div></div>'.repeat(entry.lines)}</div>`;
@@ -142,12 +148,26 @@ function block(entry: Block, model: ReportModel): string {
   }
 }
 
+/** The blocks of a section, two half charts that follow each other side by side. */
+function blocks(entries: readonly Block[], model: ReportModel): string {
+  const out: string[] = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i]!;
+    const next = entries[i + 1];
+    if (entry.kind === 'chart' && entry.half && next?.kind === 'chart' && next.half) {
+      out.push(`<div class="pair">${block(entry, model)}${block(next, model)}</div>`);
+      i += 1;
+    } else out.push(block(entry.kind === 'chart' ? { ...entry, half: false } : entry, model));
+  }
+  return out.join('\n');
+}
+
 export function renderHtml(model: ReportModel): string {
   const { title, labels } = model;
   const facts = title.facts.map((fact) => `<dt>${e(fact.key)}</dt><dd>${e(fact.value ?? labels.unknown)}</dd>`).join('');
   const sections = model.sections.map((section) => (
-    `<section${section.newPage ? ' class="new-page"' : ''}><h2>${e(section.title)}</h2>`
-    + `${section.blocks.map((entry) => block(entry, model)).join('\n')}</section>`
+    `<section${section.newPage ? ' class="new-page"' : ''}>${section.title ? `<h2>${e(section.title)}</h2>` : ''}`
+    + `${blocks(section.blocks, model)}</section>`
   )).join('\n');
   return `<!DOCTYPE html>
 <html lang="${e(model.language)}">
