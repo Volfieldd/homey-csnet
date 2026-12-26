@@ -3,19 +3,27 @@ import { EventEmitter } from 'node:events';
 import Homey from 'homey';
 import { CsnetClient } from './lib/csnet/CsnetClient.js';
 import { AUTH_FAILED_RETRY_MS } from './lib/csnet/constants.js';
-import { CsnetService, type CsnetFailure, type CsnetSnapshot } from './lib/CsnetService.js';
-import { dateParts } from './lib/energy.js';
+import { num } from './lib/csnet/parse.js';
+import {
+  boundPollInterval, CsnetService, type CsnetFailure, type CsnetSnapshot,
+} from './lib/CsnetService.js';
+import { HistoryStore } from './lib/history/store.js';
 import { Journal, type JournalRow } from './lib/journal.js';
+import {
+  Maintenance, SETTING_HISTORY_DAYS, SETTING_JOURNAL_DAYS, type UnitInfo,
+} from './lib/maintenance/maintenance.js';
+import { createReportService } from './lib/report/service.js';
+import { alarmUnit, indoorUnitById } from './lib/unit.js';
 import { UNIT_SETTINGS, resolveUnits, type Units } from './lib/units.js';
 
 const SETTING_USERNAME = 'username';
 const SETTING_PASSWORD = 'password';
 /** How often CSNet Manager is read, in minutes (the app's settings page). */
 const SETTING_POLL_INTERVAL = 'poll_interval';
-/** Whether a reading a minute is kept (the app's settings page), off by default. */
-const SETTING_JOURNAL = 'journal';
 /** The unguessable part of the journal's folder name, see lib/journal.ts. */
 const SETTING_JOURNAL_TOKEN = 'journal_token';
+/** The same for the history's folder. */
+const SETTING_HISTORY_TOKEN = 'history_token';
 /** The browser the app says it is to CSNet Manager; empty: the default one. */
 const SETTING_USER_AGENT = 'user_agent';
 /** Until when logins wait after repeated refusals (ms), kept across restarts. */
@@ -46,29 +54,78 @@ export default class CsnetApp extends Homey.App {
   /** Devices deleted, which getDevices may still list while they go. */
   private readonly deleted = new Set<string>();
   private journalFiles: Journal | null = null;
+  private maintenanceSide: Maintenance | null = null;
+
+  /** A folder of /userdata/ whose name cannot be guessed (its files are served without signing in). */
+  private privateFolder(setting: string, prefix: string): string {
+    let token: unknown = this.homey.settings.get(setting);
+    if (typeof token !== 'string' || !token) {
+      token = randomUUID();
+      this.homey.settings.set(setting, token);
+    }
+    return `/userdata/${prefix}-${token as string}`;
+  }
 
   /** The readings kept on Homey. */
   get journal(): Journal {
-    if (!this.journalFiles) {
-      let token: unknown = this.homey.settings.get(SETTING_JOURNAL_TOKEN);
-      if (typeof token !== 'string' || !token) {
-        token = randomUUID();
-        this.homey.settings.set(SETTING_JOURNAL_TOKEN, token);
-      }
-      this.journalFiles = new Journal(`/userdata/journal-${token as string}`);
-    }
+    this.journalFiles ??= new Journal(this.privateFolder(SETTING_JOURNAL_TOKEN, 'journal'));
     return this.journalFiles;
   }
 
-  private get today(): string {
-    const { year, month, day } = dateParts(new Date(), this.homey.clock.getTimezone());
-    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  /** The history, the event log, the interventions and the reports. */
+  get maintenance(): Maintenance {
+    this.maintenanceSide ??= new Maintenance({
+      host: {
+        settings: this.homey.settings,
+        units: () => this.heatPumps(),
+        t: (key, values) => this.homey.__(key, values),
+        language: () => this.homey.i18n.getLanguage(),
+        timeZone: () => this.homey.clock.getTimezone(),
+        appVersion: () => String((this.homey.manifest as { version?: unknown }).version ?? ''),
+        displayUnits: () => this.units,
+        now: () => Date.now(),
+        pollIntervalMs: () => this.pollInterval,
+        error: (message, err) => this.error(message, err),
+      },
+      journal: this.journal,
+      history: new HistoryStore(this.privateFolder(SETTING_HISTORY_TOKEN, 'history'), {
+        error: (message, err) => this.error(message, err),
+      }),
+      createReports: createReportService,
+    });
+    return this.maintenanceSide;
   }
 
-  /** Keep a reading, when the journal is on. A full disk must not stop the monitoring. */
+  /** The indoor units of this app's heat pump devices. */
+  private heatPumps(): UnitInfo[] {
+    let devices: Homey.Device[];
+    try {
+      devices = this.homey.drivers.getDriver('heatpump').getDevices();
+    } catch {
+      return [];
+    }
+    const installation = this.service?.snapshot?.devices ?? null;
+    return devices.flatMap((device) => {
+      const id = num((device.getStore() as Record<string, unknown>).indoorId);
+      if (id === null || this.deleted.has(device.getId())) return [];
+      const indoor = installation ? indoorUnitById(installation, id) : null;
+      return [{
+        id,
+        name: device.getName(),
+        unitModel: indoor ? alarmUnit(indoor).unitModel ?? null : null,
+        ouCapacityCode: indoor ? num((indoor.heatingStatus as Record<string, unknown>).ouCapacityCode) : null,
+      }];
+    });
+  }
+
+  /** Keep a reading, when the journal is on. */
   async record(row: JournalRow): Promise<void> {
-    if (this.homey.settings.get(SETTING_JOURNAL) !== true) return;
-    await this.journal.append(this.today, row).catch((err) => this.error('Could not write the journal', err));
+    await this.maintenance.record(row);
+  }
+
+  /** How often CSNet Manager is read, in ms. */
+  get pollInterval(): number {
+    return this.service?.pollInterval ?? boundPollInterval(this.pollIntervalMs);
   }
 
   private unusedCheck: NodeJS.Timeout | null = null;
@@ -88,8 +145,13 @@ export default class CsnetApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     this.events.setMaxListeners(50);
-    // old days go even when the journal has been turned off since
-    await this.journal.purge(this.today).catch((err) => this.error('Could not purge the journal', err));
+    // the retention chosen first; old days go even when the journal has been turned off since
+    await this.maintenance.applyRetention().catch((err) => this.error('Could not apply the retention', err));
+    this.maintenance.importJournal().catch((err) => this.error('Could not build the history from the journal', err));
+    this.homey.settings.on('set', (key: string) => {
+      if (key !== SETTING_JOURNAL_DAYS && key !== SETTING_HISTORY_DAYS) return;
+      this.maintenance.applyRetention().catch((err) => this.error('Could not apply the retention', err));
+    });
     this.homey.settings.on('set', (key: string) => {
       if (key !== SETTING_POLL_INTERVAL || !this.service) return;
       this.service.setPollInterval(this.pollIntervalMs);
@@ -118,6 +180,7 @@ export default class CsnetApp extends Homey.App {
     if (this.unusedCheck) this.homey.clearTimeout(this.unusedCheck);
     this.service?.stop();
     this.service = null;
+    await this.maintenance.flush().catch((err) => this.error('Could not save the history', err));
   }
 
   /** The units to show values in: the user's choice, else the Homey's unit system. */

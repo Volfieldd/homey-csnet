@@ -95,6 +95,7 @@ export default abstract class CsnetDevice extends Homey.Device {
     this.snapshot = snapshot;
     const problem = await this.applySnapshot(snapshot);
     if (problem !== null) {
+      await this.readingsMissed();
       await this.markUnavailable(problem);
       return;
     }
@@ -117,7 +118,13 @@ export default abstract class CsnetDevice extends Homey.Device {
     // nothing by default
   }
 
+  /** A poll without readings of this device (failure, unit or zone missing): subclasses note the outage. */
+  protected async readingsMissed(): Promise<void> {
+    // nothing by default
+  }
+
   private async handleFailure(failure: CsnetFailure): Promise<void> {
+    await this.readingsMissed();
     if (failure.authFailed) {
       await this.markUnavailable(this.homey.__('errors.auth_failed'));
     } else if (failure.consecutiveFailures >= FAILURES_BEFORE_UNAVAILABLE) {

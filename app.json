@@ -119,6 +119,66 @@
     "deleteJournal": {
       "method": "DELETE",
       "path": "/journal"
+    },
+    "getMaintenance": {
+      "method": "GET",
+      "path": "/maintenance"
+    },
+    "putMaintenanceProfile": {
+      "method": "PUT",
+      "path": "/maintenance/profile"
+    },
+    "getReportAvailability": {
+      "method": "GET",
+      "path": "/report/availability"
+    },
+    "postReport": {
+      "method": "POST",
+      "path": "/report"
+    },
+    "getReportStatus": {
+      "method": "GET",
+      "path": "/report/status"
+    },
+    "getReportPreview": {
+      "method": "GET",
+      "path": "/report/preview"
+    },
+    "getReportFile": {
+      "method": "GET",
+      "path": "/report/file"
+    },
+    "deleteReport": {
+      "method": "DELETE",
+      "path": "/report"
+    },
+    "getEvents": {
+      "method": "GET",
+      "path": "/events"
+    },
+    "postEventAcknowledge": {
+      "method": "POST",
+      "path": "/events/acknowledge"
+    },
+    "postEventComment": {
+      "method": "POST",
+      "path": "/events/comment"
+    },
+    "getInterventions": {
+      "method": "GET",
+      "path": "/interventions"
+    },
+    "postIntervention": {
+      "method": "POST",
+      "path": "/interventions"
+    },
+    "deleteIntervention": {
+      "method": "DELETE",
+      "path": "/interventions"
+    },
+    "deleteData": {
+      "method": "DELETE",
+      "path": "/data"
     }
   },
   "esm": true,
@@ -3263,6 +3323,23 @@
                 "fr": "Écrit chaque problème et sa fin dans la timeline Homey. Les cartes Flow se déclenchent dans tous les cas.",
                 "nl": "Schrijft elk probleem en het einde ervan in de Homey-tijdlijn. De Flow-kaarten werken hoe dan ook.",
                 "de": "Schreibt jedes Problem und sein Ende in die Homey-Zeitleiste. Die Flow-Karten laufen in jedem Fall."
+              }
+            },
+            {
+              "id": "health_notify_maintenance",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Also notify points for the next maintenance visit",
+                "fr": "Notifier aussi les points pour le prochain entretien",
+                "nl": "Ook punten voor de volgende onderhoudsbeurt melden",
+                "de": "Auch Punkte für die nächste Wartung melden"
+              },
+              "hint": {
+                "en": "The timeline always gets what needs checking now, while notifications are on. This adds what can wait for the next maintenance visit (short cycles, slow heating, trends).",
+                "fr": "La timeline reçoit toujours ce qui est à vérifier maintenant, tant que les notifications sont activées. Cette option ajoute ce qui peut attendre le prochain entretien (cycles courts, chauffe lente, tendances).",
+                "nl": "De tijdlijn krijgt altijd wat nu gecontroleerd moet worden, zolang meldingen aan staan. Dit voegt toe wat tot de volgende onderhoudsbeurt kan wachten (korte cycli, traag opwarmen, trends).",
+                "de": "Die Zeitleiste erhält immer, was jetzt zu prüfen ist, solange die Meldungen aktiv sind. Dies ergänzt, was bis zur nächsten Wartung warten kann (kurze Takte, langsames Aufheizen, Trends)."
               }
             },
             {

@@ -995,9 +995,13 @@ function remember(state: HealthState, sample: HealthSample, fresh: boolean, gap:
   }
 
   // old values say nothing about the compressor's cycles
+  const frequency = sample.compressorFrequency ?? null;
+  const running = fresh ? compressorState(sample.compressorRunning, frequency) : null;
   const cycles = recordCycle(state.cycles, {
     time,
-    running: fresh ? compressorState(sample.compressorRunning, sample.compressorFrequency ?? null) : null,
+    running,
+    // the flag and the frequency apart: starting or stopping
+    unsettled: fresh && running === null && sample.compressorRunning !== null && frequency !== null,
     excluded: defrost || sample.dhw === true,
     maxGapMs: sample.maxGapMs,
   });

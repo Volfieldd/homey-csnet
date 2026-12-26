@@ -19,6 +19,8 @@ export interface CycleSample {
   time: number;
   /** null: unknown, or the unit's two signals disagree. */
   running: boolean | null;
+  /** The two signals disagree: the compressor is starting or stopping. */
+  unsettled?: boolean;
   /** Hot water or a defrost: the compressor does not work for the house. */
   excluded: boolean;
   maxGapMs?: number;
@@ -26,7 +28,7 @@ export interface CycleSample {
 
 export interface CycleState {
   /** The previous reading of the series, null when it is broken. */
-  last: { time: number; running: boolean } | null;
+  last: { time: number; running: boolean; unsettled?: boolean } | null;
   /** When the run in progress was seen to start, or null. */
   runStart: number | null;
   /** Counted time, as [from, to] stretches, oldest first. */
@@ -61,29 +63,36 @@ export function recordCycle(state: CycleState, sample: CycleSample): CycleState 
   const counted = state.counted.filter(([, to]) => to > oldest).map(([from, to]): [number, number] => [Math.max(from, oldest), to]);
   const starts = state.starts.filter((at) => at > oldest);
   const runs = state.runs.filter((run) => run.end > oldest);
-  if (running === null || sample.excluded) {
+  const { last } = state;
+  const continuous = last !== null && time > last.time && time - last.time <= (sample.maxGapMs ?? DEFAULT_MAX_GAP_MS);
+  // one reading with the signals apart is a change under way: the series goes on from the
+  // state before it, and the next reading settles it. Two in a row break it.
+  const unsettled = running === null && sample.unsettled === true && continuous && !last.unsettled;
+  if ((running === null && !unsettled) || sample.excluded) {
     return {
       last: null, runStart: null, counted, starts, runs,
     };
   }
 
-  const { last } = state;
-  const continuous = last !== null && time > last.time && time - last.time <= (sample.maxGapMs ?? DEFAULT_MAX_GAP_MS);
   let runStart = continuous ? state.runStart : null;
   if (continuous) {
     const stretch = counted[counted.length - 1];
     if (stretch && stretch[1] === last.time) counted[counted.length - 1] = [stretch[0], time];
     else counted.push([last.time, time]);
-    if (!last.running && running) {
+    if (running === true && !last.running) {
       starts.push(time);
       runStart = time;
-    } else if (last.running && !running && runStart !== null) {
+    } else if (running === false && last.running && runStart !== null) {
       runs.push({ end: time, minutes: Math.round((time - runStart) / 6_000) / 10 });
       runStart = null;
     }
   }
   return {
-    last: { time, running }, runStart, counted, starts, runs,
+    last: running === null ? { time, running: last!.running, unsettled: true } : { time, running },
+    runStart,
+    counted,
+    starts,
+    runs,
   };
 }
 
@@ -119,9 +128,10 @@ export function storedCycles(value: unknown): CycleState {
   const {
     last, runStart, counted, starts, runs,
   } = value as Record<string, unknown>;
-  const reading = last as { time?: unknown; running?: unknown } | null | undefined;
+  const reading = last as { time?: unknown; running?: unknown; unsettled?: unknown } | null | undefined;
   return {
-    last: reading && finite(reading.time) && typeof reading.running === 'boolean' ? { time: reading.time, running: reading.running } : null,
+    last: reading && finite(reading.time) && typeof reading.running === 'boolean'
+      ? { time: reading.time, running: reading.running, ...(reading.unsettled === true ? { unsettled: true } : {}) } : null,
     runStart: finite(runStart) ? runStart : null,
     counted: Array.isArray(counted)
       ? counted.filter((item): item is [number, number] => Array.isArray(item) && finite(item[0]) && finite(item[1])) : [],

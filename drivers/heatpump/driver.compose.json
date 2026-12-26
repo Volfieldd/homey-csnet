@@ -214,6 +214,23 @@
           }
         },
         {
+          "id": "health_notify_maintenance",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Also notify points for the next maintenance visit",
+            "fr": "Notifier aussi les points pour le prochain entretien",
+            "nl": "Ook punten voor de volgende onderhoudsbeurt melden",
+            "de": "Auch Punkte für die nächste Wartung melden"
+          },
+          "hint": {
+            "en": "The timeline always gets what needs checking now, while notifications are on. This adds what can wait for the next maintenance visit (short cycles, slow heating, trends).",
+            "fr": "La timeline reçoit toujours ce qui est à vérifier maintenant, tant que les notifications sont activées. Cette option ajoute ce qui peut attendre le prochain entretien (cycles courts, chauffe lente, tendances).",
+            "nl": "De tijdlijn krijgt altijd wat nu gecontroleerd moet worden, zolang meldingen aan staan. Dit voegt toe wat tot de volgende onderhoudsbeurt kan wachten (korte cycli, traag opwarmen, trends).",
+            "de": "Die Zeitleiste erhält immer, was jetzt zu prüfen ist, solange die Meldungen aktiv sind. Dies ergänzt, was bis zur nächsten Wartung warten kann (kurze Takte, langsames Aufheizen, Trends)."
+          }
+        },
+        {
           "id": "health_pressure",
           "type": "checkbox",
           "value": true,

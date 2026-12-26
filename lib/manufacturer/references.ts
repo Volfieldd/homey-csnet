@@ -6,6 +6,14 @@
  * docs/manufacturer-references.md.
  */
 
+import { DEFAULT_MAX_GAP_MS } from '../cycles.js';
+import {
+  DEFAULT_HEALTH_SETTINGS, DEFROST_LONG_MS, DEFROST_WINDOW_MS, DEFROSTS_PER_WINDOW, DHW_COLD_GAP, DHW_RECOVERED_GAP,
+  HEALTH_DELAY_MS, NO_HEAT_DELTA, PRESSURE_FALL, PRESSURE_FALL_WITHIN_MS, PRESSURE_MIN_COVERAGE_MS, PRESSURE_OUTLIER,
+  PRESSURE_RECENT_MS, PRESSURE_SAME_PUMP_SPEED, PRESSURE_SAME_TEMPERATURE, PRESSURE_SIGNAL_BAR, PRESSURE_WINDOW_MS,
+  REFRIGERANT, SHORT_CYCLES, SILENT_AFTER_MS, SILENT_LOSS_MS, SLOW_HEATING_GAP, STALE_CONTACT_MS, TRANSITION_MS,
+} from '../health.js';
+import { COP_TREND, FLOW_TREND, PRESSURE_TREND } from '../trends.js';
 import type { Confidence, Reference, RuleOrigin } from './types.js';
 
 /** The R410A sizes the documents cover. The 2 to 3 HP units use R32: not here. */
@@ -226,56 +234,64 @@ const MANUFACTURER_REFERENCES: Reference[] = [
 ];
 
 /**
- * The application's own thresholds, as lib/health.ts, lib/trends.ts and lib/cycles.ts set
- * them: a change there is to be repeated here.
+ * The application's own thresholds, one reference per rule. The values are the constants
+ * the rules run on (the adjustable ones: their default), read from where the rules are, so
+ * that a reference cannot say anything else.
  */
+const MINUTE = 60_000;
+const HOUR = 3_600_000;
+const SECOND = 1_000;
+const minutes = (ms: number) => ms / MINUTE;
+const percent = (fraction: number) => Math.round(fraction * 100);
+const DEFAULTS = DEFAULT_HEALTH_SETTINGS;
+
 const APPLICATION_REFERENCES: Reference[] = [
-  application('app.unit_silent.minutes', 'Unit not heard from by CSNet for this long', 30, 'min', 'DATA_QUALITY'),
-  application('app.unit_silent.loss', 'Silence taken as a loss of the service', 120, 'min', 'DATA_QUALITY'),
-  application('app.stale_contact', 'Older than this, a reading is not judged', 10, 'min', 'DATA_QUALITY'),
-  application('app.reading_gap', 'Longest time between two readings of one series, at a reading a minute', 95, 's', 'DATA_QUALITY'),
-  application('app.pressure_low.min', 'Low water pressure warning (default, adjustable)', 1, 'bar'),
-  application('app.pressure_low.delay', 'Confirmation of a low pressure, on two readings', 1, 'min'),
-  application('app.pressure_high.max', 'High water pressure warning (default, adjustable)', 2.5, 'bar'),
-  application('app.pressure_high.delay', 'Confirmation of a high pressure', 10, 'min'),
-  application('app.pressure_drop.drop', 'Pressure drop at a comparable water temperature (default, adjustable)', 0.2, 'bar'),
-  application('app.pressure_drop.window', 'Readings a pressure drop is measured against', 3, 'h'),
-  application('app.pressure_drop.coverage', 'Readings needed before a pressure drop is looked for', 60, 'min'),
-  application('app.pressure_drop.water_gap', 'Return water this close for two pressures to be compared', 3, 'K'),
-  application('app.pressure_drop.recent', 'Latest readings whose median is compared', 10, 'min', 'STATISTICAL_DEVIATION'),
-  application('app.pressure_drop.pump_gap', 'Pump speeds this close for two pressures to be compared', 15, '%'),
-  application('app.pressure_drop.outlier', 'A reading this far from the median of the others is left out', 0.3, 'bar', 'DATA_QUALITY'),
-  application('app.pressure_drop.transition', 'Readings left out after a change of mode, pump state or a defrost', 5, 'min', 'DATA_QUALITY'),
-  application('app.pressure_fall.drop', 'Fast fall of the pressure to check now', 0.5, 'bar'),
-  application('app.pressure_fall.within', 'Time the fast fall happens in', 60, 'min'),
-  application('app.pressure_high.signal', 'Pressure signalled near the usual safety valve', 3, 'bar'),
-  application('app.circulation.flow_min', 'No circulation under this flow while the pump runs (default, adjustable)', 5, 'L/min'),
-  application('app.circulation.delay', 'Confirmation of a lack of circulation', 5, 'min'),
-  application('app.no_heat.delta', 'No heat made under this outlet to return difference', 1, 'K'),
-  application('app.no_heat.delay', 'Confirmation of no heat', 45, 'min'),
-  application('app.slow_heating.gap', 'Outlet water this far under its target', 5, 'K'),
-  application('app.slow_heating.delay', 'Confirmation of slow heating', 120, 'min'),
-  application('app.dhw_cold.gap', 'Hot water tank this far under its target', 8, 'K'),
-  application('app.dhw_cold.recovered_gap', 'Hot water tank recovered within this much of its target', 3, 'K'),
-  application('app.dhw_cold.delay', 'Confirmation of a cold tank', 6, 'h'),
-  application('app.short_cycling.starts', 'Compressor starts in one hour (default, adjustable)', 6, 'starts/h'),
-  application('app.short_cycling.repeated_starts', 'Starts an hour, two hours running, with short runs', 4, 'starts/h'),
-  application('app.short_cycling.short_run', 'Median run at or under this counts as short', 10, 'min'),
-  application('app.discharge_high.max', 'High discharge temperature warning (default, adjustable)', 100, '°C'),
-  application('app.discharge_high.delay', 'Confirmation of a high discharge temperature', 10, 'min'),
-  application('app.refrigerant.discharge_gap', 'Experimental: discharge gas above the outlet water by this much', 50, 'K'),
-  application('app.refrigerant.evaporator_gap', 'Experimental: outdoor coil under the air by this much', 14, 'K'),
-  application('app.refrigerant.delay', 'Confirmation of the refrigerant signs', 60, 'min'),
-  application('app.defrost_long.minutes', 'Long defrost', 15, 'min'),
-  application('app.defrost_frequent.count', 'More defrosts than this within the window', 4, 'defrosts'),
-  application('app.defrost_frequent.window', 'Window the defrosts are counted over', 2, 'h'),
-  application('app.backup_heater.outdoor', 'Backup heater not expected from this outdoor temperature (default, adjustable)', 5, '°C'),
-  application('app.backup_heater.delay', 'Confirmation of the backup heater', 60, 'min'),
-  application('app.pressure_trend.slope', 'Fall of the daily low pressure', -0.01, 'bar/day', 'STATISTICAL_DEVIATION'),
-  application('app.pressure_trend.fall', 'Total fitted fall needed', 0.1, 'bar', 'STATISTICAL_DEVIATION'),
-  application('app.pressure_trend.horizon', 'Minimum would be reached within this long', 60, 'days', 'STATISTICAL_DEVIATION'),
-  application('app.flow_trend.drop', 'Flow at full pump speed under its own recent baseline by this much', 20, '%', 'STATISTICAL_DEVIATION'),
-  application('app.cop_trend.drop', 'COP under its own baseline at comparable outdoor temperature by this much', 20, '%', 'STATISTICAL_DEVIATION'),
+  application('app.unit_silent.minutes', 'Unit not heard from by CSNet for this long', minutes(SILENT_AFTER_MS), 'min', 'DATA_QUALITY'),
+  application('app.unit_silent.loss', 'Silence taken as a loss of the service', minutes(SILENT_LOSS_MS), 'min', 'DATA_QUALITY'),
+  application('app.stale_contact', 'Older than this, a reading is not judged', minutes(STALE_CONTACT_MS), 'min', 'DATA_QUALITY'),
+  application('app.reading_gap', 'Longest time between two readings of one series, at a reading a minute', DEFAULT_MAX_GAP_MS / SECOND, 's', 'DATA_QUALITY'),
+  application('app.pressure_low.min', 'Low water pressure warning (default, adjustable)', DEFAULTS.pressureMin, 'bar'),
+  application('app.pressure_low.delay', 'Confirmation of a low pressure, on two readings', minutes(HEALTH_DELAY_MS.pressure_low), 'min'),
+  application('app.pressure_high.max', 'High water pressure warning (default, adjustable)', DEFAULTS.pressureMax, 'bar'),
+  application('app.pressure_high.delay', 'Confirmation of a high pressure', minutes(HEALTH_DELAY_MS.pressure_high), 'min'),
+  application('app.pressure_drop.drop', 'Pressure drop at a comparable water temperature (default, adjustable)', DEFAULTS.pressureDrop, 'bar'),
+  application('app.pressure_drop.window', 'Readings a pressure drop is measured against', PRESSURE_WINDOW_MS / HOUR, 'h'),
+  application('app.pressure_drop.coverage', 'Readings needed before a pressure drop is looked for', minutes(PRESSURE_MIN_COVERAGE_MS), 'min'),
+  application('app.pressure_drop.water_gap', 'Return water this close for two pressures to be compared', PRESSURE_SAME_TEMPERATURE, 'K'),
+  application('app.pressure_drop.recent', 'Latest readings whose median is compared', minutes(PRESSURE_RECENT_MS), 'min', 'STATISTICAL_DEVIATION'),
+  application('app.pressure_drop.pump_gap', 'Pump speeds this close for two pressures to be compared', PRESSURE_SAME_PUMP_SPEED, '%'),
+  application('app.pressure_drop.outlier', 'A reading this far from the median of the others is left out', PRESSURE_OUTLIER, 'bar', 'DATA_QUALITY'),
+  application('app.pressure_drop.transition', 'Readings left out after a change of mode, pump state or a defrost', minutes(TRANSITION_MS), 'min', 'DATA_QUALITY'),
+  application('app.pressure_fall.drop', 'Fast fall of the pressure to check now', PRESSURE_FALL, 'bar'),
+  application('app.pressure_fall.within', 'Time the fast fall happens in', minutes(PRESSURE_FALL_WITHIN_MS), 'min'),
+  application('app.pressure_high.signal', 'Pressure signalled near the usual safety valve', PRESSURE_SIGNAL_BAR, 'bar'),
+  application('app.circulation.flow_min', 'No circulation under this flow while the pump runs (default, adjustable)', DEFAULTS.flowMin, 'L/min'),
+  application('app.circulation.delay', 'Confirmation of a lack of circulation', minutes(HEALTH_DELAY_MS.circulation), 'min'),
+  application('app.no_heat.delta', 'No heat made under this outlet to return difference', NO_HEAT_DELTA, 'K'),
+  application('app.no_heat.delay', 'Confirmation of no heat', minutes(HEALTH_DELAY_MS.no_heat), 'min'),
+  application('app.slow_heating.gap', 'Outlet water this far under its target', SLOW_HEATING_GAP, 'K'),
+  application('app.slow_heating.delay', 'Confirmation of slow heating', minutes(HEALTH_DELAY_MS.slow_heating), 'min'),
+  application('app.dhw_cold.gap', 'Hot water tank this far under its target', DHW_COLD_GAP, 'K'),
+  application('app.dhw_cold.recovered_gap', 'Hot water tank recovered within this much of its target', DHW_RECOVERED_GAP, 'K'),
+  application('app.dhw_cold.delay', 'Confirmation of a cold tank', HEALTH_DELAY_MS.dhw_cold / HOUR, 'h'),
+  application('app.short_cycling.starts', 'Compressor starts in one hour (default, adjustable)', DEFAULTS.startsPerHour, 'starts/h'),
+  application('app.short_cycling.repeated_starts', 'Starts an hour, two hours running, with short runs', SHORT_CYCLES.startsPerHour, 'starts/h'),
+  application('app.short_cycling.short_run', 'Median run at or under this counts as short', SHORT_CYCLES.medianRunMinutes, 'min'),
+  application('app.discharge_high.max', 'High discharge temperature warning (default, adjustable)', DEFAULTS.dischargeMax, '°C'),
+  application('app.discharge_high.delay', 'Confirmation of a high discharge temperature', minutes(HEALTH_DELAY_MS.discharge_high), 'min'),
+  application('app.refrigerant.discharge_gap', 'Experimental: discharge gas above the outlet water by this much', REFRIGERANT.dischargeGap, 'K'),
+  application('app.refrigerant.evaporator_gap', 'Experimental: outdoor coil under the air by this much', REFRIGERANT.evaporatorGap, 'K'),
+  application('app.refrigerant.delay', 'Confirmation of the refrigerant signs', minutes(HEALTH_DELAY_MS.refrigerant), 'min'),
+  application('app.defrost_long.minutes', 'Long defrost', minutes(DEFROST_LONG_MS), 'min'),
+  application('app.defrost_frequent.count', 'More defrosts than this within the window', DEFROSTS_PER_WINDOW, 'defrosts'),
+  application('app.defrost_frequent.window', 'Window the defrosts are counted over', DEFROST_WINDOW_MS / HOUR, 'h'),
+  application('app.backup_heater.outdoor', 'Backup heater not expected from this outdoor temperature (default, adjustable)', DEFAULTS.backupOutdoorMin, '°C'),
+  application('app.backup_heater.delay', 'Confirmation of the backup heater', minutes(HEALTH_DELAY_MS.backup_heater), 'min'),
+  application('app.pressure_trend.slope', 'Fall of the daily low pressure', PRESSURE_TREND.slope, 'bar/day', 'STATISTICAL_DEVIATION'),
+  application('app.pressure_trend.fall', 'Total fitted fall needed', PRESSURE_TREND.minFall, 'bar', 'STATISTICAL_DEVIATION'),
+  application('app.pressure_trend.horizon', 'Minimum would be reached within this long', PRESSURE_TREND.horizonDays, 'days', 'STATISTICAL_DEVIATION'),
+  application('app.flow_trend.drop', 'Flow at full pump speed under its own recent baseline by this much', percent(FLOW_TREND.drop), '%', 'STATISTICAL_DEVIATION'),
+  application('app.cop_trend.drop', 'COP under its own baseline at comparable outdoor temperature by this much', percent(COP_TREND.drop), '%', 'STATISTICAL_DEVIATION'),
 ];
 
 export const REFERENCES: readonly Reference[] = [...MANUFACTURER_REFERENCES, ...HYDRAULIC_REFERENCES, ...APPLICATION_REFERENCES];
