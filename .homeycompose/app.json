@@ -1,6 +1,6 @@
 {
   "id": "io.github.volfieldd.csnet",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": ">=12.11.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -118,6 +118,70 @@
     "deleteJournal": {
       "method": "DELETE",
       "path": "/journal"
+    },
+    "getMaintenance": {
+      "method": "GET",
+      "path": "/maintenance"
+    },
+    "putMaintenanceProfile": {
+      "method": "PUT",
+      "path": "/maintenance/profile"
+    },
+    "getReportAvailability": {
+      "method": "GET",
+      "path": "/report/availability"
+    },
+    "postReport": {
+      "method": "POST",
+      "path": "/report"
+    },
+    "getReportStatus": {
+      "method": "GET",
+      "path": "/report/status"
+    },
+    "getReportPreview": {
+      "method": "GET",
+      "path": "/report/preview"
+    },
+    "getReportFile": {
+      "method": "GET",
+      "path": "/report/file"
+    },
+    "deleteReport": {
+      "method": "DELETE",
+      "path": "/report"
+    },
+    "getEvents": {
+      "method": "GET",
+      "path": "/events"
+    },
+    "postEventAcknowledge": {
+      "method": "POST",
+      "path": "/events/acknowledge"
+    },
+    "postEventComment": {
+      "method": "POST",
+      "path": "/events/comment"
+    },
+    "getChanges": {
+      "method": "GET",
+      "path": "/changes"
+    },
+    "getInterventions": {
+      "method": "GET",
+      "path": "/interventions"
+    },
+    "postIntervention": {
+      "method": "POST",
+      "path": "/interventions"
+    },
+    "deleteIntervention": {
+      "method": "DELETE",
+      "path": "/interventions"
+    },
+    "deleteData": {
+      "method": "DELETE",
+      "path": "/data"
     }
   }
 }

@@ -19,6 +19,14 @@ import type { CsnetZone, JsonObject } from './csnet/types.js';
 /** CSNet sends -127 or -67 for a temperature probe the unit does not have. */
 export const MISSING_PROBE_BELOW = -60;
 
+/** CSNet sends 255 for a tank probe it does not have (besides -67 and -127). */
+export const TANK_PROBE_ABSENT = 255;
+
+/** A tank temperature, or null when the value is one of the markers of an absent probe. */
+export function tankProbe(value: number | null): number | null {
+  return value === null || value <= MISSING_PROBE_BELOW || value === TANK_PROBE_ABSENT ? null : value;
+}
+
 /** Bits of heatingStatus.systemStatus2Flags (from the CSNet web app). */
 export const STATUS_FLAG_BITS = {
   waterPump1: 2,
@@ -251,6 +259,28 @@ export function electricPower(status: JsonObject): number | null {
   return Math.round((outdoor + auxiliary) / 10) / 100;
 }
 
+/** The alarm codes of an indoor unit and of its zones, as CSNet gives them. */
+function alarmCodesOf(indoor: JsonObject, zones: readonly CsnetZone[]): number[] {
+  const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
+  const indoorId = num(indoor.id);
+  return [
+    num(indoor.alarmCode),
+    num(status.alarmNumber),
+    ...zones.filter((zone) => indoorId === null || zone.parentId === indoorId).map((zone) => zone.alarmCode),
+  ].filter((code): code is number => code !== null);
+}
+
+/**
+ * The alarm code as CSNet gives it, for the event log: a unit's alarm first, else the
+ * negative code of CSNet itself (-1: cloud connection lost), else 0; null when not known.
+ * The readings show 0 for the negative ones.
+ */
+export function rawAlarmCode(indoor: JsonObject, zones: readonly CsnetZone[] = []): number | null {
+  const codes = alarmCodesOf(indoor, zones);
+  if (codes.length === 0) return null;
+  return codes.find((code) => code > 0) ?? codes.find((code) => code < 0) ?? 0;
+}
+
 export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = []): UnitReadings {
   const status = isObject(indoor.heatingStatus) ? indoor.heatingStatus : {};
   const flags = num(status.systemStatus2Flags);
@@ -264,12 +294,7 @@ export function unitReadings(indoor: JsonObject, zones: readonly CsnetZone[] = [
 
   const defrost = num(status.defrosting);
   const mode = num(status.mode);
-  const indoorId = num(indoor.id);
-  const alarmCodes = [
-    num(indoor.alarmCode),
-    num(status.alarmNumber),
-    ...zones.filter((zone) => indoorId === null || zone.parentId === indoorId).map((zone) => zone.alarmCode),
-  ].filter((code): code is number => code !== null);
+  const alarmCodes = alarmCodesOf(indoor, zones);
 
   // tenths of m³/h to L/min (x 100 / 60), one decimal
   const waterFlow = flow === null ? null : Math.round((flow * 50) / 3) / 10;

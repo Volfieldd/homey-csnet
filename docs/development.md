@@ -65,6 +65,8 @@ flowchart LR
 - **Orders** go through the client one at a time, 1.5 s apart. After an order, the service reads again after 5 and 30 s; the value the user set stays on screen for up to 3 minutes, until the readings show it.
 - **Identifiers**: a zone device's data id is `deviceId-roomId-elementType` (rooms can be renamed); a heat pump's is `unit-<indoor id>`.
 
+Predictive maintenance, long history and the report (architecture, thresholds, test plan, migration and rollback) are described in [maintenance.md](maintenance.md).
+
 ## CSNet Manager
 
 There is no public API. The client does what the web app at www.csnetmanager.com does, as [CSNet Home for Home Assistant](https://github.com/mmornati/home-assistant-csnet-home) by Marco Mornati found out (see [CREDITS.md](../CREDITS.md)):

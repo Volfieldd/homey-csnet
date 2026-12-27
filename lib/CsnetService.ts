@@ -11,6 +11,8 @@ export interface CsnetSnapshot {
   elements: CsnetElements;
   /** Answer of /data/installationdevices; the previous one stands in for a missing one (DEVICES_STALE_MS at most). */
   devices: JsonObject | null;
+  /** When `devices` was actually read; earlier than `at` when carried over, null without a list. */
+  devicesAt: number | null;
   /** Answer of /data/power/indoors (energy records), read every ENERGY_INTERVAL_MS; the previous one is kept. */
   energy: unknown[] | null;
   /** No units list for DEVICES_STALE_MS: the unit's readings would be frozen. */
@@ -208,14 +210,17 @@ export class CsnetService<H = unknown> extends EventEmitter {
 
     this.consecutiveFailures = 0;
     this.client.problems.clear();
-    if (devices) this.devicesReadAt = this.now();
-    const fresh = this.now() - this.devicesReadAt < this.staleAfterMs;
+    const now = this.now();
+    if (devices) this.devicesReadAt = now;
+    const fresh = now - this.devicesReadAt < this.staleAfterMs;
+    const list = devices ?? (fresh ? this.snapshot?.devices ?? null : null);
     this.snapshot = {
       elements,
-      devices: devices ?? (fresh ? this.snapshot?.devices ?? null : null),
+      devices: list,
+      devicesAt: list ? this.devicesReadAt : null,
       energy: energy ?? (fresh ? this.snapshot?.energy ?? null : null),
       devicesStale: !fresh,
-      at: this.now(),
+      at: now,
     };
     this.emit('update', this.snapshot);
     return this.snapshot;

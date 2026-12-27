@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { describe, it } from 'node:test';
 
 import {
@@ -7,6 +8,12 @@ import {
 import { electricPower, heatingCurve } from '../lib/unit.js';
 
 const HOUR = 3_600_000;
+
+// the 'homey' module only exists on a Homey: the device classes need no more than these
+const STUB = `data:text/javascript,${encodeURIComponent('export default { Device: class {}, Driver: class {}, App: class {} };')}`;
+registerHooks({
+  resolve: (specifier, context, next) => (specifier === 'homey' ? { url: STUB, shortCircuit: true } : next(specifier, context)),
+});
 
 const sample = (time: number, tank: HealthSample['tank']): HealthSample => ({
   time,
@@ -71,5 +78,39 @@ describe('heating curve', () => {
     assert.deepEqual(heatingCurve({ otcTypeHeatC1: 3, fixTempHeatC1: 40, ecoOffsetTempHeatC1: 3 }, 1), { type: 'fixed', fixed: 40, ecoOffset: 3 });
     assert.deepEqual(heatingCurve({ otcTypeHeatC2: 2, fixTempHeatC2: 40 }, 2), { type: 'gradient', fixed: null, ecoOffset: null });
     assert.equal(heatingCurve({}, 1), null);
+  });
+});
+
+describe('anti-legionella follow-up', () => {
+  // -67 and -127: no probe; 255: the tank probe marker
+  it('leaves out the markers of absent tank probes', async () => {
+    // eslint-disable-next-line node/no-unsupported-features/es-syntax
+    const { default: DhwDevice } = await import('../drivers/dhw/device.js');
+    for (const [top, bottom, current, expected] of [[-67, 58, 50, 58], [255, 61, 50, 61], [-127, -67, 57, 57], [255, 255, -67, null]]) {
+      let kept: { reached: number | null } | null = null;
+      const device = Object.create(DhwDevice.prototype) as Record<string, unknown>;
+      Object.assign(device, {
+        getCapabilityValue: () => null,
+        getStoreValue: () => null,
+        setStoreValue: async (_key: string, value: { reached: number | null }) => {
+          kept = value;
+        },
+        show: async () => {},
+      });
+      const follow = device.followLegionella as (zone: unknown, snapshot: unknown) => Promise<void>;
+      await follow.call(device, { parentId: 1, currentTemperature: current }, {
+        devices: {
+          data: [{
+            indoors: [{
+              id: 1,
+              heatingStatus: {
+                topTempDHW: top, bottomTempDHW: bottom, antiLegionellaSettingDHW: 60, antiLegionellaStatusDHW: 1,
+              },
+            }],
+          }],
+        },
+      });
+      assert.equal((kept as { reached: number | null } | null)?.reached, expected, `${top} ${bottom} ${current}`);
+    }
   });
 });

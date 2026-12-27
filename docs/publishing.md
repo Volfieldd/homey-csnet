@@ -30,6 +30,8 @@ flowchart LR
 - [ ] The app works on a real installation, including after an update with `homey app install` (devices kept).
 - [ ] Optionally, `homey app review`: an AI check against the guidelines (needs an OpenAI or Anthropic API key).
 
+What is left for each version, and the texts to post, are in [releases/](releases/).
+
 ## Publishing
 
 ```bash
