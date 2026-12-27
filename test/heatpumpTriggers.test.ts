@@ -3,10 +3,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, it, mock } from 'node:test';
+import {
+  describe, it, mock, type TestContext,
+} from 'node:test';
 import { HistoryStore } from '../lib/history/store.js';
 import { Journal } from '../lib/journal.js';
 import { Maintenance } from '../lib/maintenance/maintenance.js';
+import { OperationStatus, ZoneType } from '../lib/csnet/constants.js';
+import { emptyCycleState } from '../lib/cycles.js';
+import { emptyHealthState, type HealthState } from '../lib/health.js';
+import { emptyTrendState } from '../lib/trends.js';
 import { METRIC_UNITS } from '../lib/units.js';
 import { fixture } from './helpers/fakeCsnet.js';
 
@@ -87,6 +93,116 @@ describe('heat pump reading Flow cards', () => {
     });
 
     assert.deepEqual(triggered, [['starts_per_hour', 2, 3], ['run_duration', 7, 9]]);
+  });
+});
+
+describe('heat pump monitoring of hot water', () => {
+  const MINUTE = 60_000;
+
+  /**
+   * What the monitoring has raised after two readings 121 min apart of a unit whose compressor
+   * runs with a cold outlet probe (24 °C, return 52 °C, target 55 °C).
+   */
+  async function raised(context: TestContext, operationStatus: number, tankHeater: boolean): Promise<string[]> {
+    // imported here, once the hook above is in place
+    // eslint-disable-next-line node/no-unsupported-features/es-syntax
+    const { default: HeatPumpDevice } = await import('../drivers/heatpump/device.js');
+    const nothing = async () => {};
+    const folder = await mkdtemp(join(tmpdir(), 'csnet-hot-water-'));
+    context.after(() => rm(folder, { recursive: true, force: true }));
+    const settings = new Map<string, unknown>();
+    const maintenance = new Maintenance({
+      host: {
+        settings: {
+          get: (key) => settings.get(key), set: (key, value) => settings.set(key, value), unset: (key) => settings.delete(key),
+        },
+        units: () => [{
+          id: 6996, name: 'Heat pump', unitModel: 1, ouCapacityCode: 40,
+        }],
+        t: (key: string) => key,
+        language: () => 'en',
+        timeZone: () => 'Europe/Paris',
+        appVersion: () => '1.0.0',
+        displayUnits: () => METRIC_UNITS,
+        now: () => Date.now(),
+        pollIntervalMs: () => MINUTE,
+        error: (message, err) => assert.fail(`${message} ${err as string}`),
+      },
+      journal: new Journal(join(folder, 'journal')),
+      history: new HistoryStore(join(folder, 'history')),
+      createReports: () => ({}) as never,
+    });
+    const device = Object.create(HeatPumpDevice.prototype) as Record<string, unknown>;
+    Object.assign(device, {
+      health: { ...emptyHealthState(), cycles: emptyCycleState() },
+      trends: emptyTrendState(),
+      trendsSavedAt: 0,
+      cyclesSavedAt: 0,
+      getStore: () => ({ indoorId: 6996 }),
+      getSettings: () => ({}),
+      getName: () => 'Heat pump',
+      hasCapability: () => false,
+      getCapabilityValue: () => null,
+      setStoreValue: nothing,
+      setWarning: nothing,
+      unsetWarning: nothing,
+      log: () => {},
+      error: () => {},
+      show: nothing,
+      showOptional: nothing,
+      showComputed: nothing,
+      showWater: nothing,
+      change: nothing,
+      showOptionalReadings: nothing,
+      showAlarm: nothing,
+      showEnergy: nothing,
+      publishWidgetState: nothing,
+      widgetState: () => ({}),
+      homey: {
+        __: (key: string) => key,
+        i18n: { getLanguage: () => 'en' },
+        clock: { getTimezone: () => 'Europe/Paris' },
+        flow: { getDeviceTriggerCard: () => ({ trigger: nothing }) },
+        notifications: { createNotification: nothing },
+        app: {
+          // the two readings are one series only with a reading interval as long as the time between them
+          maintenance, pollInterval: 121 * MINUTE, record: nothing, units: METRIC_UNITS, getService: () => ({ pollInterval: MINUTE }),
+        },
+      },
+    });
+
+    const devices = fixture('ha-yutaki-s/installation_devices.json') as {
+      data: Array<{ lastComm: number; indoors: Array<{ heatingStatus: Record<string, number> }> }>;
+    };
+    const gateway = devices.data[0]!;
+    const status = gateway.indoors[0]!.heatingStatus;
+    Object.assign(status, { waterOutletTemp: 24, waterInletTemp: 52, waterTempSetting: 55 });
+    // bit 7: the tank's electric heater
+    if (tankHeater) status.systemStatus2Flags = (status.systemStatus2Flags ?? 0) + 128;
+    const tank = {
+      parentId: 6996, zoneType: ZoneType.DHW, operationStatus, onOff: 1, alarmCode: 0,
+    };
+
+    const applySnapshot = device.applySnapshot as (snapshot: unknown) => Promise<string | null>;
+    for (let poll = 0; poll < 2; poll += 1) {
+      gateway.lastComm = Date.now();
+      await applySnapshot.call(device, { devices, elements: { zones: [tank] }, energy: null });
+      context.mock.timers.tick(121 * MINUTE);
+    }
+    return Object.keys((device.health as HealthState).active).filter((check) => ['no_heat', 'slow_heating'].includes(check));
+  }
+
+  const start = { apis: ['Date' as const], now: Date.UTC(2026, 11, 16, 8, 0) };
+
+  it('does not judge the heating water while the tank zone is heating', async (context) => {
+    context.mock.timers.enable(start);
+    assert.deepEqual(await raised(context, OperationStatus.DHW_ON, false), []);
+  });
+
+  it('still judges it otherwise, the tank heater running or not', async (context) => {
+    context.mock.timers.enable(start);
+    assert.deepEqual(await raised(context, OperationStatus.DHW_OFF, false), ['no_heat', 'slow_heating']);
+    assert.deepEqual(await raised(context, OperationStatus.DHW_OFF, true), ['no_heat', 'slow_heating']);
   });
 });
 

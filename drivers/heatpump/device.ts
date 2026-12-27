@@ -204,15 +204,18 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.showOptionalReadings(readings, snapshot.elements.zones.filter((zone) => zone.parentId === indoorId));
     await this.showAlarm(readings.alarmCode, alarmUnit(indoor));
     await this.showEnergy(snapshot.energy, indoorId);
-    const dhw = readings.dhwHeater === true || snapshot.elements.zones
+    // the tank zone says it is being heated: the water goes to the tank
+    const toTank = snapshot.elements.zones
       .some((zone) => zone.parentId === indoorId && operationStatusId(zone.operationStatus) === 'dhw_on');
+    // the tank's own electric heater makes hot water too, without the water going there
+    const dhw = readings.dhwHeater === true || toTank;
     const lastContact = unitLastContact(snapshot.devices, indoorId);
     const zone = snapshot.elements.zones.find((item) => item.parentId === indoorId && item.zoneType === ZoneType.DHW);
     const tank = zone ? {
       on: zone.onOff === 1, scheduled: zone.timerRunning === true, temperature: tankProbe(zone.currentTemperature), target: zone.settingTemperature,
     } : null;
     const time = Date.now();
-    await this.watchHealth(readings, lastContact, dhw, tank, {
+    await this.watchHealth(readings, lastContact, { dhw, toTank }, tank, {
       time,
       carriedOver: typeof snapshot.devicesAt === 'number' && snapshot.devicesAt < snapshot.at,
       alarmCode: rawAlarmCode(indoor, snapshot.elements.zones),
@@ -295,10 +298,11 @@ export default class HeatPumpDevice extends CsnetDevice {
   private async watchHealth(
     readings: UnitReadings,
     lastContact: number | null,
-    dhw: boolean,
+    hotWater: Pick<HealthSample, 'dhw' | 'toTank'>,
     tank: HealthSample['tank'],
     poll: Poll,
   ): Promise<void> {
+    const dhw = hotWater.dhw === true;
     const settings = this.getSettings() as Record<string, unknown>;
     const options = healthSettings(settings);
     const before = this.health.active;
@@ -321,7 +325,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       pumpSpeed: readings.pumpSpeed,
       compressorRunning: readings.compressorRunning,
       compressorFrequency: readings.compressorFrequency,
-      dhw,
+      ...hotWater,
       maxGapMs,
       pollMs: pollInterval,
       profile: applicableProfile(unitProfile),
