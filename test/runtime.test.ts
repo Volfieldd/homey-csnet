@@ -182,8 +182,8 @@ describe('interventions', () => {
       defrosts: 0,
       defrostMinutes: 0,
       backupMinutes: 0,
-      heat: null,
-      electricity: null,
+      heatingHeat: null,
+      heatingElectricity: null,
     }));
     const raised = (day?: string) => health.checkHealth(health.emptyHealthState(), reading(NOW, {
       history, today: '2030-01-11', ...(day ? { restarts: { pressure: { time: NOW - HOUR, day } } } : {}),

@@ -498,8 +498,8 @@ describe('checkHealth: compressor, defrosts, backup heater', () => {
       defrosts: 0,
       defrostMinutes: 0,
       backupMinutes: 0,
-      heat: null,
-      electricity: null,
+      heatingHeat: null,
+      heatingElectricity: null,
     }));
     const result = run(emptyHealthState(), 0, 0, { history, today: '2026-12-16' });
     assert.deepEqual(checks(result.raised), ['pressure_trend']);
@@ -558,8 +558,8 @@ describe('defects of the first monitoring rules (audit)', () => {
       defrosts: 0,
       defrostMinutes: 0,
       backupMinutes: 0,
-      heat: null,
-      electricity: null,
+      heatingHeat: null,
+      heatingElectricity: null,
     }));
     let result = run(emptyHealthState(), 0, 0, { history: days(9), today: '2026-12-10' });
     assert.deepEqual(checks(result.raised), ['flow_trend']);
@@ -638,8 +638,8 @@ describe('required hydraulic cases', () => {
       defrosts: 0,
       defrostMinutes: 0,
       backupMinutes: 0,
-      heat: null,
-      electricity: null,
+      heatingHeat: null,
+      heatingElectricity: null,
     }));
     const trend = run(emptyHealthState(), 0, 0, { history, today: '2026-12-16' });
     assert.equal(trend.raised[0]?.check, 'pressure_trend');

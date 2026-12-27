@@ -4,6 +4,11 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+
+- Heat pump: **Efficiency falling** now compares the COP of space heating alone, between days with at least 10 kWh of heating and a similar heating need. Counted in, hot water could raise the warning by mistake once only hot water was made (spring). A warning raised by the old comparison ends at the update, and the trend starts again from the first days after it.
+- Heat pump: heating the hot water tank no longer raises **No heat produced** or **Water not reaching its target** by mistake (the heating circuit's outlet probe can stay cold meanwhile).
+
 ## [0.4.0] - 2026-12-26
 
 Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for the thresholds, their origin and the rollback. Nothing here changes a setting of the heat pump.
@@ -54,7 +59,6 @@ Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for th
 - The weekly anti-legionella follow-up used the values of absent tank probes.
 - Heat pump: on an already added device, a reading could stop partway while applying the units, so that the values after the water flow (estimated electric power, heating curve, monitoring) were no longer updated.
 - Heat pump: the reading Flow cards now run when the **compressor starts per hour** or the **compressor run length** change (they were evaluated before the new figures were computed).
-- Heat pump: heating the hot water tank no longer raises **No heat produced** or **Water not reaching its target** by mistake (the heating circuit's outlet probe can stay cold meanwhile).
 
 ## [0.3.0] - 2026-12-23
 

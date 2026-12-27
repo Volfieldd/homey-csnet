@@ -20,7 +20,7 @@ import {
   type HealthCheck, type HealthIssue, type HealthSample, type HealthState,
 } from '../../lib/health.js';
 import {
-  emptyTrendState, recordTrend, storedTrends, type TrendState,
+  countedEveryUse, emptyTrendState, recordTrend, storedTrends, type TrendState,
 } from '../../lib/trends.js';
 import { flowCards, storedFlowCards, type FlowCards } from '../../lib/monitoring/flowCards.js';
 import { decimalOf } from '../../lib/report/comments.js';
@@ -102,6 +102,8 @@ export default class HeatPumpDevice extends CsnetDevice {
   private trends: TrendState = emptyTrendState();
   private trendsSavedAt = 0;
   private cyclesSavedAt = 0;
+  /** Today's space heating alone, from the last energy records read, for the efficiency trend. */
+  private heatingToday: EnergyAmounts | null = null;
   private memorySavedAt = 0;
   /** Raised when the data is deleted: a poll under way does not bring the memory back. */
   private memoryGeneration = 0;
@@ -125,13 +127,20 @@ export default class HeatPumpDevice extends CsnetDevice {
     await this.ensureCapability('alarm_problem', true);
     await this.ensureCapability('csnet_health', true);
     await this.ensureCapability('csnet_health_text', true);
+    const active = storedIssues(this.getStoreValue('health'));
+    const trends = this.getStoreValue(TRENDS_STORE);
+    // raised when the COP counted hot water too: its days are not kept, it could not end by itself
+    if (active.cop_trend && countedEveryUse(trends)) {
+      delete active.cop_trend;
+      await this.setStoreValue('health', active).catch((err) => this.error('Could not keep the health state', err));
+    }
     this.health = {
       ...emptyHealthState(),
       ...storedHealthMemory(this.getStoreValue(MEMORY_STORE)),
-      active: storedIssues(this.getStoreValue('health')),
+      active,
       cycles: storedCycles(this.getStoreValue(CYCLES_STORE)),
     };
-    this.trends = storedTrends(this.getStoreValue(TRENDS_STORE));
+    this.trends = storedTrends(trends);
     this.flowCards = storedFlowCards(this.getStoreValue(FLOWS_STORE));
   }
 
@@ -173,8 +182,8 @@ export default class HeatPumpDevice extends CsnetDevice {
       compressorRunning: readings.compressorRunning,
       defrosting: readings.defrosting,
       backupHeater: readings.backupHeater,
-      heatToday: this.currentValue<number>('csnet_heat_today'),
-      electricityToday: this.currentValue<number>('csnet_electricity_today'),
+      heatingHeatToday: this.heatingToday?.heat ?? null,
+      heatingElectricityToday: this.heatingToday?.electricity ?? null,
     });
     if (this.trends.history.length !== days || time - this.trendsSavedAt >= TRENDS_SAVE_MS) {
       this.trendsSavedAt = time;
@@ -668,6 +677,7 @@ export default class HeatPumpDevice extends CsnetDevice {
 
     const zero: EnergyAmounts = { electricity: 0, heat: 0 };
     const day = summary.today ?? zero;
+    this.heatingToday = summary.todayHeating ?? zero;
     const month = summary.month ?? zero;
     await this.show('csnet_electricity_today', day.electricity);
     await this.show('csnet_heat_today', day.heat);

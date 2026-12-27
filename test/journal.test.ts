@@ -248,7 +248,7 @@ describe('journal row, newer columns', () => {
         topTempDHW: 51, bottomTempDHW: 47, antiLegionellaStatusDHW: 1, mode: 2,
       }),
       energy: {
-        total: { electricity: 100, heat: 320 }, today: null, month: { electricity: 10, heat: 35 }, year: { electricity: 0, heat: 0 },
+        total: { electricity: 100, heat: 320 }, today: null, todayHeating: null, month: { electricity: 10, heat: 35 }, year: { electricity: 0, heat: 0 },
       },
       alarmText: 'Synthetic alarm',
     });

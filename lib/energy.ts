@@ -19,6 +19,7 @@
 import { isObject, num } from './csnet/parse.js';
 
 const USES = ['spaceHeating', 'spaceCooling', 'dhw', 'swp'] as const;
+type Use = typeof USES[number];
 
 /** Below this much electricity a COP says nothing (the server counts whole kWh). */
 export const MIN_ELECTRICITY_FOR_COP_KWH = 1;
@@ -33,6 +34,8 @@ export interface EnergyAmounts {
 export interface EnergySummary {
   total: EnergyAmounts;
   today: EnergyAmounts | null;
+  /** Today, space heating alone: no hot water, cooling or pool. */
+  todayHeating: EnergyAmounts | null;
   month: EnergyAmounts | null;
   /** The current month and the 11 before it. */
   year: EnergyAmounts | null;
@@ -53,18 +56,21 @@ export function dateParts(date: Date, timeZone: string): DateParts {
   return { year: part('year'), month: part('month'), day: part('day') };
 }
 
-function amount(record: unknown, kind: 'input' | 'capacity'): number {
+function amount(record: unknown, kind: 'input' | 'capacity', uses: readonly Use[]): number {
   const block = isObject(record) ? record[kind] : null;
   if (!isObject(block)) return 0;
-  return USES.reduce((sum, use) => {
+  return uses.reduce((sum, use) => {
     const value = num(block[use]);
     return value !== null && value > 0 ? sum + value : sum;
   }, 0);
 }
 
-function add(records: readonly unknown[]): EnergyAmounts {
+function add(records: readonly unknown[], uses: readonly Use[] = USES): EnergyAmounts {
   return records.reduce<EnergyAmounts>(
-    (sum, record) => ({ electricity: sum.electricity + amount(record, 'input'), heat: sum.heat + amount(record, 'capacity') }),
+    (sum, record) => ({
+      electricity: sum.electricity + amount(record, 'input', uses),
+      heat: sum.heat + amount(record, 'capacity', uses),
+    }),
     { electricity: 0, heat: 0 },
   );
 }
@@ -118,6 +124,7 @@ export function energySummary(energy: readonly unknown[] | null, indoorId: numbe
   return {
     total: add(monthly),
     today: inDay.length > 0 ? add(inDay) : null,
+    todayHeating: inDay.length > 0 ? add(inDay, ['spaceHeating']) : null,
     month: inMonth.length > 0 ? add(inMonth) : null,
     year: inYear.length > 0 ? add(inYear) : null,
   };
