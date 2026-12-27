@@ -3,6 +3,6 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "settings/**/*.js"],
   "exclude": ["node_modules", ".homeybuild"]
 }

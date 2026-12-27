@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { checkHealth, DEFAULT_HEALTH_SETTINGS, emptyHealthState } from '../lib/health.js';
 import {
   compressorState, cycleStats, emptyCycleState, medianRunMinutes, recordCycle, startsPerHour, storedCycles,
   type CycleSample, type CycleState,
@@ -51,6 +52,29 @@ describe('compressor cycles', () => {
     assert.deepEqual(state.starts, []);
   });
 
+  // the flag comes on a poll before the frequency does
+  it('keeps the start when the flag is on at 0 Hz for one reading', () => {
+    let state = run(emptyCycleState(), 0, 2, () => ({ running: false }));
+    state = recordCycle(state, {
+      time: 3 * MINUTE, running: compressorState(true, 0), unsettled: true, excluded: false,
+    });
+    state = run(state, 4, 8, () => ({ running: true }));
+    assert.deepEqual(state.starts, [4 * MINUTE]);
+    // and the same at the stop: the run is not lost
+    state = recordCycle(state, {
+      time: 9 * MINUTE, running: compressorState(true, 0), unsettled: true, excluded: false,
+    });
+    state = run(state, 10, 10, () => ({ running: false }));
+    assert.deepEqual(state.runs, [{ end: 10 * MINUTE, minutes: 6 }]);
+  });
+
+  it('breaks the series when the two signals disagree twice in a row', () => {
+    let state = run(emptyCycleState(), 0, 2, () => ({ running: false }));
+    state = run(state, 3, 4, () => ({ running: null, unsettled: true }));
+    state = run(state, 5, 6, () => ({ running: true }));
+    assert.deepEqual(state.starts, []);
+  });
+
   it('accepts a slower reading interval when told', () => {
     let state = recordCycle(emptyCycleState(), { time: 0, running: false, excluded: false });
     state = recordCycle(state, {
@@ -71,6 +95,28 @@ describe('compressor cycles', () => {
     assert.deepEqual(state.starts, []);
     assert.deepEqual(state.runs, []);
     assert.equal(medianRunMinutes(state, 2_005 * MINUTE), null);
+  });
+
+  it('counts that start through the monitoring', () => {
+    let health = emptyHealthState();
+    const readings: [boolean, number][] = [[false, 0], [false, 0], [true, 0], [true, 40], [true, 40]];
+    readings.forEach(([compressorRunning, compressorFrequency], minute) => {
+      health = checkHealth(health, {
+        time: minute * MINUTE,
+        lastContact: minute * MINUTE,
+        pressure: null,
+        flow: null,
+        pumpRunning: true,
+        compressorRunning,
+        compressorFrequency,
+        defrosting: false,
+        cooling: false,
+        waterOut: null,
+        waterIn: null,
+        waterTarget: null,
+      }, DEFAULT_HEALTH_SETTINGS).state;
+    });
+    assert.deepEqual(health.cycles.starts, [3 * MINUTE]);
   });
 
   it('reads back its state, leaving out what is malformed', () => {

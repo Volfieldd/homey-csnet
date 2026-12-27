@@ -45,9 +45,22 @@ The sliders are coloured from eco to very hot, and you can change the ranges in 
 
 The app checks every reading and warns you about a **low, high or falling water pressure** (a possible leak, compared at the same water temperature), **poor circulation**, a **compressor that runs without heating**, water that stays far under its target, **short cycles**, and a unit that **stops reporting**.
 
-An anomaly has to last before it is raised, and it is raised only once until it is over. You get a **Health** status (*OK*, *To watch*, *Problem*), Homey's **Problem** alarm on the device tile, a warning on the device with the details, the **Heat pump health** widget, a timeline message, and Flow cards. Every threshold is a device setting.
+An anomaly has to last before it is raised, and it is raised only once until it is over. Smaller variations (a pressure that moves with the water temperature, one long defrost) are only written to the event log. You get a **Health** status (*OK*, *To watch*, *Problem*), Homey's **Problem** alarm on the device tile, a warning on the device with the details, the **Heat pump health** widget, a timeline message, and Flow cards. Every threshold is a device setting.
 
 It does not replace the yearly service, but it can tell you about a slow leak before the unit stops.
+
+## Prepare the service visit
+
+![The two pages of a maintenance report, made from synthetic test data|690x487](https://raw.githubusercontent.com/Volfieldd/homey-csnet/main/docs/forum/images/report.png)
+
+In the app's settings, **Maintenance and diagnosis** builds a report to hand to your technician: short (2 pages) or detailed, as a PDF, with the curves of water pressure, flow, compressor cycles, temperatures and energy, the alarms and anomalies to check, and a sheet for the visit. You can also note what was done (refill, filter, pump speed…) and compare before and after.
+
+- It is built **on your Homey**, in English, French, Dutch or German. No AI service, nothing sent elsewhere.
+- The curves need the **reading journal**, off by default: turn it on and let it collect a few days.
+- Manufacturer limits are applied only once you have confirmed your model from the nameplate (Yutaki S and S Combi, R410A for now).
+- It is not a certificate, a diagnosis or a Hitachi document.
+
+*The pictured report uses made-up data.*
 
 ## Flows
 
@@ -119,6 +132,7 @@ This app is a port of [CSNet Home for Home Assistant](https://github.com/mmornat
 
 - :package: Source code: https://github.com/Volfieldd/homey-csnet
 - :book: User guide: https://github.com/Volfieldd/homey-csnet/blob/main/docs/user-guide.md
+- :wrench: Alerts, thresholds and the report (in French): https://github.com/Volfieldd/homey-csnet/blob/main/docs/maintenance.md
 - :bug: Report a problem: https://github.com/Volfieldd/homey-csnet/issues
 - :scroll: Changelog: https://github.com/Volfieldd/homey-csnet/blob/main/CHANGELOG.md
 

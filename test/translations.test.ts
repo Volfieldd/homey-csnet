@@ -74,3 +74,21 @@ describe('translations', () => {
     }
   });
 });
+
+describe('wording', () => {
+  const at = (language: string, key: string) => key.split('.').reduce((node, part) => (node as Record<string, Json>)[part]!, read(`locales/${language}.json`)) as string;
+
+  it('says nothing is recorded while the journal is off, without promising 15 minute means', () => {
+    for (const language of LANGUAGES) {
+      assert.doesNotMatch(at(language, 'report.doc.availability.journal_off'), /15|kwartier|Viertel/i, language);
+    }
+  });
+
+  it('asks only once to check the nameplate in the model suggestion', () => {
+    for (const language of LANGUAGES) {
+      for (const key of ['probable', 'series']) {
+        assert.doesNotMatch(at(language, `maintenance.suggestion.${key}`), /plaque|nameplate|typeplaatje|Typenschild/i, `${language} ${key}`);
+      }
+    }
+  });
+});
