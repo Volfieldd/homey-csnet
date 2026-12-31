@@ -93,7 +93,7 @@ export default class CsnetApp extends Homey.App {
       history: new HistoryStore(this.privateFolder(SETTING_HISTORY_TOKEN, 'history'), {
         error: (message, err) => this.error(message, err),
       }),
-      createReports: createReportService,
+      createReports: (sources) => createReportService(sources, (callback, ms) => this.homey.setTimeout(callback, ms)),
     });
     return this.maintenanceSide;
   }
