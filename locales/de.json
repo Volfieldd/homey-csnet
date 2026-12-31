@@ -148,7 +148,7 @@
     },
     "cop_trend": {
       "title": "Effizienz sinkt",
-      "message": "In den letzten Tagen lag der COP bei __cop__, gegenüber __reference__ an früheren Tagen bei etwa __outdoor__ draußen (-__drop__ %). Außenregister reinigen; wurden die Wassertemperaturen nicht geändert, das Gerät prüfen lassen."
+      "message": "In den letzten Tagen lag der Heiz-COP bei __cop__, gegenüber __reference__ an früheren Tagen bei etwa __outdoor__ draußen (-__drop__ %). Außenregister reinigen; wurden die Wassertemperaturen nicht geändert, das Gerät prüfen lassen."
     },
     "dhw_cold": {
       "title": "Speicher unter Sollwert",
@@ -959,7 +959,7 @@
         "water_law": "Beobachteter Vorlaufsollwert nach Außentemperatur",
         "energy_daily": "Stromverbrauch und Wärmeabgabe je Tag",
         "cop_daily": "COP je Tag und über 7 Tage",
-        "cop_outdoor": "Tages-COP nach Außentemperatur",
+        "cop_outdoor": "Tages-COP, inkl. Warmwasser, nach Außentemperatur",
         "backup": "Laufzeit des Zuheizers je Tag",
         "dhw": "Speichertemperatur Warmwasser",
         "refrigerant": "Temperaturen im Kältekreis",
@@ -1062,7 +1062,7 @@
       "energy": {
         "electricity": "Stromverbrauch",
         "heat": "Abgegebene Wärme",
-        "cop": "COP im Zeitraum",
+        "cop": "COP im Zeitraum, inkl. Warmwasser",
         "backup": "Laufzeit des Zuheizers",
         "reliability": "Verlässlichkeit der Zahlen",
         "days": {
@@ -1072,7 +1072,7 @@
         "counters": "CSNet zählt in ganzen kWh: ein einzelner Tag ist ungenau",
         "none": "Kein auswertbarer Energiezähler im Zeitraum",
         "no_scop": "Diese Zahlen sind kein normgerechter SCOP.",
-        "cop_note": "Kein COP für Tage unter 1 kWh; der 7-Tage-Wert braucht 4 Tage.",
+        "cop_note": "Inkl. Warmwasser und jeder anderen Nutzung. Kein COP für Tage unter 1 kWh; der 7-Tage-Wert braucht 4 Tage.",
         "no_backup": "Kein Betrieb des Zuheizers in den Messwerten.",
         "monthly": "Energie pro Monat (CSNet-Zähler)",
         "month": "Monat",
@@ -1375,8 +1375,8 @@
           "other": "__n__ Zeiträume mit wiederholten Kurzläufen gezählt (Regel der App, keine Hitachi-Grenze)."
         },
         "cop": {
-          "one": "COP von __cop__ über __n__ Zählertag: __heat__ kWh Wärme für __electricity__ kWh Strom.",
-          "other": "COP von __cop__ über __n__ Zählertage: __heat__ kWh Wärme für __electricity__ kWh Strom."
+          "one": "COP von __cop__, inkl. Warmwasser, über __n__ Zählertag: __heat__ kWh Wärme für __electricity__ kWh Strom.",
+          "other": "COP von __cop__, inkl. Warmwasser, über __n__ Zählertage: __heat__ kWh Wärme für __electricity__ kWh Strom."
         },
         "energy_excluded": {
           "one": "__n__ Zählertag wurde als unstimmig oder fehlend ausgelassen.",

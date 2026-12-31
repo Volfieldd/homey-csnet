@@ -48,14 +48,30 @@ describe('energySummary', () => {
       heat: 21364 + 2084 + 3284 + 4092 + 1757 + 903 + 4006 + 295 + 347 + 345 + 229 + 109,
     });
     assert.deepEqual(summary.today, { electricity: 8, heat: 57 });
+    assert.deepEqual(summary.todayHeating, { electricity: 6, heat: 50 }, 'hot water left out');
     assert.deepEqual(summary.month, { electricity: 165, heat: 1012 });
     // January to December 2026: the months of 2025 are out
     assert.deepEqual(summary.year, { electricity: 794 + 93 + 291 + 57 + 165, heat: 4092 + 345 + 1757 + 229 + 1012 });
   });
 
+  it('counts space heating alone for the efficiency trend: no hot water, cooling or pool', () => {
+    const uses = {
+      spaceHeating: 5, spaceCooling: 2, dhw: 3, swp: 4,
+    };
+    const time = {
+      year: 2026, month: 12, day: 15, hour: 0,
+    };
+    const list = [record(2024, 1, 1, 0, 0), { time, input: uses, capacity: uses }];
+    const unit = { indoorId: 751, monthly: list, daily: list };
+    const summary = energySummary([unit], 751, TODAY);
+    assert.deepEqual(summary?.today, { electricity: 14, heat: 14 });
+    assert.deepEqual(summary?.todayHeating, { electricity: 5, heat: 5 });
+  });
+
   it('has nothing for a day or month without records', () => {
     const summary = energySummary(ENERGY, 751, { year: 2027, month: 2, day: 1 });
     assert.equal(summary?.today, null);
+    assert.equal(summary?.todayHeating, null);
     assert.equal(summary?.month, null);
   });
 

@@ -4,9 +4,9 @@ All notable changes to this app. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-26
+## [0.4.0] - 2026-12-31
 
-Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for the thresholds, their origin and the rollback. Nothing here changes a setting of the heat pump.
+Maintenance and diagnosis. The first version in the store after 0.2.1: it also brings everything listed under 0.3.0. See [docs/maintenance.md](docs/maintenance.md) for the thresholds, their origin and the rollback. Nothing here changes a setting of the heat pump.
 
 ### Added
 
@@ -36,6 +36,10 @@ Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for th
 
 ### Fixed
 
+- Heat pump: **Water pressure slowly falling** now compares days with the return water about as warm (within 3 °C). Water that cools down has a lower pressure without any leak: the end of a cold spell or of the heating season could raise the warning by mistake. The trend starts again from the first days after the update; a warning in progress is judged again once 5 of them are known.
+- Heat pump: **Efficiency falling** now compares the COP of space heating alone, between days with at least 10 kWh of heating and a similar heating need. Counted in, hot water could raise the warning by mistake once only hot water was made (spring). A warning raised by the old comparison ends at the update, and the trend starts again from the first days after it.
+- Heat pump: heating the hot water tank no longer raises **No heat produced** or **Water not reaching its target** by mistake (the heating circuit's outlet probe can stay cold meanwhile).
+- Report: the COP says that it counts hot water, unlike the one the efficiency warning compares.
 - A single high pressure reading could leave a pressure drop alert that never cleared.
 - A new pressure drop while a repeated one awaited the next visit ran no Flow card and sent no notification.
 - A value missing or a defrost during a confirmation delay could lose when an anomaly had first been seen.
@@ -56,6 +60,8 @@ Maintenance and diagnosis. See [docs/maintenance.md](docs/maintenance.md) for th
 - Heat pump: the reading Flow cards now run when the **compressor starts per hour** or the **compressor run length** change (they were evaluated before the new figures were computed).
 
 ## [0.3.0] - 2026-12-23
+
+Not released in the store: its changes come with 0.4.0.
 
 ### Added
 

@@ -17,8 +17,8 @@ Each heating circuit becomes a thermostat, the hot water tank a water heater you
 | Device | What you get |
 | --- | --- |
 | **Heating zone** (thermostat), one per circuit C1 / C2 | Target temperature within the unit's own limits, room or water temperature, heat / off (cool and auto on units that have them), comfort / eco, what the circuit is doing, **boost** (raise the target for a while, then back), weekly schedule status |
-| **Hot water** (water heater) | Target temperature with an adjustable maximum, tank temperature (top and bottom on units with both probes), on / off, **boost**, the unit's **anti-legionella cycle** (when it starts, how long it ran, how hot the tank got), weekly schedule status |
-| **Heat pump** | Outdoor, outgoing, return and target water temperatures, water flow and pressure, pump speed, compressor and frequency, defrosting, alarm code **with its meaning in your language**, health (with its own dashboard widget), electricity, heat and COP. When your unit reports them: refrigerant temperatures and pressures, compressor current, **backup heater** and tank heater, mixing valve, **estimated heat output** |
+| **Hot water** (water heater) | Target temperature with an adjustable maximum, tank temperature (top and bottom on units with both probes), on / off, **boost** (it can turn itself off once the tank is hot, or after a longest duration), the unit's **anti-legionella cycle** (when it starts, how long it ran, how hot the tank got), weekly schedule status |
+| **Heat pump** | Outdoor, outgoing, return and target water temperatures, water flow and pressure, pump speed, compressor and frequency, defrosting, alarm code **with its meaning in your language**, health (with its own dashboard widget), electricity, heat and COP, compressor starts per hour and run length, estimated electric power, each circuit's heating curve. When your unit reports them: refrigerant temperatures and pressures, compressor current, **backup heater** and tank heater, mixing valve, **estimated heat output** |
 
 ## The heat pump, in one place
 
@@ -46,7 +46,7 @@ The sliders are coloured from eco to very hot, and you can change the ranges in 
 
 The app checks every reading and warns you about a **low, high or falling water pressure** (a possible leak, compared at the same water temperature), **poor circulation**, a **compressor that runs without heating**, water or hot water that stays far under its target, **short cycles**, a unit that **stops reporting**, a **compressor discharge too hot**, **defrosts too long or too frequent**, and the **backup heater running in mild weather**. A check for the **signs of a refrigerant shortage** is there too, experimental and off by default.
 
-It also **follows the trends over the days**: each day is summed up and kept for 45 days on your Homey, and the app warns you when the **water pressure falls a little every day** (with the number of days before it reaches the minimum), when **less water flows** at the same pump speed than the week before (a filter clogging up), and when the **COP drops** compared with days at the same outdoor temperature. These start after a few days of readings.
+It also **follows the trends over the days**: each day is summed up and kept for 45 days on your Homey, and the app warns you when the **water pressure falls a little every day** (with the number of days before it reaches the minimum), when **less water flows** at the same pump speed than the week before (a filter clogging up), and when the **COP of space heating drops** compared with similar days (outdoor temperature and heating need). The pressure is compared between days with the water about as warm, so the end of the heating season does not read as a leak. These start after a few days of readings.
 
 An anomaly has to last before it is raised, and it is raised only once until it is over. Smaller variations (a pressure that moves with the water temperature, one long defrost) are only written to the event log. You get a **Health** status (*OK*, *To watch*, *Problem*), Homey's **Problem** alarm on the device tile, a warning on the device with the details, the **Heat pump health** widget, a timeline message, and Flow cards. Every threshold is a device setting.
 
@@ -117,8 +117,7 @@ You sign in once with your CSNet Manager account, and every device uses it. The 
 
 ## Install
 
-- **Test version** (0.2.0): https://homey.app/en-us/app/io.github.volfieldd.csnet/test/
-- **Homey App Store**: coming soon, after Athom's review.
+- **Homey App Store**: https://homey.app/a/io.github.volfieldd.csnet/
 - **From source**: see the [development guide](https://github.com/Volfieldd/homey-csnet/blob/main/docs/development.md).
 
 Then: *Devices → + → CSNet Home*, choose **Heating zone**, **Hot water** or **Heat pump**, sign in, and pick what to add.

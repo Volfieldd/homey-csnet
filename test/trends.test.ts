@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  copTrend, dayCop, daysBetween, emptyTrendState, flowTrend, linearFit, median, percentile, pressureTrend, recordTrend,
-  storedTrends, summarize, TREND_DAYS, type DaySummary, type TrendSample, type TrendState,
+  copTrend, countedEveryUse, dayCop, daysBetween, emptyTrendState, flowTrend, linearFit, median, percentile,
+  pressureTrend, recordTrend, storedTrends, summarize, TREND_DAYS, type DaySummary, type TrendSample, type TrendState,
 } from '../lib/trends.js';
 
 const MINUTE = 60_000;
@@ -14,6 +14,7 @@ function sample(minute: number, change: Partial<TrendSample> = {}): TrendSample 
     time,
     day: new Date(time).toISOString().slice(0, 10),
     pressure: 1.3,
+    waterIn: 30,
     flow: 18.3,
     pumpSpeed: 60,
     pumpRunning: true,
@@ -21,8 +22,8 @@ function sample(minute: number, change: Partial<TrendSample> = {}): TrendSample 
     compressorRunning: true,
     defrosting: false,
     backupHeater: false,
-    heatToday: null,
-    electricityToday: null,
+    heatingHeatToday: null,
+    heatingElectricityToday: null,
     ...change,
   };
 }
@@ -31,6 +32,7 @@ function day(date: string, change: Partial<DaySummary> = {}): DaySummary {
   return {
     day: date,
     pressureLow: null,
+    pressureWater: null,
     flows: [],
     outdoor: null,
     compressorMinutes: 0,
@@ -38,8 +40,8 @@ function day(date: string, change: Partial<DaySummary> = {}): DaySummary {
     defrosts: 0,
     defrostMinutes: 0,
     backupMinutes: 0,
-    heat: null,
-    electricity: null,
+    heatingHeat: null,
+    heatingElectricity: null,
     ...change,
   };
 }
@@ -79,8 +81,8 @@ describe('recordTrend', () => {
         defrosting: minute % 120 >= 40 && minute % 120 < 45,
         backupHeater: hour === 6,
         outdoor: hour < 12 ? 2 : 8,
-        heatToday: minute / 60,
-        electricityToday: minute / 180,
+        heatingHeatToday: minute / 60,
+        heatingElectricityToday: minute / 180,
       }));
     }
     assert.equal(state.history.length, 0);
@@ -89,6 +91,7 @@ describe('recordTrend', () => {
     const summary = state.history[0]!;
     assert.equal(summary.day, '2026-12-16');
     assert.equal(summary.pressureLow, 1.2);
+    assert.equal(summary.pressureWater, 30);
     // a defrost has a flow of its own: not counted
     assert.deepEqual(summary.flows, [{ speed: 60, flow: 18.3, readings: 1380 }]);
     assert.equal(summary.outdoor, 5);
@@ -97,7 +100,7 @@ describe('recordTrend', () => {
     assert.equal(summary.defrosts, 12);
     assert.equal(summary.defrostMinutes, 60);
     assert.equal(summary.backupMinutes, 60);
-    assert.equal(summary.heat, 1439 / 60);
+    assert.equal(summary.heatingHeat, 1439 / 60);
     assert.equal(dayCop(summary), 3);
     assert.equal(state.current?.day, '2026-12-17');
   });
@@ -133,15 +136,45 @@ describe('recordTrend', () => {
   });
 
   it('reads back what the store holds, and drops what is malformed', () => {
-    let state = recordTrend(emptyTrendState(), sample(0));
-    state = recordTrend(state, sample(24 * 60));
+    const energy = { heatingHeatToday: 20, heatingElectricityToday: 6 };
+    let state = recordTrend(emptyTrendState(), sample(0, energy));
+    state = recordTrend(state, sample(24 * 60, energy));
     const restored = storedTrends(JSON.parse(JSON.stringify(state)));
     assert.deepEqual(restored.history, state.history);
     assert.equal(restored.current?.day, state.current?.day);
+    assert.deepEqual([restored.current?.heatingHeat, restored.current?.heatingElectricity], [20, 6]);
     assert.equal(restored.current?.last, null);
     assert.deepEqual(storedTrends({ history: [{ day: 'yesterday' }, 3], current: { day: 12 } }), emptyTrendState());
     assert.deepEqual(storedTrends(null), emptyTrendState());
     assert.equal(summarize(storedTrends({ current: { day: '2026-12-16', pressures: [1.1, 'x', 1.2] } }).current!).pressureLow, 1.11);
+  });
+
+  it('keeps the return water temperature of the lowest pressures', () => {
+    const cold = { pressure: 1.1, waterIn: 25 };
+    let state = emptyTrendState();
+    // more readings than a day keeps: both lists must thin out alike
+    for (let half = 0; half < 2 * 24 * 60; half += 1) {
+      state = recordTrend(state, sample(half / 2, half % 480 < 120 ? cold : { pressure: 1.4, waterIn: 38 }));
+    }
+    assert.equal(state.current?.pressures.length, state.current?.waters.length);
+    const restored = storedTrends(JSON.parse(JSON.stringify(state)));
+    assert.deepEqual(restored.current?.waters, state.current?.waters);
+    const summary = summarize(restored.current!);
+    assert.deepEqual([summary.pressureLow, summary.pressureWater], [1.1, 25]);
+    // a unit without a return temperature, or a day begun by an earlier version
+    const old = storedTrends({ current: { day: '2026-12-16', pressures: [1.1, 1.2] } }).current!;
+    assert.deepEqual(old.waters, [null, null]);
+    assert.equal(summarize(old).pressureWater, null);
+  });
+
+  it('leaves out the energy stored with hot water counted in', () => {
+    const stored = { history: [{ day: '2026-12-16', heat: 57, electricity: 8 }] };
+    const old = storedTrends(stored);
+    assert.equal(old.history[0]?.heatingHeat, null);
+    assert.equal(dayCop(old.history[0]!), null);
+    assert.equal(countedEveryUse(stored), true);
+    assert.equal(countedEveryUse(old), false);
+    assert.equal(countedEveryUse(null), false);
   });
 });
 
@@ -163,6 +196,29 @@ describe('pressureTrend', () => {
   it('does not tell before 5 days, nor on old days', () => {
     assert.equal(pressureTrend(days(4, (index) => ({ pressureLow: 1.5 - index * 0.1 })), TODAY, 1).hit, null);
     assert.equal(pressureTrend(days(10, (index) => ({ pressureLow: 1.5 - index * 0.02 })), '2027-01-10', 1).hit, null);
+  });
+
+  it('does not take water that cools down for a leak', () => {
+    // the end of a cold spell: 1 K less a day, and the pressure that goes with it
+    const cooling = days(10, (index) => ({ pressureLow: 1.5 - index * 0.02, pressureWater: 40 - index }));
+    assert.equal(pressureTrend(cooling, TODAY, 1).hit, null);
+    // the heating stops
+    const stopped = days(14, (index) => (index < 7 ? { pressureLow: 1.45, pressureWater: 32 } : { pressureLow: 1.25, pressureWater: 20 }));
+    const verdict = pressureTrend(stopped, TODAY, 1);
+    assert.deepEqual([verdict.hit, verdict.ok], [false, true]);
+  });
+
+  it('finds a leak among days with the water as warm', () => {
+    const history = days(14, (index) => (index % 2
+      ? { pressureLow: 1.5 - index * 0.02, pressureWater: 31 } : { pressureLow: 1.9 - index * 0.02, pressureWater: 40 }));
+    const verdict = pressureTrend(history, TODAY, 1);
+    assert.equal(verdict.hit, true);
+    assert.equal(verdict.values.perWeek, 0.14);
+  });
+
+  it('starts afresh after days kept without the water temperature', () => {
+    const old = days(10, (index) => ({ pressureLow: 1.5 - index * 0.02, pressureWater: index < 7 ? null : 30 }));
+    assert.equal(pressureTrend(old, TODAY, 1).hit, null);
   });
 
   it('does not warn when the pressure is far from the minimum', () => {
@@ -228,10 +284,10 @@ describe('flowTrend', () => {
 describe('copTrend', () => {
   it('compares the last days with earlier days at the same outdoor temperature', () => {
     const history = days(20, (index) => {
-      if (index >= 17) return { outdoor: 4, heat: 60, electricity: 24 }; // COP 2.5
+      if (index >= 17) return { outdoor: 4, heatingHeat: 60, heatingElectricity: 24 }; // COP 2.5
       return index % 2 === 0
-        ? { outdoor: 5, heat: 70, electricity: 20 } // COP 3.5 at about the same temperature
-        : { outdoor: -6, heat: 50, electricity: 25 }; // COP 2 in the cold: not compared
+        ? { outdoor: 5, heatingHeat: 70, heatingElectricity: 20 } // COP 3.5 at about the same temperature
+        : { outdoor: -6, heatingHeat: 50, heatingElectricity: 25 }; // COP 2 in the cold: not compared
     });
     const verdict = copTrend(history, TODAY);
     assert.equal(verdict.hit, true);
@@ -241,7 +297,7 @@ describe('copTrend', () => {
   });
 
   it('keeps the frozen reference and cannot tell at another outdoor temperature', () => {
-    const history = days(20, () => ({ outdoor: 5, heat: 50, electricity: 20 })); // COP 2.5 for good
+    const history = days(20, () => ({ outdoor: 5, heatingHeat: 50, heatingElectricity: 20 })); // COP 2.5 for good
     assert.equal(copTrend(history, TODAY).ok, true, 'without it the fault hides itself');
     const verdict = copTrend(history, TODAY, { reference: 3.5, outdoor: 4 });
     assert.equal(verdict.ok, false);
@@ -251,14 +307,35 @@ describe('copTrend', () => {
 
   it('does not blame the cold for a lower COP', () => {
     const history = days(20, (index) => (index >= 17
-      ? { outdoor: -6, heat: 50, electricity: 25 }
-      : { outdoor: index % 2 === 0 ? 5 : -5, heat: index % 2 === 0 ? 70 : 52, electricity: index % 2 === 0 ? 20 : 25 }));
+      ? { outdoor: -6, heatingHeat: 50, heatingElectricity: 25 }
+      : { outdoor: index % 2 === 0 ? 5 : -5, heatingHeat: index % 2 === 0 ? 70 : 52, heatingElectricity: index % 2 === 0 ? 20 : 25 }));
     assert.equal(copTrend(history, TODAY).hit, false);
   });
 
+  it('leaves out days with little to heat, mostly standby', () => {
+    assert.equal(dayCop(day(TODAY, { heatingHeat: 0, heatingElectricity: 2 })), null);
+    assert.equal(dayCop(day(TODAY, { heatingHeat: 9, heatingElectricity: 3 })), null);
+    // a day on the backup heaters is a heating day
+    assert.equal(dayCop(day(TODAY, { heatingHeat: 39, heatingElectricity: 40 })), 39 / 40);
+    // one mild day at COP 1.3 after days at 3.5
+    const history = days(13, (index) => (index === 12
+      ? { outdoor: 11, heatingHeat: 4, heatingElectricity: 3 }
+      : { outdoor: 11, heatingHeat: 28, heatingElectricity: 8 }));
+    assert.equal(copTrend(history, TODAY).hit, false);
+  });
+
+  it('compares days with a similar heating need', () => {
+    const lessToHeat = (heatingHeat: number) => days(20, (index) => (index >= 17
+      ? { outdoor: 11, heatingHeat: 12, heatingElectricity: 4 } // COP 3
+      : { outdoor: 11, heatingHeat, heatingElectricity: heatingHeat / 4 })); // COP 4
+    // the end of the season: the standby weighs more, nothing to compare with
+    assert.equal(copTrend(lessToHeat(56), TODAY).hit, null);
+    assert.equal(copTrend(lessToHeat(14), TODAY).hit, true);
+  });
+
   it('leaves out days with little electricity', () => {
-    assert.equal(dayCop(day(TODAY, { heat: 3, electricity: 1 })), null);
-    const history = days(20, () => ({ outdoor: 5, heat: 3, electricity: 1 }));
+    assert.equal(dayCop(day(TODAY, { heatingHeat: 12, heatingElectricity: 1 })), null);
+    const history = days(20, () => ({ outdoor: 5, heatingHeat: 12, heatingElectricity: 1 }));
     assert.equal(copTrend(history, TODAY).hit, null);
   });
 });

@@ -293,6 +293,11 @@ export interface HealthSample {
   compressorFrequency?: number | null;
   /** Hot water is being made: its cycles are not counted. */
   dhw?: boolean;
+  /**
+   * The tank is being heated: the water goes to it, and the heating circuit's outlet probe
+   * may stand in idle water.
+   */
+  toTank?: boolean;
   /** The hot water tank; null or absent: none, or nothing to expect of it now. */
   tank?: { on: boolean; scheduled: boolean; temperature: number | null; target: number | null } | null;
   /** Longest time between two polls of one series (ms); a longer hole restarts the timers. */
@@ -771,6 +776,14 @@ function heating(sample: HealthSample): boolean | null {
   return sample.compressorRunning;
 }
 
+/**
+ * The same, for the heating circuit: false while the tank is heated, so that the checks of
+ * the heating water wait and their delays start again (the tank has its own, dhw_cold).
+ */
+function heatingHouse(sample: HealthSample): boolean | null {
+  return sample.toTank ? false : heating(sample);
+}
+
 /** A plain application rule, raised as a problem of `level`. */
 function rule(check: HealthCheck, level: HealthLevel, tier: Pick<Tier, 'hit' | 'ok' | 'values'> & Partial<Tier>): Tier {
   return {
@@ -780,7 +793,7 @@ function rule(check: HealthCheck, level: HealthLevel, tier: Pick<Tier, 'hit' | '
 
 function noHeat(sample: HealthSample): Verdict {
   const { waterOut, waterIn } = sample;
-  const making = heating(sample);
+  const making = heatingHouse(sample);
   if (making === false) return { issue: { hit: false, ok: null, values: {} } };
   if (making === null || waterOut === null || waterIn === null) return { issue: UNKNOWN };
   const delta = round(waterOut - waterIn, 1);
@@ -793,7 +806,7 @@ function noHeat(sample: HealthSample): Verdict {
 
 function slowHeating(sample: HealthSample): Verdict {
   const { waterOut, waterTarget } = sample;
-  const making = heating(sample);
+  const making = heatingHouse(sample);
   if (making === false) return { issue: { hit: false, ok: null, values: {} } };
   if (making === null || waterOut === null || waterTarget === null) return { issue: UNKNOWN };
   return {
@@ -920,10 +933,11 @@ function refrigerant(state: HealthState, sample: HealthSample): Verdict {
   const {
     discharge, evaporator, outdoor, waterOut,
   } = sample;
-  const steady = heating(sample) === true && state.runningSince !== null && state.runningSince !== undefined
+  const making = heatingHouse(sample);
+  const steady = making === true && state.runningSince !== null && state.runningSince !== undefined
     && sample.time - state.runningSince >= REFRIGERANT.steadyMs;
   if (!steady || discharge == null || evaporator == null || outdoor == null || waterOut === null) {
-    return { issue: { hit: heating(sample) === false ? false : null, ok: null, values: {} } };
+    return { issue: { hit: making === false ? false : null, ok: null, values: {} } };
   }
   const dischargeGap = round(discharge - waterOut, 0);
   const evaporatorGap = round(outdoor - evaporator, 0);

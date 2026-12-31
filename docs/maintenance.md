@@ -108,7 +108,7 @@ Aucun seuil ci-dessous n'est une exigence Hitachi, sauf mention « constructeur 
 | Protection bas débit (2), modèle 4 à 6 CV confirmé | l'unité s'arrête sur défaut de débit | en chauffage établi depuis 5 min, sous 13,3 L/min pendant 5 min | constructeur (SM p.39, p.724) pour le chiffre ; les durées sont propres à l'application | débit revenu au-dessus du seuil | non | jamais présenté comme l'alarme 70 |
 | Débit nul (4, puis 2), tout modèle confirmé | pompe en marche sans aucun débit | observation aussitôt, problème à la lecture suivante | heuristique | débit revenu au-dessus du seuil | activation (avec la circulation) | hors eau chaude et dégivrage ; sans modèle confirmé, seule la règle des 5 min s'applique |
 | Débit hors plage (4) | circuit à vérifier | hors des débits minimal et maximal du modèle confirmé, 5 min de chauffage établi, 5 min de confirmation | constructeur (TC p.128) | retour dans la plage | activation (avec la circulation) | jamais pendant l'eau chaude, le froid ou un dégivrage ; 3 épisodes sous le minimum en 7 jours : niveau 3 |
-| Pas de chaleur (2) | compresseur sans effet | écart départ-retour sous 1 K pendant 45 min | heuristique | écart de 2 K | activation | hors froid et dégivrage |
+| Pas de chaleur (2) | compresseur sans effet | écart départ-retour sous 1 K pendant 45 min | heuristique | écart de 2 K | activation | hors froid, dégivrage et chauffe du ballon (la sonde de départ peut alors rester froide) |
 | Chauffe lente (3) | puissance insuffisante | plus de 5 K sous la consigne pendant 120 min | heuristique | à 2 K de la consigne | activation | grand froid, relance |
 | Ballon froid (3) | eau chaude non produite | 8 K sous la consigne pendant 6 h | heuristique | à 3 K de la consigne | activation | ballon éteint ou programmé exclu |
 | Cycles courts (3) | usure du compresseur | plus de 6 démarrages sur une heure | heuristique | 4 ou moins pendant 15 min, avec 45 min comptées | 6, activation | eau chaude, froid et dégivrage non comptés ; invisible si la lecture est trop espacée |
@@ -118,9 +118,9 @@ Aucun seuil ci-dessous n'est une exigence Hitachi, sauf mention « constructeur 
 | Dégivrage long (4) | évaporateur, sonde | plus de 15 min | heuristique | aucun dégivrage long pendant 3 h de suivi | activation | 3 épisodes en 7 jours : niveau 3 |
 | Dégivrages fréquents (4) | givre anormal | plus de 4 en 2 h | heuristique | 2 ou moins en 2 h | activation | dépend de l'humidité, non transmise ; 3 épisodes en 7 jours : niveau 3 |
 | Appoint électrique (3) | consommation | appoint en marche à 5 °C extérieurs ou plus pendant 60 min | heuristique | appoint arrêté, ou sous 3 °C | 5 °C, activation | relance et anti-légionelle possibles |
-| Tendance de pression (3) | fuite lente | pente des pressions basses du jour d'au moins -0,01 bar/jour sur 14 jours (5 jours au moins), 0,1 bar de chute, minimum atteint sous 60 jours | statistique | pente au-dessus de -0,005 bar/jour | activation | repart après un appoint, une purge, le vase, un incident, des radiateurs, un entretien ou une pièce |
+| Tendance de pression (3) | fuite lente | pente des pressions basses du jour d'au moins -0,01 bar/jour sur 14 jours, entre jours à température de retour proche du dernier (±3 K, 5 jours au moins), 0,1 bar de chute, minimum atteint sous 60 jours | statistique | pente au-dessus de -0,005 bar/jour | activation | repart après un appoint, une purge, le vase, un incident, des radiateurs, un entretien ou une pièce |
 | Tendance de débit (3) | encrassement | à un même palier de vitesse de pompe (pas de 5 points), débit 20 % sous les jours précédents à ce palier (2 jours contre 7, 4 au moins, sur 30 jours ; 10 relevés par jour au palier) ; chauffage seulement, ni eau chaude, ni froid, ni dégivrage | statistique | moins de 10 % au même palier ; clos « non répété » si le palier n'a plus servi depuis 7 jours avec débit | activation | aucune proportionnalité débit-vitesse n'est supposée : un palier sans antériorité ne dit rien ; repart après une purge, un filtre, un équilibrage, un changement de vitesse, etc. |
-| Tendance de COP (3) | rendement | 20 % sous des jours à température extérieure proche (±3 K, 4 au moins) | statistique | moins de 10 % | activation | confiance faible : consigne d'eau, usage d'eau chaude et appoint non appariés |
+| Tendance de COP (3) | rendement | COP du chauffage seul, 20 % sous des jours à température extérieure proche (±3 K, 4 au moins) et à besoin de chauffage comparable (×1,5 au plus), à au moins 10 kWh de chauffage | statistique | moins de 10 % | activation | confiance faible : consigne d'eau et appoint non appariés |
 
 Une observation devenue point d'entretien par répétition (niveau 3) reste affichée jusqu'à 7 jours après le dernier épisode.
 
@@ -135,8 +135,8 @@ Ancien : version 0.3.0 (`lib/health.ts` de `origin/main`). « Problème » et «
 | Pression haute | au-dessus de 2,5 bar 10 min, À surveiller ; fin à 2,45 bar | 2,5 bar : observation ; 3 bar : Problème aussitôt ; fin 10 min | la dilatation dépasse souvent 2,5 bar sans danger ; 3 bar est la soupape |
 | Chute de pression | 0,2 bar sous la **plus haute** lecture comparable des 3 h, 10 min, Problème ; fin seulement près de cette référence | 0,2 bar sous la **médiane** : observation ; 0,5 bar en 1 h : Problème ; 2 épisodes en 7 jours : À surveiller ; fin aussi par 1 h stable | un pic isolé servait de référence et l'alerte pouvait durer sans fin |
 | Circulation | sous 5 L/min 5 min, Problème ; fin à 5 L/min | idem, plus protection du modèle confirmé, débit nul, plage (observation), répétition | 5 L/min est très en dessous de la protection d'un 4 à 6 CV |
-| Pas de chaleur | écart sous 1 K 45 min, Problème ; fin à 2 K | inchangé | |
-| Chauffe lente | 5 K sous la consigne 120 min, À surveiller ; fin à 2 K | inchangé | |
+| Pas de chaleur | écart sous 1 K 45 min, Problème ; fin à 2 K | mêmes seuils ; attend pendant la chauffe du ballon | la sonde de départ du circuit peut alors rester froide |
+| Chauffe lente | 5 K sous la consigne 120 min, À surveiller ; fin à 2 K | mêmes seuils ; attend pendant la chauffe du ballon | idem |
 | Ballon froid | 8 K pendant 6 h, À surveiller ; fin à 3 K | inchangé | |
 | Cycles courts | plus de 6 démarrages par heure, À surveiller ; fin avec 45 min comptées sans dépassement | même déclenchement ; fin à 4 ou moins pendant 15 min ; règle « cycles courts répétés » en plus | 6 min de marche et 6 min d'arrêt (5 démarrages par heure) n'étaient pas vus |
 | Refoulement chaud | plus de 100 °C 10 min, À surveiller ; fin à 95 °C | observation ; À surveiller à 3 épisodes en 7 jours | un épisode isolé n'est pas un point d'entretien |
@@ -144,7 +144,7 @@ Ancien : version 0.3.0 (`lib/health.ts` de `origin/main`). « Problème » et «
 | Dégivrage long | plus de 15 min, À surveiller ; fin sans dégivrage long depuis 3 h | observation ; À surveiller à 3 épisodes | idem refoulement |
 | Dégivrages fréquents | plus de 4 en 2 h, À surveiller ; fin à 2 ou moins | observation ; À surveiller à 3 épisodes | dépend du temps qu'il fait |
 | Appoint électrique | dès 5 °C pendant 60 min, À surveiller ; fin arrêté ou sous 3 °C | inchangé | |
-| Tendances de pression, débit, COP | seuils ci-dessus, À surveiller | mêmes seuils ; repartent après une intervention déclarée | une référence d'avant travaux n'est plus comparable |
+| Tendances de pression, débit, COP | seuils ci-dessus, À surveiller | mêmes seuils ; pression à température de retour proche ; COP du chauffage seul ; repartent après une intervention déclarée | une eau plus froide passait pour une fuite, et l'eau chaude du printemps pour une baisse de rendement ; une référence d'avant travaux n'est plus comparable |
 
 ### Dans le rapport
 
@@ -236,7 +236,9 @@ Occupation disque par pompe et par jour, lecture toutes les minutes :
 
 Avec les durées par défaut : 54 Mo de journal (90 jours) et 42 Mo d'historique (400 jours) dans l'estimation. À 400 jours de journal, environ 230 Mo pour une pompe, près de la limite de 256 Mo. Le jeu synthétique des mesures ci-dessus, moins rempli, occupait 32 Mo pour 90 jours de journal et 28 Mo pour un an d'historique.
 
-## Migration depuis 0.3.0
+## Migration depuis 0.2.1 ou 0.3.0
+
+La 0.3.0 n'a pas été publiée sur la boutique : ses utilisateurs passent de la 0.2.1 à la 0.4.0. Aucun réglage, aucune capacité et aucune carte Flow de la 0.2.1 n'est retiré. Les points sur le journal ne concernent que la 0.3.0 : la 0.2.1 n'en avait pas, et il reste désactivé tant qu'on ne l'active pas.
 
 L'installation de la nouvelle version suffit. Ce qui se passe :
 
@@ -244,6 +246,7 @@ L'installation de la nouvelle version suffit. Ce qui se passe :
 - Si le journal est activé, les anciens jours sont résumés une fois dans l'historique long (au démarrage, en tâche de fond).
 - La conservation fixe de 90 jours devient un réglage (90 par défaut).
 - La tendance de débit repart de zéro : les jours déjà résumés ne gardaient qu'un débit ramené à pleine vitesse, et une alerte de tendance de débit en cours n'est pas reprise.
+- Les tendances de pression et de COP repartent aussi de zéro : les jours déjà résumés n'ont ni la température de l'eau, ni l'énergie du chauffage seul. Une alerte de tendance de pression en cours reste affichée jusqu'à ce que 5 nouveaux jours la confirment ou la terminent ; une alerte de COP se termine à la mise à jour.
 - Les problèmes en cours sont repris : « Problème » au niveau 2, « À surveiller » au niveau 3. Ceux dont le contrôle n'est plus qu'une observation se terminent selon le critère de celle-ci (pression haute : retour sous le maximum réglé).
 - Les seuils réglés et les cartes Flow existantes sont conservés ; les nouveaux réglages prennent leur défaut.
 
@@ -275,6 +278,7 @@ Après une nouvelle mise à jour vers 0.4.0, l'import initial du journal n'est p
 Rapport et présentation :
 
 - Le rapport détaillé complet fait 12 à 13 pages sur le jeu d'exemple ; la demande visait 6 à 10. Aller plus bas demanderait de retirer des informations ou de rendre les graphiques illisibles ; choisir moins de sections le raccourcit.
+- Le PDF n'est pas balisé (titres, listes et tableaux sans structure pour un lecteur d'écran) : l'aperçu HTML, lui, est structuré.
 - L'exemple de rapport PDF annoncé avec la demande n'était pas disponible : la mise en page suit sa description écrite, sans comparaison.
 - Le delta T est présenté par température extérieure et consigne d'eau, pas par vitesse de pompe ni par fréquence du compresseur.
 - La qualité des données n'est pas détaillée par mesure (points attendus, reçus, périmés, interruptions) : chaque graphique donne sa couverture, son nombre de points et sa résolution, l'aperçu une appréciation par mesure, et le rapport le nombre total de relevés périmés.
@@ -287,7 +291,9 @@ Détection :
 
 - Débit nul : observation immédiate et confirmation à la lecture suivante avec un modèle confirmé seulement (sinon après 5 min) ; la « demande de circulation » n'est pas connue, c'est la marche de la pompe qui compte.
 - La tendance de débit ne compare que des jours au même palier de vitesse : après un changement de vitesse, elle se tait tant que le nouveau palier n'a pas d'antériorité, et un problème ouvert sur l'ancien palier est clos après 7 jours sans lui, sans que le débit ait été vu rétabli.
-- La tendance de COP n'apparie que la température extérieure (pas la consigne d'eau, le mode, la pompe, la fréquence ni l'appoint).
+- La tendance de COP n'apparie que la température extérieure et le besoin de chauffage (pas la consigne d'eau, le mode, la pompe, la fréquence ni l'appoint).
+- Le COP du rapport compte tous les usages, eau chaude comprise, et le rapport le dit : le journal et l'historique ne gardent pas l'énergie du chauffage à part. Celui de l'alerte de tendance ne compte que le chauffage : les deux peuvent différer.
+- La tendance de pression ne dit rien tant que 5 jours à température de retour proche ne sont pas réunis : quelques jours sans surveillance après un changement net de température d'eau. L'alerte de chute de pression continue pendant ce temps.
 - Dans le rapport, les cycles courts répétés sont comptés par heures d'horloge, la surveillance sur des heures glissantes : un épisode à cheval peut différer.
 - Une lecture par minute au mieux : les protections de quelques dizaines de secondes et les cycles très courts échappent ; à 5 ou 10 min, les cycles sont mal vus.
 

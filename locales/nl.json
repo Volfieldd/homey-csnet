@@ -148,7 +148,7 @@
     },
     "cop_trend": {
       "title": "Rendement daalt",
-      "message": "De afgelopen dagen was de COP __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__%). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
+      "message": "De afgelopen dagen was de COP van de verwarming __cop__, tegen __reference__ op eerdere dagen bij ongeveer __outdoor__ buiten (-__drop__ %). Reinig de buitenunit; zijn de watertemperatuurinstellingen niet veranderd, laat het toestel dan nakijken."
     },
     "dhw_cold": {
       "title": "Boiler haalt zijn doeltemperatuur niet",
@@ -959,7 +959,7 @@
         "water_law": "Waargenomen watersetpoint tegen buitentemperatuur",
         "energy_daily": "Verbruikte elektriciteit en geleverde warmte per dag",
         "cop_daily": "Dagelijkse COP en over 7 dagen",
-        "cop_outdoor": "Dagelijkse COP tegen buitentemperatuur",
+        "cop_outdoor": "Dagelijkse COP, incl. warm water, tegen buitentemperatuur",
         "backup": "Tijd bijverwarming per dag",
         "dhw": "Temperatuur van de boiler",
         "refrigerant": "Temperaturen van het koudemiddelcircuit",
@@ -1062,7 +1062,7 @@
       "energy": {
         "electricity": "Verbruikte elektriciteit",
         "heat": "Geleverde warmte",
-        "cop": "COP over de periode",
+        "cop": "COP over de periode, incl. warm water",
         "backup": "Tijd bijverwarming",
         "reliability": "Betrouwbaarheid van de cijfers",
         "days": {
@@ -1072,7 +1072,7 @@
         "counters": "CSNet telt in hele kWh: een losse dag is onnauwkeurig",
         "none": "Geen bruikbare energieteller in deze periode",
         "no_scop": "Deze cijfers zijn geen wettelijke SCOP.",
-        "cop_note": "Geen COP voor een dag onder 1 kWh; de 7-daagse waarde vraagt 4 dagen.",
+        "cop_note": "Warm water en elk ander gebruik inbegrepen. Geen COP voor een dag onder 1 kWh; de 7-daagse waarde vraagt 4 dagen.",
         "no_backup": "Geen bijverwarming gezien in de metingen.",
         "monthly": "Energie per maand (CSNet-tellers)",
         "month": "Maand",
@@ -1375,8 +1375,8 @@
           "other": "__n__ periodes met herhaalde korte draaiperiodes geteld (regel van de app, geen grens van Hitachi)."
         },
         "cop": {
-          "one": "COP van __cop__ over __n__ dag met tellerstanden: __heat__ kWh warmte voor __electricity__ kWh elektriciteit.",
-          "other": "COP van __cop__ over __n__ dagen met tellerstanden: __heat__ kWh warmte voor __electricity__ kWh elektriciteit."
+          "one": "COP van __cop__, incl. warm water, over __n__ dag met tellerstanden: __heat__ kWh warmte voor __electricity__ kWh elektriciteit.",
+          "other": "COP van __cop__, incl. warm water, over __n__ dagen met tellerstanden: __heat__ kWh warmte voor __electricity__ kWh elektriciteit."
         },
         "energy_excluded": {
           "one": "De tellerstanden van __n__ dag zijn weggelaten (inconsistent of ontbrekend).",
