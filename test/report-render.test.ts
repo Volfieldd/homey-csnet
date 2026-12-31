@@ -329,6 +329,36 @@ describe('PDF', () => {
   });
 });
 
+describe('PDF structure', () => {
+  it('marks everything read once, in elements that a screen reader follows', () => {
+    const { raw, pages } = readPdf(renderPdf(model([
+      { kind: 'heading', text: 'Sub heading' },
+      { kind: 'items', items: [{ title: 'Item title', priority: 'high', fact: 'A fact' }] },
+      { kind: 'table', columns: [{ label: 'Column', width: 1 }], rows: Array.from({ length: 120 }, (_, i) => [`cell ${i}`]) },
+      { kind: 'chart', chart: spec() },
+      { kind: 'checklist', lines: ['Line to check'] },
+    ])));
+    assert.ok(pages.length > 1);
+    assert.ok(raw.includes('/MarkInfo << /Marked true >>'));
+    const count = (type: string) => [...raw.matchAll(new RegExp(`/StructElem/S/${type}/`, 'g'))].length;
+    assert.deepEqual(['H1', 'H2', 'H3', 'Figure'].map(count), [1, 1, 1, 1]);
+    // the header repeated on the next page is not read again
+    assert.deepEqual([count('TH'), count('TD')], [1 + 4, 120 + 4]);
+    const objects = new Map([...raw.matchAll(/(\d+) 0 obj\n(.*?)\nendobj/gs)].map((match) => [Number(match[1]), match[2]!]));
+    const marks = [...raw.matchAll(/\/Pg (\d+) 0 R\/MCID (\d+)/g)].map((match) => `${match[1]}:${match[2]}`);
+    assert.equal(new Set(marks).size, marks.length);
+    assert.equal(pages.reduce((sum, page) => sum + (page.match(/\/MCID/g) ?? []).length, 0), marks.length);
+    for (const page of pages) {
+      assert.equal((page.match(/ (BDC|BMC)$/gm) ?? []).length, (page.match(/^EMC$/gm) ?? []).length);
+    }
+    // each element is a child of the one it names as its parent
+    for (const [id, body] of objects) {
+      const parent = /^<<\/Type\/StructElem.*?\/P (\d+) 0 R/s.exec(body)?.[1];
+      if (parent) assert.ok(objects.get(Number(parent))!.includes(` ${id} 0 R`) || objects.get(Number(parent))!.includes(`[${id} 0 R`), `${id}`);
+    }
+  });
+});
+
 describe('pagination', () => {
   const long = 'Invented long comment that has to wrap over several lines of the page without leaving it. '.repeat(5);
   const big = model([

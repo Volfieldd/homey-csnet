@@ -42,7 +42,6 @@ interface Job {
   /** When it ended; null while running. */
   endedAt: number | null;
   sources: ReportSources;
-  timer: NodeJS.Timeout | null;
 }
 
 type Translate = ReportSources['t'];
@@ -100,7 +99,11 @@ function checkRequest(sources: ReportSources, request: ReportRequest): ReportReq
   };
 }
 
-export function createReportService(sourcesFor: (unit: number) => ReportSources): ReportService {
+/** `later`: Homey's own timer, which it stops with the app; without it, old results go at the next request. */
+export function createReportService(
+  sourcesFor: (unit: number) => ReportSources,
+  later: (callback: () => void, ms: number) => unknown = () => {},
+): ReportService {
   const jobs = new Map<string, Job>();
   let running: Job | null = null;
   let translate: Translate | null = null;
@@ -115,7 +118,6 @@ export function createReportService(sourcesFor: (unit: number) => ReportSources)
   const forget = (id: string) => {
     const job = jobs.get(id);
     if (!job) return;
-    if (job.timer) clearTimeout(job.timer);
     job.files = null;
     jobs.delete(id);
   };
@@ -149,8 +151,7 @@ export function createReportService(sourcesFor: (unit: number) => ReportSources)
     job.endedAt = job.sources.now();
     if (running === job) running = null;
     if (!jobs.has(id)) return;
-    job.timer = setTimeout(() => forget(id), RESULT_TTL_MS);
-    job.timer.unref();
+    later(() => forget(id), RESULT_TTL_MS);
     prune();
   };
 
@@ -262,7 +263,7 @@ export function createReportService(sourcesFor: (unit: number) => ReportSources)
       }
       const id = randomUUID();
       const job: Job = {
-        state: 'running', progress: 0, error: null, cancelled: false, files: null, endedAt: null, sources, timer: null,
+        state: 'running', progress: 0, error: null, cancelled: false, files: null, endedAt: null, sources,
       };
       jobs.set(id, job);
       running = job;
