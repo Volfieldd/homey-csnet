@@ -84,8 +84,8 @@ Identifiants `app.…`, sans document, confiance « low ».
 | Pression haute | au-dessus de 2,5 bar (réglable) 10 min : observation ; à 3 bar : signalée aussitôt (avec un modèle confirmé, la soupape constructeur est citée) | heuristique |
 | Chute de pression | médiane de 10 min sous les lectures comparables des 3 h (eau à 3 K, pompe à 15 points), 60 min de données, écart de 0,2 bar ; chute rapide de 0,5 bar en 60 min | heuristique et écart statistique |
 | Absence de circulation | moins de 5 L/min (réglable) pompe en marche, 5 min ; avec un modèle confirmé, débit nul observé aussitôt et signalé à la lecture suivante | heuristique |
-| Pas de chaleur produite | écart sortie-retour sous 1 K, 45 min | heuristique |
-| Chauffe lente | 5 K sous la consigne, 120 min | heuristique |
+| Pas de chaleur produite | écart sortie-retour sous 1 K, 45 min, hors chauffe du ballon | heuristique |
+| Chauffe lente | 5 K sous la consigne, 120 min, hors chauffe du ballon | heuristique |
 | Ballon froid | 8 K sous la consigne pendant 6 h (rétabli à 3 K) | heuristique |
 | Cycles courts | plus de 6 démarrages par heure (réglable) | heuristique |
 | Cycles courts répétés | 4 démarrages ou plus par heure deux heures de suite, au moins 6 marches de durée médiane 10 min au plus ; point d’entretien après 3 jours sur 14 (réglables) | heuristique |
@@ -93,8 +93,8 @@ Identifiants `app.…`, sans document, confiance « low ».
 | Manque de fluide (expérimental) | 50 K et 14 K, 60 min | heuristique |
 | Dégivrage long / fréquent | 15 min / plus de 4 en 2 h | heuristique |
 | Appoint électrique | dès 5 °C extérieurs (réglable), 60 min | heuristique |
-| Tendance de pression | -0,01 bar/jour, 0,1 bar de chute, minimum atteint sous 60 jours | écart statistique |
-| Tendances de débit et de COP | 20 % sous la référence de l’installation | écart statistique |
+| Tendance de pression | -0,01 bar/jour, 0,1 bar de chute, minimum atteint sous 60 jours, entre jours à température de retour proche (±3 K) | écart statistique |
+| Tendances de débit et de COP | 20 % sous la référence de l’installation ; COP du chauffage seul, entre jours à au moins 10 kWh de chauffage | écart statistique |
 
 À noter : le seuil d’application « 5 L/min » est bien plus bas que la protection documentée d’un 4 à 6 CV (13,3 L/min). Sans modèle confirmé, seul ce seuil s’applique et l’unité s’arrête probablement avant qu’il ne serve. Avec un modèle 4 à 6 CV confirmé, le seuil devient 13,3 L/min en chauffage établi depuis 5 min ; en dehors (eau chaude, démarrage), il reste à 5 L/min. De même, 2,5 bar est plus strict que le maximum admissible de 3 bar : ce n’est qu’une observation.
 

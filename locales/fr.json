@@ -959,7 +959,7 @@
         "water_law": "Consigne d’eau observée selon la température extérieure",
         "energy_daily": "Électricité consommée et chaleur fournie par jour",
         "cop_daily": "COP journalier et sur 7 jours",
-        "cop_outdoor": "COP journalier selon la température extérieure",
+        "cop_outdoor": "COP journalier, ECS comprise, selon la température extérieure",
         "backup": "Durée de l’appoint électrique par jour",
         "dhw": "Température du ballon d’eau chaude",
         "refrigerant": "Températures du circuit frigorifique",
@@ -1062,7 +1062,7 @@
       "energy": {
         "electricity": "Électricité consommée",
         "heat": "Chaleur fournie",
-        "cop": "COP sur la période",
+        "cop": "COP sur la période, ECS comprise",
         "backup": "Durée de l’appoint électrique",
         "reliability": "Fiabilité des chiffres",
         "days": {
@@ -1072,7 +1072,7 @@
         "counters": "CSNet compte en kWh entiers : un jour isolé est imprécis",
         "none": "Aucun compteur d’énergie exploitable sur la période",
         "no_scop": "Ces chiffres ne constituent pas un SCOP réglementaire.",
-        "cop_note": "Pas de COP pour un jour à moins de 1 kWh d’électricité ; la valeur sur 7 jours demande 4 jours.",
+        "cop_note": "Eau chaude et tout autre usage compris. Pas de COP pour un jour à moins de 1 kWh d’électricité ; la valeur sur 7 jours demande 4 jours.",
         "no_backup": "Aucun fonctionnement de l’appoint électrique dans les relevés.",
         "monthly": "Énergie par mois (compteurs CSNet)",
         "month": "Mois",
@@ -1375,8 +1375,8 @@
           "other": "__n__ périodes de marches courtes répétées ont été comptées (règle de l’application, pas une limite Hitachi)."
         },
         "cop": {
-          "one": "COP de __cop__ sur __n__ jour de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité.",
-          "other": "COP de __cop__ sur __n__ jours de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité."
+          "one": "COP de __cop__, ECS comprise, sur __n__ jour de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité.",
+          "other": "COP de __cop__, ECS comprise, sur __n__ jours de compteurs : __heat__ kWh de chaleur pour __electricity__ kWh d’électricité."
         },
         "energy_excluded": {
           "one": "__n__ jour de compteurs a été écarté (incohérent ou absent).",

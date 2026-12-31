@@ -33,9 +33,13 @@ export const MIN_COP_HEAT = 10;
 /** History older than this does not tell about now (days). */
 export const STALE_AFTER_DAYS = 3;
 
-/** Pressure trend: days looked at, days needed, and when it is raised. */
+/**
+ * Pressure trend: days looked at, days needed, and when it is raised. Only days whose water
+ * was as warm (±sameWater, K) are compared: water that cools down shrinks, and the end of a
+ * cold spell or of the heating season would read as a leak.
+ */
 export const PRESSURE_TREND = {
-  days: 14, minDays: 5, slope: -0.01, okSlope: -0.005, minFall: 0.1, horizonDays: 60,
+  sameWater: 3, days: 14, minDays: 5, slope: -0.01, okSlope: -0.005, minFall: 0.1, horizonDays: 60,
 } as const;
 /**
  * Flow trend, at one speed step: the last days that used it against the earlier ones,
@@ -67,6 +71,8 @@ export interface DaySummary {
   day: string;
   /** bar: the 10th percentile, near the coldest water (pressure follows temperature). */
   pressureLow: number | null;
+  /** °C: the return water when the pressure was that low, to compare days alike. */
+  pressureWater: number | null;
   /** The flow at each pump speed step held long enough, slowest first. */
   flows: StepFlow[];
   /** °C, time-weighted. */
@@ -85,6 +91,8 @@ export interface DaySummary {
 export interface DayAccumulator {
   day: string;
   pressures: number[];
+  /** The return water temperature at each of them. */
+  waters: (number | null)[];
   /** By speed step. */
   flows: Record<string, number[]>;
   outdoorSum: number;
@@ -112,6 +120,8 @@ export interface TrendSample {
   /** YYYY-MM-DD of `time` in Homey's time zone. */
   day: string;
   pressure: number | null;
+  /** °C, return water. */
+  waterIn: number | null;
   flow: number | null;
   pumpSpeed: number | null;
   pumpRunning: boolean | null;
@@ -160,6 +170,7 @@ function newDay(day: string): DayAccumulator {
   return {
     day,
     pressures: [],
+    waters: [],
     flows: {},
     outdoorSum: 0,
     outdoorMinutes: 0,
@@ -175,9 +186,17 @@ function newDay(day: string): DayAccumulator {
 }
 
 /** Keep at most `max` samples, dropping every other one when full (the day stays covered). */
-function keep(values: number[], value: number, max = MAX_DAY_SAMPLES): number[] {
+function keep<T>(values: readonly T[], value: T, max = MAX_DAY_SAMPLES): T[] {
   const next = [...values, value];
   return next.length > max ? next.filter((_, index) => index % 2 === 0) : next;
+}
+
+/** The return water temperature of the readings at or under a pressure, or null. */
+function waterAt(day: DayAccumulator, pressure: number | null): number | null {
+  if (pressure === null) return null;
+  const waters = day.waters.filter((water, index): water is number => water !== null && day.pressures[index]! <= pressure);
+  const water = median(waters);
+  return water === null ? null : round(water, 1);
 }
 
 /** The summary of a finished day. */
@@ -190,6 +209,7 @@ export function summarize(day: DayAccumulator): DaySummary {
   return {
     day: day.day,
     pressureLow: pressureLow === null ? null : round(pressureLow),
+    pressureWater: waterAt(day, pressureLow),
     flows,
     outdoor: day.outdoorMinutes > 0 ? round(day.outdoorSum / day.outdoorMinutes, 1) : null,
     compressorMinutes: Math.round(day.compressorMinutes),
@@ -232,7 +252,11 @@ export function recordTrend(state: TrendState, sample: TrendSample): TrendState 
   if (last?.compressor === false && sample.compressorRunning === true) next.starts += 1;
   if (last?.defrosting === false && sample.defrosting === true) next.defrosts += 1;
 
-  if (sample.pressure !== null) next.pressures = keep(day.pressures, sample.pressure);
+  if (sample.pressure !== null) {
+    // both lists grow and thin out together
+    next.pressures = keep(day.pressures, sample.pressure);
+    next.waters = keep(day.waters, sample.waterIn);
+  }
   // space heating only: hot water, cooling and a defrost have flows of their own at the same speed
   const spaceHeating = !sample.dhw && !sample.cooling && sample.defrosting !== true;
   if (spaceHeating && sample.flow !== null && sample.pumpRunning !== false && sample.pumpSpeed !== null && sample.pumpSpeed >= MIN_PUMP_SPEED) {
@@ -279,11 +303,16 @@ export function linearFit(points: readonly { x: number; y: number }[]): { slope:
 /**
  * The water pressure goes down a little every day: a slow leak, a dripping safety valve
  * or an expansion vessel losing its charge. Raised when the lowest daily pressure falls
- * steadily and would reach the minimum within the horizon. `days`: when it gets there.
+ * steadily and would reach the minimum within the horizon, on days with the water as warm
+ * as on the last one. `days`: when it gets there.
  */
 export function pressureTrend(history: readonly DaySummary[], today: string, pressureMin: number): TrendVerdict {
-  const days = recent(history, today)
+  const measured = recent(history, today)
     .filter((item) => item.pressureLow !== null && daysBetween(item.day, today) <= PRESSURE_TREND.days);
+  const water = measured[measured.length - 1]?.pressureWater ?? null;
+  // a unit without a return temperature has none on both sides
+  const days = measured.filter((item) => (water === null || item.pressureWater === null
+    ? item.pressureWater === water : Math.abs(item.pressureWater - water) <= PRESSURE_TREND.sameWater));
   if (days.length < PRESSURE_TREND.minDays) return NONE;
   const first = days[0]!;
   const span = daysBetween(first.day, days[days.length - 1]!.day);
@@ -428,6 +457,7 @@ export function storedTrends(value: unknown): TrendState {
     return [{
       day: record.day as string,
       pressureLow: numberOrNull(record.pressureLow),
+      pressureWater: numberOrNull(record.pressureWater),
       // days of an earlier version hold a flow brought to full speed: not comparable, left out
       flows: (Array.isArray(record.flows) ? record.flows : []).flatMap((entry): StepFlow[] => {
         const { speed, flow, readings } = (typeof entry === 'object' && entry !== null ? entry : {}) as Record<string, unknown>;
@@ -448,9 +478,14 @@ export function storedTrends(value: unknown): TrendState {
   if (typeof current === 'object' && current !== null && isDay((current as Record<string, unknown>).day)) {
     const record = current as Record<string, unknown>;
     const numbers = (list: unknown) => (Array.isArray(list) ? list.filter(finite).slice(-MAX_DAY_SAMPLES) : []);
+    const pressures = numbers(record.pressures);
+    // stored by an earlier version, or malformed: the temperatures are not known
+    const waters = Array.isArray(record.waters) && record.waters.length === pressures.length
+      ? record.waters.map(numberOrNull) : pressures.map(() => null);
     day = {
       ...newDay(record.day as string),
-      pressures: numbers(record.pressures),
+      pressures,
+      waters,
       flows: Object.fromEntries(Object.entries(
         typeof record.flows === 'object' && record.flows !== null && !Array.isArray(record.flows) ? record.flows : {},
       ).filter(([step]) => Number(step) >= MIN_PUMP_SPEED && Number(step) <= 100).map(([step, values]) => [step, numbers(values)])),

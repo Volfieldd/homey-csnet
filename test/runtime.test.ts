@@ -175,6 +175,7 @@ describe('interventions', () => {
     const history = Array.from({ length: 10 }, (_, i) => ({
       day: plusDays('2030-01-01', i),
       pressureLow: 2 - i * 0.05,
+      pressureWater: null,
       flows: [],
       outdoor: null,
       compressorMinutes: 0,

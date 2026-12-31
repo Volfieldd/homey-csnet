@@ -959,7 +959,7 @@
         "water_law": "Water target seen against outdoor temperature",
         "energy_daily": "Electricity used and heat delivered per day",
         "cop_daily": "Daily COP and 7 day COP",
-        "cop_outdoor": "Daily COP against outdoor temperature",
+        "cop_outdoor": "Daily COP, hot water included, against outdoor temperature",
         "backup": "Backup heater time per day",
         "dhw": "Hot water tank temperature",
         "refrigerant": "Refrigerant circuit temperatures",
@@ -1062,7 +1062,7 @@
       "energy": {
         "electricity": "Electricity used",
         "heat": "Heat delivered",
-        "cop": "COP over the period",
+        "cop": "COP over the period, hot water included",
         "backup": "Backup heater time",
         "reliability": "Reliability of the figures",
         "days": {
@@ -1072,7 +1072,7 @@
         "counters": "CSNet counts in whole kWh: a single day is imprecise",
         "none": "No usable energy counter over the period",
         "no_scop": "These figures are not a regulatory seasonal performance (SCOP).",
-        "cop_note": "A day under 1 kWh of electricity has no COP; the 7 day value needs 4 days.",
+        "cop_note": "Hot water and every other use included. No COP for a day under 1 kWh of electricity; the 7 day value needs 4 days.",
         "no_backup": "No backup heater time seen in the readings.",
         "monthly": "Energy by month (CSNet counters)",
         "month": "Month",
@@ -1375,8 +1375,8 @@
           "other": "__n__ periods of repeated short runs were counted (rule of the app, not a Hitachi limit)."
         },
         "cop": {
-          "one": "COP of __cop__ over __n__ day of counters: __heat__ kWh of heat for __electricity__ kWh of electricity.",
-          "other": "COP of __cop__ over __n__ days of counters: __heat__ kWh of heat for __electricity__ kWh of electricity."
+          "one": "COP of __cop__, hot water included, over __n__ day of counters: __heat__ kWh of heat for __electricity__ kWh of electricity.",
+          "other": "COP of __cop__, hot water included, over __n__ days of counters: __heat__ kWh of heat for __electricity__ kWh of electricity."
         },
         "energy_excluded": {
           "one": "__n__ day of counters was left out as inconsistent or missing.",
