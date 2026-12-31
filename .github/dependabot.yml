@@ -7,6 +7,13 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # eslint-config-athom 4 needs ESLint 8
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      # the types follow the Node.js that Homey runs (22)
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /

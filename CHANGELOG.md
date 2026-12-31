@@ -39,6 +39,7 @@ Maintenance and diagnosis. The first version in the store after 0.2.1: it also b
 - Heat pump: **Water pressure slowly falling** now compares days with the return water about as warm (within 3 °C). Water that cools down has a lower pressure without any leak: the end of a cold spell or of the heating season could raise the warning by mistake. The trend starts again from the first days after the update; a warning in progress is judged again once 5 of them are known.
 - Heat pump: **Efficiency falling** now compares the COP of space heating alone, between days with at least 10 kWh of heating and a similar heating need. Counted in, hot water could raise the warning by mistake once only hot water was made (spring). A warning raised by the old comparison ends at the update, and the trend starts again from the first days after it.
 - Heat pump: heating the hot water tank no longer raises **No heat produced** or **Water not reaching its target** by mistake (the heating circuit's outlet probe can stay cold meanwhile).
+- Report: the PDF is tagged for screen readers (headings, lists, tables, charts told in words).
 - Report: the COP says that it counts hot water, unlike the one the efficiency warning compares.
 - A single high pressure reading could leave a pressure drop alert that never cleared.
 - A new pressure drop while a repeated one awaited the next visit ran no Flow card and sent no notification.

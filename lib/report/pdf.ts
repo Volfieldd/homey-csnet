@@ -1,7 +1,8 @@
 /* eslint-disable max-classes-per-file -- a page only exists within its document */
 /*
  * A small PDF 1.4 writer for the maintenance report: A4 portrait pages, the standard
- * fonts Helvetica and Helvetica-Bold, vector shapes, dashes and clipping. No dependency
+ * fonts Helvetica and Helvetica-Bold, vector shapes, dashes and clipping, and the structure
+ * (headings, lists, tables, figures) that screen readers follow. No dependency
  * beyond node:zlib. Coordinates are in points from the top left corner of the page.
  */
 import { deflateSync } from 'node:zlib';
@@ -13,8 +14,19 @@ export const PAGE_HEIGHT = 841.89;
 
 export type Point = [number, number];
 
+/**
+ * An element of the document's structure. Its place among its parent's children is that of
+ * its first shape; the same object on several pages is one element going on.
+ */
+export interface Tag {
+  type: 'H1' | 'H2' | 'H3' | 'P' | 'L' | 'LI' | 'Lbl' | 'LBody' | 'Table' | 'TR' | 'TH' | 'TD' | 'Figure';
+  parent?: Tag;
+  /** What a figure, or a box to tick, says in words. */
+  alt?: string;
+}
+
 /** What can be drawn; colours are '#rrggbb'. The charts draw the same shapes into SVG. */
-export type Shape =
+export type Shape = (
   | {
     type: 'path'; points: Point[]; close?: boolean;
     fill?: string; stroke?: string; width?: number; dash?: number[];
@@ -31,7 +43,11 @@ export type Shape =
     type: 'text'; x: number; y: number; text: string; size: number;
     bold?: boolean; colour?: string; anchor?: 'start' | 'middle' | 'end';
   }
-  | { type: 'clip'; x: number; y: number; w: number; h: number; shapes: Shape[] };
+  | { type: 'clip'; x: number; y: number; w: number; h: number; shapes: Shape[] }
+) & {
+  /** What it belongs to; without one, it is decoration that screen readers skip. */
+  tag?: Tag;
+};
 
 /** What the document says about itself; the caller puts no personal data in it. */
 export interface PdfInfo {
@@ -68,8 +84,17 @@ export class PdfPage {
 
   private readonly operators: string[] = [];
 
+  /** The element of each marked stretch of the content, by its number (MCID). */
+  readonly marks: Tag[] = [];
+
   draw(shapes: readonly Shape[]): void {
-    for (const shape of shapes) this.shape(shape);
+    for (let i = 0; i < shapes.length;) {
+      const { tag } = shapes[i]!;
+      if (tag) this.operators.push(`/${tag.type} <</MCID ${this.marks.push(tag) - 1}>> BDC`);
+      else this.operators.push('/Artifact BMC');
+      for (; i < shapes.length && shapes[i]!.tag === tag; i += 1) this.shape(shapes[i]!);
+      this.operators.push('EMC');
+    }
   }
 
   /** The page's content stream. */
@@ -82,15 +107,16 @@ export class PdfPage {
     if (shape.type === 'text') {
       const width = shape.anchor && shape.anchor !== 'start' ? textWidth(shape.text, shape.size, shape.bold) : 0;
       const x = shape.x - (shape.anchor === 'middle' ? width / 2 : width);
+      // the space keeps the last word of a line apart from the next line's first, read aloud
       this.operators.push(
         `BT /${shape.bold ? 'F2' : 'F1'} ${num(shape.size)} Tf ${channels(shape.colour ?? '#000000')} rg`
-        + ` ${num(x)} ${y(shape.y)} Td ${literal(shape.text)} Tj ET`,
+        + ` ${num(x)} ${y(shape.y)} Td ${literal(shape.text)} Tj${shape.tag ? ' ( ) Tj' : ''} ET`,
       );
       return;
     }
     if (shape.type === 'clip') {
       this.operators.push(`q ${num(shape.x)} ${y(shape.y + shape.h)} ${num(shape.w)} ${num(shape.h)} re W n`);
-      this.draw(shape.shapes);
+      for (const inner of shape.shapes) this.shape(inner);
       this.operators.push('Q');
       return;
     }
@@ -147,16 +173,52 @@ export class PdfDocument {
     return this.pages.length;
   }
 
+  /**
+   * The structure tree, its first object numbered `rootId`: the tree itself, its one
+   * document element, the table from the marks of each page to their elements, the elements.
+   */
+  private structure(rootId: number, pageId: (index: number) => number): string[] {
+    const documentId = rootId + 1;
+    const elements = new Map<Tag, { id: number; kids: string[] }>();
+    const top: string[] = [];
+    const element = (tag: Tag): { id: number; kids: string[] } => {
+      const known = elements.get(tag);
+      if (known) return known;
+      const parent = tag.parent ? element(tag.parent).kids : top;
+      const made = { id: rootId + 3 + elements.size, kids: [] };
+      elements.set(tag, made);
+      parent.push(`${made.id} 0 R`);
+      return made;
+    };
+    const parents = this.pages.map((page, i) => {
+      const ids = page.marks.map((tag, mark) => {
+        const { id, kids } = element(tag);
+        kids.push(`<</Type/MCR/Pg ${pageId(i)} 0 R/MCID ${mark}>>`);
+        return `${id} 0 R`;
+      });
+      return `${i} [${ids.join(' ')}]`;
+    });
+    return [
+      `<< /Type /StructTreeRoot /K ${documentId} 0 R /ParentTree ${rootId + 2} 0 R /ParentTreeNextKey ${this.pages.length} >>`,
+      `<< /Type /StructElem /S /Document /P ${rootId} 0 R /K [${top.join(' ')}] >>`,
+      `<< /Nums [${parents.join(' ')}] >>`,
+      ...[...elements].map(([tag, { kids }]) => `<</Type/StructElem/S/${tag.type}/P ${tag.parent ? elements.get(tag.parent)!.id : documentId} 0 R`
+        + `${tag.type === 'TH' ? '/A<</O/Table/Scope/Column>>' : ''}${tag.alt ? `/Alt ${utf16(tag.alt)}` : ''}/K[${kids.join(' ')}]>>`),
+    ];
+  }
+
   toBytes(): Uint8Array {
-    // 1 catalog, 2 page tree, 3 and 4 fonts, 5 information, then two objects per page.
+    // 1 catalog, 2 page tree, 3 and 4 fonts, 5 information, then two objects per page, then the structure.
     const pageId = (index: number) => 6 + index * 2;
+    const structureId = pageId(this.pages.length);
     const font = (name: string) => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
     const language = (this.info.language ?? '').replace(/[^A-Za-z-]/g, '');
     const created = this.info.created
       ? ` /CreationDate (D:${this.info.created.toISOString().replace(/[-:T]/g, '').slice(0, 14)}Z)`
       : '';
     const objects: Buffer[] = [
-      `<< /Type /Catalog /Pages 2 0 R${language ? ` /Lang (${language})` : ''} /ViewerPreferences << /DisplayDocTitle true >> >>`,
+      `<< /Type /Catalog /Pages 2 0 R${language ? ` /Lang (${language})` : ''} /ViewerPreferences << /DisplayDocTitle true >>`
+        + ` /MarkInfo << /Marked true >> /StructTreeRoot ${structureId} 0 R >>`,
       `<< /Type /Pages /Count ${this.pages.length} /Kids [${this.pages.map((_, i) => `${pageId(i)} 0 R`).join(' ')}] >>`,
       font('Helvetica'),
       font('Helvetica-Bold'),
@@ -165,7 +227,7 @@ export class PdfDocument {
     this.pages.forEach((page, i) => {
       objects.push(Buffer.from(
         `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}]`
-        + ` /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pageId(i) + 1} 0 R >>`,
+        + ` /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pageId(i) + 1} 0 R /StructParents ${i} /Tabs /S >>`,
         'latin1',
       ));
       const stream = deflateSync(Buffer.from(page.content(), 'latin1'));
@@ -175,6 +237,7 @@ export class PdfDocument {
         Buffer.from('\nendstream', 'latin1'),
       ]));
     });
+    for (const body of this.structure(structureId, pageId)) objects.push(Buffer.from(body, 'latin1'));
 
     // The second line's high bytes tell transfer tools the file is binary.
     const parts: Buffer[] = [Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'latin1')];

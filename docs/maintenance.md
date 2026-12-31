@@ -278,7 +278,7 @@ Après une nouvelle mise à jour vers 0.4.0, l'import initial du journal n'est p
 Rapport et présentation :
 
 - Le rapport détaillé complet fait 12 à 13 pages sur le jeu d'exemple ; la demande visait 6 à 10. Aller plus bas demanderait de retirer des informations ou de rendre les graphiques illisibles ; choisir moins de sections le raccourcit.
-- Le PDF n'est pas balisé (titres, listes et tableaux sans structure pour un lecteur d'écran) : l'aperçu HTML, lui, est structuré.
+- Le PDF est balisé (titres, listes, tableaux, graphiques décrits), mais n'a pas été essayé avec un lecteur d'écran.
 - L'exemple de rapport PDF annoncé avec la demande n'était pas disponible : la mise en page suit sa description écrite, sans comparaison.
 - Le delta T est présenté par température extérieure et consigne d'eau, pas par vitesse de pompe ni par fréquence du compresseur.
 - La qualité des données n'est pas détaillée par mesure (points attendus, reçus, périmés, interruptions) : chaque graphique donne sa couverture, son nombre de points et sa résolution, l'aperçu une appréciation par mesure, et le rapport le nombre total de relevés périmés.
