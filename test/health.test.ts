@@ -491,6 +491,7 @@ describe('checkHealth: compressor, defrosts, backup heater', () => {
     const history = Array.from({ length: 10 }, (_, index) => ({
       day: `2026-12-${String(6 + index).padStart(2, '0')}`,
       pressureLow: 1.6 - index * 0.03,
+      pressureWater: null,
       flows: [],
       outdoor: null,
       compressorMinutes: 0,
@@ -551,6 +552,7 @@ describe('defects of the first monitoring rules (audit)', () => {
     const days = (count: number) => Array.from({ length: count }, (_, index) => ({
       day: new Date(Date.UTC(2026, 11, 1 + index)).toISOString().slice(0, 10),
       pressureLow: null,
+      pressureWater: null,
       flows: [{ speed: 75, flow: index < 7 ? 30 : 22, readings: 600 }],
       outdoor: null,
       compressorMinutes: 0,
@@ -631,6 +633,7 @@ describe('required hydraulic cases', () => {
     const history = Array.from({ length: 10 }, (_, index) => ({
       day: `2026-12-${String(6 + index).padStart(2, '0')}`,
       pressureLow: 1.8 - index * 0.04,
+      pressureWater: null,
       flows: [],
       outdoor: null,
       compressorMinutes: 0,

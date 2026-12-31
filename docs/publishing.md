@@ -45,7 +45,7 @@ Then go to [tools.developer.homey.app](https://tools.developer.homey.app) → *A
 2. When it is ready, **Submit for certification**. For a first release, untick "publish directly after approval" if you want to keep control of the release date.
 3. After approval, publish it **Live** (or it goes live by itself if the box was ticked).
 
-Athom reviews within about two weeks, faster when everything meets the guidelines. The answer is an approval, feedback to address, or questions; a rejection says what to change. The test link is `https://homey.app/en-us/app/io.github.volfieldd.csnet/test/`.
+Athom reviews within about two weeks, faster when everything meets the guidelines. The answer is an approval, feedback to address, or questions; a rejection says what to change. The test link is `https://homey.app/en-us/app/io.github.volfieldd.csnet/test/`, the store page `https://homey.app/a/io.github.volfieldd.csnet/`. The first version live in the store is 0.2.1 (December 2026).
 
 ## Points the reviewers will look at
 

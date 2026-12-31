@@ -173,6 +173,7 @@ export default class HeatPumpDevice extends CsnetDevice {
       time,
       day: today,
       pressure: readings.waterPressure,
+      waterIn: readings.waterInletTemperature,
       flow: readings.waterFlow,
       pumpSpeed: readings.pumpSpeed,
       pumpRunning: readings.pumpRunning,

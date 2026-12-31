@@ -104,7 +104,7 @@ The colour ranges can be changed in each widget's settings.
 
 ### Installation
 
-- **Homey App Store**: coming soon.
+- **Homey App Store**: [CSNet Home](https://homey.app/a/io.github.volfieldd.csnet/).
 - **From source**: `homey app install`, see [docs/development.md](docs/development.md).
 
 ### Add your devices

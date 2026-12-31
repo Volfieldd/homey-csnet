@@ -14,6 +14,7 @@ function sample(minute: number, change: Partial<TrendSample> = {}): TrendSample 
     time,
     day: new Date(time).toISOString().slice(0, 10),
     pressure: 1.3,
+    waterIn: 30,
     flow: 18.3,
     pumpSpeed: 60,
     pumpRunning: true,
@@ -31,6 +32,7 @@ function day(date: string, change: Partial<DaySummary> = {}): DaySummary {
   return {
     day: date,
     pressureLow: null,
+    pressureWater: null,
     flows: [],
     outdoor: null,
     compressorMinutes: 0,
@@ -89,6 +91,7 @@ describe('recordTrend', () => {
     const summary = state.history[0]!;
     assert.equal(summary.day, '2026-12-16');
     assert.equal(summary.pressureLow, 1.2);
+    assert.equal(summary.pressureWater, 30);
     // a defrost has a flow of its own: not counted
     assert.deepEqual(summary.flows, [{ speed: 60, flow: 18.3, readings: 1380 }]);
     assert.equal(summary.outdoor, 5);
@@ -146,6 +149,24 @@ describe('recordTrend', () => {
     assert.equal(summarize(storedTrends({ current: { day: '2026-12-16', pressures: [1.1, 'x', 1.2] } }).current!).pressureLow, 1.11);
   });
 
+  it('keeps the return water temperature of the lowest pressures', () => {
+    const cold = { pressure: 1.1, waterIn: 25 };
+    let state = emptyTrendState();
+    // more readings than a day keeps: both lists must thin out alike
+    for (let half = 0; half < 2 * 24 * 60; half += 1) {
+      state = recordTrend(state, sample(half / 2, half % 480 < 120 ? cold : { pressure: 1.4, waterIn: 38 }));
+    }
+    assert.equal(state.current?.pressures.length, state.current?.waters.length);
+    const restored = storedTrends(JSON.parse(JSON.stringify(state)));
+    assert.deepEqual(restored.current?.waters, state.current?.waters);
+    const summary = summarize(restored.current!);
+    assert.deepEqual([summary.pressureLow, summary.pressureWater], [1.1, 25]);
+    // a unit without a return temperature, or a day begun by an earlier version
+    const old = storedTrends({ current: { day: '2026-12-16', pressures: [1.1, 1.2] } }).current!;
+    assert.deepEqual(old.waters, [null, null]);
+    assert.equal(summarize(old).pressureWater, null);
+  });
+
   it('leaves out the energy stored with hot water counted in', () => {
     const stored = { history: [{ day: '2026-12-16', heat: 57, electricity: 8 }] };
     const old = storedTrends(stored);
@@ -175,6 +196,29 @@ describe('pressureTrend', () => {
   it('does not tell before 5 days, nor on old days', () => {
     assert.equal(pressureTrend(days(4, (index) => ({ pressureLow: 1.5 - index * 0.1 })), TODAY, 1).hit, null);
     assert.equal(pressureTrend(days(10, (index) => ({ pressureLow: 1.5 - index * 0.02 })), '2027-01-10', 1).hit, null);
+  });
+
+  it('does not take water that cools down for a leak', () => {
+    // the end of a cold spell: 1 K less a day, and the pressure that goes with it
+    const cooling = days(10, (index) => ({ pressureLow: 1.5 - index * 0.02, pressureWater: 40 - index }));
+    assert.equal(pressureTrend(cooling, TODAY, 1).hit, null);
+    // the heating stops
+    const stopped = days(14, (index) => (index < 7 ? { pressureLow: 1.45, pressureWater: 32 } : { pressureLow: 1.25, pressureWater: 20 }));
+    const verdict = pressureTrend(stopped, TODAY, 1);
+    assert.deepEqual([verdict.hit, verdict.ok], [false, true]);
+  });
+
+  it('finds a leak among days with the water as warm', () => {
+    const history = days(14, (index) => (index % 2
+      ? { pressureLow: 1.5 - index * 0.02, pressureWater: 31 } : { pressureLow: 1.9 - index * 0.02, pressureWater: 40 }));
+    const verdict = pressureTrend(history, TODAY, 1);
+    assert.equal(verdict.hit, true);
+    assert.equal(verdict.values.perWeek, 0.14);
+  });
+
+  it('starts afresh after days kept without the water temperature', () => {
+    const old = days(10, (index) => ({ pressureLow: 1.5 - index * 0.02, pressureWater: index < 7 ? null : 30 }));
+    assert.equal(pressureTrend(old, TODAY, 1).hit, null);
   });
 
   it('does not warn when the pressure is far from the minimum', () => {
